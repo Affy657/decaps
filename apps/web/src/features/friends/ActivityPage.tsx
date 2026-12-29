@@ -2,6 +2,7 @@ import { GhostFrames } from '@/features/beers/FrameGrid'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
+import { useCurrentTime } from '@/shared/useCurrentTime'
 import styles from './ActivityPage.module.css'
 import { EmptyPanel } from './EmptyPanel'
 import { FeedDay } from './FeedDay'
@@ -46,6 +47,7 @@ export function ActivityPage() {
   const texts = useTexts()
   const feed = useFeed()
   const sent = useSentBeers()
+  const today = new Date(useCurrentTime(feed.dataUpdatedAt))
   return (
     <Screen title={texts.activity.title}>
       {sent.isLoading && sent.failureCount === 0 ? (
@@ -60,7 +62,7 @@ export function ActivityPage() {
               ) : (
                 <div className={styles.days}>
                   {groupFeed(beers).map((group) => (
-                    <FeedDay key={group.key} group={group} today={new Date(feed.dataUpdatedAt)} />
+                    <FeedDay key={group.key} group={group} today={today} />
                   ))}
                 </div>
               )}

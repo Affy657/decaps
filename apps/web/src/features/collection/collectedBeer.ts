@@ -2,13 +2,14 @@ import { photoOf } from '@/features/beers/beerPhotos'
 import type {
   ExperienceGains,
   FirstTimes,
+  MemberBeer,
   OwnedBeer,
   Progress,
   TierStep,
 } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
 import { toRating, type Rating } from '@/shared/domain/rating'
-import { toTaste, type Taste } from '@/shared/domain/taste'
+import { toTaste, UNKNOWN_TASTE, type Taste } from '@/shared/domain/taste'
 
 export type CollectedFormat = Pick<
   OwnedBeer['formats'][number],
@@ -75,3 +76,16 @@ export function favoriteFormatOf({ formats, favoriteFormat }: CollectedBeer): Be
   const shown = formats.find(({ format }) => format === favoriteFormat) ?? formats[0]
   return shown.format
 }
+
+export const collectedByMember = (beers: readonly MemberBeer[]): readonly CollectedBeer[] =>
+  beers.map(({ formats, ...beer }) =>
+    toCollectedBeer({
+      ...beer,
+      liked: false,
+      taste: UNKNOWN_TASTE,
+      photo: null,
+      awaitsPhoto: false,
+      favoriteFormat: null,
+      formats: formats.map((format) => ({ ...format, correctableCode: null })),
+    }),
+  )

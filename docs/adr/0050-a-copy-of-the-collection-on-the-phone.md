@@ -27,5 +27,5 @@ The phone keeps a copy of the collection and of the profile, which opens the app
 
 ## Consequences
 
-- The photos are not in the copy. The browser usually still has those already seen, and the drawing of the format takes the place of the others.
+- The photos are not in the copy. Those already seen are kept beside it, see [0053](0053-keep-what-was-seen-on-the-phone.md), and the drawing of the format takes the place of the others.
 - A member who lost their phone closes its session from another device, but the copy stays until that phone reaches the server.

@@ -1,6 +1,15 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { FriendBeer, MemberProfile, MemberSummary } from '@/shared/api/client'
 import {
+  FEED_KEY,
+  FRIENDS_KEY,
+  LEADERBOARD_KEY,
+  memberCollectionKey,
+  profileKey,
+  PROFILES_KEY,
+} from '@/shared/api/friendKeys'
+import { keptOnPhone } from '@/shared/api/keptAnswers'
+import {
   follow,
   raiseCheer,
   readFeed,
@@ -15,12 +24,8 @@ import {
   unfollow,
 } from './friendsApi'
 
-const FRIENDS_KEY = ['friends']
-const FEED_KEY = [...FRIENDS_KEY, 'feed']
 const CHEERS_KEY = [...FRIENDS_KEY, 'cheers']
-const LEADERBOARD_KEY = [...FRIENDS_KEY, 'leaderboard']
 const LISTS_KEY = [...FRIENDS_KEY, 'lists']
-const PROFILES_KEY = [...FRIENDS_KEY, 'profiles']
 const SHORTEST_USERNAME = 2
 
 type Followable = Pick<MemberSummary, 'username' | 'followed'>
@@ -31,7 +36,8 @@ export function useLeaderboard() {
   return useQuery({
     queryKey: LEADERBOARD_KEY,
     queryFn: readLeaderboard,
-    refetchOnWindowFocus: true,
+    ...keptOnPhone,
+    refetchOnWindowFocus: 'always',
   })
 }
 
@@ -39,7 +45,8 @@ export function useFeed() {
   return useQuery({
     queryKey: FEED_KEY,
     queryFn: readFeed,
-    refetchOnWindowFocus: true,
+    ...keptOnPhone,
+    refetchOnWindowFocus: 'always',
   })
 }
 
@@ -47,16 +54,17 @@ export function useSentBeers() {
   return useQuery({
     queryKey: [...FRIENDS_KEY, 'sent-beers'],
     queryFn: readSentBeers,
-    refetchOnWindowFocus: true,
+    ...keptOnPhone,
+    refetchOnWindowFocus: 'always',
   })
 }
 
 export function useFollowing() {
-  return useQuery({ queryKey: [...LISTS_KEY, 'following'], queryFn: readFollowing })
+  return useQuery({ queryKey: [...LISTS_KEY, 'following'], queryFn: readFollowing, ...keptOnPhone })
 }
 
 export function useFollowers() {
-  return useQuery({ queryKey: [...LISTS_KEY, 'followers'], queryFn: readFollowers })
+  return useQuery({ queryKey: [...LISTS_KEY, 'followers'], queryFn: readFollowers, ...keptOnPhone })
 }
 
 export function useMemberSearch(username: string) {
@@ -70,15 +78,17 @@ export function useMemberSearch(username: string) {
 
 export function useMember(username: string) {
   return useQuery({
-    queryKey: [...PROFILES_KEY, username],
+    queryKey: profileKey(username),
     queryFn: () => readMember(username),
+    ...keptOnPhone,
   })
 }
 
 export function useMemberCollection(username: string) {
   return useQuery({
-    queryKey: [...FRIENDS_KEY, 'collections', username],
+    queryKey: memberCollectionKey(username),
     queryFn: () => readMemberCollection(username),
+    ...keptOnPhone,
   })
 }
 

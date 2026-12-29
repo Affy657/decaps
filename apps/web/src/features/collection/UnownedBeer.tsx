@@ -1,5 +1,5 @@
 import { ScanBarcode } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { TasteBars } from '@/features/beers/TasteBars'
 import type { CatalogBeer } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -30,7 +30,12 @@ function ShareMenu({ beer }: { readonly beer: CatalogBeer }) {
   )
 }
 
-export function UnownedBeer({ beer }: { readonly beer: CatalogBeer }) {
+type UnownedBeerProps = {
+  readonly beer: CatalogBeer
+  readonly notice: ReactNode
+}
+
+export function UnownedBeer({ beer, notice }: UnownedBeerProps) {
   const { beerPage, sending } = useTexts()
   const { friends, tasteProfile } = beer
   return (
@@ -46,6 +51,7 @@ export function UnownedBeer({ beer }: { readonly beer: CatalogBeer }) {
         </BeerStage>
       }
     >
+      <div className={styles.notice}>{notice}</div>
       <SentByFriends sentBy={beer.sentBy} title={sending.sentBy} />
       <div className={styles.scan}>
         <PanelLink

@@ -1,6 +1,8 @@
 import type { QueryKey } from '@tanstack/react-query'
-import { isNumber, objectOf, type Guard } from '../guards'
+import { isNumber, isText, objectOf, type Guard } from '../guards'
+import { currentSimulation } from '../simulation/simulation'
 import { forget, keep, readKeptData } from '../storage'
+import { MEMBER_ANSWERS, MEMBER_PHOTOS } from './phoneCaches'
 
 const COPY_NAMES = { profile: 'profile-copy', collection: 'collection-copy' } as const
 export type CopiedSubject = keyof typeof COPY_NAMES
@@ -31,7 +33,18 @@ export function changeCopy<Data>(
   if (copy !== null) keepCopy(subject, change(copy.data), copy.readAt)
 }
 
-export const forgetCopies = () => Object.values(COPY_NAMES).forEach((name) => forget(name))
+export const copiedMember = (): string | null =>
+  readCopy('profile', objectOf({ username: isText }))?.data.username ?? null
+
+function forgetCaches(): void {
+  if (currentSimulation() !== null || !('caches' in globalThis)) return
+  for (const name of [MEMBER_ANSWERS, MEMBER_PHOTOS]) caches.delete(name).catch(() => undefined)
+}
+
+export function forgetCopies(): void {
+  Object.values(COPY_NAMES).forEach((name) => forget(name))
+  forgetCaches()
+}
 
 const isCopied = (subject: unknown): subject is CopiedSubject =>
   typeof subject === 'string' && Object.hasOwn(COPY_NAMES, subject)

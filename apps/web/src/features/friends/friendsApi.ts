@@ -1,5 +1,5 @@
 import { checkAnswer, dataOf } from '@/shared/api/answers'
-import { toCollectedBeer, type CollectedBeer } from '@/features/collection/collectedBeer'
+import { collectedByMember, type CollectedBeer } from '@/features/collection/collectedBeer'
 import {
   apiClient,
   type FriendBeer,
@@ -9,7 +9,6 @@ import {
   type ReportSubject,
   type SentBeers,
 } from '@/shared/api/client'
-import { UNKNOWN_TASTE } from '@/shared/domain/taste'
 
 export async function readLeaderboard(): Promise<readonly Pile[]> {
   return dataOf(await apiClient.GET('/me/leaderboard'))
@@ -32,19 +31,10 @@ export async function readMember(username: string): Promise<MemberProfile> {
 }
 
 export async function readMemberCollection(username: string): Promise<readonly CollectedBeer[]> {
-  const beers = dataOf(
-    await apiClient.GET('/members/{username}/collection', { params: { path: { username } } }),
-  )
-  return beers.map(({ formats, ...beer }) =>
-    toCollectedBeer({
-      ...beer,
-      liked: false,
-      taste: UNKNOWN_TASTE,
-      photo: null,
-      awaitsPhoto: false,
-      favoriteFormat: null,
-      formats: formats.map((format) => ({ ...format, correctableCode: null })),
-    }),
+  return collectedByMember(
+    dataOf(
+      await apiClient.GET('/members/{username}/collection', { params: { path: { username } } }),
+    ),
   )
 }
 

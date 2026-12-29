@@ -2,6 +2,7 @@ import { MutationCache, onlineManager, QueryCache, QueryClient } from '@tanstack
 import { currentSimulation, isNetworkThere } from '../simulation/simulation'
 import { copyAnswer } from './copies'
 import { ApiError, TooLongError } from './errors'
+import { freshness } from './freshness'
 
 const MAX_RETRIES = 2
 const FIRST_SERVER_ERROR = 500
@@ -33,7 +34,9 @@ export function createQueryClient(): QueryClient {
       onSuccess: (data, { queryKey }) => copyAnswer(queryKey, data),
     }),
     mutationCache: new MutationCache({ onError: askAgainWhoIsThere }),
-    defaultOptions: { queries: { retry: shouldRetry, refetchOnWindowFocus: false } },
+    defaultOptions: {
+      queries: { retry: shouldRetry, refetchOnWindowFocus: false, staleTime: freshness },
+    },
   })
   return client
 }

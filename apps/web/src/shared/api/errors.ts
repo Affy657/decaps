@@ -69,3 +69,8 @@ export function errorCodeOf(body: unknown): ApiErrorCode | null {
   if (typeof body !== 'object' || body === null || !('code' in body)) return null
   return isApiErrorCode(body.code) ? body.code : null
 }
+
+const NOT_FOUND = 404
+
+export const isMissing = (error: unknown): boolean =>
+  error instanceof ApiError && error.status === NOT_FOUND

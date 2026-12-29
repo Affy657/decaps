@@ -16,6 +16,7 @@ import { routes } from './app/routes'
 import { moveScreens, playMove } from './app/screenMoves'
 import { hasUnsavedWork } from './app/unsavedWork'
 import { watchInstallationOffer } from './features/account/installation'
+import { keepAnswers } from './shared/api/keptAnswers'
 import { createQueryClient } from './shared/api/queryClient'
 import { eraseOldDrinks } from './shared/drinkLog'
 import { startErrorTracking } from './shared/errors/startErrorTracking'
@@ -27,6 +28,7 @@ import { currentSimulation } from './shared/simulation/simulation'
 import { followTextSize } from './shared/textSize'
 
 const queryClient = createQueryClient()
+void keepAnswers(queryClient, import.meta.env.VITE_APP_VERSION)
 const router = createBrowserRouter(routes)
 
 reloadOnUpdate(navigator.serviceWorker, document, {

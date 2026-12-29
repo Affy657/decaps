@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**The screens already seen show at once, even without a network**: friends, activity, beers, breweries and their photos stay on the phone for a week at most, and go away when the member signs out.",
+  "news": {
+    "fr": "Tes amis, l’actualité et les photos déjà vues s’affichent tout de suite, même sans réseau.",
+    "en": "Your friends, the activity and the photos you already saw show at once, even without a connection."
+  }
+}
