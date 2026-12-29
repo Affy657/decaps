@@ -167,6 +167,7 @@ export const fr = {
   common: {
     about: (subject: string) => `En savoir plus : ${subject}`,
     more: (count: number) => (count > 1 ? `Voir les ${count} autres` : 'Voir l’autre'),
+    results: (count: number) => countOf(count, 'résultat', 'résultats'),
     back: 'Retour',
     unreachable: 'Le serveur nous ignore. Vérifie ta connexion, puis réessaie.',
     appName: "Décaps'",

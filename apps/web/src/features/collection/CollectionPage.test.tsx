@@ -224,6 +224,7 @@ describe('CollectionPage', () => {
     await userEvent.type(field, 'rou')
     expect(field).toHaveValue('rou')
     expect(shownBeers()).toEqual(['Rouge Test'])
+    expect(screen.getByText('1 résultat')).toHaveAttribute('aria-live', 'polite')
     expect(router.state.location.search).toBe('?layout=cards&order=newest&search=rou')
     await userEvent.click(screen.getByRole('button', { name: 'Fermer la recherche' }))
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
