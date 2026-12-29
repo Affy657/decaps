@@ -123,7 +123,7 @@ Any other volume, such as a Japanese can of 35 cl, takes the closest format. The
 | `sent_beers` | sender, recipient, beer, word, date sent, date tried | One row per sender, recipient and beer, so the same beer is never sent twice to a friend. The word is a code. Erased with the account of either. |
 | `collection_beers` | member, beer, rating, taste, heart, position and format in favorites, date | One row per member and per beer. |
 | `collection_formats` | member, beer, format, scanned code, scan number, date, deletion date | One row per member, beer and format. |
-| `extras`, `extra_codes`, `collection_extras` | cans that are not beers, their barcodes, and those of each member with rating, heart and date | A code is never both in `beer_codes` and in `extra_codes`. See [0054](adr/0054-cans-that-are-not-beers.md). |
+| `extras`, `extra_codes`, `collection_extras` | cans that are not beers, their barcodes, and those of each member with rating, heart and date | A code is never both in `beer_codes` and in `extra_codes`. See [0055](adr/0055-cans-that-are-not-beers.md). |
 | `profile_photos` | profile picture, owner | One per member. Without an owner any more, because it was replaced or the member left, it is hidden at once and erased the following night, or once the admin answered the reports about it. The photo of a beer is on its entry, and a member's photo of a beer is on its addition, never published as is. |
 | `reports` | reported profile, subject, reported content, reporting member, status, dates | A single open report per reporter, member and subject: a new one replaces it. The admin sees the same content once, even after the member changed it, and answers every report about it together, with a strike for the member or for those who reported for nothing. The name of the reporter is never shown. A reported photo stays in the storage until the answer. Erased the night after the answer, once the member no longer shows the content. |
 | `strikes` | member, reason, name of the beer, dates given and acknowledged | Given by the admin alone. The date that ends a block and the one of a suspension are written on the member again at each change, under a lock on them. Erased 30 days after it expires, or with the account. |
@@ -185,7 +185,7 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 
 **Rules**
 
-- **Reading a code writes nothing.** `GET /codes/{gtin}` says what the beer is and whether the member has it. `POST /me/scans` adds it, once the member says that they tasted it. Each one returns everything the screen displays.
+- **Reading a code writes nothing.** `GET /codes/{gtin}` says what the beer is and whether the member has it. It also says what adding the beer would bring. `POST /me/scans` adds it with the opinion of the member, in one call. Each one returns everything the screen displays.
 - **Repeating a call changes nothing.** A bar's network often drops. Each scan carries a number created by the phone: when sent again, it gives the same outcome, the same format and the same XP earned, with no duplicate and without losing the animation. The totals are those of the moment.
 - **The collection arrives in one go.** Sorting and filters happen on the phone, so without waiting.
 - **A version of the front end stays installed for a while.** The API adds fields, it does not remove any abruptly.
@@ -194,12 +194,12 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 
 | Answer | Screen |
 |---|---|
-| `notOwned` | You don't have it, with the ratings of the friends |
-| `otherFormatOwned` | You already have it, and this format is missing |
-| `newBeer` | New beer, with the animation |
-| `newFormat` | New format |
+| `notOwned` | New beer, to rate and add, with the XP to earn and the ratings of the friends |
+| `otherFormatOwned` | New format, to add, with the rating already given |
+| `newBeer` | The same screen, with the animation |
+| `newFormat` | The same screen, with the animation |
 | `alreadyOwned` | You already have it |
-| `formatNeeded` | Which format? |
+| `formatNeeded` | Only sent to a version installed before [0054](adr/0054-one-press-adds-the-beer-and-its-opinion.md), which adds without a format |
 | `limitReached` | Not added yet, with the time left, see [0029](adr/0029-limit-new-beers.md) |
 | `pack` | Packs do not count |
 | `unknownCode` | New code, take a photo of the beer |

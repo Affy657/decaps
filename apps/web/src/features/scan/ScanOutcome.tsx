@@ -1,8 +1,5 @@
 import { useEffect } from 'react'
-import { WhichFormat } from '@/features/beers/WhichFormat'
 import { AddBeer } from '@/features/identify/AddBeer'
-import type { Problem } from '@/shared/api/problem'
-import { BackStep } from '@/shared/BackStep'
 import type { Gtin } from '@/shared/domain/gtin'
 import { showsBeer } from './beerAnswer'
 import { LimitReached } from './LimitReached'
@@ -10,7 +7,8 @@ import { PackRefused } from './PackRefused'
 import { ScannedBeerScreen } from './ScannedBeerScreen'
 import { ScannedExtra } from './ScannedExtra'
 import { ScanProblem } from './ScanProblem'
-import type { ScanAnswer, useScan } from './useScan'
+import { shownAnswer, type Setback, type ShownAnswer } from './setback'
+import { isToAdd, type useScan } from './useScan'
 
 type ScanOutcomeProps = {
   readonly scan: ReturnType<typeof useScan>
@@ -38,24 +36,23 @@ function UnknownCode({ scan, isFirstAddition, onIdentify, onScanAgain }: Unknown
 
 type AnsweredProps = ScanOutcomeProps & {
   readonly gtin: Gtin
-  readonly answer: ScanAnswer
-  readonly problem?: Problem
-  readonly isNeverSeen?: boolean
+  readonly answer: ShownAnswer
+  readonly setback: Setback | null
+  readonly isNeverSeen: boolean
 }
 
-function Answered({ gtin, answer, problem, isNeverSeen = false, ...outcome }: AnsweredProps) {
+function Answered({ gtin, answer, setback, isNeverSeen, ...outcome }: AnsweredProps) {
   const { scan, onScanAgain } = outcome
   if (showsBeer(answer)) {
     return (
       <ScannedBeerScreen
         gtin={gtin}
         answer={answer}
-        problem={problem ?? null}
+        beerToAdd={isToAdd(answer) ? answer : scan.beerToAdd}
+        setback={setback}
         isNeverSeen={isNeverSeen}
-        isFirstAnswer={scan.request?.isAddition !== true}
         isSending={scan.isSendingAgain}
         onAdd={scan.add}
-        onRetry={scan.retry}
         onScanAgain={onScanAgain}
       />
     )
@@ -66,7 +63,6 @@ function Answered({ gtin, answer, problem, isNeverSeen = false, ...outcome }: An
   if (answer.outcome === 'notABeer') {
     return <ScannedExtra key={gtin} answer={answer} onScanAgain={onScanAgain} />
   }
-  if (answer.outcome === 'pack') return <PackRefused onScanAgain={onScanAgain} />
   if (answer.outcome === 'limitReached') {
     return (
       <LimitReached
@@ -78,17 +74,7 @@ function Answered({ gtin, answer, problem, isNeverSeen = false, ...outcome }: An
       />
     )
   }
-  return (
-    <>
-      <BackStep onBack={scan.goBackToBeer} />
-      <WhichFormat
-        beerName={answer.beerName}
-        isSending={scan.isSendingAgain}
-        onChoose={scan.chooseFormat}
-        onBack={scan.goBackToBeer}
-      />
-    </>
-  )
+  return <PackRefused onScanAgain={onScanAgain} />
 }
 
 export function ScanOutcome(props: ScanOutcomeProps) {
@@ -96,24 +82,16 @@ export function ScanOutcome(props: ScanOutcomeProps) {
   const { request, result, beerToAdd } = scan
   if (request === null || result === null) return null
   const { gtin } = request
-  if (result.kind === 'answered') {
-    return (
-      <Answered
-        {...props}
-        gtin={gtin}
-        answer={result.answer}
-        isNeverSeen={result.isNeverSeen === true}
-      />
-    )
+  const shown = shownAnswer(result, beerToAdd)
+  if (shown !== null) {
+    const isNeverSeen = result.kind === 'answered' && result.isNeverSeen === true
+    return <Answered {...props} {...shown} gtin={gtin} isNeverSeen={isNeverSeen} />
   }
-  const { problem } = result
-  if (beerToAdd !== null) {
-    return <Answered {...props} gtin={gtin} answer={beerToAdd} problem={problem} />
-  }
+  if (result.kind === 'answered') return null
   return (
     <ScanProblem
       gtin={gtin}
-      problem={problem}
+      problem={result.problem}
       isRetrying={scan.isSendingAgain}
       onRetry={scan.retry}
       onScanAgain={onScanAgain}

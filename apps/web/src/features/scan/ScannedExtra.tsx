@@ -1,5 +1,5 @@
 import { Zap } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   factsOfExtra,
   toCollectedExtra,
@@ -38,15 +38,29 @@ function Stamp() {
   )
 }
 
-function SeeExtras({ onScanAgain }: { readonly onScanAgain: () => void }) {
-  const { extras, newBeer } = useTexts()
+type ActionsProps = { readonly main: ReactNode; readonly onScanAgain: () => void }
+
+function Actions({ main, onScanAgain }: ActionsProps) {
+  const { newBeer } = useTexts()
   return (
-    <div className={styles.actions}>
-      <ButtonLink to={PATHS.extras}>{extras.seeAll}</ButtonLink>
-      <Button variant="secondary" fullWidth onClick={onScanAgain}>
-        {newBeer.scanAnother}
-      </Button>
-    </div>
+    <>
+      <div className={styles.main}>{main}</div>
+      <div className={styles.others}>
+        <Button variant="secondary" onClick={onScanAgain}>
+          {newBeer.scanAnother}
+        </Button>
+      </div>
+    </>
+  )
+}
+
+function SeeExtras({ onScanAgain }: { readonly onScanAgain: () => void }) {
+  const { extras } = useTexts()
+  return (
+    <Actions
+      main={<ButtonLink to={PATHS.extras}>{extras.seeAll}</ButtonLink>}
+      onScanAgain={onScanAgain}
+    />
   )
 }
 
@@ -91,14 +105,14 @@ function ExtraToAdd({ extra, keep, onScanAgain }: ExtraToAddProps) {
       <div inert={keep.isPending}>
         <ExtraOpinionCard opinion={opinion} onChange={setOpinion} />
       </div>
-      <div className={styles.actions}>
-        <Button fullWidth loading={keep.isPending} onClick={add}>
-          {texts.extras.add}
-        </Button>
-        <Button variant="secondary" fullWidth onClick={onScanAgain}>
-          {texts.newBeer.scanAnother}
-        </Button>
-      </div>
+      <Actions
+        main={
+          <Button fullWidth loading={keep.isPending} onClick={add}>
+            {texts.extras.add}
+          </Button>
+        }
+        onScanAgain={onScanAgain}
+      />
     </>
   )
 }
@@ -122,6 +136,7 @@ export function ScannedExtra({ answer, onScanAgain }: ScannedExtraProps) {
   return (
     <OutcomeScreen
       step={step}
+      short
       title={titles[step]}
       stage={
         <StagedBeer

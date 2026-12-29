@@ -22,9 +22,19 @@ export const notOwned = {
   outcome: 'notOwned',
   catalogBeer: CATALOG_BEER,
   format: 'can50',
+  earnedExperience: gained.earnedExperience,
+  newTraits: gained.newTraits,
+  experienceGains: gained.experienceGains,
+  progress,
 }
 
-export const otherFormatOwned = { outcome: 'otherFormatOwned', beer, format: 'can50' }
+export const otherFormatOwned = {
+  outcome: 'otherFormatOwned',
+  beer,
+  format: 'can50',
+  earnedExperience: 5,
+  progress,
+}
 
 const [OWNED_CAN] = EXTRAS
 const notABeer = { outcome: 'notABeer', extra: OWNED_CAN?.extra, owned: null }
@@ -153,12 +163,11 @@ export async function addCan(page: Page) {
   await expect(page.getByRole('heading', { name: 'Adoptée !' })).toBeVisible()
 }
 
-async function openAddition(page: Page, answer: object, action: string) {
+async function openAddition(page: Page, answer: object) {
   await scan(page, answer)
-  await expect(page.getByRole('button', { name: action })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Ajouter à ma collection' })).toBeVisible()
 }
 
-export const openNotOwned = (page: Page) => openAddition(page, notOwned, 'Ajouter à ma collection')
-
-export const openOtherFormatOwned = (page: Page) =>
-  openAddition(page, otherFormatOwned, 'Ajouter ce format')
+export const openNotOwned = (page: Page) => openAddition(page, notOwned)
+export const openWithoutFormat = (page: Page) => openAddition(page, { ...notOwned, format: null })
+export const openOtherFormatOwned = (page: Page) => openAddition(page, otherFormatOwned)

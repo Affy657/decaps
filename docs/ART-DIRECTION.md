@@ -154,8 +154,8 @@ Cute little drawings, blue or pink background, except the test flask of the admi
 - **Deletion**: a sheet lists the formats, with "Supprimer toute la bière" at the bottom.
 - **Leaderboard**: stacks of caps in the colors of the beers. Drawn again on 2026-12-25, see below.
 - **"Taper le code"** replaces "Saisir le code". It accepts 8 or 13 digits.
-- **After a scan**, one screen shows the beer, and nothing is added yet: its main button is "Ajouter à ma collection". Asked by Adrien on 2026-12-28, in place of "Je l'ai goûtée".
-- **The celebration plays on that same screen**: the beer stays where it is, the cap lands on it and pops, the foam rises, the title turns into "Ajoutée !", then the stars and the XP take the place of the buttons. A limit or a lost network also answers there, and the beer shakes its head.
+- **After a scan**, one screen and one step, asked by Adrien on 2026-12-29: the stars, the heart, the taste and the XP to earn are already there, and "Ajouter à ma collection" saves them with the beer. Nothing is added before that button. It stays at the bottom of a small phone, over what scrolls.
+- **The celebration plays on that same screen**: the beer and its opinion stay where they are, the cap lands and pops, the foam rises, the title turns into "Ajoutée !", the level fills, and "Voir la bière" takes the place of the button. A limit or a lost network also answers there, keeps the opinion, and the beer shakes its head.
 - **A scanned beer has one main button and two others**, side by side. The corrections, "Pas la bonne ?" and "Changer le format", wait behind the three dots next to its name.
 - **After an addition**, the main button is "Voir la bière", asked by Adrien on 2026-12-28 so as to see at once what the friends think of the beer. It is never "Scanner une autre", which stays a small button, so as not to encourage one beer after another. With a level gained, "Voir mon niveau" comes before it. Going back from the page does not open the camera again.
 - **The 18+ checkbox** is empty at the start.
@@ -213,8 +213,8 @@ Six more were built without a drawing, from the blocks of the other screens.
 | Screen | What it does |
 |---|---|
 | "Pas la bonne ?" | Opened after a scan. Asks which beer it is, with the names of the catalog. A known beer takes its place in the collection at once |
-| "Nouvelle bière" | Opened by the scan of a beer that is not in the collection. Shows the ratings of the friends, and "Ajouter à ma collection" adds the beer |
-| "Nouveau format" | The same, for a beer that the member has in another format, shown behind. "Déjà en canette 50 cl" says which one, and "Ajouter ce format" adds it |
+| "Nouvelle bière" | Opened by the scan of a beer that is not in the collection. Takes the rating, the heart and the taste, and shows the XP to earn, line by line. "Ajouter à ma collection" saves it all. The ratings of the friends come below. When nobody picked the format of the code, "Quel format ?" is asked above the stars |
+| "Nouveau format" | The same, for a beer that the member has in another format, shown behind. "Déjà en canette 50 cl" says which one, and the rating already given can change. The same button adds the format |
 | "Ceci n'est pas une bière" | Opened by the scan of an energy drink. The large tilted can of a scanned beer, with a red cap and a lightning bolt, the stars and the heart. Chosen by Adrien on 2026-12-29 over a can in a golden frame |
 | "Proposer un changement" | Opened from the menu of a beer page. Asks what is wrong, then the right value |
 | A brewery | Opened from the bottom of a beer page. How many of its beers are yours, with a bar and the total of our catalog, then those beers as in the collection. On the foam: the place, the year and the story |

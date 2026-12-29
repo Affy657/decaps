@@ -79,6 +79,13 @@ public sealed class CollectedBeer
 
     public void Describe(Taste taste) => Taste = taste;
 
+    public bool Judge(Opinion opinion)
+    {
+        var isChanged = opinion != new Opinion(Rating, IsLiked, Taste);
+        (Rating, IsLiked, Taste) = (opinion.Rating, opinion.IsLiked, opinion.Taste);
+        return isChanged;
+    }
+
     public void PutInFavorites(int position, BeerFormat? format) =>
         (FavoritePosition, FavoriteFormat) = (position, format ?? FavoriteFormat);
 
