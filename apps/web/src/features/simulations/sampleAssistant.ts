@@ -94,6 +94,16 @@ const REPAIRS: readonly CatalogRepair[] = [
     before: 'Canular Cerise',
     repairedAt: daysFromNow(-1),
   },
+  {
+    ...REPAIR,
+    id: 'approved',
+    kind: 'additionApproved',
+    beerId: 'canular-cerise',
+    beerName: 'Canular Cerise',
+    codes: ['02000000000015'],
+    before: 'Canular Cerise',
+    repairedAt: daysFromNow(-1),
+  },
 ]
 
 export const NEW_ASSISTANT: Assistant = {

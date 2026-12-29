@@ -9,9 +9,11 @@ using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Reviews;
 using Decaps.Tests;
 using Microsoft.EntityFrameworkCore;
 using ModelContextProtocol.Client;
+using ModelContextProtocol.Protocol;
 using Npgsql;
 using static Decaps.Api.IntegrationTests.ClaudeCalls;
 
@@ -31,6 +33,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
         tools.Select(tool => tool.Name).Should().BeEquivalentTo(
             "list_missing_data",
             "list_additions_to_check",
+            "show_addition_photo",
             "search_beers",
             "list_breweries",
             "read_beer",
@@ -177,6 +180,8 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
 
         var toCheck = Read<JsonElement>(text).EnumerateArray()
             .Single(entry => entry.GetProperty("beer").GetProperty("id").GetGuid() == added.Value);
+        toCheck.GetProperty("id").GetGuid().Should().Be(addition.Id.Value);
+        toCheck.GetProperty("hasPhoto").GetBoolean().Should().BeTrue();
         toCheck.GetProperty("kind").GetString().Should().Be("newBeer");
         toCheck.GetProperty("code").GetString().Should().Be(addition.Gtin.Value);
         toCheck.GetProperty("format").GetString().Should().Be("can50");
@@ -185,6 +190,54 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
         similar.GetProperty("code").GetString().Should().Be(right.Value);
         similar.GetProperty("beer").GetProperty("id").GetGuid().Should().Be(known.Value);
         text.Should().NotContain("member").And.NotContain("/photo");
+    }
+
+    [Fact]
+    public async Task Shows_the_photo_of_an_addition()
+    {
+        var addition = await api.AddNewBeerToCheckAsync(await api.AddBeerAsync());
+        await using var claude = await ConnectAsync(api);
+
+        var shown = await claude.CallToolAsync(
+            "show_addition_photo",
+            new Dictionary<string, object?> { ["additionId"] = addition.Id.Value },
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        var photo = shown.Content.Should().ContainSingle().Which.Should().BeOfType<ImageContentBlock>().Subject;
+        photo.MimeType.Should().Be("image/jpeg");
+        photo.DecodedData.ToArray().Should().Equal(SamplePhotos.Jpeg(1200, 1600));
+    }
+
+    [Fact]
+    public async Task Refuses_the_photo_of_an_unknown_addition()
+    {
+        await using var claude = await ConnectAsync(api);
+
+        await RefuseAsync(
+            claude,
+            "show_addition_photo",
+            new() { ["additionId"] = Guid.CreateVersion7() },
+            "Nothing that waits for a check has this id and a photo.");
+    }
+
+    [Theory]
+    [InlineData(ReviewStatus.Approved)]
+    [InlineData(ReviewStatus.Rejected)]
+    public async Task Refuses_the_photo_of_an_addition_already_checked(ReviewStatus status)
+    {
+        var addition = await api.AddNewBeerToCheckAsync(await api.AddBeerAsync());
+        await api.InDatabaseAsync(context => context.Additions
+            .Where(added => added.Id == addition.Id)
+            .ExecuteUpdateAsync(
+                change => change.SetProperty(added => added.Status, status),
+                TestContext.Current.CancellationToken));
+        await using var claude = await ConnectAsync(api);
+
+        await RefuseAsync(
+            claude,
+            "show_addition_photo",
+            new() { ["additionId"] = addition.Id.Value },
+            "Nothing that waits for a check has this id and a photo.");
     }
 
     [Fact]

@@ -119,6 +119,13 @@ describe('AssistantPage', () => {
             beerName: 'Postiche',
             codes: ['02000000000015'],
           }),
+          repairWith({
+            id: 'approved',
+            kind: 'additionApproved',
+            beerName: 'Fariboles',
+            codes: ['02000000000022'],
+            before: 'Faribole',
+          }),
         ],
         repairCount: 60,
       }),
@@ -136,7 +143,9 @@ describe('AssistantPage', () => {
     const moved = await factRow('Postiche')
     expect(moved.getByText('Code 2 000000 000015, déplacé depuis Bobard ambre')).toBeInTheDocument()
     expect(moved.queryByRole('link')).not.toBeInTheDocument()
-    expect(screen.getByText('Les 3 premières sur 60')).toBeInTheDocument()
+    const approved = await factRow('Fariboles')
+    expect(approved.getByText('Validée avec le code 2 000000 000022')).toBeInTheDocument()
+    expect(screen.getByText('Les 4 premières sur 60')).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 

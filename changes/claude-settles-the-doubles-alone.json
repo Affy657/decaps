@@ -1,0 +1,4 @@
+{
+  "kind": "changed",
+  "changelog": "**Claude settles the misread barcodes and the duplicates alone**: from a chat, it now sees the photo of an addition, and corrects or merges as soon as the photo, the barcode or a shop proves it."
+}
