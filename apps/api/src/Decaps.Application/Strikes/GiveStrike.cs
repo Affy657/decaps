@@ -1,5 +1,6 @@
 using Decaps.Application.Members;
 using Decaps.Domain.Additions;
+using Decaps.Domain.Extras;
 using Decaps.Domain.Members;
 using Decaps.Domain.Reviews;
 
@@ -26,6 +27,13 @@ public sealed class GiveStrike(IStrikeStore strikes, IAdminList admins, TimeProv
         await GiveToAuthorAsync(
             new StrikeId(request.Value),
             await strikes.FindAuthorAsync(request, cancellationToken),
+            reason,
+            cancellationToken);
+
+    public async Task ForExtraAsync(ExtraAdditionId addition, StrikeReason reason, CancellationToken cancellationToken) =>
+        await GiveToAuthorAsync(
+            new StrikeId(addition.Value),
+            await strikes.FindAuthorAsync(addition, cancellationToken),
             reason,
             cancellationToken);
 

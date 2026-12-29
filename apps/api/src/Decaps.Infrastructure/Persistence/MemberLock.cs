@@ -1,3 +1,4 @@
+using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,6 +9,11 @@ internal static class MemberLock
     public static Task LockAsync(this DecapsDbContext context, MemberId member, CancellationToken cancellationToken) =>
         context.Database.ExecuteSqlAsync(
             $"SELECT 1 FROM members WHERE id = {member.Value} FOR NO KEY UPDATE",
+            cancellationToken);
+
+    public static Task LockAsync(this DecapsDbContext context, Gtin code, CancellationToken cancellationToken) =>
+        context.Database.ExecuteSqlAsync(
+            $"SELECT pg_advisory_xact_lock(hashtextextended({code.Value}, 0))",
             cancellationToken);
 
     public static Task<TResult> WithBothLockedAsync<TResult>(

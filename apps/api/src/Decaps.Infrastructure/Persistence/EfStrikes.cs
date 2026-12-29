@@ -1,6 +1,7 @@
 using Decaps.Application.Strikes;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Extras;
 using Decaps.Domain.Members;
 using Decaps.Domain.Reviews;
 using Microsoft.EntityFrameworkCore;
@@ -46,6 +47,17 @@ public sealed class EfStrikes(DecapsDbContext context, TimeProvider time) : IStr
             .SingleOrDefaultAsync(cancellationToken);
         return found is null ? null : AuthorOf(found.Member, found.Name);
     }
+
+    public Task<ContributionAuthor?> FindAuthorAsync(ExtraAdditionId addition, CancellationToken cancellationToken) =>
+        context.ExtraAdditions
+            .Where(candidate => candidate.Id == addition)
+            .Join(
+                context.Members,
+                candidate => candidate.MemberId,
+                member => (MemberId?)member.Id,
+                (candidate, member) => new ContributionAuthor(member, candidate.Name))
+            .AsNoTracking()
+            .SingleOrDefaultAsync(cancellationToken);
 
     public Task<Member?> FindReportedAsync(ReportId report, CancellationToken cancellationToken) =>
         context.Reports

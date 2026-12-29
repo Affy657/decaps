@@ -1,3 +1,4 @@
+import { ownedExtra } from '@/features/extras/testExtras'
 import type {
   AdditionToCheck,
   Assistant,
@@ -10,6 +11,7 @@ import type {
   CatalogRepair,
   ChangeToCheck,
   ClaimToCheck,
+  ExtraToCheck,
   FeedbackToCheck,
   MemberAddition,
   MemberAdditions,
@@ -51,6 +53,18 @@ export function additionWith(facts: Partial<AdditionToCheck> = {}): AdditionToCh
     photo: '/api/admin/additions/addition-1/photo',
     lookAlikes: [],
     similarCode: null,
+    ...facts,
+  }
+}
+
+export function extraAdditionWith(facts: Partial<ExtraToCheck> = {}): ExtraToCheck {
+  return {
+    id: 'extra-addition-1',
+    gtin: '02000000000909',
+    extra: ownedExtra('Turbo Mouette').extra,
+    member: 'Lucas',
+    addedAt: new Date().toISOString(),
+    photo: '/api/admin/extra-additions/extra-addition-1/photo',
     ...facts,
   }
 }
@@ -124,6 +138,7 @@ export function feedbackWith(facts: Partial<FeedbackToCheck> = {}): FeedbackToCh
 export function reviewsWith(facts: Partial<Reviews> = {}): Reviews {
   return {
     additions: [],
+    extras: [],
     claims: [],
     changeRequests: [],
     reports: [],

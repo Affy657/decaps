@@ -133,13 +133,13 @@ const errors: Record<ApiErrorCode, string> = {
   invalidBeerName: 'Écris le nom de la bière, de 2 à 80 caractères.',
   unknownBeer: 'Cette bière n’est plus au catalogue. Écris son nom.',
   tooManyAdditions:
-    'Tu as ajouté 30 bières en un jour, le catalogue n’arrive plus à te suivre. Réessaie dans quelques heures.',
+    'Tu as fait 30 ajouts en un jour, le catalogue n’arrive plus à te suivre. Réessaie dans quelques heures.',
   unknownMember: 'Ce membre n’existe pas, ou il a supprimé son compte.',
   cannotFollowYourself: 'Tu te suis déjà partout. Choisis quelqu’un d’autre.',
   cannotReportYourself: 'Tu ne peux pas te signaler toi-même.',
   cannotBlockYourself: 'Tu ne peux pas te bloquer toi-même.',
   additionsBlocked:
-    'Tu ne peux plus ajouter de bière au catalogue. Tu peux toujours scanner celles qui y sont déjà.',
+    'Tu ne peux plus rien ajouter au catalogue. Tu peux toujours scanner ce qui y est déjà.',
   beerToCheck: 'Cette fiche est encore à vérifier. Valide-la d’abord.',
   onlyOneAlcoholFree: 'Une seule des deux est sans alcool. Si c’est une erreur, corrige son degré.',
   invalidDescription: 'Écris 80 caractères au plus.',
@@ -533,6 +533,7 @@ export const fr = {
     addBeer: 'Ajouter une bière',
     moveCode: 'Déplacer le code',
     checkCode: 'Vérifier le code',
+    checkExtra: 'Vérifier la canette',
     beers: 'Bières',
     breweries: 'Brasseries',
     correctBrewery: 'Corriger la brasserie',
@@ -683,7 +684,9 @@ export const fr = {
     photoThanks: 'Merci pour la photo !',
     photoSent: 'Tu la vois déjà sur ta fiche. On la vérifie avant de la montrer aux autres.',
     seeBeer: 'Voir la bière',
-    photo: 'Ta photo de la bière',
+    photo: 'Ta photo',
+    kind: 'Ce que tu ajoutes',
+    kinds: { beer: 'Bière', ...extraFamilies },
     retakePhoto: 'Reprendre la photo',
     code: (printed: string) => `Code ${printed}`,
     name: 'Nom de la bière',
@@ -712,9 +715,9 @@ export const fr = {
     neverSeen: 'Du jamais vu',
     thanks: 'Merci ! On va vérifier la fiche.',
     blockedTitle: 'Tes ajouts sont bloqués',
-    blockedText: 'Tu peux toujours scanner les bières du catalogue.',
+    blockedText: 'Tu peux toujours scanner ce qui est au catalogue.',
     blockedUntil: (date: Date) =>
-      `C’est jusqu’au ${withFirst(dayFormat.format(date))}. Tu peux toujours scanner les bières du catalogue.`,
+      `C’est jusqu’au ${withFirst(dayFormat.format(date))}. Tu peux toujours scanner ce qui est au catalogue.`,
     reviewed: 'Vérifiée par l’admin',
     aboutReview: 'Comment ta bière est vérifiée',
     reviewText:
@@ -723,7 +726,7 @@ export const fr = {
   strikes: {
     title: (rank: number) => (rank === 1 ? 'Tu as reçu un blâme' : `Tu as reçu un ${rank}e blâme`),
     reasons: {
-      fakeBeer: 'Fausse bière',
+      fakeBeer: 'Faux ajout',
       offTopicPhoto: 'Photo hors sujet',
       offensiveContent: 'Contenu offensant',
       abusiveReports: 'Signalements abusifs',
@@ -732,10 +735,10 @@ export const fr = {
     about: (reason: string, beerName: string | null) =>
       beerName === null ? reason : `${reason} : ${beerName}`,
     nextBlocks:
-      'Si tu en reçois un autre, tu ne pourras plus ajouter de bières au catalogue pendant 30 jours.',
+      'Si tu en reçois un autre, tu ne pourras plus rien ajouter au catalogue pendant 30 jours.',
     nextSuspends: 'Si tu en reçois un autre, ton compte sera suspendu.',
     blockedUntil: (date: Date) =>
-      `Tu ne peux plus ajouter de bières au catalogue jusqu’au ${withFirst(dayFormat.format(date))}.`,
+      `Tu ne peux plus rien ajouter au catalogue jusqu’au ${withFirst(dayFormat.format(date))}.`,
     expires: (date: Date) =>
       `Ce blâme ne comptera plus à partir du ${withFirst(dayFormat.format(date))}.`,
     acknowledge: 'J’ai compris',
@@ -791,6 +794,14 @@ export const fr = {
     notABeer: 'Ceci n’est pas une bière',
     stillNotABeer: 'Toujours pas une bière',
     wink: 'On a bien vu. On la garde quand même.',
+    toCheck: 'On a bien vu. On la garde quand même, et on vérifie sa fiche.',
+    name: 'Nom de la canette',
+    nameExample: 'Marque et goût',
+    nameMissing: 'Écris le nom de la canette, de 2 à 80 caractères.',
+    beerAfterAll: 'Ce code est celui d’une bière du catalogue. Scanne-la à nouveau.',
+    aboutReview: 'Comment ta canette est vérifiée',
+    reviewText:
+      'L’admin regarde chaque nouvelle canette. Si tu inventes une canette ou si ta photo est déplacée, tu peux recevoir un blâme.',
     add: 'Ajouter à mes hors-\u2060série',
     added: 'Adoptée !',
     noExperience: '0 XP, mais tout notre respect.',

@@ -27,6 +27,7 @@ import {
   limitReached,
   limitReachedOnNewCode,
   chooseSuggestion,
+  openCanEntry,
   openEntry,
   openLookAlike,
   openNotOwned,
@@ -34,6 +35,7 @@ import {
   scanCan,
   scanOverTheLimit,
   scanOwnedCan,
+  sendCan,
   sendFirstBeer,
 } from './scan'
 import { SECOND_CHECK_SCREENS } from './secondCheck'
@@ -119,6 +121,8 @@ export const SCREENS = [
   },
   { address: '/app/scan', name: 'a can without beer', open: scanCan },
   { address: '/app/scan', name: 'a can just added', open: addCan },
+  { address: '/app/scan', name: 'the entry of a can', open: openCanEntry },
+  { address: '/app/scan', name: 'a can never seen before', open: sendCan },
   { address: '/app/scan', name: 'a can already owned', open: scanOwnedCan },
   {
     address: '/app/profile/favorites',

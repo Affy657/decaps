@@ -158,6 +158,7 @@ function Shapes({ ref, shapes, chosen, readOnly, onChoose }: ShapesProps) {
 
 type FormatPickerProps = {
   readonly format: BeerFormat | null
+  readonly startsWith?: ContainerKind
   readonly staged?: boolean
   readonly readOnly?: boolean
   readonly onChange: (format: BeerFormat | null) => void
@@ -165,13 +166,14 @@ type FormatPickerProps = {
 
 export function FormatPicker({
   format,
+  startsWith = 'bottle',
   staged = false,
   readOnly = false,
   onChange,
 }: FormatPickerProps) {
   const { beer, whichFormat } = useTexts()
   const shapesRef = useRef<HTMLFieldSetElement>(null)
-  const [container, setContainer] = useState(format === null ? 'bottle' : containerOf(format))
+  const [container, setContainer] = useState(format === null ? startsWith : containerOf(format))
   const volume = format === null ? null : volumeOf(format)
   const shapes = volume === null ? [] : formatsOf(container, volume)
 

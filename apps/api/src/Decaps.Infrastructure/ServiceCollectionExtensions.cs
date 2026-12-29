@@ -48,6 +48,8 @@ public static class ServiceCollectionExtensions
             .AddScoped<ICatalogGaps, EfCatalogGaps>()
             .AddScoped<ICollectionStore, EfCollectionStore>()
             .AddScoped<IExtraStore, EfExtraStore>()
+            .AddScoped<IExtraAdditions, EfExtraAdditions>()
+            .AddScoped<IExtraReview, EfExtraReview>()
             .AddScoped<IProfilePhotoStore, EfProfilePhotoStore>()
             .AddScoped<IFavoriteStore, EfFavoriteStore>()
             .AddScoped<IAdditionStore, EfAdditionStore>()

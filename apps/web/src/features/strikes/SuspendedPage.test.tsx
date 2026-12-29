@@ -43,7 +43,7 @@ describe('SuspendedPage', () => {
     const { container } = open()
     expect(screen.getByRole('heading', { name: 'Ton compte est suspendu' })).toBeInTheDocument()
     expect(await screen.findByText('Contenu offensant')).toBeInTheDocument()
-    expect(screen.queryByText('Fausse bière')).not.toBeInTheDocument()
+    expect(screen.queryByText('Faux ajout')).not.toBeInTheDocument()
     expect(screen.getByText(/Ton compte sera supprimé le 1er février/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Écrire à l’admin' })).toHaveAttribute(
       'href',

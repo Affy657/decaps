@@ -36,6 +36,7 @@ export const PATHS = {
   legalNotice: '/legal',
   reviews: '/app/admin/reviews',
   queues: '/app/admin/queues',
+  extraReviews: '/app/admin/extras',
   claims: '/app/admin/claims',
   changes: '/app/admin/changes',
   catalog: '/app/admin/beers',

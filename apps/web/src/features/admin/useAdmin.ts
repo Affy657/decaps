@@ -7,6 +7,7 @@ import type {
   BreweryDescription,
   CatalogEntry,
   ClaimToCheck,
+  ExtraLabel,
   NewEntry,
   Reviews,
   StrikeBody,
@@ -17,6 +18,7 @@ import {
   approve,
   approveChange,
   approveClaim,
+  approveExtra,
   approveReport,
   blockAdditions,
   correctBeer,
@@ -40,6 +42,7 @@ import {
   reject,
   rejectChange,
   rejectClaim,
+  rejectExtra,
   rejectReport,
   replaceCode,
   saveBrewery,
@@ -47,7 +50,7 @@ import {
   takeBackStrike,
   unblockAdditions,
 } from './adminApi'
-import { replaceCatalogPhoto } from './photoApi'
+import { replaceCatalogPhoto, replaceExtraPhoto } from './photoApi'
 import { useWithRecentProof } from './recentProof'
 
 const ADMIN_KEY = ['admin']
@@ -75,8 +78,8 @@ export function useUsage() {
 }
 
 export const countReviews = (reviews: Reviews) => {
-  const { additions, claims, changeRequests, reports, feedback } = reviews
-  return [additions, claims, changeRequests, reports, feedback].flat().length
+  const { additions, extras, claims, changeRequests, reports, feedback } = reviews
+  return [additions, extras, claims, changeRequests, reports, feedback].flat().length
 }
 
 export function useCatalog() {
@@ -198,6 +201,18 @@ export function useCreateBeer(id: string, moved: string | null) {
 
 export function useReject(addition: AdditionToCheck) {
   return useReviewChange((strike: StrikeReason | null) => reject(addition.id, strike))
+}
+
+export function useApproveExtra(extraAddition: string) {
+  return useReviewChange((label: ExtraLabel) => approveExtra(extraAddition, label))
+}
+
+export function useRejectExtra(extraAddition: string) {
+  return useReviewChange((strike: StrikeReason | null) => rejectExtra(extraAddition, strike))
+}
+
+export function useReplaceExtraPhoto(extra: string) {
+  return useReviewChange((photo: File) => replaceExtraPhoto(extra, photo))
 }
 
 export function useApproveClaim(claim: ClaimToCheck) {

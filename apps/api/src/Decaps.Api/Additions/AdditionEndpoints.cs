@@ -96,7 +96,7 @@ public static class AdditionEndpoints
         var own = EnumNames.TryRead<BeerFormat>(format, out var photographed)
             ? await readOwnPhoto.ExecuteAsync(user.GetMemberId(), new BeerId(beer), photographed, cancellationToken)
             : null;
-        return own?.Name.Value == version ? context.ShowToMembers(own?.Content) : context.Show(own?.Content);
+        return context.ShowOwn(own, version);
     }
 
     private static async Task<Results<NoContent, ProblemHttpResult>> SendPhotoAsync(

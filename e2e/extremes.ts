@@ -77,6 +77,7 @@ const extras = many(BEERS, (place) => ({
     family: 'energyDrink',
     format: pick(['slimCan25', 'can50'], place),
     catalogPhoto: null,
+    ownPhoto: null,
   },
   addedAt: DAY,
   rating: 4.5,
@@ -340,6 +341,7 @@ const openLookAlikes = (count: number) => async (page: Page) => {
   for (const field of ['Nom de la bière', 'Version', 'Brasserie ou pays']) {
     await page.getByLabel(field).fill(LONG_NAME.slice(0, LONGEST_TYPED_TEXT))
   }
+  await page.getByText('Déjà au catalogue').waitFor()
   await page.getByLabel('Degré').fill('99,99999')
   await page.getByRole('radio', { name: '33 cl' }).check()
   await page.getByRole('button', { name: 'Ajouter au catalogue' }).click()
@@ -404,6 +406,14 @@ async function openGame(page: Page, address: string): Promise<void> {
 async function openPiles(page: Page, address: string): Promise<void> {
   await page.addInitScript(() => localStorage.setItem('leaderboard-view', 'piles'))
   await openAtExtremes(page, address)
+}
+
+async function openCanEntry(page: Page) {
+  await addUnknownBeer(page)
+  await page.getByRole('button', { name: 'Boisson énergisante' }).click()
+  await page.getByLabel('Nom de la canette').fill(LONG_NAME.slice(0, LONGEST_TYPED_TEXT))
+  await page.getByRole('button', { name: /^Ajouter à mes hors/ }).click()
+  await page.getByText('Choisis son format.').waitFor()
 }
 
 export const EXTREME_SCREENS = [
@@ -500,6 +510,7 @@ export const EXTREME_SCREENS = [
     name: 'five beers that look like the new one',
     open: askAboutLookAlikes(5, 'C’est l’une d’elles ?'),
   },
+  { address: '/app/scan', name: 'the entry of a can', open: openCanEntry },
   { address: '/app/extras', name: 'a can', open: openThen(/^La Très Véritable/) },
   {
     address: '/app/scan',

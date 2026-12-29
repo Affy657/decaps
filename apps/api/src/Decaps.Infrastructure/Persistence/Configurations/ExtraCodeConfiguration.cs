@@ -9,6 +9,6 @@ internal sealed class ExtraCodeConfiguration : IEntityTypeConfiguration<ExtraCod
     public void Configure(EntityTypeBuilder<ExtraCode> builder)
     {
         builder.HasKey(code => code.Gtin);
-        builder.HasOne<Extra>().WithMany().HasForeignKey(code => code.ExtraId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Extra>().WithMany().HasForeignKey(code => code.ExtraId).OnDelete(DeleteBehavior.Cascade);
     }
 }

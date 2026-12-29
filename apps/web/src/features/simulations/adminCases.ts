@@ -14,6 +14,7 @@ import {
   DUPLICATES,
   ENTRY,
   NEW_BEER,
+  NEW_CAN,
   NOTHING_TO_CHECK,
   OTHER_ENTRY,
   REVIEWS,
@@ -87,6 +88,12 @@ export const adminCases = {
     ...reviewing,
     'GET /admin/beers': answering(DUPLICATES),
     'POST /admin/beers/merge': DONE,
+  }),
+  canToCheck: caseAt(`${PATHS.extraReviews}/${NEW_CAN}`, {
+    ...reviewing,
+    'PUT /admin/extra-additions/{extraAddition}/approval': DONE,
+    'PUT /admin/extra-additions/{extraAddition}/rejection': DONE,
+    'PUT /admin/extras/{extra}/photo': DONE,
   }),
   misreadCode: caseAt(`${PATHS.catalog}/${ENTRY.id}`, {
     'PUT /admin/codes/{gtin}/replacement': [refusing(CONFLICT, 'codeTaken'), DONE],

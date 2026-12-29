@@ -41,7 +41,7 @@ test('the admin gives strikes, for a removed photo, a fake beer and a refused ch
   await admin.getByRole('link', { name: new RegExp(`^${beer}`) }).click()
   await admin.getByRole('button', { name: 'Supprimer la fiche' }).click()
   const refusal = admin.getByRole('dialog', { name: 'Supprimer cette fiche ?' })
-  await refusal.getByLabel('Blâme').selectOption('Fausse bière')
+  await refusal.getByLabel('Blâme').selectOption('Faux ajout')
   await refusal.getByRole('button', { name: 'Supprimer la fiche' }).click()
   await expect(admin.getByRole('heading', { name: 'Nouvelles fiches', level: 1 })).toBeVisible()
 
@@ -51,14 +51,14 @@ test('the admin gives strikes, for a removed photo, a fake beer and a refused ch
   await first.getByRole('button', { name: 'J’ai compris' }).click()
   const second = page.getByRole('dialog', { name: 'Tu as reçu un 2e blâme' })
   await expect(
-    second.getByText(/^Tu ne peux plus ajouter de bières au catalogue jusqu’au/),
+    second.getByText(/^Tu ne peux plus rien ajouter au catalogue jusqu’au/),
   ).toBeVisible()
   await second.getByRole('button', { name: 'Écrire à l’admin' }).click()
   await expect(page.getByLabel('Ton message')).toBeVisible()
 
   await admin.goto(`/app/admin/members/${author}`)
   await expect(admin.getByText(/^Ses ajouts sont bloqués jusqu’au/)).toBeVisible()
-  const latest = admin.getByRole('listitem').filter({ hasText: `Fausse bière : ${beer}` })
+  const latest = admin.getByRole('listitem').filter({ hasText: `Faux ajout : ${beer}` })
   await latest.getByRole('button', { name: 'Retirer' }).click()
   await latest.getByRole('dialog').getByRole('button', { name: 'Retirer' }).click()
   await expect(latest).toBeHidden()

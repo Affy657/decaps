@@ -69,6 +69,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0061](0061-keep-what-was-seen-on-the-phone.md) | Keep the photos and the screens already seen on the phone | Accepted |
 | [0062](0062-thank-who-completes-a-page.md) | A right fact earns XP once, and the page thanks its author | Accepted |
 | [0063](0063-series-of-chosen-beers.md) | Series of chosen beers | Accepted |
+| [0064](0064-members-add-the-cans.md) | Members add the cans that are not beers, and the admin checks them | Accepted |
 
 ## Format
 

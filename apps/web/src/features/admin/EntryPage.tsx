@@ -1,11 +1,9 @@
 import { Merge, Trash2 } from 'lucide-react'
 import { useParams } from 'react-router'
-import { Problem } from '@/features/account/Problem'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
-import { PhotoPicker } from '@/features/identify/PhotoPicker'
 import type { WholeEntry } from '@/shared/api/client'
 import { ApiError } from '@/shared/api/errors'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
@@ -17,6 +15,7 @@ import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import styles from './AdminPages.module.css'
 import { mergePath } from './adminPaths'
+import { CatalogPhotoPicker } from './CatalogPhotoPicker'
 import { ConfirmedAction } from './ConfirmedAction'
 import { EntryCodes } from './EntryCodes'
 import { EntryForm } from './EntryForm'
@@ -26,7 +25,6 @@ import { ReviewFacts } from './ReviewFacts'
 import { SideBySide } from './SideBySide'
 import { useDeleteBeer, useEntry, useReplacePhoto } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
-import { useFormatName } from './useFormatName'
 
 const NOT_FOUND = 404
 
@@ -36,22 +34,12 @@ type EntryPhotoProps = {
 }
 
 function EntryPhoto({ entry, format }: EntryPhotoProps) {
-  const admin = useAdminTexts()
-  const formatName = useFormatName()
-  const replacing = useReplacePhoto(entry.id, format)
-  const isPhotographed = entry.catalogPhotos.some((photo) => photo.format === format)
-  const labelOf = isPhotographed ? admin.changePhoto : admin.addPhoto
   return (
-    <>
-      <PhotoPicker
-        label={labelOf(formatName(format))}
-        variant="secondary"
-        from="files"
-        loading={replacing.isPending}
-        onPick={(photo) => replacing.mutate(photo)}
-      />
-      <Problem error={replacing.error} />
-    </>
+    <CatalogPhotoPicker
+      format={format}
+      isPhotographed={entry.catalogPhotos.some((photo) => photo.format === format)}
+      replacing={useReplacePhoto(entry.id, format)}
+    />
   )
 }
 

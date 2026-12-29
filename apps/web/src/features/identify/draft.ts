@@ -1,4 +1,5 @@
 import type { BeerSuggestion } from '@/shared/api/client'
+import { isEnergyDrinkCode } from '@/features/extras/energyDrinkCodes'
 import {
   isAlcoholFree,
   isSaidAlcoholFree,
@@ -7,8 +8,12 @@ import {
 } from '@/shared/domain/alcohol'
 import { isBeerName, keptBeerName } from '@/shared/domain/beer'
 import type { BeerFormat } from '@/shared/domain/format'
+import type { Gtin } from '@/shared/domain/gtin'
 import { holdsWords } from '@/shared/matchesSearch'
-import type { Addition } from './additionApi'
+import type { Addition, UnknownExtra } from './additionApi'
+
+export const ADDED_KINDS = ['beer', 'energyDrink'] as const
+export type AddedKind = (typeof ADDED_KINDS)[number]
 
 export type NamedBeer = {
   readonly name: string
@@ -23,17 +28,24 @@ export type Label = {
 
 export type Draft = NamedBeer &
   Label & {
+    readonly kind: AddedKind
     readonly format: BeerFormat | null
   }
 
 export const UNNAMED: NamedBeer = { name: '', knownBeer: null }
 export const EMPTY_DRAFT: Draft = {
   ...UNNAMED,
+  kind: 'beer',
   variant: '',
   strength: '',
   origin: '',
   format: null,
 }
+
+export const draftFor = (gtin: Gtin): Draft => ({
+  ...EMPTY_DRAFT,
+  kind: isEnergyDrinkCode(gtin) ? 'energyDrink' : 'beer',
+})
 
 const ALCOHOL_FREE_STRENGTH = '0'
 const NOTHING_READ = { variant: null, alcoholByVolume: null, origin: null }
@@ -92,12 +104,13 @@ export function fullNameOf(draft: Draft, alcoholFree: string): string {
 
 const readOn = (typed: string) => (isBlank(typed) ? null : keptBeerName(typed))
 
-export function contentOf(
-  draft: Draft,
-  alcoholFree: string,
-): Omit<Addition, 'gtin' | 'scanId' | 'photo'> | null {
-  const { name, knownBeer, format, variant, strength, origin } = draft
+type Sent = 'gtin' | 'scanId' | 'photo'
+type Content = Omit<Addition, Sent> | Omit<UnknownExtra, Sent>
+
+export function contentOf(draft: Draft, alcoholFree: string): Content | null {
+  const { kind, name, knownBeer, format, variant, strength, origin } = draft
   if (!isBeerName(name) || format === null) return null
+  if (kind !== 'beer') return { format, name: keptBeerName(name) }
   if (knownBeer !== null) return { format, beer: beerOf(draft), ...NOTHING_READ }
   if (!isStrength(strength)) return null
   return {

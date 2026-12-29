@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**Add a can that is not a beer**: scan an energy drink that the app does not know, take its photo and give its name. It joins your oddities at once, and the admin checks it.",
+  "news": {
+    "fr": "Scanne une boisson énergisante que l’appli ne connaît pas, prends-la en photo, et elle rejoint tes hors-série.",
+    "en": "Scan an energy drink that the app does not know, take its photo, and it joins your oddities."
+  }
+}

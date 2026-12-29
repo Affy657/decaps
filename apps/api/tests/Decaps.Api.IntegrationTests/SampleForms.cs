@@ -33,6 +33,15 @@ internal static class SampleForms
         return form;
     }
 
+    public static IReadOnlyDictionary<string, object> Extra(string gtin, string name, byte[]? photo = null) =>
+        new Dictionary<string, object>(StringComparer.Ordinal)
+        {
+            ["gtin"] = gtin,
+            ["name"] = name,
+            ["format"] = "slimCan25",
+            ["photo"] = photo ?? SamplePhotos.Jpeg(1200, 1600),
+        };
+
     public static IReadOnlyDictionary<string, object> With(
         this IReadOnlyDictionary<string, object> form,
         params IEnumerable<(string Field, string Value)> added)

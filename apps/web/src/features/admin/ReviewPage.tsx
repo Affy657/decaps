@@ -52,7 +52,7 @@ export function ReviewPage() {
           facts={
             <>
               <ReviewFacts
-                picture={<EnlargeablePhoto photo={addition.photo} beerName={addition.beer.name} />}
+                picture={<EnlargeablePhoto photo={addition.photo} name={addition.beer.name} />}
                 name={addition.beer.name}
               >
                 <Source

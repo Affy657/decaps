@@ -62,6 +62,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             publicKey = Base64Url.EncodeToString([4, .. new byte[64]]),
             secret = Base64Url.EncodeToString(new byte[16]),
         },
+        ["POST /me/extras"] = SampleForms.Extra(SampleCodes.Next().Value, "Turbo Mouette Citron"),
         ["PUT /me/extras/{extra}"] = new { rating = 4.5, liked = true },
         ["PUT /me/favorites"] = new { beers = new[] { PostgresApiFixture.Blonde.Value } },
         ["PUT /me/collection/{beer}/formats/{format}/photo"] = SampleForms.SinglePhoto(SamplePhotos.Jpeg(1200, 1600)),
@@ -80,6 +81,10 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         ["PUT /admin/beers/{beer}/formats/{format}/photo"] = SampleForms.CatalogPhoto(
             SamplePhotos.ExtendedWebp(120, 320),
             SamplePhotos.ExtendedWebp(360, 960)),
+        ["PUT /admin/extras/{extra}/photo"] = SampleForms.CatalogPhoto(
+            SamplePhotos.ExtendedWebp(120, 320),
+            SamplePhotos.ExtendedWebp(360, 960)),
+        ["PUT /admin/extra-additions/{extraAddition}/approval"] = new { name = "Turbo Mouette", format = "slimCan25" },
         ["PUT /admin/beers/{beer}/info"] = new { story = new { french = "Née d'une blague.", english = "Born as a joke." } },
         ["PUT /admin/breweries/{brewery}"] = new { name = "Brasserie Postiche", country = "be" },
         ["PUT /admin/codes/{gtin}"] = new
@@ -297,6 +302,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         HttpClient client) => Parameter().Match(route).Groups["name"].Value switch
         {
             "addition" => (await api.AddAdditionAsync(beer)).Value,
+            "extraAddition" => (await api.AddExtraAsync()).Value,
             "claim" => (await api.AddClaimAsync(beer)).Value,
             "profilePhoto" => await api.AddProfilePhotoAsync(),
             "changeRequest" => (await api.AddChangeRequestAsync(beer)).Value,
@@ -364,7 +370,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
                 "beer" => beer.Value.ToString(),
                 "gtin" => code,
                 "photo" => photo.Value,
-                "addition" or "brewery" or "claim" or "changeRequest" or "report" or "fact" or "feedback" or "strike" or "session" => contribution.ToString(),
+                "addition" or "extraAddition" or "brewery" or "claim" or "changeRequest" or "report" or "fact" or "feedback" or "strike" or "session" => contribution.ToString(),
                 "profilePhoto" => contribution.ToString("N"),
                 "username" when IsAboutOneOff(route) => _oneOff,
                 var name => ParameterValues[name],

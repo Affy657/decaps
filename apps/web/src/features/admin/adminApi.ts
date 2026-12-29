@@ -9,6 +9,7 @@ import {
   type CatalogEntry,
   type CatalogGaps,
   type ClaimToCheck,
+  type ExtraLabel,
   type MemberAdditions,
   type NewEntry,
   type Reviews,
@@ -169,6 +170,27 @@ export async function rejectReport(report: string, isAbusive: boolean): Promise<
 export async function handleFeedback(feedback: string): Promise<void> {
   checkAnswer(
     await apiClient.PUT('/admin/feedback/{feedback}/handling', { params: { path: { feedback } } }),
+  )
+}
+
+export async function approveExtra(extraAddition: string, label: ExtraLabel): Promise<void> {
+  checkAnswer(
+    await apiClient.PUT('/admin/extra-additions/{extraAddition}/approval', {
+      params: { path: { extraAddition } },
+      body: label,
+    }),
+  )
+}
+
+export async function rejectExtra(
+  extraAddition: string,
+  strike: StrikeReason | null,
+): Promise<void> {
+  checkAnswer(
+    await apiClient.PUT('/admin/extra-additions/{extraAddition}/rejection', {
+      params: { path: { extraAddition } },
+      body: { strike },
+    }),
   )
 }
 

@@ -109,6 +109,7 @@ public sealed class PostgresApiFixture(PostgresServer server) : IAsyncLifetime
         if (extra is { } kept)
         {
             context.CollectedExtras.Add(CollectedExtra.Add(member.Id, kept, default, now));
+            context.ExtraAdditions.Add(SendExtra(member, kept, now));
         }
 
         if (photographed is { } subject)
@@ -320,6 +321,17 @@ public sealed class PostgresApiFixture(PostgresServer server) : IAsyncLifetime
         return addition.Id;
     }
 
+    public async Task<ExtraAdditionId> AddExtraAsync()
+    {
+        var now = TimeProvider.System.GetUtcNow();
+        var member = JoinMember(now);
+        BeerName.TryCreate("Turbo Mouette Citron", out var name);
+        var extra = Extra.Describe(new ExtraId(Guid.CreateVersion7()), name, BeerFormat.SlimCan25);
+        var addition = SendExtra(member, extra.Id, now);
+        await SaveAsync(member, extra, addition);
+        return addition.Id;
+    }
+
     public async Task<CodeClaimId> AddClaimAsync(BeerId right)
     {
         var now = TimeProvider.System.GetUtcNow();
@@ -377,6 +389,16 @@ public sealed class PostgresApiFixture(PostgresServer server) : IAsyncLifetime
         var brewery = Brewery.Describe(id, $"Brasserie {id.Value}", Country.Be, city: null, foundedIn: null, story: null);
         await SaveAsync(brewery!);
         return id;
+    }
+
+    private ExtraAddition SendExtra(Member member, ExtraId extra, DateTimeOffset at)
+    {
+        BeerName.TryCreate("Turbo Mouette", out var name);
+        var photo = Photos.Add(SamplePhotos.Jpeg(1200, 1600));
+        return ExtraAddition.Of(
+            new Submission(member.Id, SampleCodes.Next(), BeerFormat.SlimCan25, photo, at),
+            extra,
+            name);
     }
 
     private Task<int> SaveAsync(params object[] entities) => InDatabaseAsync(context =>

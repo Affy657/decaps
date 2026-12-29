@@ -21,7 +21,13 @@ import {
   SERIES_TO_FILL,
 } from './sampleBeers'
 import { CROWD_WITH_BEER } from './sampleFriends'
-import { EXTRAS, HUGE_EXTRAS, LONG_NAMED_CAN, OWNED_GULL } from './sampleExtras'
+import {
+  EXTRAS,
+  HUGE_EXTRAS,
+  LONG_NAMED_CAN,
+  OWNED_GULL,
+  OWNED_PHOTOGRAPHED_CAN,
+} from './sampleExtras'
 import {
   ALCOHOL_FREE_TWIN,
   DISCOVERY,
@@ -43,11 +49,14 @@ import { caseAt } from './simulatedCase'
 
 const BLOCK_DAYS = 30
 const FORBIDDEN = 403
+const CONFLICT = 409
 const TOO_MANY = 429
 
 const CAMERA_OPENED = { camera: 'allowed' }
 
 const scannedCode = toGtin('2000000000015', 'ean_13')
+
+const canCode = toGtin('9002490999995', 'ean_13')
 
 const afterScan = (
   lookUp: SimulatedReplies<AdditionAnswer>,
@@ -114,6 +123,19 @@ const scanningCan = (answer: AnswerTo<'notABeer'>, kept: SimulatedReplies<OwnedE
     'PUT /me/extras/{extra}': kept,
   })
 
+const ADDED_CAN: AnswerTo<'notABeer'> = {
+  ...OUTCOMES.notABeer,
+  extra: OWNED_PHOTOGRAPHED_CAN.extra,
+  owned: OWNED_PHOTOGRAPHED_CAN,
+}
+
+const sendingCan = (sent: SimulatedReplies<AdditionAnswer>, facts: Partial<Simulation> = {}) =>
+  afterScan(
+    answering(OUTCOMES.unknownCode),
+    { 'POST /me/extras': sent, 'PUT /me/extras/{extra}': answering(EXTRAS) },
+    { scannedCode: canCode, ...facts },
+  )
+
 type StepOnTheWay = 'notOwned' | 'otherFormatOwned' | 'formatNeeded'
 type OutcomeCases = Record<
   Exclude<AdditionAnswer['outcome'], StepOnTheWay>,
@@ -170,6 +192,8 @@ export const scanCases = {
     { ...OUTCOMES.notABeer, extra: LONG_NAMED_CAN },
     answering(HUGE_EXTRAS),
   ),
+  unknownCan: sendingCan(answering(ADDED_CAN)),
+  canOfABeer: sendingCan(refusing(CONFLICT, 'codeTaken')),
   failedCan: scanningCan(OUTCOMES.notABeer, [BROKEN, answering(EXTRAS)]),
   offlineAddition: afterScan(answeringLast(beforeAdding(NEW_BEER)), {
     'POST /me/scans': answering(NEW_BEER),
@@ -190,6 +214,7 @@ export const scanCases = {
       }),
       'GET /codes/{gtin}': answering(OUTCOMES.unknownCode),
       'POST /codes': refusing(FORBIDDEN, 'additionsBlocked'),
+      'POST /me/extras': refusing(FORBIDDEN, 'additionsBlocked'),
     }),
     { scannedCode },
   ),
