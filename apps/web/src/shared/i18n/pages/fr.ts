@@ -70,7 +70,7 @@ export const fr = {
     nobodyYet: 'Personne n’est inscrit depuis une semaine.',
   },
   assistant: {
-    info: 'Claude lit les fiches à compléter et ce qui attend une vérification. Il remplit les cases vides et ajoute les bières qui manquent, avec la source de chaque info. Quand une photo ou une source le prouve, il corrige aussi un code ou fusionne deux fiches, 20 fois par jour au plus. Il écrit aussi les séries, et peut les changer ou les supprimer. Il ne voit rien des membres. Son accès s’arrête au bout de 30 jours.',
+    info: 'Claude complète les fiches, avec la source de chaque info. Il ajoute aussi des bières et des séries. Quand il en a la preuve, il corrige un code ou fusionne deux fiches, 20 fois par jour au plus. Il voit les photos envoyées, sans savoir par qui. Son accès s’arrête au bout de 30 jours.',
     off: 'Claude n’est pas connecté',
     howTo:
       'Dans les réglages de Claude, ajoute un connecteur personnalisé et colle l’adresse de Décaps’.',

@@ -1,6 +1,6 @@
 # 0057 Claude repairs the catalog after a yes in the chat
 
-- Status: Accepted, the yes in the chat replaced by a proof in [0064](0064-claude-repairs-the-catalog-alone.md)
+- Status: Accepted, the yes in the chat replaced by a proof in [0065](0065-claude-repairs-the-catalog-alone.md)
 - Date: 2026-12-29
 
 ## Context

@@ -38,6 +38,8 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
         });
         repairs.Single(tool => tool.Name == "replace_code").Description.Should()
             .Contain("Never take it from Open Food Facts");
+        repairs.Single(tool => tool.Name == "merge_beers").Description.Should()
+            .Contain("approves the barcode");
         _claude.ServerInstructions.Should()
             .Contain("Decide these three alone")
             .And.Contain("change nothing and say what is missing")

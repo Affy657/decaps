@@ -45,9 +45,9 @@ public sealed class ReadingTools(IFilledEntries entries)
         ReadAdditionPhoto read,
         [Description("The id of the addition, from list_additions_to_check")] Guid additionId,
         CancellationToken cancellationToken) =>
-        await read.ExecuteAsync(new AdditionId(additionId), cancellationToken) is { } photo
+        await read.ExecuteToCheckAsync(new AdditionId(additionId), cancellationToken) is { } photo
             ? ImageContentBlock.FromBytes(photo.Content, photo.MediaType)
-            : throw new McpException("No addition with a photo has this id.");
+            : throw new McpException("Nothing that waits for a check has this id and a photo.");
 
     [McpServerTool(Name = "search_beers", Title = "Search the beers", ReadOnly = true, OpenWorld = false)]
     [Description("Finds the beers of the catalog whose name matches the words. At most 50.")]

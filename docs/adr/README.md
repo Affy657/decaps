@@ -54,7 +54,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0046](0046-ask-members-for-missing-photos.md) | Members send the photo that a beer of the catalog misses | Accepted |
 | [0047](0047-member-data-in-a-spreadsheet.md) | Members download their data in a spreadsheet made on the phone | Accepted |
 | [0048](0048-second-check-for-the-admin.md) | The admin asks for a second check | Accepted |
-| [0049](0049-claude-fills-the-catalog-from-a-chat.md) | Claude fills the catalog from a chat, with a source and an undo | Accepted, completed by 0057 |
+| [0049](0049-claude-fills-the-catalog-from-a-chat.md) | Claude fills the catalog from a chat, with a source and an undo | Accepted, completed by 0057 and 0065 |
 | [0050](0050-a-copy-of-the-collection-on-the-phone.md) | A copy of the collection on the phone, to read it without a network | Accepted |
 | [0051](0051-count-what-gets-used-without-names.md) | Count what gets used, by week and without names | Accepted |
 | [0052](0052-one-good-photo-checked-on-the-phone.md) | One good photo, guided and checked on the phone | Accepted |
@@ -62,15 +62,15 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0054](0054-one-press-adds-the-beer-and-its-opinion.md) | One press adds the beer and its opinion | Accepted |
 | [0055](0055-one-photo-per-format.md) | One photo for each format of a beer | Accepted |
 | [0056](0056-block-a-member.md) | A block hides two members from each other | Accepted |
-| [0057](0057-claude-repairs-the-catalog-after-a-yes.md) | Claude repairs the catalog after a yes in the chat | Accepted |
+| [0057](0057-claude-repairs-the-catalog-after-a-yes.md) | Claude repairs the catalog after a yes in the chat | Accepted, the yes replaced by a proof in 0065 |
 | [0058](0058-ask-for-one-missing-fact.md) | The page of a beer says what it misses, and a scan asks for one fact | Accepted |
 | [0059](0059-cans-that-are-not-beers.md) | Cans that are not beers have a shelf of their own | Accepted |
 | [0060](0060-hide-the-name-of-an-unchecked-beer.md) | The name of a beer stays hidden from the others until it is checked | Accepted |
 | [0061](0061-keep-what-was-seen-on-the-phone.md) | Keep the photos and the screens already seen on the phone | Accepted |
 | [0062](0062-thank-who-completes-a-page.md) | A right fact earns XP once, and the page thanks its author | Accepted |
 | [0063](0063-series-of-chosen-beers.md) | Series of chosen beers | Accepted |
-| [0064](0064-claude-repairs-the-catalog-alone.md) | Claude repairs the catalog alone, with a proof | Accepted |
 | [0064](0064-members-add-the-cans.md) | Members add the cans that are not beers, and the admin checks them | Accepted |
+| [0065](0065-claude-repairs-the-catalog-alone.md) | Claude repairs the catalog alone, with a proof | Accepted |
 
 ## Format
 

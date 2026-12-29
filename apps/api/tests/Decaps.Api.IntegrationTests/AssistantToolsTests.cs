@@ -9,6 +9,7 @@ using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Reviews;
 using Decaps.Tests;
 using Microsoft.EntityFrameworkCore;
 using ModelContextProtocol.Client;
@@ -216,7 +217,27 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
             claude,
             "show_addition_photo",
             new() { ["additionId"] = Guid.CreateVersion7() },
-            "No addition with a photo has this id.");
+            "Nothing that waits for a check has this id and a photo.");
+    }
+
+    [Theory]
+    [InlineData(ReviewStatus.Approved)]
+    [InlineData(ReviewStatus.Rejected)]
+    public async Task Refuses_the_photo_of_an_addition_already_checked(ReviewStatus status)
+    {
+        var addition = await api.AddNewBeerToCheckAsync(await api.AddBeerAsync());
+        await api.InDatabaseAsync(context => context.Additions
+            .Where(added => added.Id == addition.Id)
+            .ExecuteUpdateAsync(
+                change => change.SetProperty(added => added.Status, status),
+                TestContext.Current.CancellationToken));
+        await using var claude = await ConnectAsync(api);
+
+        await RefuseAsync(
+            claude,
+            "show_addition_photo",
+            new() { ["additionId"] = addition.Id.Value },
+            "Nothing that waits for a check has this id and a photo.");
     }
 
     [Fact]

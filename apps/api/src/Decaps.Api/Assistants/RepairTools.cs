@@ -11,7 +11,7 @@ namespace Decaps.Api.Assistants;
 public sealed class RepairTools(RepairCatalog repair)
 {
     private const string ProveFirst =
-        "Read each beer first, and never call it without a proof: the photo of the can, its barcodes, or the page of a shop or of a brewery about this very can.";
+        "Read each beer first, and never call it without a proof of both the beer and its barcode: the photo proves only the beer.";
 
     [McpServerTool(Name = "replace_code", Title = "Replace a misread barcode", Destructive = true, Idempotent = false, OpenWorld = false)]
     [Description($"Puts the right barcode in the place of a misread one, on the same beer. The last six digits of a misread one are usually right, so the right one ends the same. Never take it from Open Food Facts nor from a copy of it. {ProveFirst}")]
@@ -32,7 +32,7 @@ public sealed class RepairTools(RepairCatalog repair)
         Answer(await repair.MoveCodeAsync(ReadCode(code), from.ToNamed(), to.ToNamed(), cancellationToken));
 
     [McpServerTool(Name = "merge_beers", Title = "Merge two beers for good", Destructive = true, Idempotent = false, OpenWorld = false)]
-    [Description($"Merges a duplicate into the beer to keep: its barcodes and what the members collected go to the beer kept, then the duplicate disappears. Nothing can undo it, so merge only two entries of the very same beer, never two variants, nor an alcohol-free beer with the one that has alcohol. {ProveFirst}")]
+    [Description($"Merges a duplicate into the beer to keep: its barcodes and what the members collected go to the beer kept, then the duplicate disappears. When the duplicate waits for a check, the merge approves the barcode that came with it. Nothing can undo it, so merge only two entries of the very same beer, never two variants, nor an alcohol-free beer with the one that has alcohol. {ProveFirst}")]
     public async Task<string> MergeBeersAsync(
         [Description("The beer that stays")] ShownBeer kept,
         [Description("The beer that disappears")] ShownBeer duplicate,
