@@ -1,12 +1,11 @@
-import { Trash2 } from 'lucide-react'
 import { useId } from 'react'
-import { IconButton } from '@/shared/components/IconButton/IconButton'
 import type { Drink } from '@/shared/domain/alcohol'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { keyOf } from '@/shared/recentBeers'
 import { BeerButton } from './BeerButton'
 import styles from './BeerPicker.module.css'
 import type { BeerChoice } from './drink'
+import { ErasableHeader } from './ErasableHeader'
 import { useChoiceTexts } from './useChoiceTexts'
 
 type RecentBeersProps = {
@@ -21,12 +20,7 @@ export function RecentBeers({ beers, onPick, onErase }: RecentBeersProps) {
   const headingId = useId()
   return (
     <section aria-labelledby={headingId}>
-      <div className={styles.header}>
-        <h3 id={headingId} className={styles.heading}>
-          {calculators.recent}
-        </h3>
-        <IconButton icon={Trash2} ariaLabel={calculators.eraseRecent} onClick={onErase} />
-      </div>
+      <ErasableHeader as="h3" id={headingId} title={calculators.recent} eraseLabel={calculators.eraseRecent} onErase={onErase} />
       <ul className={styles.choices}>
         {beers.map((beer) =>
           'key' in beer ? (
