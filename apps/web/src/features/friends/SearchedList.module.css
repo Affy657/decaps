@@ -5,12 +5,7 @@
 }
 
 .nothing {
-  display: block;
   padding: var(--space-5) var(--space-2);
   font: var(--font-label);
   text-align: center;
-}
-
-.nothing:empty {
-  display: none;
 }

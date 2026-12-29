@@ -230,7 +230,7 @@ describe('SendBeer', () => {
     expect(screen.getByRole('button', { name: 'Envoyer à 2 amis' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.type(field, '3')
-    expect(screen.getByText('Inconnu au comptoir')).toBeInTheDocument()
+    expect(screen.getByText('Inconnu au comptoir', { selector: '[aria-live]' })).toBeInTheDocument()
   })
 
   it('shows first the friends who can still receive the beer', async () => {

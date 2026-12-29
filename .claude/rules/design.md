@@ -45,6 +45,7 @@ Everything that grows has a limit, chosen for its place when the screen is writt
 - An input keeps `--font-size-input`, otherwise Safari zooms in.
 - An animation has a version for `prefers-reduced-motion`, where the screen arrives finished.
 - Fixed elements respect `--safe-top` and `--safe-bottom`.
+- What stays fixed or sticky keeps its room on `:root` with `scroll-padding`, as `BottomBar.module.css` does. Otherwise the keyboard reaches controls hidden behind it.
 
 ## Never
 

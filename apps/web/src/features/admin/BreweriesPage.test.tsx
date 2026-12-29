@@ -50,7 +50,9 @@ describe('BreweriesPage', () => {
     await userEvent.type(field, 'fariboles 12')
     expect(screen.getAllByRole('listitem')).toHaveLength(1)
     await userEvent.type(field, '3')
-    expect(screen.getByRole('status')).toHaveTextContent('Aucune brasserie avec ce nom')
+    expect(
+      screen.getByText('Aucune brasserie avec ce nom', { selector: '[aria-live]' }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ajouter une brasserie' })).toBeInTheDocument()
   })
 })

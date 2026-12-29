@@ -54,7 +54,7 @@
   line-height: var(--line-height-normal);
   text-align: start;
   text-wrap: pretty;
-  scroll-margin-block: var(--space-4) calc(var(--bar-height) + var(--safe-bottom) + var(--space-8));
+  scroll-margin-block: var(--space-4);
   animation: pop var(--duration-toggle) var(--ease-bounce) both;
 }
 
