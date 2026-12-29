@@ -155,16 +155,10 @@ const outcomeCases = {
   unknownCode: sendingUnknown(OUTCOMES.unknownCode),
 } satisfies OutcomeCases
 
+const { limitReached, pack, notABeer, unknownCode, ...foundOutcomes } = outcomeCases
+
 export const scanCases = {
-  ...outcomeCases,
-  firstAddition: sendingUnknown({ ...OUTCOMES.unknownCode, isFirstAddition: true }),
-  lookAlike: sendingUnknown(OUTCOMES.unknownCode, [LOOK_ALIKE]),
-  manyLookAlikes: sendingUnknown(OUTCOMES.unknownCode, LOOK_ALIKES),
-  alcoholFree: afterScan(answering(OUTCOMES.unknownCode), {
-    'GET /beers': [answering([LOOK_ALIKE, ALCOHOL_FREE_TWIN]), answering([ALCOHOL_FREE_TWIN])],
-    'POST /codes': answering(NEW_BEER),
-    ...owning(NEW_BEER.beer),
-  }),
+  ...foundOutcomes,
   formatNeeded: tasting(NEW_BEER, answering({ ...NEW_BEER, isFormatPicked: true }), null),
   firstBeer: adding(FIRST_BEER),
   discovery: adding(DISCOVERY),
@@ -187,6 +181,25 @@ export const scanCases = {
     'POST /me/scans': answering(OUTCOMES.newFormat),
     ...owning(MANY_FORMATS_OWNED.beer),
   }),
+}
+
+export const unknownCodeCases = {
+  unknownCode,
+  firstAddition: sendingUnknown({ ...OUTCOMES.unknownCode, isFirstAddition: true }),
+  lookAlike: sendingUnknown(OUTCOMES.unknownCode, [LOOK_ALIKE]),
+  manyLookAlikes: sendingUnknown(OUTCOMES.unknownCode, LOOK_ALIKES),
+  alcoholFree: afterScan(answering(OUTCOMES.unknownCode), {
+    'GET /beers': [answering([LOOK_ALIKE, ALCOHOL_FREE_TWIN]), answering([ALCOHOL_FREE_TWIN])],
+    'POST /codes': answering(NEW_BEER),
+    ...owning(NEW_BEER.beer),
+  }),
+  photoTooDark: photographing('dark'),
+  photoTinted: photographing('tinted'),
+  photoBlurry: photographing('blurry'),
+}
+
+export const canCases = {
+  notABeer,
   ownedCan: scanningCan({ ...OUTCOMES.notABeer, owned: OWNED_GULL }, answering(EXTRAS)),
   longNamedCan: scanningCan(
     { ...OUTCOMES.notABeer, extra: LONG_NAMED_CAN },
@@ -195,14 +208,10 @@ export const scanCases = {
   unknownCan: sendingCan(answering(ADDED_CAN)),
   canOfABeer: sendingCan(refusing(CONFLICT, 'codeTaken')),
   failedCan: scanningCan(OUTCOMES.notABeer, [BROKEN, answering(EXTRAS)]),
-  offlineAddition: afterScan(answeringLast(beforeAdding(NEW_BEER)), {
-    'POST /me/scans': answering(NEW_BEER),
-    ...owning(NEW_BEER.beer),
-  }),
-  failedAddition: tasting(NEW_BEER, [BROKEN, answering(NEW_BEER)]),
-  photoTooDark: photographing('dark'),
-  photoTinted: photographing('tinted'),
-  photoBlurry: photographing('blurry'),
+}
+
+export const scanTroubleCases = {
+  limitReached,
   limitOnNewCode: scanning({ ...LIMIT_REACHED, scannedBeer: null }),
   additionsBlocked: caseAt(
     PATHS.scan,
@@ -218,6 +227,12 @@ export const scanCases = {
     }),
     { scannedCode },
   ),
+  pack,
+  offlineAddition: afterScan(answeringLast(beforeAdding(NEW_BEER)), {
+    'POST /me/scans': answering(NEW_BEER),
+    ...owning(NEW_BEER.beer),
+  }),
+  failedAddition: tasting(NEW_BEER, [BROKEN, answering(NEW_BEER)]),
   offline: afterScan(BROKEN, {}, { isOffline: true }),
   serverDown: afterScan(BROKEN),
   tooManyCalls: afterScan(refusing(TOO_MANY, 'tooManyCalls')),

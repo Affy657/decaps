@@ -2,6 +2,12 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.41.3] - 2026-12-29
+
+### Changed
+
+- **The blue flask follows the page**: the admin only sees the test cases of the page on show, and the scan sorts its own in four groups.
+
 ## [0.41.2] - 2026-12-29
 
 ### Changed
