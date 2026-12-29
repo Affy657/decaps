@@ -1,8 +1,0 @@
-{
-  "kind": "fixed",
-  "changelog": "**Keyboard and screen reader**: what the keyboard reaches is never hidden behind a bar, every card shows when it is selected, and a search says how many results it finds.",
-  "news": {
-    "fr": "Avec un clavier ou un lecteur d’écran, on voit toujours où on est, et une recherche dit combien elle trouve de résultats.",
-    "en": "With a keyboard or a screen reader, you always see where you are, and a search says how many results it finds."
-  }
-}
