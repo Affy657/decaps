@@ -28,7 +28,10 @@ function askForTexts(preferences) {
   document.head.append(link)
 }
 
+function wakeServer() {
+  fetch('/api/health/ready').catch(() => undefined)
+}
+
 showTheme(readKept('theme'))
 askForTexts([readKept('language') ?? '', ...navigator.languages])
-// oxlint-disable-next-line unicorn/prefer-top-level-await
-fetch('/api/health/ready').catch(() => undefined)
+wakeServer()
