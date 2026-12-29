@@ -67,6 +67,8 @@ public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) :
 
     public DbSet<SentBeer> SentBeers => Set<SentBeer>();
 
+    public DbSet<Wish> Wishes => Set<Wish>();
+
     public DbSet<WeekTotals> WeekTotals => Set<WeekTotals>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>

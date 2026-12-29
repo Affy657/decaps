@@ -30,7 +30,7 @@ Adrien asked for notifications, for example when somebody follows you, then adde
 ## Consequences
 
 - Changing `Auth__EmailHashKey`, already forbidden, would also cut every notification until each member turns them off and on again.
-- Unfollowing and following again sends another notification. It replaces the first one on the screen, which is enough between friends. Blocking a member stops it, and their cheers too, see [0053](0053-block-a-member.md).
+- Unfollowing and following again sends another notification. It replaces the first one on the screen, which is enough between friends. Blocking a member stops it, and their cheers too, see [0055](0055-block-a-member.md).
 - Taking a cheer back and giving it again also sends another notification. The cheers of one member replace each other on the screen, so that a friend who raises ten glasses in a row leaves one message.
 - On an iPhone where the app is not installed, the row of the settings leads to the installation.
 - A batch that approves ten beers of the same member sends ten notifications.

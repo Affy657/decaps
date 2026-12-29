@@ -256,6 +256,7 @@ describe('routes', () => {
     ['/app/members/Lucas', 'Lucas'],
     ['/app/members/Lucas/comparison/beers', 'En commun'],
     ['/app/activity', 'Actualité'],
+    ['/app/wishes', 'Liste d’envies'],
     ['/app/breweries/factice', 'Brasserie de la Factice'],
     ['/app/styles/ipa', 'IPA'],
   ])('opens %s', async (path, title) => {
@@ -265,6 +266,7 @@ describe('routes', () => {
       'GET /me/following': () => Response.json([]),
       'GET /me/followers': () => Response.json([]),
       'GET /me/feed': () => Response.json([]),
+      'GET /me/wishes': () => Response.json([]),
       'GET /members/Lucas': () => Response.json(LUCAS),
       'GET /members/Lucas/collection': () => Response.json([]),
       'GET /me/collection': () => Response.json(collectionOf(CORRECTABLE)),

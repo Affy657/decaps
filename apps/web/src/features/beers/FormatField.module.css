@@ -1,0 +1,7 @@
+.format {
+  --room-below-format: calc(var(--button-height) + var(--space-10) + var(--safe-bottom));
+
+  min-width: 0;
+  border: 0;
+  outline: none;
+}

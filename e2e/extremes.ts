@@ -4,7 +4,7 @@ import { answerMember, CATALOG_BEER, PROFILE, thenTouching } from './account'
 import { takePhoto } from './beerPhoto'
 import { showToCamera } from './camera'
 import { SAMPLE_COLLECTION } from './sampleCollection'
-import { addUnknownBeer, answerCode, answerSuggestions, CODE, gained } from './scan'
+import { addUnknownBeer, answerCode, answerSuggestions, CODE, gained, notOwned } from './scan'
 
 const LONGEST_NAME = 160
 const LONGEST_TYPED_TEXT = 80
@@ -190,6 +190,10 @@ const ANSWERS: Record<string, unknown> = {
     status: pick(['toCheck', 'approved', 'rejected'], place),
     addedAt: DAY,
   })),
+  '/api/me/wishes': many(BEERS, (place) => ({
+    ...sentBeer(place),
+    format: place % 4 === 0 ? null : 'can50',
+  })),
   '/api/me/sent-beers': {
     received: senders.map((sentBy, place) => ({ sentBy, beer: sentBeer(place) })),
     tasted: many(CARDS, (place) => ({
@@ -262,8 +266,11 @@ const scan = (answer: object) => async (page: Page, address: string) => {
   await page.getByRole('heading', { name: LONG_NAME }).waitFor()
 }
 
+const WIDEST_TRAITS = { color: 'blonde', style: 'abbey', brand: LONG_NAME }
+
 export async function tasteBeer(page: Page, address: string): Promise<void> {
-  await scan({ outcome: 'notOwned', catalogBeer, format: 'plasticBottle150' })(page, address)
+  const scanned = { ...notOwned, catalogBeer, format: 'plasticBottle150' }
+  await scan({ ...scanned, newTraits: WIDEST_TRAITS, progress: LEVEL.progress })(page, address)
   await answerWith(page, {
     '/api/me/scans': {
       ...gained,
@@ -272,7 +279,7 @@ export async function tasteBeer(page: Page, address: string): Promise<void> {
       beer: beers[0],
       sentBy: senders,
       progress: LEVEL.progress,
-      newTraits: { color: 'blonde', style: 'abbey', brand: LONG_NAME },
+      newTraits: WIDEST_TRAITS,
     },
   })
   await page.getByRole('button', { name: 'Ajouter à ma collection' }).click()
@@ -367,6 +374,7 @@ export const EXTREME_SCREENS = [
     '/app/collection/beer-2',
     '/app/collection/extreme',
     '/app/breweries/extreme',
+    '/app/wishes',
     '/app/activity',
     '/app/friends',
     '/app/friends?leaderboard=whole',

@@ -15,6 +15,11 @@ export const readBeerAgain = (queryClient: QueryClient, beer: string) =>
 export const forgetReadBeers = (queryClient: QueryClient) =>
   queryClient.removeQueries({ queryKey: BEERS_KEY })
 
+export async function showWished(queryClient: QueryClient, beer: string, isWished: boolean) {
+  await queryClient.cancelQueries({ queryKey: beerKey(beer) })
+  queryClient.setQueryData<CatalogBeer>(beerKey(beer), (known) => known && { ...known, isWished })
+}
+
 export function useBeer(beer: string) {
   return useQuery({ queryKey: beerKey(beer), queryFn: () => readBeer(beer) })
 }

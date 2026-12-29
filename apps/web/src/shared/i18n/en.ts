@@ -771,7 +771,6 @@ export const en: Texts = {
     title: 'New format',
     ownedIn: (format) => `Already there: ${format}`,
     ownedFormats: (count) => `Already there: ${formatsCount(count)}`,
-    add: 'Add this format',
     added: 'Format added!',
     noun: 'formats',
   },
@@ -977,6 +976,19 @@ export const en: Texts = {
     photoMissing: 'Its photo is missing',
     takeItsPhoto: 'Take a picture of it.',
     missing: 'This beer is no longer in the catalog',
+  },
+  wishes: {
+    title: 'Wish list',
+    wish: 'I’d like to taste it',
+    wished: 'On your wish list',
+    info: 'A beer leaves the list as soon as you scan it and it joins your collection. Nobody else sees this list.',
+    search: 'Search your wishes',
+    nothing: 'Not on your list',
+    next: (count) => (count > 1 ? `See the next ${count}` : 'See the next one'),
+    emptyTitle: 'Nothing to hunt',
+    emptyText:
+      'No beer on the run for now. If a friend’s beer tempts you, tap the bookmark on its page, then go and track it down.',
+    seeFriends: 'See my friends’ beers',
   },
   sending: {
     open: 'Send to a friend',

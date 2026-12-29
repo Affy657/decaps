@@ -119,7 +119,7 @@ Any other volume, such as a Japanese can of 35 cl, takes the closest format. The
 | `sign_in_alerts` | member, date sent | One row per email about a new device, because the limits count them. It loses its member when the account is deleted. Erased the night after one day. |
 | `devices` | session, address given by the browser, its two encryption keys | One row per session that turned the notifications on, erased with it. The address belongs to the service of a known browser. |
 | `follows` | who follows whom | You cannot follow yourself. |
-| `blocks` | who blocks whom, date | It works both ways and deletes the follows between the two. You cannot block yourself. Erased with the account of either. See [0053](adr/0053-block-a-member.md). |
+| `blocks` | who blocks whom, date | It works both ways and deletes the follows between the two. You cannot block yourself. Erased with the account of either. See [0055](adr/0055-block-a-member.md). |
 | `cheers` | friend, scan number of their beer, member who raised a glass, date | One row per member and per scan that added a beer, never on your own. See [0028](adr/0028-raise-a-glass-to-a-new-beer.md). |
 | `sent_beers` | sender, recipient, beer, word, date sent, date tried | One row per sender, recipient and beer, so the same beer is never sent twice to a friend. The word is a code. Erased with the account of either. |
 | `collection_beers` | member, beer, rating, taste, heart, position and format in favorites, date | One row per member and per beer. |
@@ -185,7 +185,7 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 
 **Rules**
 
-- **Reading a code writes nothing.** `GET /codes/{gtin}` says what the beer is and whether the member has it. `POST /me/scans` adds it, once the member says that they tasted it. Each one returns everything the screen displays.
+- **Reading a code writes nothing.** `GET /codes/{gtin}` says what the beer is and whether the member has it. It also says what adding the beer would bring. `POST /me/scans` adds it with the opinion of the member, in one call. Each one returns everything the screen displays.
 - **Repeating a call changes nothing.** A bar's network often drops. Each scan carries a number created by the phone: when sent again, it gives the same outcome, the same format and the same XP earned, with no duplicate and without losing the animation. The totals are those of the moment.
 - **The collection arrives in one go.** Sorting and filters happen on the phone, so without waiting.
 - **A version of the front end stays installed for a while.** The API adds fields, it does not remove any abruptly.
@@ -194,12 +194,12 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 
 | Answer | Screen |
 |---|---|
-| `notOwned` | You don't have it, with the ratings of the friends |
-| `otherFormatOwned` | You already have it, and this format is missing |
-| `newBeer` | New beer, with the animation |
-| `newFormat` | New format |
+| `notOwned` | New beer, to rate and add, with the XP to earn and the ratings of the friends |
+| `otherFormatOwned` | New format, to add, with the rating already given |
+| `newBeer` | The same screen, with the animation |
+| `newFormat` | The same screen, with the animation |
 | `alreadyOwned` | You already have it |
-| `formatNeeded` | Which format? |
+| `formatNeeded` | Only sent to a version installed before [0054](adr/0054-one-press-adds-the-beer-and-its-opinion.md), which adds without a format |
 | `limitReached` | Not added yet, with the time left, see [0029](adr/0029-limit-new-beers.md) |
 | `pack` | Packs do not count |
 | `unknownCode` | New code, take a photo of the beer |
@@ -269,6 +269,7 @@ The photo of the member stays with its addition, and ours stay on the workstatio
 - It is sent as WebP if the browser can write it, otherwise as JPEG, which still seems to be the case for Safari.
 - The API checks the type, the dimensions (1,600 pixels at most, 640 for a profile picture) and the weight (2 MB at most), then stores the file under a name that cannot be guessed. The database hears of a profile picture before the storage, so that the night erases it if it is not shown within the hour. It also takes what the camera wrote out of a profile picture, since the other members see it.
 - The bucket is private. The API serves a photo itself: a beer to the member who took it, a profile picture to every member.
+- The address of such a photo changes with it, so the phone keeps it for a day without asking again. The address without its version still answers, and is checked at each reading.
 - On the workstation and in the tests, an emulator of Cloud Storage takes its place.
 
 **Cost**: less than 100 MB for the whole published catalog, so almost nothing per month.
@@ -350,6 +351,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 |---|---|
 | JavaScript on first load | 200 KB compressed, about 186 today for a member. `build.spec.ts` measures it. What only the other screens share goes to files of its own, named `Later`, sorted by the build from the imports of the first screens and of the texts. Error tracking, 32 KB more, arrives beside it and is not counted |
 | Files of a version | 150, about 120 today. Chrome downloads them three at a time during an update, so their number decides how long a phone waits. `vite.config.ts` gathers the shared code by feature |
+| Weight of an answer | compressed by the API itself, because neither Cloud Run nor Firebase Hosting does it: measured online on 2026-12-29 |
 | Answer to a scan, server awake | less than a second |
 | Wake-up when the app opens | about a second: 0.8 and 0.9 seconds measured online after a pause, 0.09 once awake. The check of Google Cloud calls the API every five minutes, so it is mostly the database that sleeps |
 | First visit with the invitation | the home within 2 seconds on a slow 4G, 0.7 on a good one, server asleep or not, on a simulated phone four times slower than a computer |

@@ -121,9 +121,9 @@ No session opens `POST /mcp`, not even the one of the admin: it takes the token 
 
 ## Friends
 
-Any member may read the profile and the collection of any other, without the hearts, the tastes nor the photos that the member took, and follow without asking. A follow belongs to the one who follows. A cheer goes to a beer that the other member has, never to your own, and everyone who sees that beer in the activity sees who cheered. The page of a beer names only the friends of the reader who have it, and counts everyone. On a beer that the reader has, it also names who cheered them. Its public page counts too, names nobody, and answers `404` until an admin has checked a beer that a member added. So that a total does not give one member away, the hearts are counted from three members who have the beer, and visitors see the average from three ratings. The average taste shows once three members noted it. A beer goes only to a member who follows the sender, so unfollowing stops what someone sends, and only the two of them see it.
+Any member may read the profile and the collection of any other, without the hearts, the tastes nor the photos that the member took, and follow without asking. A follow belongs to the one who follows. A cheer goes to a beer that the other member has, never to your own, and everyone who sees that beer in the activity sees who cheered. The page of a beer names only the friends of the reader who have it, and counts everyone. On a beer that the reader has, it also names who cheered them. Its public page counts too, names nobody, and answers `404` until an admin has checked a beer that a member added. So that a total does not give one member away, the hearts are counted from three members who have the beer, and visitors see the average from three ratings. The average taste shows once three members noted it. A beer goes only to a member who follows the sender, so unfollowing stops what someone sends, and only the two of them see it. Only the member sees their own wish list.
 
-Blocking a member hides the two from each other: every route of this table that names a member then answers as if the other did not exist, whoever blocked, and their names leave the lists. Two things go on: the totals of a beer count everyone, and a report still arrives, so that nobody escapes one by blocking first. `BlockEndpointsTests` covers both sides. The reasons are in [decision 0053](adr/0053-block-a-member.md).
+Blocking a member hides the two from each other: every route of this table that names a member then answers as if the other did not exist, whoever blocked, and their names leave the lists. Two things go on: the totals of a beer count everyone, and a report still arrives, so that nobody escapes one by blocking first. `BlockEndpointsTests` covers both sides. The reasons are in [decision 0055](adr/0055-block-a-member.md).
 
 | Route | Visitor | Member | Suspended | Author | Admin |
 |---|---|---|---|---|---|
@@ -142,6 +142,9 @@ Blocking a member hides the two from each other: every route of this table that 
 | `GET /beers/{beer}` | 401 | yes | 403 | yes | yes |
 | `GET /breweries/{brewery}` | 401 | yes | 403 | yes | yes |
 | `GET /me/feed` | 401 | yes | 403 | yes | yes |
+| `GET /me/wishes` | 401 | yes | 403 | yes | yes |
+| `PUT /me/wishes/{beer}` | 401 | yes | 403 | yes | yes |
+| `DELETE /me/wishes/{beer}` | 401 | yes | 403 | yes | yes |
 | `PUT /members/{username}/collection/{beer}/cheer` | 401 | yes | 403 | yes | yes |
 | `DELETE /members/{username}/collection/{beer}/cheer` | 401 | yes | 403 | yes | yes |
 | `GET /me/sent-beers` | 401 | yes | 403 | yes | yes |

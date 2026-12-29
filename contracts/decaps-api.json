@@ -1527,6 +1527,13 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -2441,6 +2448,115 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/wishes": {
+      "get": {
+        "tags": [
+          "WishEndpoints"
+        ],
+        "operationId": "ReadWishes",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WishedBeerResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/wishes/{beer}": {
+      "put": {
+        "tags": [
+          "WishEndpoints"
+        ],
+        "operationId": "KeepWish",
+        "parameters": [
+          {
+            "name": "beer",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "WishEndpoints"
+        ],
+        "operationId": "ForgetWish",
+        "parameters": [
+          {
+            "name": "beer",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
           },
           "401": {
             "description": "Unauthorized",
@@ -6398,7 +6514,8 @@
           "tasteProfile",
           "info",
           "cheers",
-          "sentBy"
+          "sentBy",
+          "isWished"
         ],
         "type": "object",
         "properties": {
@@ -6501,6 +6618,9 @@
             "items": {
               "$ref": "#/components/schemas/SentByResponse"
             }
+          },
+          "isWished": {
+            "type": "boolean"
           }
         }
       },
@@ -8753,6 +8873,29 @@
           }
         }
       },
+      "OpinionBody": {
+        "required": [
+          "rating",
+          "liked",
+          "taste"
+        ],
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "liked": {
+            "type": "boolean"
+          },
+          "taste": {
+            "$ref": "#/components/schemas/TasteBody"
+          }
+        }
+      },
       "OwnAdditionResponse": {
         "required": [
           "id",
@@ -9662,6 +9805,16 @@
                 "$ref": "#/components/schemas/BeerFormat"
               }
             ]
+          },
+          "opinion": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OpinionBody"
+              }
+            ]
           }
         }
       },
@@ -9908,6 +10061,10 @@
         "required": [
           "catalogBeer",
           "format",
+          "earnedExperience",
+          "newTraits",
+          "experienceGains",
+          "progress",
           "outcome"
         ],
         "properties": {
@@ -9929,6 +10086,19 @@
                 "$ref": "#/components/schemas/BeerFormat"
               }
             ]
+          },
+          "earnedExperience": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newTraits": {
+            "$ref": "#/components/schemas/NewTraitsResponse"
+          },
+          "experienceGains": {
+            "$ref": "#/components/schemas/ExperienceGainsResponse"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/ProgressResponse"
           }
         }
       },
@@ -9936,6 +10106,8 @@
         "required": [
           "beer",
           "format",
+          "earnedExperience",
+          "progress",
           "outcome"
         ],
         "properties": {
@@ -9957,6 +10129,13 @@
                 "$ref": "#/components/schemas/BeerFormat"
               }
             ]
+          },
+          "earnedExperience": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/ProgressResponse"
           }
         }
       },
@@ -10697,6 +10876,55 @@
             "format": "int32"
           }
         }
+      },
+      "WishedBeerResponse": {
+        "required": [
+          "id",
+          "name",
+          "color",
+          "format",
+          "catalogPhoto"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerColor"
+              }
+            ]
+          },
+          "format": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerFormat"
+              }
+            ]
+          },
+          "catalogPhoto": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CatalogPhotoResponse"
+              }
+            ]
+          }
+        }
       }
     }
   },
@@ -10760,6 +10988,9 @@
     },
     {
       "name": "SentBeerEndpoints"
+    },
+    {
+      "name": "WishEndpoints"
     },
     {
       "name": "ContributorEndpoints"

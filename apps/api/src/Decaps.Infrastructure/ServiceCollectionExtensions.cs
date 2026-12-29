@@ -52,6 +52,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<IBlockStore, EfBlockStore>()
             .AddScoped<ICheerStore, EfCheerStore>()
             .AddScoped<ISentBeerStore, EfSentBeerStore>()
+            .AddScoped<IWishStore, EfWishStore>()
             .AddScoped<IAdditionReview, EfAdditionReview>()
             .AddScoped<IContributors, EfContributors>()
             .AddScoped<ICorrections, EfCorrections>()
