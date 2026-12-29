@@ -15,6 +15,7 @@ import { SentByFriends } from './SentByFriends'
 import { ShareBeer } from './ShareBeer'
 import { formatsOfFriends, useFormatsOnStage } from './shownFormats'
 import styles from './UnownedBeer.module.css'
+import { WishButton } from './WishButton'
 
 function ShareMenu({ beer }: { readonly beer: CatalogBeer }) {
   const [isOpen, setIsOpen] = useState(false)
@@ -44,6 +45,7 @@ export function UnownedBeer({ beer }: { readonly beer: CatalogBeer }) {
       }
     >
       <SentByFriends sentBy={beer.sentBy} title={sending.sentBy} />
+      <WishButton beer={beer} />
       <div className={styles.scan}>
         <PanelLink
           to={PATHS.scan}

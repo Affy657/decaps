@@ -32,7 +32,15 @@ describe('the simulated cases', () => {
       '/app/members/Lucas',
       '/app/tools',
       '/app/settings',
+      '/app/wishes',
     ]
-    expect(places.map(placeOf)).toEqual(['scan', 'collection', 'friends', 'tools', 'account'])
+    expect(places.map(placeOf)).toEqual([
+      'scan',
+      'collection',
+      'friends',
+      'tools',
+      'account',
+      'collection',
+    ])
   })
 })

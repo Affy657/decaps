@@ -1,4 +1,4 @@
-# 0053 One photo for each format of a beer
+# 0054 One photo for each format of a beer
 
 - Status: Accepted
 - Date: 2026-12-29

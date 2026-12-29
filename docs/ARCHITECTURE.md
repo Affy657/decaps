@@ -105,7 +105,7 @@ Any other volume, such as a Japanese can of 35 cl, takes the closest format. The
 | Table | Content | Important rule |
 |---|---|---|
 | `beers` | name, brand, variant, style, alcohol content, color, origin | The identifier never changes, even if the name is corrected. A beer added by a member only has a name until the check. |
-| `beer_photos` | beer, format, photo | One photo per format of a beer, never shown on another format, see [0053](adr/0053-one-photo-per-format.md). |
+| `beer_photos` | beer, format, photo | One photo per format of a beer, never shown on another format, see [0054](adr/0054-one-photo-per-format.md). |
 | `breweries` | name, country, city, year it was founded, story in French and in English | The name is unique, ignoring accents and case. The country of a beer is the one of its brewery. |
 | `beer_infos` | beer, brewery, story in French and in English | One row per beer that has something to tell, apart from `beers` so that a list of beers never loads the stories, and so that correcting a beer never erases them. |
 | `additions` | code, beer, typed name, origin read on the label, format, photo, whether it brings only a photo, member, date, decision date, date the member was notified, status: to check, approved or rejected | One row per code or missing photo of a format added by a member, kept after the decision and after the member leaves. Without a typed name, the code was linked to a known beer. |

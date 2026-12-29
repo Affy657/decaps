@@ -79,6 +79,12 @@ describe('BeerFrame', () => {
     expect(container.querySelector('image')).toHaveAttribute('preserveAspectRatio', 'xMidYMid meet')
   })
 
+  it('shows the cap of the app for a beer whose format nobody knows', () => {
+    const beer = { name: 'Bobard Ambré', color: 'amber', catalogPhoto: null } as const
+    const { container } = render(withTexts(<BeerFrame beer={beer} format={null} />))
+    expect(container).toHaveTextContent('Décaps')
+  })
+
   it.each([
     ['a cut-out photo', { catalogPhoto: CATALOG_PHOTO }],
     ['the photo of a member', { ownPhotos: OWN_PHOTOS, catalogPhoto: null }],

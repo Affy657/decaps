@@ -6,6 +6,7 @@ import type {
   Progress,
   SentBy,
   TierStep,
+  WishedBeer,
 } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
 import { UNKNOWN_TASTE } from '@/shared/domain/taste'
@@ -228,7 +229,33 @@ export const CATALOG_BEER: CatalogBeer = {
   },
   cheers: [],
   sentBy: [],
+  isWished: false,
 }
+
+const PIPEAU_WISH: WishedBeer = {
+  id: CATALOG_BEER.id,
+  name: CATALOG_BEER.name,
+  color: CATALOG_BEER.color,
+  format: 'bottle33',
+  catalogPhoto: null,
+}
+
+export const WISHES: WishedBeer[] = [
+  PIPEAU_WISH,
+  { ...PIPEAU_WISH, id: 'galejade', name: 'Galéjade', color: 'white', format: 'can50' },
+  { ...PIPEAU_WISH, id: 'sornette', name: LONG_NAME, color: 'red', format: 'bottle75' },
+  { ...PIPEAU_WISH, id: 'calembour', name: 'Calembour', color: null, format: null },
+]
+
+const wishOf = ({ id, name, color, formats, catalogPhoto }: OwnedBeer): WishedBeer => ({
+  id,
+  name,
+  color,
+  format: formats[0]?.format ?? null,
+  catalogPhoto,
+})
+
+export const MANY_WISHES: WishedBeer[] = HUGE_COLLECTION.beers.map(wishOf)
 
 export const catalogBeerOf = ({
   id,

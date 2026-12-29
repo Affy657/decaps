@@ -10,7 +10,7 @@ namespace Decaps.Api.IntegrationTests;
 
 public sealed class PhotosByFormatMigrationTests(PostgresApiFixture database) : IClassFixture<PostgresApiFixture>
 {
-    private const string BeforeThePhotosByFormat = "AdditionOrigin";
+    private const string BeforeThePhotosByFormat = "Wishes";
     private const string Photo = "0123456789abcdef0123456789abcdef";
 
     [Theory]
