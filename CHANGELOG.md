@@ -2,6 +2,12 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.33.0] - 2026-12-29
+
+### Added
+
+- **Doubts pointed out in the queue**: a new beer shows the beers of the catalog that look like it, with a button to merge them, a code that ends like a known one is marked as doubtful, with a link to the codes of the beer, and the origin that the member read on the label is on the page.
+
 ## [0.32.1] - 2026-12-29
 
 ### Changed
