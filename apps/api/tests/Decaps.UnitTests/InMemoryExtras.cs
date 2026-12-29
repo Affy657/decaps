@@ -1,0 +1,46 @@
+using Decaps.Application.Extras;
+using Decaps.Domain.Beers;
+using Decaps.Domain.Extras;
+using Decaps.Domain.Members;
+using Decaps.Tests;
+
+namespace Decaps.UnitTests;
+
+internal sealed class InMemoryExtras : IExtraStore
+{
+    public static readonly Gtin GullCode = SampleCodes.Of("02000000000930");
+
+    public static Extra Gull { get; } = new()
+    {
+        Id = new ExtraId(Guid.CreateVersion7()),
+        Name = NameOf("Turbo Mouette Original"),
+        Family = ExtraFamily.EnergyDrink,
+        Format = BeerFormat.SlimCan25,
+    };
+
+    public List<CollectedExtra> Collected { get; } = [];
+
+    public Task<ScannedExtra?> FindByCodeAsync(MemberId member, Gtin code, CancellationToken cancellationToken) =>
+        Task.FromResult(code == GullCode
+            ? new ScannedExtra(Gull, Collected.Find(collected => collected.MemberId == member))
+            : null);
+
+    public Task<bool> HasAsync(ExtraId extra, CancellationToken cancellationToken) =>
+        Task.FromResult(extra == Gull.Id);
+
+    public Task<IReadOnlyList<OwnedExtra>> ReadOwnedAsync(MemberId member, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<OwnedExtra>>(
+            [.. Collected.Where(collected => collected.MemberId == member).Select(collected => new OwnedExtra(Gull, collected))]);
+
+    public Task SaveAsync(CollectedExtra collected, CancellationToken cancellationToken)
+    {
+        Collected.Add(collected);
+        return Task.CompletedTask;
+    }
+
+    public Task<bool> RemoveAsync(MemberId member, ExtraId extra, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
+    private static BeerText NameOf(string name) =>
+        BeerText.TryCreate(name, out var text) ? text : throw new ArgumentException($"Invalid name: {name}", nameof(name));
+}

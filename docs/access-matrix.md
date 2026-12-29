@@ -104,6 +104,9 @@ No session opens `POST /mcp`, not even the one of the admin: it takes the token 
 | `PUT /codes/{gtin}/format` | 401 | 404 | 403 | yes | 404 |
 | `POST /beers/{beer}/change-requests` | 401 | yes | 403 | yes | yes |
 | `GET /me/collection` | 401 | yes | 403 | yes | yes |
+| `GET /me/extras` | 401 | yes | 403 | yes | yes |
+| `PUT /me/extras/{extra}` | 401 | yes | 403 | yes | yes |
+| `DELETE /me/extras/{extra}` | 401 | 404 | 403 | yes | 404 |
 | `PUT /me/favorites` | 401 | 404 | 403 | yes | 404 |
 | `GET /me/collection/{beer}/formats/{format}/photo` | 401 | 404 | 403 | yes | 404 |
 | `PUT /me/collection/{beer}/formats/{format}/photo` | 401 | 404 | 403 | yes | 404 |
@@ -125,7 +128,7 @@ Any member may read the profile and the collection of any other, without the hea
 
 Blocking a member hides the two from each other: every route of this table that names a member then answers as if the other did not exist, whoever blocked, and their names leave the lists. Two things go on: the totals of a beer count everyone, and a report still arrives, so that nobody escapes one by blocking first. `BlockEndpointsTests` covers both sides. The reasons are in [decision 0056](adr/0056-block-a-member.md).
 
-A beer that a member added reads without its name until an admin checks it, in every route of this table and in the wish list, and `GET /beers` leaves it out. The member who added it and those who have or had it read it whole, and so does whoever scans its code. `UncheckedBeerTests` covers each case. The reasons are in [decision 0058](adr/0058-hide-the-name-of-an-unchecked-beer.md).
+A beer that a member added reads without its name until an admin checks it, in every route of this table and in the wish list, and `GET /beers` leaves it out. The member who added it and those who have or had it read it whole, and so does whoever scans its code. `UncheckedBeerTests` covers each case. The reasons are in [decision 0060](adr/0060-hide-the-name-of-an-unchecked-beer.md).
 
 | Route | Visitor | Member | Suspended | Author | Admin |
 |---|---|---|---|---|---|

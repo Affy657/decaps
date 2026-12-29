@@ -1,7 +1,9 @@
 using System.Text.Json.Serialization;
 using Decaps.Api.Beers;
+using Decaps.Api.Extras;
 using Decaps.Api.Friends;
 using Decaps.Application.Collections;
+using Decaps.Application.Extras;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 
@@ -16,6 +18,7 @@ namespace Decaps.Api.Collections;
 [JsonDerivedType(typeof(FormatNeeded), "formatNeeded")]
 [JsonDerivedType(typeof(LimitReached), "limitReached")]
 [JsonDerivedType(typeof(Pack), "pack")]
+[JsonDerivedType(typeof(NotABeer), "notABeer")]
 [JsonDerivedType(typeof(UnknownCode), "unknownCode")]
 public abstract record ScanResponse
 {
@@ -23,6 +26,7 @@ public abstract record ScanResponse
     {
         ScanResult.UnknownCode unknown => new UnknownCode(unknown.IsFirstAddition),
         ScanResult.Pack => new Pack(),
+        ScanResult.NotABeer(var scanned) => NotABeer.From(scanned),
         ScanResult.FormatNeeded needed => new FormatNeeded(needed.Beer.Id.Value, needed.Beer.Name),
         ScanResult.NotOwned missing => new NotOwned(
             BeerResponse.From(missing.Beer, missing.SentBy),
@@ -119,5 +123,14 @@ public sealed record FormatNeeded(Guid BeerId, string BeerName) : ScanResponse;
 public sealed record LimitReached(ScannedBeerResponse? ScannedBeer, int WaitSeconds) : ScanResponse;
 
 public sealed record Pack : ScanResponse;
+
+public sealed record NotABeer(ExtraResponse Extra, OwnedExtraResponse? Owned) : ScanResponse
+{
+    public static NotABeer From(ScannedExtra scanned) => new(
+        ExtraResponse.From(scanned.Extra),
+        scanned.Collected is { } collected
+            ? OwnedExtraResponse.From(new OwnedExtra(scanned.Extra, collected))
+            : null);
+}
 
 public sealed record UnknownCode(bool IsFirstAddition) : ScanResponse;

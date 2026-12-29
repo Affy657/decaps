@@ -1,0 +1,25 @@
+.cards,
+.list {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.cards {
+  border-radius: var(--radius-lg);
+}
+
+.list {
+  text-align: start;
+}
+
+.heart {
+  position: absolute;
+  bottom: var(--badge-overhang);
+  left: var(--space-1);
+  transform: rotate(-8deg);
+}

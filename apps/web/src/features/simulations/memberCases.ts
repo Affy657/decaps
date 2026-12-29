@@ -10,7 +10,9 @@ import {
   PATHS,
   stylePath,
 } from '@/shared/paths'
-import { answering, BROKEN, refusing, SILENT } from '@/shared/simulation/simulation'
+import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
+import { answering, BROKEN, DONE, refusing, SILENT } from '@/shared/simulation/simulation'
+import { STRIKES_KNOWN } from '@/shared/strikesKnown'
 import {
   CATALOG_BEER,
   catalogBeerOf,
@@ -21,10 +23,12 @@ import {
   INES,
   LONG_USERNAME,
   MANY_WISHES,
+  NEARLY_EMPTY,
   NEVER_PHOTOGRAPHED,
   PHOTOGRAPHED_IN_ONE_FORMAT,
   UNCHECKED_BEER,
 } from './sampleBeers'
+import { EXTRAS, HUGE_EXTRAS } from './sampleExtras'
 import {
   CROWD_FOLLOWED,
   CROWD_OF_FRIENDS,
@@ -57,6 +61,17 @@ const COPIED_COLLECTION = { ...COLLECTION, beers: COLLECTION.beers.map(toCollect
 const collectionWith = (beer: OwnedBeer) => ({ ...COLLECTION, beers: [beer, ...COLLECTION.beers] })
 
 const inOpenedStyle = (beer: OwnedBeer): OwnedBeer => ({ ...beer, style: OPENED_STYLE })
+
+const missingFacts = (answers: SimulatedAnswers) =>
+  caseAt(
+    beerPath(NEARLY_EMPTY.id),
+    {
+      'GET /me/collection': answering(collectionWith(NEARLY_EMPTY)),
+      'GET /beers/{beer}': answering(catalogBeerOf(NEARLY_EMPTY)),
+      ...answers,
+    },
+    { kept: { [STRIKES_KNOWN]: null } },
+  )
 
 export const collectionCases = {
   empty: caseAt(PATHS.collection, { 'GET /me/collection': answering(EMPTY_COLLECTION) }),
@@ -125,6 +140,8 @@ export const collectionCases = {
     ),
     'GET /beers/{beer}': answering(catalogBeerOf(PHOTOGRAPHED_IN_ONE_FORMAT)),
   }),
+  factsMissing: missingFacts({}),
+  factNotSent: missingFacts({ 'POST /beers/{beer}/change-requests': [BROKEN, DONE] }),
   suggestChange: caseAt(beerChangePath(FACTICE.id)),
   beerRemoved: caseAt(beerPath(CATALOG_BEER.id), {
     'GET /beers/{beer}': refusing(NOT_FOUND, 'unknownBeer'),
@@ -216,9 +233,21 @@ const tierCases = {
 } satisfies Record<Tier, unknown>
 
 export const profileCases = {
-  empty: caseAt(PATHS.profile, { 'GET /me/collection': answering(EMPTY_COLLECTION) }),
+  empty: caseAt(PATHS.profile, {
+    'GET /me/collection': answering(EMPTY_COLLECTION),
+    'GET /me/extras': answering([]),
+    'GET /me/wishes': answering([]),
+  }),
   noTier: withTier(null, 2),
   ...tierCases,
+  extras: caseAt(PATHS.extras, {
+    'PUT /me/extras/{extra}': answering(EXTRAS),
+    'DELETE /me/extras/{extra}': DONE,
+  }),
+  manyExtras: caseAt(PATHS.extras, { 'GET /me/extras': answering(HUGE_EXTRAS) }),
+  shelves: caseAt(PATHS.profile),
+  noExtra: caseAt(PATHS.extras, { 'GET /me/extras': answering([]) }),
+  extrasFailure: caseAt(PATHS.extras, { 'GET /me/extras': BROKEN }),
   additions: caseAt(PATHS.sentBeers, () => ({
     'GET /me/additions': answering(
       (

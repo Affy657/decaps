@@ -1,12 +1,20 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import pileStyles from '@/features/beers/PileOfCaps.module.css'
 import { collectionOf, formatWith, ownedBeer } from '@/features/collection/testBeers'
-import type { CollectionAnswer, OwnAddition, Profile, WishedBeer } from '@/shared/api/client'
+import { ownedExtra } from '@/features/extras/testExtras'
+import type {
+  CollectionAnswer,
+  OwnAddition,
+  OwnedExtra,
+  Profile,
+  WishedBeer,
+} from '@/shared/api/client'
 import tierStyles from '@/shared/components/Cap/CapTier.module.css'
 import { heldAnswer, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
+import shelfStyles from './MyShelves.module.css'
 import { openProfile } from './testProfile'
 
 const POSTICHE = ownedBeer({
@@ -20,13 +28,19 @@ const POSTICHE = ownedBeer({
 })
 const PIPEAU = ownedBeer({ id: 'pipeau', name: 'Pipeau', color: 'brown', rating: 3 })
 
+type OtherShelves = {
+  readonly additions?: readonly OwnAddition[]
+  readonly extras?: readonly OwnedExtra[]
+  readonly wishes?: readonly WishedBeer[]
+}
+
 function answerWith(
   collection: Partial<CollectionAnswer>,
   profile: Partial<Profile> = {},
-  lists: { readonly additions?: OwnAddition[]; readonly wishes?: WishedBeer[] } = {},
+  { additions = [], extras = [], wishes = [] }: OtherShelves = {},
 ) {
-  const { additions = [], wishes = [] } = lists
   return stubApi({
+    'GET /me/extras': () => Response.json(extras),
     'GET /me/wishes': () => Response.json(wishes),
     'GET /me/additions': () => Response.json(additions),
     'GET /me': () => Response.json({ ...SAMPLE_PROFILE, ...profile }),
@@ -89,22 +103,33 @@ describe('ProfilePage', () => {
   it.each([
     ['a filled collection', {}],
     ['an empty collection', { beers: [] }],
-  ])('leads to the wish list, with %s', async (_, collection) => {
-    const wish = { name: 'Pipeau', color: null, format: null, catalogPhoto: null }
-    const wishes = [
-      { ...wish, id: 'first' },
-      { ...wish, id: 'second' },
-    ]
-    answerWith(collection, {}, { wishes })
-    openProfile()
-    const link = await screen.findByRole('link', { name: 'Liste d’envies 2 bières' })
-    expect(link).toHaveAttribute('href', '/app/wishes')
+  ])('leads to my cans without beer, with %s', async (_, collection) => {
+    const names = ['Original', 'Citron', 'Myrtille', 'Abricot']
+    answerWith(collection, {}, { extras: names.map((name) => ownedExtra(name)) })
+    const { container } = openProfile()
+    const link = await screen.findByRole('link', { name: '4 Hors-\u2060série' })
+    expect(link).toHaveAttribute('href', '/app/extras')
+    expect(link.querySelectorAll(`.${shelfStyles['can']}`)).toHaveLength(3)
+    expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('leads to the wish list without a count as long as it is empty', async () => {
-    answerWith({})
+  it('leads to my wish list, next to my cans', async () => {
+    const wish = { name: 'Pipeau', color: null, format: null, catalogPhoto: null }
+    answerWith({}, {}, { extras: [ownedExtra('Citron')], wishes: [{ ...wish, id: 'first' }] })
     openProfile()
-    expect(await screen.findByRole('link', { name: 'Liste d’envies' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: '1 Envies' })).toHaveAttribute(
+      'href',
+      '/app/wishes',
+    )
+    expect(screen.getByRole('link', { name: '1 Hors-\u2060série' })).toBeInTheDocument()
+  })
+
+  it('has no card for a shelf as long as it is empty', async () => {
+    const requests = answerWith({})
+    openProfile()
+    await screen.findByRole('list', { name: '2 bières' })
+    await waitFor(() => expect(requests.map(({ route }) => route)).toContain('GET /me/wishes'))
+    expect(screen.queryByRole('link', { name: /Hors|Envies/ })).not.toBeInTheDocument()
   })
 
   it('keeps quiet about the beers sent as long as there are none', async () => {

@@ -2,6 +2,16 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.37.0] - 2026-12-29
+
+### Added
+
+- **Claude corrects barcodes and merges duplicates**: from a chat and after a yes, it replaces or moves a barcode, or merges two beers, 20 times a day at most. The admin page "Claude" lists each correction.
+
+### Changed
+
+- **Smoother on every phone**: a long collection opens, sorts and searches faster, the caps fall without jerks, and the game rests while nobody plays.
+
 ## [0.36.0] - 2026-12-29
 
 ### Added

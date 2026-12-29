@@ -627,6 +627,93 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("wishes", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Extras.CollectedExtra", b =>
+                {
+                    b.Property<Guid>("MemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("member_id");
+
+                    b.Property<Guid>("ExtraId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("extra_id");
+
+                    b.Property<DateTimeOffset>("AddedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("added_at");
+
+                    b.Property<bool>("IsLiked")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_liked");
+
+                    b.Property<decimal?>("Rating")
+                        .HasPrecision(2, 1)
+                        .HasColumnType("numeric(2,1)")
+                        .HasColumnName("rating");
+
+                    b.HasKey("MemberId", "ExtraId")
+                        .HasName("pk_collection_extras");
+
+                    b.HasIndex("ExtraId")
+                        .HasDatabaseName("ix_collection_extras_extra_id");
+
+                    b.ToTable("collection_extras", (string)null);
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Extras.Extra", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Family")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("family");
+
+                    b.Property<string>("Format")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("format");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Photo")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("photo");
+
+                    b.HasKey("Id")
+                        .HasName("pk_extras");
+
+                    b.ToTable("extras", (string)null);
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Extras.ExtraCode", b =>
+                {
+                    b.Property<string>("Gtin")
+                        .HasMaxLength(14)
+                        .HasColumnType("character varying(14)")
+                        .HasColumnName("gtin");
+
+                    b.Property<Guid>("ExtraId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("extra_id");
+
+                    b.HasKey("Gtin")
+                        .HasName("pk_extra_codes");
+
+                    b.HasIndex("ExtraId")
+                        .HasDatabaseName("ix_extra_codes_extra_id");
+
+                    b.ToTable("extra_codes", (string)null);
+                });
+
             modelBuilder.Entity("Decaps.Domain.Members.AdminKey", b =>
                 {
                     b.Property<string>("EmailHash")
@@ -1550,6 +1637,33 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_wishes_members_member_id");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Extras.CollectedExtra", b =>
+                {
+                    b.HasOne("Decaps.Domain.Extras.Extra", null)
+                        .WithMany()
+                        .HasForeignKey("ExtraId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_collection_extras_extras_extra_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_collection_extras_members_member_id");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Extras.ExtraCode", b =>
+                {
+                    b.HasOne("Decaps.Domain.Extras.Extra", null)
+                        .WithMany()
+                        .HasForeignKey("ExtraId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_extra_codes_extras_extra_id");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Members.Block", b =>

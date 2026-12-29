@@ -180,7 +180,7 @@ This is the heart of the app. Adding an unknown beer is part of it, because the 
 
 **Finished when**: they use it without you explaining.
 
-**Before opening to the public**: a member can block another since 2026-12-29, see [0056](adr/0056-block-a-member.md), and the others see the name of an added beer once it is checked, see [0058](adr/0058-hide-the-name-of-an-unchecked-beer.md).
+**Before opening to the public**: a member can block another since 2026-12-29, see [0056](adr/0056-block-a-member.md), and the others see the name of an added beer once it is checked, see [0060](adr/0060-hide-the-name-of-an-unchecked-beer.md).
 
 ---
 

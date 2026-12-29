@@ -11,7 +11,7 @@ public sealed record CatalogPhotoResponse(string Small, string Large)
     internal static string AddressOf(PhotoName photo, PhotoSize size) =>
         $"{ApiAddress.Base}/photos/{photo.Value}/{EnumNames.Of(size)}";
 
-    private static CatalogPhotoResponse? From(PhotoName? photo) => photo is { } name
+    internal static CatalogPhotoResponse? From(PhotoName? photo) => photo is { } name
         ? new CatalogPhotoResponse(AddressOf(name, PhotoSize.Small), AddressOf(name, PhotoSize.Large))
         : null;
 }

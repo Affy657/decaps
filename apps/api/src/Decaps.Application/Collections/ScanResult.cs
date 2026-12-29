@@ -1,3 +1,4 @@
+using Decaps.Application.Extras;
 using Decaps.Application.Friends;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
@@ -14,6 +15,8 @@ public abstract record ScanResult
     public sealed record UnknownCode(bool IsFirstAddition) : ScanResult;
 
     public sealed record Pack : ScanResult;
+
+    public sealed record NotABeer(ScannedExtra Extra) : ScanResult;
 
     public sealed record FormatNeeded(Beer Beer) : ScanResult;
 

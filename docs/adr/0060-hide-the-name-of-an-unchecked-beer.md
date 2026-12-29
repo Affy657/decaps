@@ -1,4 +1,4 @@
-# 0058 The name of a beer stays hidden from the others until it is checked
+# 0060 The name of a beer stays hidden from the others until it is checked
 
 - Status: Accepted
 - Date: 2026-12-29

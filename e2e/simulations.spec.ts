@@ -54,7 +54,7 @@ const visitOf = (page: Page) => page.evaluate(() => JSON.stringify(window.histor
 const isStill = (page: Page) =>
   page.evaluate(
     () =>
-      [...document.images].every((image) => image.complete) &&
+      [...document.images].every((image) => image.complete || !image.checkVisibility()) &&
       document
         .getAnimations()
         .every(
@@ -123,7 +123,7 @@ async function checkPageOfBeer(page: Page, name: string, width: number | undefin
 }
 
 async function checkPhoto(page: Page, name: string, width: number | undefined) {
-  const take = page.getByRole('link', { name: /Il manque sa photo/ })
+  const take = page.getByRole('link', { name: /^(Il manque sa|Sa) photo/ })
   if (!(await take.isVisible())) return
   await take.click()
   await takePhoto(page)

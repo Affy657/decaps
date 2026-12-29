@@ -51,3 +51,20 @@ test('a setting keeps the words of its label whole next to a long value', async 
     expect(await linesOf(page.getByText(label, { exact: true }))).toBeLessThan(2)
   }
 })
+
+for (const width of [320, 360, 393]) {
+  test.describe(`on a phone of ${width} px`, () => {
+    test.use({ viewport: { width, height: 700 } })
+
+    test('the words of the cards of the profile keep clear of the arrow', async ({ page }) => {
+      await openAtExtremes(page, '/app/profile')
+      for (const name of [/Hors.*série$/, /Envies$/]) {
+        const words = page.getByRole('link', { name }).locator('span').last().locator('..')
+        await expect(words).toBeVisible()
+        expect(
+          await words.evaluate(({ scrollWidth, clientWidth }) => scrollWidth - clientWidth),
+        ).toBeLessThanOrEqual(0)
+      }
+    })
+  })
+}

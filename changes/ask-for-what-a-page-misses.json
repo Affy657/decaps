@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**What a page misses**: the page of a beer lists its missing strength, color, style and photo, and each one opens the right field. After an addition, the screen asks for one of them.",
+  "news": {
+    "fr": "La fiche d’une bière montre ce qui lui manque, et tu peux le compléter en un geste.",
+    "en": "The page of a beer shows what it misses, and you can fill it in one go."
+  }
+}

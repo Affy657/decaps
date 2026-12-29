@@ -1,4 +1,4 @@
-import type { BadgeColor } from '../api/client'
+import type { BadgeColor, ExtraFamily } from '../api/client'
 import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
 import { CENTILITERS_PER_LITER, type ContainerKind, type FormatKind } from '../domain/format'
@@ -110,6 +110,10 @@ const colorGroups: Record<BeerColor, string> = {
 
 const beersCount = (count: number) => countOf(count, 'beer', 'beers')
 const formatsCount = (count: number) => countOf(count, 'format', 'formats')
+
+const extraFamilies: Record<ExtraFamily, string> = {
+  energyDrink: 'Energy drink',
+}
 
 const errors: Record<ApiErrorCode, string> = {
   unexpected: 'That didn’t work, and we are the clumsy ones. Try again later.',
@@ -776,6 +780,32 @@ export const en: Texts = {
     added: 'Format added!',
     noun: 'formats',
   },
+  extras: {
+    title: 'Oddities',
+    count: (count) => countOf(count, 'oddity', 'oddities'),
+    noun: 'oddities',
+    families: extraFamilies,
+    notABeer: 'This is not a beer',
+    stillNotABeer: 'Still not a beer',
+    wink: 'Yes, we noticed. It can stay anyway.',
+    add: 'Add to my oddities',
+    added: 'Adopted!',
+    noExperience: '0 XP, but all our respect.',
+    seeAll: 'See my oddities',
+    addedOn: (date) => `One of your oddities since ${dayFormat.format(date)}`,
+    like: 'Like this can',
+    unsaved: 'Your opinion slipped through our fingers and is not saved. Try again.',
+    search: 'Find a can',
+    noMatch: 'No can with that name',
+    loading: 'Your oddities are coming.',
+    emptyTitle: 'Nothing but beer here',
+    scan: 'Scan a can',
+    emptyText: 'Scan an energy drink, we will act surprised.',
+    remove: 'Remove the can',
+    removeThis: (name) => `Remove ${name}?`,
+    removalWarning: 'Your rating and your heart will be erased with it.',
+    keep: 'Keep the can',
+  },
   limitReached: {
     title: 'Easy there!',
     name: 'Limit of additions',
@@ -984,6 +1014,7 @@ export const en: Texts = {
   },
   wishes: {
     title: 'Wish list',
+    card: 'Wish list',
     wish: 'I’d like to taste it',
     wished: 'On your wish list',
     info: 'A beer leaves the list as soon as you scan it and it joins your collection. Nobody else sees this list.',
@@ -1037,6 +1068,29 @@ export const en: Texts = {
     beerNotRemoved: (name) => `${name} was not removed`,
     formatNotRemoved: (format) => `Format not removed: ${format}`,
     notGivenBack: 'The undo didn’t work',
+  },
+  missingInfo: {
+    title: 'Missing',
+    info: 'If what you send is right, you earn XP once we have checked it.',
+    photo: 'Its photo',
+    formatPhoto: 'The photo of this format',
+    fields: { alcoholByVolume: 'Its strength', color: 'Its color', style: 'Its style' },
+    alone: {
+      alcoholByVolume: 'Its strength is missing',
+      color: 'Its color is missing',
+      style: 'Its style is missing',
+    },
+    hints: {
+      alcoholByVolume: 'Look at the label.',
+      color: 'Blonde, amber, brown?',
+      style: 'IPA, lager, tripel?',
+    },
+    question: {
+      alcoholByVolume: 'How strong is it?',
+      color: 'What color is it?',
+      style: 'What style is it?',
+    },
+    thanks: 'Thank you, we will check it.',
   },
   suggestChange: {
     title: 'Suggest a change',

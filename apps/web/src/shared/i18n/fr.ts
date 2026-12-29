@@ -1,4 +1,4 @@
-import type { BadgeColor, Story } from '../api/client'
+import type { BadgeColor, ExtraFamily, Story } from '../api/client'
 import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
 import { CENTILITERS_PER_LITER, type ContainerKind, type FormatKind } from '../domain/format'
@@ -104,6 +104,10 @@ const colorGroups: Record<BeerColor, string> = {
 
 const beersCount = (count: number) => countOf(count, 'bière', 'bières')
 const formatsCount = (count: number) => countOf(count, 'format', 'formats')
+
+const extraFamilies: Record<ExtraFamily, string> = {
+  energyDrink: 'Boisson énergisante',
+}
 
 const errors: Record<ApiErrorCode, string> = {
   unexpected: 'Ça n’a pas marché, et c’est nous les boulets. Réessaie plus tard.',
@@ -777,6 +781,33 @@ export const fr = {
     added: 'Format ajouté !',
     noun: 'formats',
   },
+  extras: {
+    title: 'Hors-\u2060série',
+    count: (count: number) => `${decimalFormat.format(count)} hors-\u2060série`,
+    noun: 'hors-\u2060série',
+    families: extraFamilies,
+    notABeer: 'Ceci n’est pas une bière',
+    stillNotABeer: 'Toujours pas une bière',
+    wink: 'On a bien vu. On la garde quand même.',
+    add: 'Ajouter à mes hors-\u2060série',
+    added: 'Adoptée !',
+    noExperience: '0 XP, mais tout notre respect.',
+    seeAll: 'Voir mes hors-\u2060série',
+    addedOn: (date: Date) =>
+      `Dans tes hors-\u2060série depuis le ${withFirst(dayFormat.format(date))}`,
+    like: 'Aimer cette canette',
+    unsaved: 'Ton avis nous a glissé des mains, il n’est pas enregistré. Réessaie.',
+    search: 'Chercher une canette',
+    noMatch: 'Aucune canette de ce nom',
+    loading: 'Tes hors-\u2060série arrivent.',
+    emptyTitle: 'Que de la bière, ici',
+    scan: 'Scanner une canette',
+    emptyText: 'Scanne une boisson énergisante, on fera semblant d’être surpris.',
+    remove: 'Retirer la canette',
+    removeThis: (name: string) => `Retirer ${name} ?`,
+    removalWarning: 'Ta note et ton cœur seront effacés avec elle.',
+    keep: 'Garder la canette',
+  },
   limitReached: {
     title: 'Tout doux !',
     name: 'Limite d’ajouts',
@@ -985,6 +1016,7 @@ export const fr = {
   },
   wishes: {
     title: 'Liste d’envies',
+    card: 'Envies',
     wish: 'J’aimerais la goûter',
     wished: 'Dans ta liste d’envies',
     info: 'Une bière quitte la liste dès que tu la scannes et qu’elle rejoint ta collection. Personne d’autre que toi ne voit cette liste.',
@@ -1038,6 +1070,29 @@ export const fr = {
     beerNotRemoved: (name: string) => `${name} n’a pas été supprimée`,
     formatNotRemoved: (format: string) => `Format non supprimé : ${format}`,
     notGivenBack: 'L’annulation n’a pas marché',
+  },
+  missingInfo: {
+    title: 'Il manque',
+    info: 'Si l’info que tu envoies est juste, tu gagnes des XP une fois qu’on l’a vérifiée.',
+    photo: 'Sa photo',
+    formatPhoto: 'La photo de ce format',
+    fields: { alcoholByVolume: 'Son degré', color: 'Sa couleur', style: 'Son style' },
+    alone: {
+      alcoholByVolume: 'Il manque son degré',
+      color: 'Il manque sa couleur',
+      style: 'Il manque son style',
+    },
+    hints: {
+      alcoholByVolume: 'Regarde sur l’étiquette.',
+      color: 'Blonde, ambrée, brune ?',
+      style: 'IPA, lager, triple ?',
+    },
+    question: {
+      alcoholByVolume: 'Quel est son degré ?',
+      color: 'Quelle est sa couleur ?',
+      style: 'Quel est son style ?',
+    },
+    thanks: 'Merci, on vérifie ça.',
   },
   suggestChange: {
     title: 'Proposer un changement',
