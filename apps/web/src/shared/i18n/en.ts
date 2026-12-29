@@ -139,13 +139,13 @@ const errors: Record<ApiErrorCode, string> = {
   invalidBeerName: 'Write the name of the beer, from 2 to 80 characters.',
   unknownBeer: 'This beer is no longer in the catalog. Write its name.',
   tooManyAdditions:
-    'You added 30 beers within a day, the catalog can’t keep up with you. Try again in a few hours.',
+    'You made 30 additions within a day, the catalog can’t keep up with you. Try again in a few hours.',
   unknownMember: 'This member does not exist, or has deleted their account.',
   cannotFollowYourself: 'You already follow yourself everywhere. Pick someone else.',
   cannotReportYourself: 'You cannot report yourself.',
   cannotBlockYourself: 'You cannot block yourself.',
   additionsBlocked:
-    'You can no longer add beers to the catalog. You can still scan the ones already in it.',
+    'You can no longer add anything to the catalog. You can still scan what is already in it.',
   beerToCheck: 'This beer has not been checked yet. Approve it first.',
   invalidDescription: 'Write up to 80 characters.',
   invalidFavorites: 'Pick up to 4 beers.',
@@ -566,7 +566,7 @@ export const en: Texts = {
   notifications: {
     title: 'Notifications',
     scope:
-      'You get a notification when a member follows you, raises a glass with you, sends you a beer or tries one you sent, and when your addition is approved.',
+      'You get a notification when a member follows you, raises a glass with you, sends you a beer or tries one you sent, and when we approve your addition, your photo or your fact.',
     blocked: 'Notifications are blocked. Allow them for Décaps’ in the settings of your phone.',
     installFirst: 'On iPhone, install the app from Safari first to get notifications.',
   },
@@ -714,9 +714,9 @@ export const en: Texts = {
     neverSeen: 'Never seen before',
     thanks: 'Thank you! We will check the beer page.',
     blockedTitle: 'Your additions are blocked',
-    blockedText: 'You can still scan the beers in the catalog.',
+    blockedText: 'You can still scan what is in the catalog.',
     blockedUntil: (date) =>
-      `This lasts until ${dayFormat.format(date)}. You can still scan the beers in the catalog.`,
+      `This lasts until ${dayFormat.format(date)}. You can still scan what is in the catalog.`,
     reviewed: 'Checked by the admin',
     aboutReview: 'How your beer is checked',
     reviewText:
@@ -728,7 +728,7 @@ export const en: Texts = {
         ? 'You received a strike'
         : `You received a ${rank}${ordinalSuffixes[ordinalRules.select(rank)]} strike`,
     reasons: {
-      fakeBeer: 'Fake beer',
+      fakeBeer: 'Fake addition',
       offTopicPhoto: 'Off-topic photo',
       offensiveContent: 'Offensive content',
       abusiveReports: 'Abusive reports',
@@ -736,9 +736,10 @@ export const en: Texts = {
     },
     about: (reason, beerName) => (beerName === null ? reason : `${reason}: ${beerName}`),
     nextBlocks:
-      'If you receive another one, you won’t be able to add beers to the catalog for 30 days.',
+      'If you receive another one, you won’t be able to add anything to the catalog for 30 days.',
     nextSuspends: 'If you receive another one, your account will be suspended.',
-    blockedUntil: (date) => `You can’t add beers to the catalog until ${dayFormat.format(date)}.`,
+    blockedUntil: (date) =>
+      `You can’t add anything to the catalog until ${dayFormat.format(date)}.`,
     expires: (date) => `This strike will stop counting on ${dayFormat.format(date)}.`,
     acknowledge: 'Got it',
     write: 'Write to the admin',
@@ -854,9 +855,9 @@ export const en: Texts = {
     newFormat: 'New format',
     newCode: 'Unknown barcode',
     beerPhoto: 'Missing photo',
-    correction: 'Accepted correction',
+    correction: 'Checked fact or correction',
     rules:
-      'What you add to the catalog or correct earns XP once we have checked it. The color, the style and the brand count as soon as they are on the beer page. If you delete a beer or a format, you lose the XP it gave you.',
+      'What you add to the catalog or correct earns XP once we have checked it. The same fact counts only once. The color, the style and the brand count as soon as they are on the beer page. If you delete a beer or a format, you lose the XP it gave you.',
   },
   tiers: {
     path: 'Your caps',
@@ -1014,6 +1015,7 @@ export const en: Texts = {
     atFriends: 'With your friends',
     cheeredBy: (members) =>
       `${listFormat.format(someNames(members, 'others'))} raised a glass to your new beer`,
+    completedBy: (members) => `Completed by ${listFormat.format(someNames(members, 'others'))}`,
     notYours: 'Not in your collection',
     scanToRate: 'Scan it to rate it.',
     photoMissing: 'Its photo is missing',

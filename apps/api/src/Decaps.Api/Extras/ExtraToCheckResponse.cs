@@ -1,4 +1,5 @@
 using Decaps.Application.Extras;
+using Decaps.Domain.Extras;
 
 namespace Decaps.Api.Extras;
 
@@ -16,5 +17,8 @@ public sealed record ExtraToCheckResponse(
         ExtraResponse.From(toCheck.Extra),
         toCheck.Member?.Username.Value,
         toCheck.Addition.AddedAt,
-        $"{ApiAddress.Base}/admin/extra-additions/{toCheck.Addition.Id.Value}/photo");
+        PhotoOf(toCheck.Addition.Id));
+
+    internal static string PhotoOf(ExtraAdditionId addition) =>
+        $"{ApiAddress.Base}/admin/extra-additions/{addition.Value}/photo";
 }

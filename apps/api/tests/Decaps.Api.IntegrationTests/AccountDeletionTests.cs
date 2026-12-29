@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AwesomeAssertions;
+using Decaps.Api.Reviews;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Tests;
@@ -16,7 +17,7 @@ public sealed class AccountDeletionTests(PostgresApiFixture api) : IClassFixture
     {
         using var other = await api.CreateMemberClientAsync(collected: PostgresApiFixture.Blonde);
         var before = await api.ReadEveryRowAsync();
-        using var phone = await api.CreateMemberClientAsync(collected: PostgresApiFixture.Blonde, extra: PostgresApiFixture.Gull);
+        using var phone = await api.CreateMemberClientAsync(collected: PostgresApiFixture.Blonde);
         using var tablet = await SignInAgainAndLeaveASignUpAsync(phone);
         using var device = new FakeDevice();
         await device.RegisterAsync(phone);
@@ -27,6 +28,7 @@ public sealed class AccountDeletionTests(PostgresApiFixture api) : IClassFixture
         await SendABeerAsync(phone, other);
         await SendABeerAsync(other, phone);
         await WishAsync(phone);
+        await KeepTheCanAsync(phone);
 
         using var deleted = await phone.DeleteAsync(Me, Cancelled);
 
@@ -54,6 +56,27 @@ public sealed class AccountDeletionTests(PostgresApiFixture api) : IClassFixture
             context.Additions.SingleAsync(candidate => candidate.Gtin == code, Cancelled));
         addition.MemberId.Should().BeNull();
         addition.BeerId.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task Keeps_the_cans_waiting_for_the_admin_without_their_author()
+    {
+        using var phone = await api.CreateMemberClientAsync();
+        using var admin = await api.CreateAdminClientAsync();
+        var code = SampleCodes.Next();
+        using var form = SampleForms.ContentOf(SampleForms.Extra(code.Value, "Turbo Mouette Citron"));
+        using var added = await phone.PostAsync(new Uri("/me/extras", UriKind.Relative), form, Cancelled);
+        added.EnsureSuccessStatusCode();
+
+        using var deleted = await phone.DeleteAsync(Me, Cancelled);
+
+        var waiting = (await admin.ReadAsync<ReviewsResponse>("/admin/reviews")).Extras.Single(extra => extra.Gtin == code.Value);
+        waiting.Member.Should().BeNull();
+        using var approved = await admin.PutAsJsonAsync(
+            new Uri($"/admin/extra-additions/{waiting.Id}/approval", UriKind.Relative),
+            new { name = "Turbo Mouette Citron", format = "slimCan25" },
+            Cancelled);
+        approved.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
 
     private static readonly Uri Me = new("/me", UriKind.Relative);
@@ -88,6 +111,13 @@ public sealed class AccountDeletionTests(PostgresApiFixture api) : IClassFixture
     {
         var path = new Uri($"/me/wishes/{PostgresApiFixture.Blonde.Value}", UriKind.Relative);
         using var answer = await member.PutAsync(path, content: null, Cancelled);
+        answer.EnsureSuccessStatusCode();
+    }
+
+    private static async Task KeepTheCanAsync(HttpClient member)
+    {
+        var path = new Uri($"/me/extras/{PostgresApiFixture.Gull.Value}", UriKind.Relative);
+        using var answer = await member.PutAsJsonAsync(path, new { rating = 4, liked = true }, Cancelled);
         answer.EnsureSuccessStatusCode();
     }
 

@@ -31,7 +31,7 @@ public static class CatalogSeeder
         var extras = extraLines.Select(CatalogMapper.ToExtra).ToList();
         var extraCodes = extraLines.SelectMany(CatalogMapper.ToExtraCodes).ToList();
         RequireOneMeaning([.. codes.Select(code => code.Gtin), .. extraCodes.Select(code => code.Gtin)]);
-        await RequireFreeCodesAsync(context, extraCodes, cancellationToken);
+        await RequireFreeCodesAsync(context, codes, extraCodes, cancellationToken);
         if (target == CatalogTarget.Production)
         {
             RefuseInventedDrinks([.. codes.Select(code => code.Gtin), .. extraCodes.Select(code => code.Gtin)]);
@@ -78,6 +78,7 @@ public static class CatalogSeeder
 
     private static async Task RequireFreeCodesAsync(
         DecapsDbContext context,
+        List<BeerCode> codes,
         List<ExtraCode> extraCodes,
         CancellationToken cancellationToken)
     {
@@ -87,6 +88,14 @@ public static class CatalogSeeder
         if (taken is not null)
         {
             throw new InvalidDataException($"Code of a beer: {taken.Gtin}");
+        }
+
+        var beers = codes.ConvertAll(code => code.Gtin);
+        var extra = await context.ExtraCodes.AsNoTracking()
+            .FirstOrDefaultAsync(code => beers.Contains(code.Gtin), cancellationToken);
+        if (extra is not null)
+        {
+            throw new InvalidDataException($"Code of an extra: {extra.Gtin}");
         }
     }
 

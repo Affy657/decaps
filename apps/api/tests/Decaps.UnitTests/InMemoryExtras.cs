@@ -60,10 +60,15 @@ internal sealed class InMemoryExtras : IExtraStore, IExtraAdditions
         Task.FromResult<IReadOnlyList<OwnedExtra>>(
             [.. Collected.Where(collected => collected.MemberId == member).Select(collected => new OwnedExtra(Gull, collected))]);
 
-    public Task SaveAsync(CollectedExtra collected, CancellationToken cancellationToken)
+    public Task<bool> SaveAsync(CollectedExtra collected, CancellationToken cancellationToken)
     {
-        Collected.Add(collected);
-        return Task.CompletedTask;
+        var isKnown = collected.ExtraId == Gull.Id || Added.Exists(added => added.Extra.Id == collected.ExtraId);
+        if (isKnown)
+        {
+            Collected.Add(collected);
+        }
+
+        return Task.FromResult(isKnown);
     }
 
     public Task<bool> RemoveAsync(MemberId member, ExtraId extra, CancellationToken cancellationToken) =>

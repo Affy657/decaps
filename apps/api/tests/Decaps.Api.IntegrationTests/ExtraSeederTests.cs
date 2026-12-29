@@ -85,6 +85,18 @@ public sealed class ExtraSeederTests(PostgresApiFixture database) : IClassFixtur
         (await NamesAsync()).Should().BeEmpty();
     }
 
+    [Fact]
+    public async Task Refuses_a_beer_with_the_code_of_a_can()
+    {
+        await WriteAsync("extras.json", [Line("Turbo Mouette", InventedCode)]);
+        await SyncAsync(_folder.FullName);
+        await WriteAsync("codes.json", [new { gtin = InventedCode, pack = true }]);
+        await WriteAsync("extras.json", []);
+        var sync = () => SyncAsync(_folder.FullName);
+
+        await sync.Should().ThrowAsync<InvalidDataException>().WithMessage($"Code of an extra: {InventedCode}");
+    }
+
     [Theory]
     [InlineData(" ", InventedCode, CatalogTarget.Development, "Invalid extra: gull")]
     [InlineData("Turbo Mouette", "12", CatalogTarget.Development, "Invalid GTIN: 12")]

@@ -11,15 +11,21 @@ import { ScannedExtra } from './ScannedExtra'
 const GULL = ownedExtra('Turbo Mouette')
 const KEEP = 'PUT /me/extras/Turbo%20Mouette'
 
-function open(isOwned: boolean, answers: Parameters<typeof stubApi>[0] = {}, isNeverSeen = false) {
+const SENT = { ...GULL, extra: { ...GULL.extra, ownPhoto: '/own.webp' } }
+
+function open(
+  isOwned: boolean,
+  answers: Parameters<typeof stubApi>[0] = {},
+  { isNeverSeen = false, can = GULL } = {},
+) {
   const requests = stubApi(answers)
   const onScanAgain = vi.fn()
-  const owned = isOwned ? { ...GULL, rating: 3 } : null
+  const owned = isOwned ? { ...can, rating: 3 } : null
   const { container } = render(
     withApp(
       <MemoryRouter>
         <ScannedExtra
-          answer={{ outcome: 'notABeer', extra: GULL.extra, owned }}
+          answer={{ outcome: 'notABeer', extra: can.extra, owned }}
           isNeverSeen={isNeverSeen}
           onScanAgain={onScanAgain}
         />
@@ -87,13 +93,23 @@ describe('ScannedExtra', () => {
   })
 
   it('makes the joke for a can that I have just added to the catalog', async () => {
-    const { container, requests } = open(true, { [KEEP]: () => Response.json([GULL]) }, true)
+    const { container, requests } = open(
+      true,
+      { [KEEP]: () => Response.json([SENT]) },
+      { isNeverSeen: true, can: SENT },
+    )
     expect(screen.getByRole('heading', { name: 'Ceci n’est pas une bière' })).toBeInTheDocument()
     expect(screen.getByText(/on vérifie sa fiche/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Voir mes hors-\u2060série' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     await press('Aimer cette canette')
     await waitFor(() => expect(requests).toHaveLength(1))
+  })
+
+  it('promises no check for a can that someone else added just before me', () => {
+    open(true, {}, { isNeverSeen: true })
+    expect(screen.getByRole('heading', { name: 'Ceci n’est pas une bière' })).toBeInTheDocument()
+    expect(screen.getByText('On a bien vu. On la garde quand même.')).toBeInTheDocument()
   })
 
   it('scans another one', async () => {

@@ -1,6 +1,7 @@
 using System.Net.Mime;
 using System.Security.Cryptography;
 using Decaps.Api.Errors;
+using Decaps.Application.Additions;
 using Decaps.Domain.Photos;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Net.Http.Headers;
@@ -15,6 +16,12 @@ internal static class PhotoAnswers
 
     public static Results<FileContentHttpResult, ProblemHttpResult> Show(this HttpContext context, Photo? photo) =>
         context.Show(photo, CheckedAtEachReading);
+
+    public static Results<FileContentHttpResult, ProblemHttpResult> ShowOwn(
+        this HttpContext context,
+        OwnPhoto? own,
+        string? version) =>
+        own?.Name.Value == version ? context.ShowToMembers(own?.Content) : context.Show(own?.Content);
 
     public static Results<FileContentHttpResult, ProblemHttpResult> ShowToMembers(this HttpContext context, Photo? photo) =>
         context.Show(photo, ForMembers);

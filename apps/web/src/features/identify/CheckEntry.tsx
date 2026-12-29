@@ -114,6 +114,7 @@ export function CheckEntry({
     >
       <KindField
         kind={draft.kind}
+        readOnly={sending}
         onChange={(kind) => onChange({ ...draft, kind, knownBeer: null })}
       />
       {isBeer ? (

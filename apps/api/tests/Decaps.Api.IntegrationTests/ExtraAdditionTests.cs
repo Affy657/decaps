@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AwesomeAssertions;
+using Decaps.Api.Additions;
 using Decaps.Api.Extras;
 using Decaps.Api.Reviews;
 using Decaps.Application.Additions;
@@ -10,6 +11,7 @@ using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
+using Decaps.Domain.Reviews;
 using Decaps.Tests;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -121,12 +123,67 @@ public sealed class ExtraAdditionTests(PostgresApiFixture api) : IClassFixture<P
     }
 
     [Fact]
+    public async Task Gives_one_answer_to_a_code_sent_as_a_can_and_as_a_beer_at_the_same_time()
+    {
+        var members = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => api.CreateMemberClientAsync()));
+
+        var answers = await Task.WhenAll(members.Select((member, place) =>
+            place % 2 == 0 ? SendAsync(member) : SendABeerAsync(member)));
+
+        var beers = await api.InDatabaseAsync(context => context.BeerCodes
+            .CountAsync(known => (string)(object)known.Gtin == _code, TestContext.Current.CancellationToken));
+        var cans = await api.InDatabaseAsync(context => context.ExtraCodes
+            .CountAsync(known => (string)(object)known.Gtin == _code, TestContext.Current.CancellationToken));
+        (beers + cans).Should().Be(1);
+        Array.ForEach(answers, answer => answer.Dispose());
+        Array.ForEach(members, member => member.Dispose());
+    }
+
+    [Fact]
+    public async Task Counts_the_can_as_the_first_addition_of_the_member()
+    {
+        using var added = await SendAsync(_adrien);
+
+        var next = await _adrien.ReadAsync<JsonElement>($"/codes/{SampleCodes.Next()}");
+
+        next.GetProperty("isFirstAddition").GetBoolean().Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Shows_the_admin_the_cans_that_a_member_added()
+    {
+        using var added = await SendAsync(_adrien);
+        var waiting = await FindInQueueAsync();
+        await RejectAsync(waiting);
+
+        var additions = await _admin.ReadAsync<MemberAdditionsResponse>(
+            $"/admin/members/{await UsernameOfAsync(_adrien)}/additions");
+
+        additions.AddedCount.Should().Be(1);
+        additions.RejectedCount.Should().Be(1);
+        additions.Latest.Should().ContainSingle().Which.Should().Match<MemberAdditionResponse>(addition =>
+            addition.BeerName == Citron && addition.Status == ReviewStatus.Rejected && addition.Photo == waiting.Photo);
+    }
+
+    [Fact]
+    public async Task Keeps_the_photo_on_the_phone_only_at_the_address_of_its_version()
+    {
+        using var added = await SendAsync(_adrien);
+        var address = (await ReadShelfAsync(_adrien)).Single().Extra.OwnPhoto!;
+
+        using var versioned = await _adrien.GetAsync(Relative(address), TestContext.Current.CancellationToken);
+        using var bare = await _adrien.GetAsync(Relative(address.Split('?')[0]), TestContext.Current.CancellationToken);
+
+        versioned.Headers.CacheControl!.MaxAge.Should().BePositive();
+        bare.Headers.CacheControl!.NoCache.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task Takes_no_beer_with_the_code_of_a_can()
     {
         using var added = await SendAsync(_adrien);
-        using var form = SampleForms.ContentOf(SampleForms.Addition(Guid.CreateVersion7(), _code, "Canular Cerise"));
 
-        using var response = await _lucas.PostAsync(Relative("/codes"), form, TestContext.Current.CancellationToken);
+        using var response = await SendABeerAsync(_lucas);
 
         var answer = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
         answer.GetProperty("outcome").GetString().Should().Be("notABeer");
@@ -149,8 +206,7 @@ public sealed class ExtraAdditionTests(PostgresApiFixture api) : IClassFixture<P
         await FillTheDayAsync(await UsernameOfAsync(_adrien));
 
         using var refused = await SendAsync(_adrien);
-        using var form = SampleForms.ContentOf(SampleForms.Addition(Guid.CreateVersion7(), _code, "Canular Cerise"));
-        using var beer = await _adrien.PostAsync(Relative("/codes"), form, TestContext.Current.CancellationToken);
+        using var beer = await SendABeerAsync(_adrien);
 
         refused.StatusCode.Should().Be(HttpStatusCode.TooManyRequests);
         beer.StatusCode.Should().Be(HttpStatusCode.TooManyRequests);
@@ -264,6 +320,12 @@ public sealed class ExtraAdditionTests(PostgresApiFixture api) : IClassFixture<P
     {
         using var content = SampleForms.ContentOf(form ?? SampleForms.Extra(_code, Citron));
         return await member.PostAsync(Relative(ExtrasPath), content, TestContext.Current.CancellationToken);
+    }
+
+    private async Task<HttpResponseMessage> SendABeerAsync(HttpClient member)
+    {
+        using var form = SampleForms.ContentOf(SampleForms.Addition(Guid.CreateVersion7(), _code, "Canular Cerise"));
+        return await member.PostAsync(Relative("/codes"), form, TestContext.Current.CancellationToken);
     }
 
     private static Task<List<OwnedExtraResponse>> ReadShelfAsync(HttpClient member) =>

@@ -19,5 +19,5 @@ public sealed record ExtraResponse(
         extra.Family,
         extra.Format,
         CatalogPhotoResponse.From(extra.Photo),
-        extra.Photo is null && ownPhoto is not null ? ExtraAdditionEndpoints.PhotoOf(extra.Id) : null);
+        extra.Photo is null && ownPhoto is { } photo ? ExtraAdditionEndpoints.PhotoOf(extra.Id, photo) : null);
 }

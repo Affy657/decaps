@@ -806,7 +806,7 @@ export const fr = {
           },
           {
             name: 'Les blâmes que tu reçois',
-            text: 'Seuls l’admin et toi voyez la raison, la bière et la date. Un blâme ne compte plus après 6 mois, et il est effacé un mois plus tard, ou avec ton compte.',
+            text: 'Seuls l’admin et toi voyez la raison, la bière ou la canette, et la date. Un blâme ne compte plus après 6 mois, et il est effacé un mois plus tard, ou avec ton compte.',
           },
           {
             name: 'L’empreinte de ton email, si ton compte est supprimé pendant une suspension',
@@ -831,6 +831,7 @@ export const fr = {
         paragraphs: [
           'Ton pseudo, ta pastille, ta photo, ta description, tes favoris, ta collection et tes notes. Jamais ton adresse email.',
           'Quand tu trinques avec un ami, lui et ceux qui le suivent voient ton pseudo sous sa bière.',
+          'Quand une info ou une photo que tu envoies est acceptée, ton pseudo s’affiche sur la fiche de la bière.',
           'Quand tu goûtes une bière qu’un ami t’a envoyée, il en est prévenu.',
           'Le goût que tu notes compte dans la moyenne de la bière, sans ton nom. Elle ne s’affiche qu’à partir de trois membres.',
           'Sans compte, le lien de ton profil montre seulement ton pseudo, ta pastille et combien de bières et de formats tu as.',
@@ -890,7 +891,7 @@ export const fr = {
         title: 'Pas de publicité, pas de suivi',
         paragraphs: [
           'Décaps’ n’utilise aucun outil de mesure d’audience ni de publicité. Le seul cookie sert à te garder connecté. Ton téléphone retient aussi quelques choix, comme la langue.',
-          'Il garde une copie de ton profil et de ta collection, pour te les montrer sans réseau. Il garde aussi, une semaine au plus, ta liste d’envies, ce que tu as vu de tes amis et les photos des membres. Tout s’efface quand tu te déconnectes ou que tu supprimes ton compte.',
+          'Il garde une copie de ton profil et de ta collection, pour te les montrer sans réseau. Il garde aussi, une semaine au plus, ta liste d’envies, tes Hors-série, ce que tu as vu de tes amis et les photos des membres. Tout s’efface quand tu te déconnectes ou que tu supprimes ton compte.',
           'Pour savoir ce qui sert, on garde seulement des totaux par semaine, comme le nombre de scans. Ils ne disent pas qui a fait quoi.',
         ],
         entries: [],
@@ -1015,6 +1016,7 @@ export const fr = {
         failure: 'Serveur en panne',
         cheers: 'Des amis ont trinqué',
         popular: 'Beaucoup d’amis l’ont',
+        completedByMembers: 'Complétée par des membres',
         sentByMany: 'Envoyée par beaucoup d’amis',
         fromMemory: 'Sans réseau, collection gardée',
         overflowing: 'Mousse qui déborde',
@@ -1075,6 +1077,7 @@ export const fr = {
         shelves: 'Cartes Hors-série et Envies',
         extras: 'Hors-série',
         manyExtras: 'Hors-série, 180 canettes',
+        extrasFromMemory: 'Sans réseau, Hors-série gardés',
         noExtra: 'Hors-série, page vide',
         extrasFailure: 'Hors-série en panne',
       },

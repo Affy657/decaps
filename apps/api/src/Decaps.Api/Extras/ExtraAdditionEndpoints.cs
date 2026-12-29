@@ -8,6 +8,7 @@ using Decaps.Application.Collections;
 using Decaps.Application.Extras;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Extras;
+using Decaps.Domain.Photos;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
@@ -33,7 +34,8 @@ public static class ExtraAdditionEndpoints
         return routes;
     }
 
-    internal static string PhotoOf(ExtraId extra) => $"{ApiAddress.Base}/me/extras/{extra.Value}/photo";
+    internal static string PhotoOf(ExtraId extra, PhotoName photo) =>
+        $"{ApiAddress.Base}/me/extras/{extra.Value}/photo?version={photo.Value}";
 
     private static async Task<Results<Ok<ScanResponse>, ProblemHttpResult>> AddAsync(
         ExtraForm form,
@@ -68,12 +70,14 @@ public static class ExtraAdditionEndpoints
 
     private static async Task<Results<FileContentHttpResult, ProblemHttpResult>> ReadPhotoAsync(
         Guid extra,
+        string? version,
         ClaimsPrincipal user,
         ReadExtraPhoto readExtraPhoto,
         HttpContext context,
         CancellationToken cancellationToken) =>
-        context.ShowToMembers(
-            await readExtraPhoto.OfMemberAsync(user.GetMemberId(), new ExtraId(extra), cancellationToken));
+        context.ShowOwn(
+            await readExtraPhoto.OfMemberAsync(user.GetMemberId(), new ExtraId(extra), cancellationToken),
+            version);
 
     private static ProblemHttpResult Refuse(int status, ErrorCode code) => ApiProblems.Problem(status, code);
 }

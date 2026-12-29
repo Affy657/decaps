@@ -70,7 +70,6 @@ public sealed class AddUnknownExtra(
         }
 
         var collected = CollectedExtra.Add(sent.Member, found.Extra.Id, default, time.GetUtcNow());
-        await extras.SaveAsync(collected, cancellationToken);
-        return found with { Collected = collected };
+        return await extras.SaveAsync(collected, cancellationToken) ? found with { Collected = collected } : null;
     }
 }

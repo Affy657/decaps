@@ -44,19 +44,22 @@ public sealed class EfExtraStore(DecapsDbContext context) : IExtraStore
             .AsNoTracking()
             .ToListAsync(cancellationToken);
 
-    public Task SaveAsync(CollectedExtra collected, CancellationToken cancellationToken) =>
-        context.Database.ExecuteSqlAsync(
+    public async Task<bool> SaveAsync(CollectedExtra collected, CancellationToken cancellationToken) =>
+        await context.Database.ExecuteSqlAsync(
             $"""
             INSERT INTO collection_extras (member_id, extra_id, added_at, rating, is_liked)
-            VALUES (
+            SELECT
                 {collected.MemberId.Value},
-                {collected.ExtraId.Value},
+                extras.id,
                 {collected.AddedAt},
                 {collected.Rating?.Stars}::numeric,
-                {collected.IsLiked})
+                {collected.IsLiked}
+            FROM extras
+            WHERE extras.id = {collected.ExtraId.Value}
+            FOR KEY SHARE
             ON CONFLICT (member_id, extra_id) DO UPDATE SET rating = excluded.rating, is_liked = excluded.is_liked
             """,
-            cancellationToken);
+            cancellationToken) > 0;
 
     public async Task<bool> RemoveAsync(MemberId member, ExtraId extra, CancellationToken cancellationToken) =>
         await context.CollectedExtras

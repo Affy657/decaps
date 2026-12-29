@@ -79,10 +79,11 @@ type KnownExtraProps = {
 
 function KnownExtra({ owned, isNeverSeen, onScanAgain }: KnownExtraProps) {
   const { extras } = useTexts()
+  const newCanText = owned.extra.ownPhoto === null ? extras.wink : extras.toCheck
   return (
     <>
       <Card className={screenStyles.note}>
-        {isNeverSeen ? extras.toCheck : extras.addedOn(new Date(owned.addedAt))}
+        {isNeverSeen ? newCanText : extras.addedOn(new Date(owned.addedAt))}
       </Card>
       <KeptOpinion owned={owned} />
       <SeeExtras onScanAgain={onScanAgain} />

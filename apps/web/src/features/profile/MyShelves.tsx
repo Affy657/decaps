@@ -28,7 +28,7 @@ function MyCans({ extras }: { readonly extras: readonly CollectedExtra[] }) {
 
 export function MyShelves() {
   const { wishes: texts } = useTexts()
-  const { extras = [] } = useExtras()
+  const { data: extras = [] } = useExtras()
   const { data: wishes = [] } = useWishes()
   if (extras.length + wishes.length === 0) return null
   return (

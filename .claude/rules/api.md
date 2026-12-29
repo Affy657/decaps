@@ -33,7 +33,7 @@ Two projects stay out of these layers: `Decaps.Seed` loads the catalog, and `Dec
 - Errors leave as `ProblemDetails`. A new business error carries a stable code, never a sentence to display.
 - Time goes through `TimeProvider`. Every async call passes its `CancellationToken`.
 - A concrete public class is `sealed`.
-- XP, level, counts and ranking are computed on read, never stored, see `docs/adr/0012-*`.
+- XP, level, counts and ranking are computed on read, never stored, see `docs/adr/0012-*`. Only the number of facts paid by an approved change is kept, see `docs/adr/0058-*`.
 
 ## Tests
 

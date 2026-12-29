@@ -230,7 +230,7 @@ describe('AddBeer', () => {
   })
 
   it.each<[number, ApiErrorCode | null, string]>([
-    [429, 'tooManyAdditions', 'Tu as ajouté 30 bières en un jour'],
+    [429, 'tooManyAdditions', 'Tu as fait 30 ajouts en un jour'],
     [400, 'invalidBeerName', 'Écris le nom de la bière'],
     [500, null, 'Ça n’a pas marché'],
   ])('keeps the entry when the server answers %i', async (status, code, text) => {
@@ -346,6 +346,18 @@ describe('AddBeer', () => {
     await press('Ajouter au catalogue')
     await vi.waitFor(() => expect(onAdded).toHaveBeenCalledWith(ANSWER, true))
     expect(sent()?.beer).toEqual({ name: 'Canular Cerise' })
+  })
+
+  it('keeps the beer of the catalog when the member touches the kind already chosen', async () => {
+    vi.mocked(searchBeers).mockResolvedValue([SUGGESTION])
+    await reachEntry()
+    await typeName('canu')
+    await userEvent.click(await screen.findByRole('button', { name: SUGGESTED }))
+    await press('Bière')
+    await chooseBottle()
+    await press('Ajouter au catalogue')
+    await vi.waitFor(() => expect(onAdded).toHaveBeenCalledWith(ANSWER, false))
+    expect(sent()?.beer).toEqual({ beerId: SUGGESTION.id })
   })
 
   it('warns about strikes before the first can of a member leaves', async () => {

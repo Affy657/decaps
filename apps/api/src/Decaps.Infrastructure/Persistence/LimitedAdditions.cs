@@ -1,9 +1,11 @@
 using Decaps.Application.Additions;
+using Decaps.Domain.Beers;
 using Microsoft.EntityFrameworkCore;
 
 namespace Decaps.Infrastructure.Persistence;
 
 internal sealed record SentAddition(
+    Gtin? Code,
     IQueryable<object> Saved,
     IQueryable<object>? CodeTaken,
     IReadOnlyCollection<object> Rows);
@@ -29,6 +31,11 @@ internal static class LimitedAdditions
                 if (await context.CountAdditionsAsync(limit.Member, limit.Since, cancelled) >= limit.Count)
                 {
                     return AdditionOutcome.TooMany;
+                }
+
+                if (sent.Code is { } code)
+                {
+                    await context.LockAsync(code, cancelled);
                 }
 
                 if (sent.CodeTaken is not null && await sent.CodeTaken.AnyAsync(cancelled))

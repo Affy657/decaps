@@ -1,8 +1,5 @@
-using System.Net;
-using System.Net.Http.Json;
 using AwesomeAssertions;
 using Decaps.Api.Collections;
-using Decaps.Api.Reviews;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Reviews;
 
@@ -50,12 +47,12 @@ public sealed class AwaitedFieldsTests(PostgresApiFixture api) : IClassFixture<P
         await _lucas.CollectAsync(_code);
         await _emma.CollectAsync(_code);
 
-        await SuggestAsync(_lucas, "alcoholByVolume", "6.5");
+        await _lucas.SuggestAsync(_beer, BeerField.AlcoholByVolume, "6.5");
 
         (await ReadFieldsAsync(_lucas)).Should().Equal(BeerField.Style);
         (await ReadFieldsAsync(_emma)).Should().Equal(BeerField.Style);
 
-        await SuggestAsync(_lucas, "style", "ipa");
+        await _lucas.SuggestAsync(_beer, BeerField.Style, "ipa");
 
         (await ReadFieldsAsync(_lucas)).Should().BeEmpty();
         (await ReadFieldsAsync(_emma)).Should().BeEmpty();
@@ -65,13 +62,13 @@ public sealed class AwaitedFieldsTests(PostgresApiFixture api) : IClassFixture<P
     public async Task Asks_again_for_what_the_admin_rejects_and_never_for_what_they_accept()
     {
         await _lucas.CollectAsync(_code);
-        await SuggestAsync(_lucas, "alcoholByVolume", "65");
-        await DecideAsync("rejection", body: null);
+        await _lucas.SuggestAsync(_beer, BeerField.AlcoholByVolume, "65");
+        await _admin.RejectChangeAsync(_beer);
 
         (await ReadFieldsAsync(_lucas)).Should().BeEquivalentTo([BeerField.Style, BeerField.AlcoholByVolume]);
 
-        await SuggestAsync(_lucas, "alcoholByVolume", "6.5");
-        await DecideAsync("approval", new AcceptedChangesBody([BeerField.AlcoholByVolume]));
+        await _lucas.SuggestAsync(_beer, BeerField.AlcoholByVolume, "6.5");
+        await _admin.ApproveChangeAsync(_beer);
 
         (await ReadFieldsAsync(_lucas)).Should().Equal(BeerField.Style);
     }
@@ -91,25 +88,4 @@ public sealed class AwaitedFieldsTests(PostgresApiFixture api) : IClassFixture<P
 
     private async Task<IReadOnlyList<BeerField>> ReadFieldsAsync(HttpClient member) =>
         (await member.ReadAsync<CollectionResponse>("/me/collection")).Beers.Single(beer => beer.Id == _beer.Value).AwaitedFields;
-
-    private async Task SuggestAsync(HttpClient member, string field, string value)
-    {
-        using var response = await member.PostAsJsonAsync(
-            new Uri($"/beers/{_beer.Value}/change-requests", UriKind.Relative),
-            new { corrections = new[] { new { field, value } } },
-            Cancelled);
-        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
-    }
-
-    private async Task DecideAsync(string decision, object? body)
-    {
-        var change = (await _admin.ReadAsync<ReviewsResponse>("/admin/reviews")).ChangeRequests
-            .Single(waiting => waiting.Beer.Id == _beer.Value);
-        using var content = body is null ? null : JsonContent.Create(body, options: ApiJson.Options);
-        using var response = await _admin.PutAsync(
-            new Uri($"/admin/change-requests/{change.Id}/{decision}", UriKind.Relative),
-            content,
-            Cancelled);
-        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
-    }
 }

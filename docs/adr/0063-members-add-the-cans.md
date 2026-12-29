@@ -1,4 +1,4 @@
-# 0062 Members add the cans that are not beers
+# 0063 Members add the cans that are not beers
 
 - Status: Accepted
 - Date: 2026-12-29
@@ -11,7 +11,7 @@ The app can never tell what an unknown code is. A scan of an energy drink opens 
 
 ## Decision
 
-- **One way in for every unknown code.** The member takes the photo, then the entry asks "Bière" or "Boisson énergisante". The codes of Red Bull choose the energy drink by themselves, and the member can change it.
+- **One way in for every unknown code.** The member takes the photo, then the entry asks "Bière" or "Boisson énergisante". A code that starts like the long ones of Red Bull chooses the energy drink by itself, and the member can change it.
 - **The can joins the shelf of the member at once**, with their photo, a rating and a heart. The joke shows at this moment.
 - **An `ExtraAddition` keeps what the member sent**, in a table of its own. An addition of a beer gives XP and counts on the profile, and the version before this one erases the photo of an addition without a beer.
 - **The admin checks each can**: they correct the name and the format, give a photo of the catalog if they have one, then approve or reject, with a strike or not.
@@ -28,5 +28,7 @@ The app can never tell what an unknown code is. A scan of an energy drink opens 
 ## Consequences
 
 - An installed app that has not updated yet does not know the choice: it sends the can as a beer, and the admin rejects it.
-- The approval of a can sends no notification.
+- The limit on new beers closes the entry for every unknown code, a can included: nothing tells them apart before the photo. A can already in the catalog still opens.
+- Neither the approval nor the rejection of a can sends a notification, and the page of the additions of a member lists their beers only. The admin sees both.
+- An approval is final: no screen corrects or removes a can afterwards.
 - The same can sold under two codes makes two entries, and the admin cannot merge them yet.

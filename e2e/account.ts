@@ -153,6 +153,7 @@ export const CATALOG_BEER = {
   cheers: ['Lucas', 'Manon', 'Zoé'],
   sentBy: [SENT_BY],
   isWished: false,
+  completedBy: ['Lucas', 'Manon'],
 }
 
 const SENT_BEER = {
@@ -359,7 +360,7 @@ export async function openSuspended(page: Page, address: string): Promise<void> 
     route.fulfill({ json: [{ ...STRIKE, additionsBlockedUntil: null, suspends: true, rank: 3 }] }),
   )
   await page.goto(address)
-  await page.getByText(/^Fausse bière/).waitFor()
+  await page.getByText(/^Faux ajout/).waitFor()
 }
 
 export async function openAllPiles(page: Page, address: string): Promise<void> {

@@ -11,6 +11,7 @@ internal sealed class ChangeRequestConfiguration : IEntityTypeConfiguration<Chan
     {
         builder.HasKey(request => request.Id);
         builder.IsReviewed();
+        builder.IsAnnounced();
         builder.Ignore(request => request.Corrections);
         builder.Property<BeerField>("Field");
         builder.Property<string>("Value").HasMaxLength(BeerText.MaximumLength);

@@ -154,11 +154,11 @@ public sealed class CollectionEndpointsTests(PostgresApiFixture api) : IClassFix
     [Fact]
     public async Task Compares_a_code_with_the_collection()
     {
-        (await LookUpOutcomeAsync(PostgresApiFixture.KnownCode)).Should().Be("notOwned");
-        await OutcomeAsync(PostgresApiFixture.KnownCode, "bottle33");
+        (await LookUpOutcomeAsync(PostgresApiFixture.CanCode)).Should().Be("notOwned");
+        await OutcomeAsync(PostgresApiFixture.CanCode);
 
-        (await LookUpOutcomeAsync(PostgresApiFixture.KnownCode)).Should().Be("alreadyOwned");
-        (await LookUpOutcomeAsync(PostgresApiFixture.CanCode)).Should().Be("otherFormatOwned");
+        (await LookUpOutcomeAsync(PostgresApiFixture.CanCode)).Should().Be("alreadyOwned");
+        (await LookUpOutcomeAsync(PostgresApiFixture.KnownCode)).Should().Be("otherFormatOwned");
         (await LookUpOutcomeAsync(PostgresApiFixture.PackCode)).Should().Be("pack");
         (await LookUpOutcomeAsync("02000000009902")).Should().Be("unknownCode");
         (await ReadAsync(_adrien)).Beers.Should().ContainSingle().Which.Formats.Should().ContainSingle();

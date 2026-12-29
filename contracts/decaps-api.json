@@ -470,6 +470,13 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -7105,7 +7112,8 @@
           "info",
           "cheers",
           "sentBy",
-          "isWished"
+          "isWished",
+          "completedBy"
         ],
         "type": "object",
         "properties": {
@@ -7220,6 +7228,12 @@
           },
           "isWished": {
             "type": "boolean"
+          },
+          "completedBy": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },

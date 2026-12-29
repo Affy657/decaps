@@ -27,6 +27,7 @@ public sealed class EfAdditionStore(DecapsDbContext context, TimeProvider time) 
         CancellationToken cancellationToken) =>
         context.AddUnlessTooManyAsync(
             new SentAddition(
+                code?.Gtin,
                 context.Additions.Where(saved => saved.Id == addition.Id),
                 code is null ? null : context.ExtraCodes.Where(known => known.Gtin == code.Gtin),
                 [.. new object?[] { newBeer, code, addition }.OfType<object>()]),

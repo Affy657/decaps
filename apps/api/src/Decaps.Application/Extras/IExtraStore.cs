@@ -12,7 +12,7 @@ public interface IExtraStore
 
     Task<IReadOnlyList<OwnedExtra>> ReadOwnedAsync(MemberId member, CancellationToken cancellationToken);
 
-    Task SaveAsync(CollectedExtra collected, CancellationToken cancellationToken);
+    Task<bool> SaveAsync(CollectedExtra collected, CancellationToken cancellationToken);
 
     Task<bool> RemoveAsync(MemberId member, ExtraId extra, CancellationToken cancellationToken);
 }

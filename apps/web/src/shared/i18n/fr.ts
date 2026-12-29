@@ -133,13 +133,13 @@ const errors: Record<ApiErrorCode, string> = {
   invalidBeerName: 'Écris le nom de la bière, de 2 à 80 caractères.',
   unknownBeer: 'Cette bière n’est plus au catalogue. Écris son nom.',
   tooManyAdditions:
-    'Tu as ajouté 30 bières en un jour, le catalogue n’arrive plus à te suivre. Réessaie dans quelques heures.',
+    'Tu as fait 30 ajouts en un jour, le catalogue n’arrive plus à te suivre. Réessaie dans quelques heures.',
   unknownMember: 'Ce membre n’existe pas, ou il a supprimé son compte.',
   cannotFollowYourself: 'Tu te suis déjà partout. Choisis quelqu’un d’autre.',
   cannotReportYourself: 'Tu ne peux pas te signaler toi-même.',
   cannotBlockYourself: 'Tu ne peux pas te bloquer toi-même.',
   additionsBlocked:
-    'Tu ne peux plus ajouter de bière au catalogue. Tu peux toujours scanner celles qui y sont déjà.',
+    'Tu ne peux plus rien ajouter au catalogue. Tu peux toujours scanner ce qui y est déjà.',
   beerToCheck: 'Cette fiche est encore à vérifier. Valide-la d’abord.',
   invalidDescription: 'Écris 80 caractères au plus.',
   invalidFavorites: 'Choisis 4 bières au plus.',
@@ -561,7 +561,7 @@ export const fr = {
   notifications: {
     title: 'Notifications',
     scope:
-      'Tu reçois une notification quand un membre te suit, trinque avec toi, t’envoie une bière ou goûte celle que tu lui as envoyée, et quand ton ajout est validé.',
+      'Tu reçois une notification quand un membre te suit, trinque avec toi, t’envoie une bière ou goûte celle que tu lui as envoyée, et quand on valide ton ajout, ta photo ou ton info.',
     blocked:
       'Les notifications sont bloquées. Autorise-les pour Décaps’ dans les réglages de ton téléphone.',
     installFirst:
@@ -713,9 +713,9 @@ export const fr = {
     neverSeen: 'Du jamais vu',
     thanks: 'Merci ! On va vérifier la fiche.',
     blockedTitle: 'Tes ajouts sont bloqués',
-    blockedText: 'Tu peux toujours scanner les bières du catalogue.',
+    blockedText: 'Tu peux toujours scanner ce qui est au catalogue.',
     blockedUntil: (date: Date) =>
-      `C’est jusqu’au ${withFirst(dayFormat.format(date))}. Tu peux toujours scanner les bières du catalogue.`,
+      `C’est jusqu’au ${withFirst(dayFormat.format(date))}. Tu peux toujours scanner ce qui est au catalogue.`,
     reviewed: 'Vérifiée par l’admin',
     aboutReview: 'Comment ta bière est vérifiée',
     reviewText:
@@ -724,7 +724,7 @@ export const fr = {
   strikes: {
     title: (rank: number) => (rank === 1 ? 'Tu as reçu un blâme' : `Tu as reçu un ${rank}e blâme`),
     reasons: {
-      fakeBeer: 'Fausse bière',
+      fakeBeer: 'Faux ajout',
       offTopicPhoto: 'Photo hors sujet',
       offensiveContent: 'Contenu offensant',
       abusiveReports: 'Signalements abusifs',
@@ -733,10 +733,10 @@ export const fr = {
     about: (reason: string, beerName: string | null) =>
       beerName === null ? reason : `${reason} : ${beerName}`,
     nextBlocks:
-      'Si tu en reçois un autre, tu ne pourras plus ajouter de bières au catalogue pendant 30 jours.',
+      'Si tu en reçois un autre, tu ne pourras plus rien ajouter au catalogue pendant 30 jours.',
     nextSuspends: 'Si tu en reçois un autre, ton compte sera suspendu.',
     blockedUntil: (date: Date) =>
-      `Tu ne peux plus ajouter de bières au catalogue jusqu’au ${withFirst(dayFormat.format(date))}.`,
+      `Tu ne peux plus rien ajouter au catalogue jusqu’au ${withFirst(dayFormat.format(date))}.`,
     expires: (date: Date) =>
       `Ce blâme ne comptera plus à partir du ${withFirst(dayFormat.format(date))}.`,
     acknowledge: 'J’ai compris',
@@ -856,9 +856,9 @@ export const fr = {
     newFormat: 'Nouveau format',
     newCode: 'Code-barres inconnu',
     beerPhoto: 'Photo manquante',
-    correction: 'Correction acceptée',
+    correction: 'Info ou correction validée',
     rules:
-      'Tes ajouts au catalogue et tes corrections rapportent des XP une fois vérifiés. La couleur, le style et la marque comptent dès qu’ils sont sur la fiche. Si tu supprimes une bière ou un format, tu perds les XP gagnés avec.',
+      'Tes ajouts au catalogue et tes corrections rapportent des XP une fois vérifiés. Une même info ne compte qu’une fois. La couleur, le style et la marque comptent dès qu’ils sont sur la fiche. Si tu supprimes une bière ou un format, tu perds les XP gagnés avec.',
   },
   tiers: {
     path: 'Tes capsules',
@@ -1016,6 +1016,8 @@ export const fr = {
     atFriends: 'Chez tes amis',
     cheeredBy: (members: readonly string[]) =>
       `${listFormat.format(someNames(members, 'autres'))} ${members.length > 1 ? 'ont' : 'a'} trinqué à ta découverte`,
+    completedBy: (members: readonly string[]) =>
+      `Complétée par ${listFormat.format(someNames(members, 'autres'))}`,
     notYours: 'Pas dans ta collection',
     scanToRate: 'Scanne-la pour la noter.',
     photoMissing: 'Il manque sa photo',

@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "0.39.0",
+      "date": "2026-12-29",
+      "added": [
+        {
+          "fr": "Tes amis, l’actualité et les photos déjà vues s’affichent tout de suite, même sans réseau.",
+          "en": "Your friends, the activity and the photos you already saw show at once, even without a connection."
+        }
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
       "version": "0.38.0",
       "date": "2026-12-29",
       "added": [

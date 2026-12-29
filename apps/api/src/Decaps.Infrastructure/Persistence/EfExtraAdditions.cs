@@ -16,6 +16,7 @@ public sealed class EfExtraAdditions(DecapsDbContext context) : IExtraAdditions
         CancellationToken cancellationToken) =>
         context.AddUnlessTooManyAsync(
             new SentAddition(
+                addition.Gtin,
                 context.ExtraAdditions.Where(saved => saved.Id == addition.Id),
                 context.BeerCodes.Where(known => known.Gtin == addition.Gtin),
                 [extra, new ExtraCode(addition.Gtin, extra.Id), addition]),

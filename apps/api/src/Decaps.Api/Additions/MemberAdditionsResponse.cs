@@ -1,3 +1,4 @@
+using Decaps.Api.Extras;
 using Decaps.Api.Reviews;
 using Decaps.Api.Strikes;
 using Decaps.Application.Additions;
@@ -21,6 +22,14 @@ public sealed record MemberAdditionResponse(
         addition.Status,
         addition.AddedAt,
         addition.HasPhoto ? AdditionToCheckResponse.PhotoOf(addition.Id) : null);
+
+    public static MemberAdditionResponse From(MemberExtra addition) => new(
+        addition.Id.Value,
+        BeerId: null,
+        addition.Name,
+        addition.Status,
+        addition.AddedAt,
+        addition.HasPhoto ? ExtraToCheckResponse.PhotoOf(addition.Id) : null);
 }
 
 public sealed record MemberAdditionsResponse(
@@ -47,5 +56,7 @@ public sealed record MemberAdditionsResponse(
         additions.Standing.NextEffectAt(now),
         additions.AddedCount,
         additions.RejectedCount,
-        [.. additions.Latest.Select(MemberAdditionResponse.From)]);
+        [.. additions.Latest.Select(MemberAdditionResponse.From)
+            .Concat(additions.LatestExtras.Select(MemberAdditionResponse.From))
+            .OrderByDescending(addition => addition.AddedAt)]);
 }

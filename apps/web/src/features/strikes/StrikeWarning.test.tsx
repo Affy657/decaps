@@ -53,10 +53,10 @@ describe('StrikeWarning', () => {
   it('says why the strike was given, until when it counts and what comes next', async () => {
     const { container } = open([strikeWith()])
     const sheet = await warning()
-    expect(sheet.getByText('Fausse bière : Canular Cerise')).toBeInTheDocument()
+    expect(sheet.getByText('Faux ajout : Canular Cerise')).toBeInTheDocument()
     expect(sheet.getByText(/Ce blâme ne comptera plus à partir du 28 juin/)).toBeInTheDocument()
     expect(
-      sheet.getByText(/Si tu en reçois un autre, tu ne pourras plus ajouter/),
+      sheet.getByText(/Si tu en reçois un autre, tu ne pourras plus rien ajouter/),
     ).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
@@ -75,7 +75,7 @@ describe('StrikeWarning', () => {
     const sheet = await warning('Tu as reçu un 2e blâme')
     expect(sheet.getByText('Contenu offensant')).toBeInTheDocument()
     expect(
-      sheet.getByText('Tu ne peux plus ajouter de bières au catalogue jusqu’au 1er février.'),
+      sheet.getByText('Tu ne peux plus rien ajouter au catalogue jusqu’au 1er février.'),
     ).toBeInTheDocument()
     expect(
       sheet.getByText('Si tu en reçois un autre, ton compte sera suspendu.'),

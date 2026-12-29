@@ -797,7 +797,7 @@ export const en: PageTexts = {
           },
           {
             name: 'The strikes you receive',
-            text: 'Only the admin and you see the reason, the beer and the date. A strike stops counting after 6 months, and it is erased a month later, or with your account.',
+            text: 'Only the admin and you see the reason, the beer or the can, and the date. A strike stops counting after 6 months, and it is erased a month later, or with your account.',
           },
           {
             name: 'The fingerprint of your email, if your account is deleted during a suspension',
@@ -822,6 +822,7 @@ export const en: PageTexts = {
         paragraphs: [
           'Your username, your badge, your photo, your description, your favorites, your collection and your ratings. Never your email address.',
           'When you raise a glass with a friend, they and the people who follow them see your username under their beer.',
+          'When a fact or a photo that you send is accepted, your username shows on the page of the beer.',
           'When you try a beer that a friend sent you, they are told.',
           'The taste that you note counts in the average of the beer, without your name. It only shows from three members.',
           'Without an account, the link to your profile only shows your username, your badge and how many beers and formats you have.',
@@ -881,7 +882,7 @@ export const en: PageTexts = {
         title: 'No advertising, no tracking',
         paragraphs: [
           'Décaps’ uses no audience measurement and no advertising tool. The only cookie keeps you signed in. Your phone also remembers a few choices, such as the language.',
-          'It keeps a copy of your profile and your collection, to show them without a connection. It also keeps, for a week at most, your wish list, what you saw of your friends and the photos of the members. All of it goes away when you sign out or delete your account.',
+          'It keeps a copy of your profile and your collection, to show them without a connection. It also keeps, for a week at most, your wish list, your oddities, what you saw of your friends and the photos of the members. All of it goes away when you sign out or delete your account.',
           'To know what gets used, we only keep totals for each week, such as the number of scans. They do not say who did what.',
         ],
         entries: [],
@@ -1006,6 +1007,7 @@ export const en: PageTexts = {
         failure: 'Server down',
         cheers: 'Friends raised a glass',
         popular: 'Many friends have it',
+        completedByMembers: 'Completed by members',
         sentByMany: 'Sent by many friends',
         fromMemory: 'No connection, collection kept',
         overflowing: 'Foam that overflows',
@@ -1066,6 +1068,7 @@ export const en: PageTexts = {
         shelves: 'Cards of the oddities and the wish list',
         extras: 'Oddities',
         manyExtras: 'Oddities, 180 cans',
+        extrasFromMemory: 'No connection, oddities kept',
         noExtra: 'Oddities, empty page',
         extrasFailure: 'Oddities failing',
       },
