@@ -5,10 +5,10 @@ namespace Decaps.Application.Notifications;
 
 public sealed class NotifyMember(IDeviceStore devices, IMemberStore members, IPushSender push, TimeProvider time)
 {
-    public Task ExecuteAsync(MemberId member, Notification notification, CancellationToken cancellationToken) =>
+    public Task<int> ExecuteAsync(MemberId member, Notification notification, CancellationToken cancellationToken) =>
         ExecuteAsync([member], notification, cancellationToken);
 
-    public async Task ExecuteAsync(
+    public async Task<int> ExecuteAsync(
         IReadOnlyCollection<MemberId> recipients,
         Notification notification,
         CancellationToken cancellationToken)
@@ -30,6 +30,8 @@ public sealed class NotifyMember(IDeviceStore devices, IMemberStore members, IPu
         {
             await devices.ForgetAsync(gone, cancellationToken);
         }
+
+        return outcomes.Count(outcome => outcome == PushOutcome.Sent);
     }
 
     private async Task<IEnumerable<(Device Device, MemberLanguage Language)>> ReadDevicesAsync(

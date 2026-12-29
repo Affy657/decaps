@@ -6,7 +6,7 @@ import { createQueryClient } from '@/shared/api/queryClient'
 import { chooseFeedback, isFeedbackOn } from '@/shared/feedback/feedbackChoice'
 import { keepLanguageChoice } from '@/shared/i18n/languages'
 import { currentSimulation, startSimulation, stopSimulation } from '@/shared/simulation/simulation'
-import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
+import { refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { withTexts } from '@/shared/test/withTexts'
 import { chooseTheme, shownThemeChoice } from '@/shared/theme'
 import { App } from './App'
@@ -19,12 +19,18 @@ const THIS_PAGE = 'Revenir à cette page'
 
 const button = (name: string) => screen.findByRole('button', { name })
 
-function openAt(address: string, { isAdmin }: { readonly isAdmin: boolean }) {
+type Opening = {
+  readonly isAdmin: boolean
+  readonly answers?: Parameters<typeof stubApi>[0]
+}
+
+function openAt(address: string, { isAdmin, answers }: Opening) {
   const requests = stubApi({
     'GET /me': () => Response.json({ ...SAMPLE_PROFILE, isAdmin }),
     'GET /me/strikes': () => Response.json([]),
     'GET /me/followers': () => Response.json([]),
     'GET /me/following': () => Response.json([]),
+    ...answers,
   })
   const router = createMemoryRouter(routes, { initialEntries: [address] })
   const onError = vi.fn()
@@ -139,6 +145,44 @@ describe('the test button', () => {
     await userEvent.click(sheet.getByRole('button', { name: 'Compte' }))
     expect(sheet.getByRole('button', { name: 'Aucun membre bloqué' })).toBeInTheDocument()
     expect(sheet.queryByRole('button', { name: 'Compte suspendu' })).not.toBeInTheDocument()
+  })
+
+  it('offers the real notifications on the settings, except during a test', async () => {
+    openAt('/app/settings', { isAdmin: true })
+    const sheet = await openSheet()
+    await userEvent.click(sheet.getByRole('button', { name: 'Notifications' }))
+    expect(sheet.getByRole('button', { name: 'Un membre te suit' })).toBeInTheDocument()
+    expect(sheet.queryByRole('button', { name: 'Compte suspendu' })).not.toBeInTheDocument()
+    await userEvent.click(sheet.getByRole('button', { name: 'Blâmes' }))
+    await userEvent.click(sheet.getByRole('button', { name: 'Premier blâme' }))
+    await waitFor(() => expect(currentSimulation()).not.toBeNull())
+    const during = await openSheet()
+    await userEvent.click(during.getByRole('button', { name: OTHER_PAGES }))
+    expect(during.getByRole('button', { name: 'Blâmes' })).toBeInTheDocument()
+    expect(during.queryByRole('button', { name: 'Notifications' })).not.toBeInTheDocument()
+  })
+
+  it('offers the real notifications among the other pages', async () => {
+    openAt('/app/friends/followers', { isAdmin: true })
+    const sheet = await openSheet()
+    expect(sheet.queryByRole('button', { name: 'Notifications' })).not.toBeInTheDocument()
+    await userEvent.click(sheet.getByRole('button', { name: OTHER_PAGES }))
+    await userEvent.click(sheet.getByRole('button', { name: 'Notifications' }))
+    expect(sheet.getByRole('button', { name: 'Un membre te suit' })).toBeInTheDocument()
+  })
+
+  it('leads to the second check when the server asks for it', async () => {
+    const { path } = openAt('/app/settings', {
+      isAdmin: true,
+      answers: { 'POST /admin/notifications/trial': refusal(403, 'secondCheckNeeded') },
+    })
+    const sheet = await openSheet()
+    await userEvent.click(sheet.getByRole('button', { name: 'Notifications' }))
+    await userEvent.click(sheet.getByRole('button', { name: 'Un membre te suit' }))
+    expect(await sheet.findByRole('alert')).toHaveTextContent('Il faut un nouveau code')
+    await userEvent.click(sheet.getByRole('button', { name: 'Donner un code' }))
+    await waitFor(() => expect(path()).toBe('/app/admin/reviews'))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: OPEN })).toBeNull())
   })
 
   it('follows the page of the case that runs', async () => {

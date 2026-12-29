@@ -40,8 +40,9 @@ public sealed class NotifyMemberTests
         _devices.Add(Lucas, Tablet);
         _devices.Gone.Add(Phone);
 
-        await NotifyAsync();
+        var reached = await NotifyAsync();
 
+        reached.Should().Be(1);
         _devices.Addresses.Should().Equal(Tablet);
     }
 
@@ -69,7 +70,7 @@ public sealed class NotifyMemberTests
             new Pushed(Tablet, Followed, MemberLanguage.English));
     }
 
-    private Task NotifyAsync(params Member[] members) =>
+    private Task<int> NotifyAsync(params Member[] members) =>
         new NotifyMember(_devices, _accounts, _devices, new FixedTime(Now)).ExecuteAsync(
             members is [] ? [Lucas.Id] : [.. members.Select(member => member.Id)],
             Followed,

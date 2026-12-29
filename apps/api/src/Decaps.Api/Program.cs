@@ -119,6 +119,7 @@ builder.Services.AddScoped<ReadReportedPhoto>();
 builder.Services.AddScoped<SendLoginCode>();
 builder.Services.AddScoped<StartGoogleSignIn>();
 builder.Services.AddScoped<AlertAboutNewDevice>();
+builder.Services.AddScoped<TryNotification>();
 builder.Services.AddScoped<UndoFact>();
 builder.Services.AddScoped<WelcomePerson>();
 
@@ -176,6 +177,7 @@ app.MapSignInEndpoints();
 app.MapOwnSessionEndpoints();
 app.MapGoogleEndpoints();
 app.MapDeviceEndpoints();
+app.MapNotificationTrialEndpoints();
 app.MapPhotoEndpoints();
 app.MapProfileEndpoints();
 app.MapProfilePhotoEndpoints();
