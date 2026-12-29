@@ -1,8 +1,7 @@
 .card {
-  display: flex;
-  flex: 1 1 0;
+  display: grid;
+  flex: 1 1 5rem;
   align-items: center;
-  gap: var(--space-2);
   min-width: 0;
   min-height: calc(4 * var(--phone-rem));
   container-type: inline-size;
@@ -16,6 +15,12 @@
 
 .card:focus-visible {
   box-shadow: var(--shadow-focus);
+}
+
+.inside {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .picture {
@@ -45,5 +50,24 @@
 @container (max-width: 8.5rem) {
   .chevron {
     display: none;
+  }
+}
+
+@container (max-width: 6.5rem) {
+  .inside {
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .words {
+    display: contents;
+  }
+
+  .title {
+    flex-basis: 100%;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
   }
 }

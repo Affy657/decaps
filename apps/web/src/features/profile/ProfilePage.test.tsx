@@ -5,11 +5,13 @@ import { axe } from 'vitest-axe'
 import pileStyles from '@/features/beers/PileOfCaps.module.css'
 import { collectionOf, formatWith, ownedBeer } from '@/features/collection/testBeers'
 import { ownedExtra } from '@/features/extras/testExtras'
+import { seriesOf } from '@/features/series/testSeries'
 import type {
   CollectionAnswer,
   OwnAddition,
   OwnedExtra,
   Profile,
+  Series,
   WishedBeer,
 } from '@/shared/api/client'
 import tierStyles from '@/shared/components/Cap/CapTier.module.css'
@@ -32,16 +34,18 @@ type OtherShelves = {
   readonly additions?: readonly OwnAddition[]
   readonly extras?: readonly OwnedExtra[]
   readonly wishes?: readonly WishedBeer[]
+  readonly series?: readonly Series[]
 }
 
 function answerWith(
   collection: Partial<CollectionAnswer>,
   profile: Partial<Profile> = {},
-  { additions = [], extras = [], wishes = [] }: OtherShelves = {},
+  { additions = [], extras = [], wishes = [], series = [] }: OtherShelves = {},
 ) {
   return stubApi({
     'GET /me/extras': () => Response.json(extras),
     'GET /me/wishes': () => Response.json(wishes),
+    'GET /series': () => Response.json(series),
     'GET /me/additions': () => Response.json(additions),
     'GET /me': () => Response.json({ ...SAMPLE_PROFILE, ...profile }),
     'GET /me/collection': () => Response.json({ ...collectionOf(POSTICHE, PIPEAU), ...collection }),
@@ -124,12 +128,24 @@ describe('ProfilePage', () => {
     expect(screen.getByRole('link', { name: '1 Hors-\u2060série' })).toBeInTheDocument()
   })
 
+  it.each([
+    ['a filled collection', {}],
+    ['an empty collection', { beers: [] }],
+  ])('leads to the series, with %s', async (_, collection) => {
+    answerWith(collection, {}, { series: [seriesOf('lies', ['a', 'b']), seriesOf('tales', ['c'])] })
+    openProfile()
+    expect(await screen.findByRole('link', { name: '2 Séries' })).toHaveAttribute(
+      'href',
+      '/app/series',
+    )
+  })
+
   it('has no card for a shelf as long as it is empty', async () => {
     const requests = answerWith({})
     openProfile()
     await screen.findByRole('list', { name: '2 bières' })
-    await waitFor(() => expect(requests.map(({ route }) => route)).toContain('GET /me/wishes'))
-    expect(screen.queryByRole('link', { name: /Hors|Envies/ })).not.toBeInTheDocument()
+    await waitFor(() => expect(requests.map(({ route }) => route)).toContain('GET /series'))
+    expect(screen.queryByRole('link', { name: /Hors|Envies|Séries/ })).not.toBeInTheDocument()
   })
 
   it('keeps quiet about the beers sent as long as there are none', async () => {

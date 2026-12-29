@@ -117,6 +117,7 @@ async function openLongTexts(page: Page, address: string) {
           story: { french: LONG_WORD.repeat(8), english: LONG_WORD.repeat(8) },
         },
         sentBy: SENDERS,
+        completedBy: MEMBERS.map(({ username }) => username),
       },
     }),
   )

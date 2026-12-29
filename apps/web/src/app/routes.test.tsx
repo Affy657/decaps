@@ -191,7 +191,7 @@ describe('routes', () => {
     stubApi({})
     const address = renderAt('/app/game')
     expect(await screen.findByRole('heading', { name: '1 capsule' })).toBeInTheDocument()
-    expect(document.title).toBe("Le jeu des capsules | Décaps'")
+    await waitFor(() => expect(document.title).toBe("Le jeu des capsules | Décaps'"))
     expect(address()).toBe('/app/game')
   })
 

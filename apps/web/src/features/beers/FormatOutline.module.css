@@ -1,0 +1,19 @@
+.outline {
+  display: block;
+  width: auto;
+  height: 100%;
+}
+
+.outline path {
+  fill: var(--color-veil);
+  stroke: var(--color-veil-strong);
+  stroke-dasharray: 5 4;
+  stroke-linejoin: round;
+  stroke-width: 2.4;
+}
+
+.filled path {
+  fill: var(--color-cap);
+  stroke: var(--color-outline);
+  stroke-dasharray: none;
+}

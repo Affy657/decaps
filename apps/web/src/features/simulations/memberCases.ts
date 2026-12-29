@@ -11,10 +11,12 @@ import {
   memberCollectionPath,
   memberPath,
   PATHS,
+  seriesPath,
   stylePath,
 } from '@/shared/paths'
 import { beerKey } from '@/features/collection/useBeer'
 import { WISHES_KEY } from '@/features/collection/useWishes'
+import { SERIES_KEY } from '@/features/series/useSeries'
 import { FEED_KEY, LEADERBOARD_KEY, memberCollectionKey, profileKey } from '@/shared/api/friendKeys'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
 import { answering, BROKEN, DONE, refusing, SILENT } from '@/shared/simulation/simulation'
@@ -25,15 +27,19 @@ import {
   COLLECTION,
   EMPTY_COLLECTION,
   FACTICE,
+  FULL_SERIES,
   HUGE_COLLECTION,
   INES,
   LONG_USERNAME,
+  MANY_SERIES,
   MANY_WISHES,
   NEARLY_EMPTY,
   NEVER_PHOTOGRAPHED,
   PHOTOGRAPHED_IN_ONE_FORMAT,
-  WISHES,
+  SERIES,
+  SERIES_TO_FILL,
   UNCHECKED_BEER,
+  WISHES,
 } from './sampleBeers'
 import { EXTRAS, HUGE_EXTRAS } from './sampleExtras'
 import {
@@ -166,6 +172,25 @@ export const collectionCases = {
     { isOffline: true, remembered: [fromLastNight(WISHES_KEY, WISHES)] },
   ),
   wishesFailure: caseAt(PATHS.wishes, { 'GET /me/wishes': BROKEN }),
+  series: caseAt(PATHS.series),
+  noSeries: caseAt(PATHS.series, { 'GET /series': answering([]) }),
+  manySeries: caseAt(PATHS.series, { 'GET /series': answering(MANY_SERIES) }),
+  seriesFromMemory: caseAt(
+    PATHS.series,
+    {},
+    {
+      isOffline: true,
+      kept: writtenCopy('collection', COPIED_COLLECTION, LAST_NIGHT),
+      remembered: [fromLastNight(SERIES_KEY, SERIES)],
+    },
+  ),
+  seriesFailure: caseAt(PATHS.series, { 'GET /series': BROKEN }),
+  seriesToFill: caseAt(seriesPath(SERIES_TO_FILL.id)),
+  seriesNotStarted: caseAt(seriesPath(SERIES_TO_FILL.id), {
+    'GET /me/collection': answering(EMPTY_COLLECTION),
+  }),
+  seriesFull: caseAt(seriesPath(FULL_SERIES.id)),
+  seriesRemoved: caseAt(seriesPath('gone')),
   photoMissing: caseAt(beerPath(NEVER_PHOTOGRAPHED.id), {
     'GET /me/collection': [
       answering(collectionWith(NEVER_PHOTOGRAPHED)),
@@ -306,6 +331,7 @@ export const profileCases = {
     'GET /me/collection': answering(EMPTY_COLLECTION),
     'GET /me/extras': answering([]),
     'GET /me/wishes': answering([]),
+    'GET /series': answering([]),
   }),
   noTier: withTier(null, 2),
   ...tierCases,

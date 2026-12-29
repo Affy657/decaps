@@ -12,7 +12,14 @@ import {
 } from '@/shared/simulation/simulation'
 import type { SimulatedAnswers, SimulatedReplies } from '@/shared/simulation/simulatedAnswers'
 import { daysFromNow } from './daysFromNow'
-import { catalogBeerOf, COLLECTION, NEARLY_EMPTY, NEVER_PHOTOGRAPHED } from './sampleBeers'
+import {
+  catalogBeerOf,
+  COLLECTION,
+  LAST_BEER_SERIES,
+  NEARLY_EMPTY,
+  NEVER_PHOTOGRAPHED,
+  SERIES_TO_FILL,
+} from './sampleBeers'
 import { CROWD_WITH_BEER } from './sampleFriends'
 import {
   EXTRAS,
@@ -85,7 +92,12 @@ const tasting = (
     ...owning(answer.beer),
   })
 
-const adding = (answer: AnswerTo<'newBeer'>) => tasting(answer, answering(answer))
+const adding = (answer: AnswerTo<'newBeer'>, answers: SimulatedAnswers = {}) =>
+  afterScan(answering(beforeAdding(answer)), {
+    'POST /me/scans': answering(answer),
+    ...owning(answer.beer),
+    ...answers,
+  })
 
 const sendingUnknown = (
   answer: AnswerTo<'unknownCode'>,
@@ -155,6 +167,9 @@ export const scanCases = {
   levelGained: adding(LEVEL_GAINED),
   tierGained: adding(TIER_GAINED),
   sentByFriend: adding(SENT_BY_FRIEND),
+  seriesAdvanced: adding(NEW_BEER, {
+    'GET /series': answering([SERIES_TO_FILL, LAST_BEER_SERIES]),
+  }),
   longName: adding(LONG_NAMED),
   atFriends: afterScan(
     answering({

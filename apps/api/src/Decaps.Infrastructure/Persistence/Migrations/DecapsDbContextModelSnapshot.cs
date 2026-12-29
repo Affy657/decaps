@@ -1453,6 +1453,88 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("reports", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Series.BeerSeries", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("TitleKey")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("text")
+                        .HasColumnName("title_key")
+                        .HasComputedColumnSql("lower(regexp_replace(normalize(title_french, NFD), '[\\u0300-\\u036F]', '', 'g'))", true);
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Story", "Decaps.Domain.Series.BeerSeries.Story#Story", b1 =>
+                        {
+                            b1.Property<string>("English")
+                                .IsRequired()
+                                .HasMaxLength(600)
+                                .HasColumnType("character varying(600)")
+                                .HasColumnName("story_english");
+
+                            b1.Property<string>("French")
+                                .IsRequired()
+                                .HasMaxLength(600)
+                                .HasColumnType("character varying(600)")
+                                .HasColumnName("story_french");
+                        });
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Title", "Decaps.Domain.Series.BeerSeries.Title#SeriesTitle", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<string>("English")
+                                .IsRequired()
+                                .HasMaxLength(40)
+                                .HasColumnType("character varying(40)")
+                                .HasColumnName("title_english");
+
+                            b1.Property<string>("French")
+                                .IsRequired()
+                                .HasMaxLength(40)
+                                .HasColumnType("character varying(40)")
+                                .HasColumnName("title_french");
+                        });
+
+                    b.HasKey("Id")
+                        .HasName("pk_series");
+
+                    b.HasIndex("TitleKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_series_title_key");
+
+                    b.ToTable("series", (string)null);
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Series.SeriesBeer", b =>
+                {
+                    b.Property<Guid>("SeriesId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("series_id");
+
+                    b.Property<Guid>("BeerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("beer_id");
+
+                    b.Property<int>("Place")
+                        .HasColumnType("integer")
+                        .HasColumnName("place");
+
+                    b.HasKey("SeriesId", "BeerId")
+                        .HasName("pk_series_beers");
+
+                    b.HasIndex("BeerId")
+                        .HasDatabaseName("ix_series_beers_beer_id");
+
+                    b.ToTable("series_beers", (string)null);
+                });
+
             modelBuilder.Entity("Decaps.Domain.Usage.WeekTotals", b =>
                 {
                     b.Property<DateTimeOffset>("StartsAt")
@@ -1883,9 +1965,31 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_reports_members_reported_member_id");
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Series.SeriesBeer", b =>
+                {
+                    b.HasOne("Decaps.Domain.Beers.Beer", null)
+                        .WithMany()
+                        .HasForeignKey("BeerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_series_beers_beers_beer_id");
+
+                    b.HasOne("Decaps.Domain.Series.BeerSeries", null)
+                        .WithMany("Beers")
+                        .HasForeignKey("SeriesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_series_beers_series_series_id");
+                });
+
             modelBuilder.Entity("Decaps.Domain.Members.Member", b =>
                 {
                     b.Navigation("Photo");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Series.BeerSeries", b =>
+                {
+                    b.Navigation("Beers");
                 });
 #pragma warning restore 612, 618
         }

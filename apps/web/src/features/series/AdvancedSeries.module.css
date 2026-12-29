@@ -1,0 +1,45 @@
+.card {
+  margin-top: var(--space-3);
+  padding-block: var(--space-1);
+}
+
+.list {
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  min-height: var(--tap-target-min);
+  color: inherit;
+  line-height: var(--line-height-tight);
+  text-decoration: none;
+}
+
+.list > li + li {
+  border-top: 2px dashed var(--color-line);
+}
+
+.icon {
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-5);
+}
+
+.words {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2-5);
+  min-width: 0;
+  padding-block: var(--space-1);
+  font-weight: var(--font-weight-heavy);
+}
+
+.title {
+  flex: 1 1 8em;
+  min-width: 0;
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}

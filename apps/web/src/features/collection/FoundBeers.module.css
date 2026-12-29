@@ -1,0 +1,22 @@
+.beers {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--page-gutter) var(--space-5);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2-5);
+}
+
+.title {
+  font: var(--font-section);
+}
+
+.count {
+  flex: none;
+  font: var(--font-label);
+}

@@ -16,6 +16,7 @@ import {
   memberPath,
   PATHS,
   rightFormatPath,
+  seriesPath,
   stylePath,
 } from '@/shared/paths'
 import { AdminRoute } from './AdminRoute'
@@ -350,6 +351,18 @@ const memberRoutes: RouteObject[] = [
     path: PATHS.wishes,
     ...named(({ wishes }) => wishes.title),
     lazy: async () => ({ Component: (await import('./pages/WishesPage')).WishesPage }),
+  },
+  {
+    path: PATHS.series,
+    ...named(({ series }) => series.title),
+    lazy: async () => ({
+      Component: (await import('@/features/series/AllSeriesPage')).AllSeriesPage,
+    }),
+  },
+  {
+    path: seriesPath(':seriesId'),
+    ...named(({ series }) => series.one),
+    lazy: async () => ({ Component: (await import('@/features/series/SeriesPage')).SeriesPage }),
   },
   {
     path: PATHS.findFriend,

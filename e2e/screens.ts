@@ -23,6 +23,7 @@ import { BEER_PHOTO_SCREENS } from './beerPhoto'
 import { MISSING_INFO_SCREENS } from './missingInfo'
 import {
   addCan,
+  advanceSeries,
   limitReached,
   limitReachedOnNewCode,
   chooseSuggestion,
@@ -63,6 +64,10 @@ export const SCREENS = [
     '/app/styles/farmhouse',
     '/app/styles/lager',
     '/app/wishes',
+    '/app/series',
+    '/app/series/liars',
+    '/app/series/full',
+    '/app/series/gone',
     '/app/activity',
     '/app/extras',
     '/app/extras?layout=list',
@@ -169,6 +174,7 @@ export const SCREENS = [
     name: 'a missing format',
     open: openOtherFormatOwned,
   },
+  { address: '/app/scan', name: 'a series that moves on', open: advanceSeries },
   {
     address: '/app/scan',
     name: 'a beer over the limit',
