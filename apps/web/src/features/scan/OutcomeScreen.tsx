@@ -1,41 +1,70 @@
 import { clsx } from 'clsx'
 import type { ReactNode } from 'react'
+import { arriveAtTop } from '@/shared/arriveAtTop'
 import { FoamCollar } from '@/shared/components/Foam/FoamCollar'
 import { Rays } from '@/shared/components/Rays/Rays'
 import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
-import { arriveAtTop } from '@/shared/arriveAtTop'
+import { CloseScan } from './CloseScan'
 import styles from './OutcomeScreen.module.css'
+import { useStageResize } from './useStageResize'
 
 type OutcomeScreenProps = {
+  readonly step?: string
   readonly title: string
   readonly stage: ReactNode
   readonly foamy?: boolean
   readonly uncapping?: boolean
+  readonly opensUncapping?: boolean
   readonly short?: boolean
+  readonly menu?: ReactNode
+  readonly words: ReactNode
   readonly children: ReactNode
 }
 
 export function OutcomeScreen({
+  step = 'only',
   title,
   stage,
   foamy = false,
   uncapping = false,
+  opensUncapping = false,
   short = false,
+  menu,
+  words,
   children,
 }: OutcomeScreenProps) {
+  const stageRef = useStageResize(step, uncapping)
   return (
-    <article className={clsx(styles.screen, !uncapping && styles.direct, short && styles.short)}>
+    <article
+      className={clsx(
+        styles.screen,
+        !opensUncapping && styles.direct,
+        !uncapping && styles.prompt,
+        short && styles.short,
+      )}
+    >
       <Rays moving />
-      <div className={styles.stage}>
+      <div ref={stageRef} className={styles.stage}>
         {foamy && <FoamCollar />}
-        <div className={styles.title}>
-          <StickerTitle size="lg" ref={arriveAtTop}>
+        <div key={step} className={styles.title}>
+          <StickerTitle size="md" ref={arriveAtTop}>
             {title}
           </StickerTitle>
         </div>
         {stage}
       </div>
-      <div className={styles.details}>{children}</div>
+      <div className={styles.details}>
+        <div className={styles.words}>
+          <div className={styles.beer}>{words}</div>
+          {menu}
+        </div>
+        <div key={step} className={styles.changing}>
+          {children}
+        </div>
+      </div>
+      <div className={styles.corner}>
+        <CloseScan />
+      </div>
     </article>
   )
 }

@@ -1,5 +1,6 @@
 .screen {
   --reveal-level-at: 2200ms;
+  --reveal-words-at: var(--reveal-details-at);
 
   position: relative;
   display: grid;
@@ -9,13 +10,17 @@
 }
 
 .direct {
+  --reveal-beer-at: 160ms;
+  --reveal-format-at: 460ms;
+  --reveal-words-at: 200ms;
+}
+
+.prompt {
   --reveal-foam-back-at: 0ms;
   --reveal-foam-middle-at: 60ms;
   --reveal-foam-front-at: 120ms;
   --reveal-foam-base-at: 40ms;
-  --reveal-beer-at: 160ms;
   --reveal-title-at: 260ms;
-  --reveal-format-at: 460ms;
   --reveal-details-at: 200ms;
   --reveal-level-at: 700ms;
 }
@@ -31,9 +36,12 @@
 
 .title {
   position: absolute;
-  top: calc(var(--safe-top) + 6.5cqh);
-  right: 0;
-  left: 0;
+  top: calc(var(--safe-top) + var(--space-3));
+  right: var(--space-3);
+  left: calc(var(--space-3) * 2 + var(--round-button-size));
+  display: grid;
+  align-items: center;
+  min-height: var(--round-button-size);
   z-index: var(--layer-content);
   animation: fall var(--reveal-title) ease-out var(--reveal-title-at) both;
 }
@@ -43,7 +51,31 @@
   padding: 0 var(--page-gutter) calc(var(--space-2) + var(--safe-bottom));
   container-type: inline-size;
   color: var(--color-on-beer);
+}
+
+.words {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  animation: arrive var(--reveal-details) ease-out var(--reveal-words-at) both;
+}
+
+.beer {
+  flex: 1;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.changing {
   animation: arrive var(--reveal-details) ease-out var(--reveal-details-at) both;
+}
+
+.corner {
+  position: absolute;
+  top: calc(var(--safe-top) + var(--space-3));
+  left: var(--space-3);
+  z-index: var(--layer-content);
 }
 
 .name {

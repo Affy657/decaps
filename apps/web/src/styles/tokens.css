@@ -241,7 +241,9 @@
   --duration-sheet-exit: 220ms;
   --duration-pop: 340ms;
   --duration-burst: 520ms;
+  --duration-refusal: 420ms;
   --duration-spray: 1.1s;
+  --duration-tremble: 180ms;
   --duration-overflow: 1.1s;
   --duration-drain: 900ms;
   --overflow-step: 90ms;

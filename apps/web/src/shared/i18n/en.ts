@@ -597,6 +597,8 @@ export const en: Texts = {
     serverDown: 'The server is ignoring us',
     offline: 'No connection',
     offlineHint: 'Not even one little bar. The beer will show up as soon as you are back online.',
+    offlineAdditionHint:
+      'Not even one little bar. Stay here, the beer will be added as soon as you are back online.',
     errors: {
       'camera-denied': {
         title: 'We are in the dark',
@@ -699,6 +701,8 @@ export const en: Texts = {
   },
   newBeer: {
     title: 'New beer',
+    add: 'Add to my collection',
+    added: 'Added!',
     level: (level) => `Level ${level}`,
     remaining: (experience) => `${decimalFormat.format(experience)} XP to go`,
     earned: (experience) => `+${experience} XP`,
@@ -713,11 +717,11 @@ export const en: Texts = {
   },
   newFormat: {
     title: 'New format',
+    ownedIn: (format) => `Already there: ${format}`,
+    ownedFormats: (count) => `Already there: ${formatsCount(count)}`,
+    add: 'Add this format',
+    added: 'Format added!',
     noun: 'formats',
-  },
-  notOwned: {
-    title: 'You don’t have it',
-    add: 'I tasted it',
   },
   limitReached: {
     title: 'Easy there!',
@@ -728,8 +732,6 @@ export const en: Texts = {
   },
   alreadyOwned: {
     title: 'You have it',
-    missingFormat: (format) => `Missing format: ${format}`,
-    addFormat: 'Add this format',
     text: (date) => `Scanned on ${dateFormat.format(date)}`,
   },
   wrongBeer: {

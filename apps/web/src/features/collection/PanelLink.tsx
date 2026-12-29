@@ -10,11 +10,12 @@ type PanelLinkProps = {
   readonly icon: LucideIcon
   readonly title: string
   readonly detail: string
+  readonly replace?: boolean
 }
 
-export function PanelLink({ to, icon: Icon, title, detail }: PanelLinkProps) {
+export function PanelLink({ to, icon: Icon, title, detail, replace = false }: PanelLinkProps) {
   return (
-    <Link className={clsx(rowStyles.row, styles.link)} to={to}>
+    <Link className={clsx(rowStyles.row, styles.link)} to={to} replace={replace}>
       <Cap>
         <Icon className={styles.icon} aria-hidden="true" />
       </Cap>

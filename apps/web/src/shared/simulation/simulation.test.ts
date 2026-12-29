@@ -7,6 +7,7 @@ import { forget, keep, readKept } from '../storage'
 import { SAMPLE_PROFILE, stubApi } from '../test/answers'
 import {
   answering,
+  answeringLast,
   BROKEN,
   currentSimulation,
   DONE,
@@ -70,6 +71,13 @@ describe('a simulation', () => {
   it('breaks a request, like a server that is down', async () => {
     startSimulation({ path: '/app', answers: { 'GET /me': BROKEN } })
     await expect(readProfile()).rejects.toThrow(TypeError)
+  })
+
+  it('loses the network after an answer, like a phone that enters a cellar', async () => {
+    startSimulation({ path: '/app', answers: { 'GET /me': answeringLast(SAMPLE_PROFILE) } })
+    expect(onlineManager.isOnline()).toBe(true)
+    expect((await readProfile()).data).toEqual(SAMPLE_PROFILE)
+    expect(onlineManager.isOnline()).toBe(false)
   })
 
   it('leaves a request without an answer until it is given up', async () => {

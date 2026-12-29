@@ -39,7 +39,7 @@ export async function scan(page: Page, answer: object) {
 export async function addScanned(page: Page, answer: object) {
   await scan(page, notOwned)
   await page.route(/\/api\/me\/scans$/, (route) => route.fulfill({ json: answer }))
-  await page.getByRole('button', { name: 'Je l’ai goûtée' }).click()
+  await page.getByRole('button', { name: 'Ajouter à ma collection' }).click()
 }
 
 const scannedBeer = {
@@ -109,7 +109,7 @@ async function openAddition(page: Page, answer: object, action: string) {
   await expect(page.getByRole('button', { name: action })).toBeVisible()
 }
 
-export const openNotOwned = (page: Page) => openAddition(page, notOwned, 'Je l’ai goûtée')
+export const openNotOwned = (page: Page) => openAddition(page, notOwned, 'Ajouter à ma collection')
 
 export const openOtherFormatOwned = (page: Page) =>
   openAddition(page, otherFormatOwned, 'Ajouter ce format')

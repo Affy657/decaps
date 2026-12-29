@@ -3,7 +3,12 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { beerPhotoPath } from '@/shared/paths'
 import { PanelLink } from './PanelLink'
 
-export function MissingPhoto({ beerId }: { readonly beerId: string }) {
+type MissingPhotoProps = {
+  readonly beerId: string
+  readonly replace?: boolean
+}
+
+export function MissingPhoto({ beerId, replace = false }: MissingPhotoProps) {
   const { beerPage } = useTexts()
   return (
     <PanelLink
@@ -11,6 +16,7 @@ export function MissingPhoto({ beerId }: { readonly beerId: string }) {
       icon={Camera}
       title={beerPage.photoMissing}
       detail={beerPage.takeItsPhoto}
+      replace={replace}
     />
   )
 }

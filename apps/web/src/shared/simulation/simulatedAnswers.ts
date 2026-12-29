@@ -1,9 +1,10 @@
+import { onlineManager } from '@tanstack/react-query'
 import type { ApiErrorCode } from '../api/errors'
 import type { paths } from '../api/generated/schema'
 import type { RunningSimulation } from './simulation'
 
 export type SimulatedAnswer<Body> =
-  | { readonly kind: 'body'; readonly body: Body }
+  | { readonly kind: 'body' | 'lastBody'; readonly body: Body }
   | { readonly kind: 'refusal'; readonly status: number; readonly code: ApiErrorCode }
   | { readonly kind: 'done' }
   | { readonly kind: 'silent' }
@@ -77,7 +78,8 @@ const givenUp = (signal: AbortSignal) =>
   })
 
 function toResponse(answer: SimulatedAnswer<unknown>, signal: AbortSignal) {
-  if (answer.kind === 'body') return Response.json(answer.body)
+  if (answer.kind === 'lastBody') onlineManager.setOnline(false)
+  if (answer.kind === 'body' || answer.kind === 'lastBody') return Response.json(answer.body)
   if (answer.kind === 'refusal') {
     return Response.json({ code: answer.code }, { status: answer.status })
   }

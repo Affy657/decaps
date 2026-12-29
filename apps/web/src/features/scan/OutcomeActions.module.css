@@ -1,12 +1,21 @@
 .actions {
+  --button-gutter: var(--space-2);
+
   display: grid;
   gap: var(--space-3);
   padding-top: var(--space-3);
 }
 
 .others {
+  --button-font-size: clamp(var(--font-size-sm), 4.2vw, var(--font-size-md));
+  --button-gutter: var(--space-1);
+
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2-5);
-  justify-content: center;
+}
+
+.others > :is(a, button) {
+  flex: 1 0 auto;
+  width: auto;
 }

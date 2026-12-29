@@ -66,6 +66,12 @@ export const FACTICE_IN_TWO_FORMATS = beerWith({
   formats: ['bottle33', 'can50'],
 })
 
+export const FACTICE_IN_MANY_FORMATS = beerWith({
+  ...FACTICE,
+  rating: 4,
+  formats: ['bottle33', 'can33', 'can50', 'bottle25'],
+})
+
 export const NEVER_PHOTOGRAPHED = beerWith({
   name: 'Calembredaine Rousse',
   color: 'amber',

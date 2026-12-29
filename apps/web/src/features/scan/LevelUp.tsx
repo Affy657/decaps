@@ -2,11 +2,13 @@ import { clsx } from 'clsx'
 import { useProfile } from '@/features/account/useProfile'
 import type { Progress, Tier } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
+import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
 import { useMoments } from '@/shared/feedback/useMoments'
 import { fittingWords } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { myLevelPath } from '@/shared/paths'
 import landingStyles from './landing.module.css'
 import styles from './LevelUp.module.css'
 import { LEVEL_LANDING } from './moments'
@@ -84,13 +86,23 @@ export function LevelUp({ beerId, progress, gainedTier, onScanAgain }: LevelUpPr
           </div>
         </div>
       }
+      words={
+        <h2 className={screenStyles.name} style={fittingWords(texts.levelUp.text(level))}>
+          {texts.levelUp.text(level)}
+        </h2>
+      }
     >
-      <h2 className={screenStyles.name} style={fittingWords(texts.levelUp.text(level))}>
-        {texts.levelUp.text(level)}
-      </h2>
       <p className={styles.next}>{texts.levelUp.next(remainingExperience, level + 1)}</p>
       <ProgressBar ratio={levelProgress} ariaLabel={texts.newBeer.level(level)} />
-      <OutcomeActions beerId={beerId} showsPath onScanAgain={onScanAgain} />
+      <OutcomeActions
+        beerId={beerId}
+        other={
+          <ButtonLink variant="secondary" to={myLevelPath}>
+            {texts.levelUp.seePath}
+          </ButtonLink>
+        }
+        onScanAgain={onScanAgain}
+      />
     </OutcomeScreen>
   )
 }
