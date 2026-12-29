@@ -198,7 +198,9 @@ In the settings of the repository, under "Secrets and variables", then "Actions"
 | Variable | `SENTRY_WEB_DSN` | the DSN of `decaps-web`, written into the web app when it is built |
 | Secret | `BILLING_ACCOUNT` | the billing account |
 | Secret | `ALERT_EMAIL` | the address of the alerts |
-| Secret | `NEON_API_KEY` | a key of Neon limited to the project (Settings, API keys, "Project-scoped"). Neon has no key that only reads: this one can change the database, so only `database-usage.yml` uses it |
+| Secret | `NEON_API_KEY` | a key of Neon, written by its GitHub app, see below. Neon has no key that only reads: this one can change the whole Neon account, so only `database-usage.yml` uses it |
+
+The GitHub integration of Neon created the key and wrote it here, with a variable `NEON_PROJECT_ID` that nothing reads. The app asks to write code, workflows and settings, so it is installed on this repository only and stays **suspended** in the GitHub settings of Adrien: the key works without it. "Disconnect" in Neon deletes the key, and the measure stops. To replace the key by hand, choose a "Project-scoped" one in the settings of Neon.
 
 Until `GCP_PROJECT_ID` exists, the workflow does nothing.
 
