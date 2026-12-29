@@ -30,6 +30,34 @@ export const NEW_BEER: AnswerTo<'newBeer'> = {
   sentBy: [],
 }
 
+const BEFORE_BEER = {
+  ...PROGRESS,
+  experience: 160,
+  levelProgress: 0.28,
+  remainingExperience: 45,
+}
+
+const BEFORE_FORMAT = {
+  ...PROGRESS,
+  experience: 180,
+  levelProgress: 0.62,
+  remainingExperience: 25,
+}
+
+export const toAdd = (
+  { newTraits, earnedExperience, discovered, experienceGains }: AnswerTo<'newBeer'>,
+  catalogBeer: AnswerTo<'notOwned'>['catalogBeer'],
+  format: AnswerTo<'notOwned'>['format'],
+): AnswerTo<'notOwned'> => ({
+  outcome: 'notOwned',
+  catalogBeer,
+  format,
+  earnedExperience: earnedExperience - (discovered ? experienceGains.discoveredBeer : 0),
+  newTraits,
+  experienceGains,
+  progress: BEFORE_BEER,
+})
+
 export const LIMIT_REACHED: AnswerTo<'limitReached'> = {
   outcome: 'limitReached',
   scannedBeer: {
@@ -51,7 +79,7 @@ export const OUTCOMES: { readonly [Name in Outcome]: AnswerTo<Name> } = {
   newBeer: NEW_BEER,
   newFormat: {
     outcome: 'newFormat',
-    beer: FACTICE_IN_TWO_FORMATS,
+    beer: { ...FACTICE_IN_TWO_FORMATS, rating: 4 },
     format: 'can50',
     isFormatPicked: true,
     earnedExperience: 5,
@@ -64,8 +92,14 @@ export const OUTCOMES: { readonly [Name in Outcome]: AnswerTo<Name> } = {
     format: 'bottle33',
     isFormatPicked: true,
   },
-  notOwned: { outcome: 'notOwned', catalogBeer: CATALOG_BEER, format: 'bottle33' },
-  otherFormatOwned: { outcome: 'otherFormatOwned', beer: FACTICE, format: 'can50' },
+  notOwned: toAdd(NEW_BEER, CATALOG_BEER, 'bottle33'),
+  otherFormatOwned: {
+    outcome: 'otherFormatOwned',
+    beer: { ...FACTICE, rating: 4 },
+    format: 'can50',
+    earnedExperience: 5,
+    progress: BEFORE_FORMAT,
+  },
   formatNeeded: { outcome: 'formatNeeded', beerId: FACTICE.id, beerName: FACTICE.name },
   limitReached: LIMIT_REACHED,
   pack: { outcome: 'pack' },
@@ -73,7 +107,7 @@ export const OUTCOMES: { readonly [Name in Outcome]: AnswerTo<Name> } = {
 }
 
 export const MANY_FORMATS_OWNED: AnswerTo<'otherFormatOwned'> = {
-  outcome: 'otherFormatOwned',
+  ...OUTCOMES.otherFormatOwned,
   beer: FACTICE_IN_MANY_FORMATS,
   format: 'bottle75',
 }

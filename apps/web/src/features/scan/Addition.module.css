@@ -1,0 +1,11 @@
+.format,
+.friends,
+.photo,
+.install:not(:empty) {
+  margin-top: var(--space-3);
+}
+
+.friends {
+  padding: 0 var(--page-gutter);
+  overflow: hidden;
+}

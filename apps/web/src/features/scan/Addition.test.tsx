@@ -58,12 +58,11 @@ function renderNewBeer(
         <main>
           <ScannedBeerScreen
             gtin={toGtin('2000000000015', 'ean_13') as Gtin}
-            problem={null}
+            beerToAdd={null}
+            setback={null}
             isNeverSeen={false}
-            isFirstAnswer
             isSending={false}
             onAdd={vi.fn()}
-            onRetry={vi.fn()}
             answer={{
               outcome: 'newBeer',
               beer,
@@ -88,7 +87,7 @@ function renderNewBeer(
   return onScanAgain
 }
 
-describe('NewBeer', () => {
+describe('Addition', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('celebrates the beer with its name and its facts', () => {

@@ -20,6 +20,7 @@ const LOOKED_UP = [
   { heading: 'Nouvelle bière', answer: notOwned },
   { heading: 'Tu l’as déjà', answer: { ...gained, outcome: 'alreadyOwned' } },
   { heading: 'Nouveau format', answer: otherFormatOwned },
+  { heading: 'Quel format ?', answer: { ...notOwned, format: null } },
   { heading: 'Bien tenté !', answer: { outcome: 'pack' } },
   { heading: 'Nouveau code', answer: unknownCode },
 ]
@@ -30,10 +31,6 @@ const ADDED = [
     answer: { ...gained, outcome: 'newBeer', beerCount: 19, progress },
   },
   { heading: 'Format ajouté !', answer: { ...gained, outcome: 'newFormat', progress } },
-  {
-    heading: 'Quel format ?',
-    answer: { outcome: 'formatNeeded', beerId: 'sornette', beerName: 'Sornette' },
-  },
   { heading: 'Tout doux !', answer: limitReached },
 ]
 

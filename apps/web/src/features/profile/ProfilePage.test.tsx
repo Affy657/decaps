@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import pileStyles from '@/features/beers/PileOfCaps.module.css'
 import { collectionOf, formatWith, ownedBeer } from '@/features/collection/testBeers'
-import type { CollectionAnswer, OwnAddition, Profile } from '@/shared/api/client'
+import type { CollectionAnswer, OwnAddition, Profile, WishedBeer } from '@/shared/api/client'
 import tierStyles from '@/shared/components/Cap/CapTier.module.css'
 import { heldAnswer, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { openProfile } from './testProfile'
@@ -23,9 +23,11 @@ const PIPEAU = ownedBeer({ id: 'pipeau', name: 'Pipeau', color: 'brown', rating:
 function answerWith(
   collection: Partial<CollectionAnswer>,
   profile: Partial<Profile> = {},
-  additions: readonly OwnAddition[] = [],
+  lists: { readonly additions?: OwnAddition[]; readonly wishes?: WishedBeer[] } = {},
 ) {
+  const { additions = [], wishes = [] } = lists
   return stubApi({
+    'GET /me/wishes': () => Response.json(wishes),
     'GET /me/additions': () => Response.json(additions),
     'GET /me': () => Response.json({ ...SAMPLE_PROFILE, ...profile }),
     'GET /me/collection': () => Response.json({ ...collectionOf(POSTICHE, PIPEAU), ...collection }),
@@ -66,16 +68,43 @@ describe('ProfilePage', () => {
       status: 'toCheck',
       addedAt: '2026-12-01T12:00:00Z',
     } as const satisfies OwnAddition
-    answerWith(collection, {}, [
-      sent,
-      { ...sent, id: 'second', status: 'approved' },
-      { ...sent, id: 'third', status: 'approved' },
-      { ...sent, id: 'fourth', status: 'rejected' },
-    ])
+    answerWith(
+      collection,
+      {},
+      {
+        additions: [
+          sent,
+          { ...sent, id: 'second', status: 'approved' },
+          { ...sent, id: 'third', status: 'approved' },
+          { ...sent, id: 'fourth', status: 'rejected' },
+        ],
+      },
+    )
     openProfile()
     const link = await screen.findByRole('link', { name: /Bières ajoutées/ })
     expect(link).toHaveTextContent('1 en vérification, 2 acceptées, 1 refusée')
     expect(link).toHaveAttribute('href', '/app/profile/sent-beers')
+  })
+
+  it.each([
+    ['a filled collection', {}],
+    ['an empty collection', { beers: [] }],
+  ])('leads to the wish list, with %s', async (_, collection) => {
+    const wish = { name: 'Pipeau', color: null, format: null, catalogPhoto: null }
+    const wishes = [
+      { ...wish, id: 'first' },
+      { ...wish, id: 'second' },
+    ]
+    answerWith(collection, {}, { wishes })
+    openProfile()
+    const link = await screen.findByRole('link', { name: 'Liste d’envies 2 bières' })
+    expect(link).toHaveAttribute('href', '/app/wishes')
+  })
+
+  it('leads to the wish list without a count as long as it is empty', async () => {
+    answerWith({})
+    openProfile()
+    expect(await screen.findByRole('link', { name: 'Liste d’envies' })).toBeInTheDocument()
   })
 
   it('keeps quiet about the beers sent as long as there are none', async () => {

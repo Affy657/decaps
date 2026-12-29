@@ -646,7 +646,7 @@ export const fr = {
   },
   myData: {
     title: 'Mes données',
-    info: 'Le fichier s’ouvre dans Excel, Numbers ou Google Sheets. Tes photos et la liste de tes amis n’y sont pas. Pour les avoir aussi, écris à l’adresse de la page Confidentialité.',
+    info: 'Le fichier s’ouvre dans Excel, Numbers ou Google Sheets. Tes photos, ta liste d’envies et la liste de tes amis n’y sont pas. Pour les avoir aussi, écris à l’adresse de la page Confidentialité.',
     contents: 'Dans le fichier',
     profile: 'Ton profil',
     collection: 'Ta collection',
@@ -739,6 +739,10 @@ export const fr = {
           {
             name: 'Ta collection',
             text: 'Tes bières scannées, tes notes, les goûts que tu notes et tes cœurs, jusqu’à ce que tu les retires ou que tu supprimes ton compte.',
+          },
+          {
+            name: 'Ta liste d’envies',
+            text: 'Les bières que tu aimerais goûter et le jour où tu les as ajoutées, jusqu’à ce que tu les retires ou que tu supprimes ton compte. Les autres membres ne la voient pas.',
           },
           {
             name: 'Les amis que tu suis',
@@ -972,6 +976,11 @@ export const fr = {
         fromMemory: 'Sans réseau, collection gardée',
         overflowing: 'Mousse qui déborde',
         unowned: 'Bière d’un ami',
+        wished: 'Bière déjà dans la liste d’envies',
+        wishes: 'Liste d’envies',
+        noWish: 'Liste d’envies vide',
+        manyWishes: 'Très longue liste d’envies',
+        wishesFailure: 'Liste d’envies en panne',
         photoMissing: 'Bière sans photo',
         suggestChange: 'Changement à proposer',
         beerRemoved: 'Bière retirée du catalogue',

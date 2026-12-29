@@ -184,7 +184,7 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 
 **Rules**
 
-- **Reading a code writes nothing.** `GET /codes/{gtin}` says what the beer is and whether the member has it. `POST /me/scans` adds it, once the member says that they tasted it. Each one returns everything the screen displays.
+- **Reading a code writes nothing.** `GET /codes/{gtin}` says what the beer is and whether the member has it. It also says what adding the beer would bring. `POST /me/scans` adds it with the opinion of the member, in one call. Each one returns everything the screen displays.
 - **Repeating a call changes nothing.** A bar's network often drops. Each scan carries a number created by the phone: when sent again, it gives the same outcome, the same format and the same XP earned, with no duplicate and without losing the animation. The totals are those of the moment.
 - **The collection arrives in one go.** Sorting and filters happen on the phone, so without waiting.
 - **A version of the front end stays installed for a while.** The API adds fields, it does not remove any abruptly.
@@ -193,12 +193,12 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 
 | Answer | Screen |
 |---|---|
-| `notOwned` | You don't have it, with the ratings of the friends |
-| `otherFormatOwned` | You already have it, and this format is missing |
-| `newBeer` | New beer, with the animation |
-| `newFormat` | New format |
+| `notOwned` | New beer, to rate and add, with the XP to earn and the ratings of the friends |
+| `otherFormatOwned` | New format, to add, with the rating already given |
+| `newBeer` | The same screen, with the animation |
+| `newFormat` | The same screen, with the animation |
 | `alreadyOwned` | You already have it |
-| `formatNeeded` | Which format? |
+| `formatNeeded` | Only sent to a version installed before [0054](adr/0054-one-press-adds-the-beer-and-its-opinion.md), which adds without a format |
 | `limitReached` | Not added yet, with the time left, see [0029](adr/0029-limit-new-beers.md) |
 | `pack` | Packs do not count |
 | `unknownCode` | New code, take a photo of the beer |

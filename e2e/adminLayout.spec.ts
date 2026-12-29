@@ -113,3 +113,17 @@ test.describe('with animations, on a computer', () => {
     expect(await move).toEqual({ isShown: true, movingParts: [] })
   })
 })
+
+test('the blue flask hides nothing at the end of the page "Claude"', async ({ page }) => {
+  await openAsAdmin(page, '/app/admin/assistant')
+  const last = page.getByRole('button', { name: 'Retirer' }).last()
+  await expect(last).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  const flask = await boxOf(page.getByRole('button', { name: 'Tester un cas' }))
+  await expect
+    .poll(async () => {
+      const { y, height } = await boxOf(last)
+      return y + height
+    })
+    .toBeLessThan(flask.y)
+})

@@ -1,10 +1,9 @@
 import { useRef, useState, type Ref } from 'react'
 import { BeerForm } from '@/features/beers/BeerForm'
-import { FormatPicker } from '@/features/beers/FormatPicker'
+import { FormatField } from '@/features/beers/FormatField'
 import { ApiError } from '@/shared/api/errors'
 import { problemText } from '@/shared/api/problem'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
-import { Field } from '@/shared/components/Field/Field'
 import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
 import { isBeerName } from '@/shared/domain/beer'
 import { printedCode, type Gtin } from '@/shared/domain/gtin'
@@ -101,27 +100,14 @@ export function CheckEntry({
           onChange={(label) => onChange({ ...draft, ...label })}
         />
       )}
-      <Field
+      <FormatField
         label={identify.format}
-        error={isChecked && draft.format === null ? identify.formatMissing : undefined}
-      >
-        {({ id, 'aria-describedby': describedBy }) => (
-          <fieldset
-            ref={formatRef}
-            id={id}
-            className={styles.format}
-            aria-label={identify.format}
-            aria-describedby={describedBy}
-            tabIndex={-1}
-          >
-            <FormatPicker
-              format={draft.format}
-              readOnly={sending}
-              onChange={(format) => onChange({ ...draft, format })}
-            />
-          </fieldset>
-        )}
-      </Field>
+        fieldsetRef={formatRef}
+        format={draft.format}
+        isChecked={isChecked}
+        readOnly={sending}
+        onChange={(format) => onChange({ ...draft, format })}
+      />
     </BeerForm>
   )
 }

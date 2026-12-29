@@ -10,6 +10,7 @@ import { useStageResize } from './useStageResize'
 
 type OutcomeScreenProps = {
   readonly step?: string
+  readonly sheet?: string
   readonly title: string
   readonly stage: ReactNode
   readonly foamy?: boolean
@@ -23,12 +24,13 @@ type OutcomeScreenProps = {
 
 export function OutcomeScreen({
   step = 'only',
+  sheet = step,
   title,
   stage,
-  foamy = false,
+  foamy,
   uncapping = false,
-  opensUncapping = false,
-  short = false,
+  opensUncapping,
+  short,
   menu,
   words,
   children,
@@ -58,7 +60,7 @@ export function OutcomeScreen({
           <div className={styles.beer}>{words}</div>
           {menu}
         </div>
-        <div key={step} className={styles.changing}>
+        <div key={sheet} className={styles.changing}>
           {children}
         </div>
       </div>

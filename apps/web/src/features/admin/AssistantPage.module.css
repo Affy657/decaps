@@ -1,5 +1,6 @@
 .page {
-  padding-bottom: calc(var(--space-6) + var(--safe-bottom));
+  --flask-room: calc(var(--space-3) + var(--round-button-size) + var(--space-3));
+  padding-bottom: calc(var(--bar-height) + var(--safe-bottom) + var(--flask-room));
 }
 
 .access {
