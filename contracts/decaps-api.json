@@ -1661,7 +1661,7 @@
         }
       }
     },
-    "/me/collection/{beer}/photo": {
+    "/me/collection/{beer}/formats/{format}/photo": {
       "get": {
         "tags": [
           "AdditionEndpoints"
@@ -1675,6 +1675,14 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "format",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           },
           {
@@ -1724,6 +1732,14 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "format",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -2192,6 +2208,133 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/blocked-members": {
+      "get": {
+        "tags": [
+          "BlockEndpoints"
+        ],
+        "operationId": "ReadBlockedMembers",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MemberSummaryResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/blocked-members/{username}": {
+      "put": {
+        "tags": [
+          "BlockEndpoints"
+        ],
+        "operationId": "BlockMember",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "BlockEndpoints"
+        ],
+        "operationId": "UnblockMember",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
           },
           "401": {
             "description": "Unauthorized",
@@ -3589,7 +3732,7 @@
         }
       }
     },
-    "/admin/beers/{beer}/photo": {
+    "/admin/beers/{beer}/formats/{format}/photo": {
       "put": {
         "tags": [
           "CatalogAdminEndpoints"
@@ -3603,6 +3746,14 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "format",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -6200,6 +6351,8 @@
         "required": [
           "address",
           "access",
+          "repairCount",
+          "repairs",
           "factCount",
           "facts"
         ],
@@ -6217,6 +6370,16 @@
                 "$ref": "#/components/schemas/AssistantAccessResponse"
               }
             ]
+          },
+          "repairCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "repairs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogRepairResponse"
+            }
           },
           "factCount": {
             "type": "integer",
@@ -6530,6 +6693,7 @@
           "color",
           "alcoholByVolume",
           "catalogPhoto",
+          "catalogPhotos",
           "friends",
           "totals",
           "isChecked",
@@ -6596,6 +6760,12 @@
                 "$ref": "#/components/schemas/CatalogPhotoResponse"
               }
             ]
+          },
+          "catalogPhotos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormatPhotoResponse"
+            }
           },
           "friends": {
             "type": "array",
@@ -7034,6 +7204,7 @@
           "color",
           "alcoholByVolume",
           "catalogPhoto",
+          "catalogPhotos",
           "memberCount",
           "toCheck",
           "codes",
@@ -7096,6 +7267,12 @@
                 "$ref": "#/components/schemas/CatalogPhotoResponse"
               }
             ]
+          },
+          "catalogPhotos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormatPhotoResponse"
+            }
           },
           "memberCount": {
             "type": "integer",
@@ -7373,6 +7550,50 @@
           },
           "large": {
             "type": "string"
+          }
+        }
+      },
+      "CatalogRepairResponse": {
+        "required": [
+          "id",
+          "kind",
+          "beerId",
+          "beerName",
+          "codes",
+          "before",
+          "repairedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RepairKind"
+          },
+          "beerId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "beerName": {
+            "type": "string"
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "before": {
+            "type": "string"
+          },
+          "repairedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -7954,6 +8175,7 @@
           "unknownMember",
           "cannotFollowYourself",
           "cannotReportYourself",
+          "cannotBlockYourself",
           "additionsBlocked",
           "beerToCheck",
           "invalidDescription",
@@ -8260,6 +8482,25 @@
         "properties": {
           "format": {
             "$ref": "#/components/schemas/BeerFormat"
+          }
+        }
+      },
+      "FormatPhotoResponse": {
+        "required": [
+          "format",
+          "small",
+          "large"
+        ],
+        "type": "object",
+        "properties": {
+          "format": {
+            "$ref": "#/components/schemas/BeerFormat"
+          },
+          "small": {
+            "type": "string"
+          },
+          "large": {
+            "type": "string"
           }
         }
       },
@@ -8594,6 +8835,7 @@
           "addedAt",
           "rating",
           "catalogPhoto",
+          "catalogPhotos",
           "formats"
         ],
         "type": "object",
@@ -8652,6 +8894,12 @@
                 "$ref": "#/components/schemas/CatalogPhotoResponse"
               }
             ]
+          },
+          "catalogPhotos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormatPhotoResponse"
+            }
           },
           "formats": {
             "type": "array",
@@ -9016,6 +9264,21 @@
           }
         }
       },
+      "OwnPhotoResponse": {
+        "required": [
+          "format",
+          "address"
+        ],
+        "type": "object",
+        "properties": {
+          "format": {
+            "$ref": "#/components/schemas/BeerFormat"
+          },
+          "address": {
+            "type": "string"
+          }
+        }
+      },
       "OwnSessionResponse": {
         "required": [
           "id",
@@ -9129,9 +9392,10 @@
           "rating",
           "liked",
           "taste",
-          "photo",
           "catalogPhoto",
-          "awaitsPhoto",
+          "catalogPhotos",
+          "ownPhotos",
+          "missingPhotos",
           "formats",
           "favoriteFormat"
         ],
@@ -9200,12 +9464,6 @@
           "taste": {
             "$ref": "#/components/schemas/TasteResponse"
           },
-          "photo": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
           "catalogPhoto": {
             "oneOf": [
               {
@@ -9216,8 +9474,23 @@
               }
             ]
           },
-          "awaitsPhoto": {
-            "type": "boolean"
+          "catalogPhotos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormatPhotoResponse"
+            }
+          },
+          "ownPhotos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnPhotoResponse"
+            }
+          },
+          "missingPhotos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BeerFormat"
+            }
           },
           "formats": {
             "type": "array",
@@ -9509,6 +9782,7 @@
           "color",
           "alcoholByVolume",
           "catalogPhoto",
+          "catalogPhotos",
           "formats",
           "totals",
           "tasteProfile"
@@ -9554,6 +9828,12 @@
                 "$ref": "#/components/schemas/CatalogPhotoResponse"
               }
             ]
+          },
+          "catalogPhotos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormatPhotoResponse"
+            }
           },
           "formats": {
             "type": "array",
@@ -9722,6 +10002,13 @@
             ]
           }
         }
+      },
+      "RepairKind": {
+        "enum": [
+          "codeReplaced",
+          "codeMoved",
+          "beersMerged"
+        ]
       },
       "ReplacementBody": {
         "required": [
@@ -11122,6 +11409,9 @@
     },
     {
       "name": "FriendEndpoints"
+    },
+    {
+      "name": "BlockEndpoints"
     },
     {
       "name": "CheerEndpoints"

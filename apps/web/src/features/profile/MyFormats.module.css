@@ -64,7 +64,7 @@
 .count {
   --cap-size: var(--count-cap-size);
   --cap-font-size: var(--font-size-cap-sm);
-  --cap-shadow: var(--shadow-hard);
+  --cap-shadow-drop: var(--shadow-drop);
 
   position: absolute;
   top: var(--badge-overhang);

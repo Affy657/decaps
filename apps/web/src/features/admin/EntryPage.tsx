@@ -11,6 +11,7 @@ import { ApiError } from '@/shared/api/errors'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
+import { BEER_FORMATS, type BeerFormat } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
@@ -25,16 +26,25 @@ import { ReviewFacts } from './ReviewFacts'
 import { SideBySide } from './SideBySide'
 import { useDeleteBeer, useEntry, useReplacePhoto } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
+import { useFormatName } from './useFormatName'
 
 const NOT_FOUND = 404
 
-function EntryPhoto({ entry }: { readonly entry: WholeEntry }) {
+type EntryPhotoProps = {
+  readonly entry: WholeEntry
+  readonly format: BeerFormat
+}
+
+function EntryPhoto({ entry, format }: EntryPhotoProps) {
   const admin = useAdminTexts()
-  const replacing = useReplacePhoto(entry.id)
+  const formatName = useFormatName()
+  const replacing = useReplacePhoto(entry.id, format)
+  const isPhotographed = entry.catalogPhotos.some((photo) => photo.format === format)
+  const labelOf = isPhotographed ? admin.changePhoto : admin.addPhoto
   return (
     <>
       <PhotoPicker
-        label={entry.catalogPhoto === null ? admin.addPhoto : admin.changePhoto}
+        label={labelOf(formatName(format))}
         variant="secondary"
         from="files"
         loading={replacing.isPending}
@@ -43,6 +53,11 @@ function EntryPhoto({ entry }: { readonly entry: WholeEntry }) {
       <Problem error={replacing.error} />
     </>
   )
+}
+
+function formatsOf({ codes, catalogPhotos }: WholeEntry): readonly BeerFormat[] {
+  const formats = new Set([...codes, ...catalogPhotos].map(({ format }) => format))
+  return BEER_FORMATS.filter((format) => formats.has(format))
 }
 
 type EntryProps = {
@@ -77,7 +92,9 @@ function Entry({ entry, onDeleted }: EntryProps) {
     >
       <FoamPanel>
         <div className={styles.details}>
-          <EntryPhoto entry={entry} />
+          {formatsOf(entry).map((format) => (
+            <EntryPhoto key={format} entry={entry} format={format} />
+          ))}
           <EntryForm entry={entry} />
           <EntryInfo entry={entry} />
           <EntryCodes entry={entry} />

@@ -6,7 +6,11 @@ namespace Decaps.Application.Friends;
 
 public interface ICheerStore
 {
-    Task<NewBeer?> FindNewBeerAsync(Username owner, BeerId beer, CancellationToken cancellationToken);
+    Task<NewBeer?> FindNewBeerAsync(
+        MemberId reader,
+        Username owner,
+        BeerId beer,
+        CancellationToken cancellationToken);
 
     Task<bool> TryAddAsync(Cheer cheer, CancellationToken cancellationToken);
 

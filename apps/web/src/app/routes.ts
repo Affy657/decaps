@@ -215,7 +215,7 @@ const memberRoutes: RouteObject[] = [
     }),
   },
   {
-    path: beerPhotoPath(':beerId'),
+    path: beerPhotoPath(':beerId', ':format'),
     ...named(({ identify }) => identify.noCameraTitle),
     lazy: async () => ({
       Component: (await import('@/features/identify/BeerPhotoPage')).BeerPhotoPage,
@@ -253,6 +253,14 @@ const memberRoutes: RouteObject[] = [
     ...named(({ settings }) => settings.devices),
     loader: loadPageTexts,
     lazy: async () => ({ Component: (await import('./pages/DevicesPage')).DevicesPage }),
+  },
+  {
+    path: PATHS.blockedMembers,
+    ...named(({ settings }) => settings.blockedMembers),
+    loader: loadPageTexts,
+    lazy: async () => ({
+      Component: (await import('@/features/friends/BlockedMembersPage')).BlockedMembersPage,
+    }),
   },
   {
     path: PATHS.myData,

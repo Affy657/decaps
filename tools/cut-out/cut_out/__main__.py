@@ -10,7 +10,7 @@ MODEL = ROOT / "data" / "modele" / "birefnet-lite.onnx"
 
 
 def tell(beer: PreparedBeer) -> None:
-    print(f"{beer.name}: {beer.kept.source if beer.kept else 'no photo good enough'}", flush=True)
+    print(f"{beer.title}: {beer.kept.source if beer.kept else 'no photo good enough'}", flush=True)
     for photo in beer.refused:
         print(f"  {photo.source} refused: {', '.join(photo.faults)}", flush=True)
 

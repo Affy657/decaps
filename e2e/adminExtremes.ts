@@ -155,6 +155,16 @@ const ANSWERS = {
   '/api/admin/assistant': {
     address: `https://${'d'.repeat(LONGEST_HOST_PART)}.example/api/mcp`,
     access: { approvedAt: DAY, expiresAt: DAY, lastUsedAt: DAY },
+    repairCount: 1234,
+    repairs: many(FULL_QUEUE, (place) => ({
+      id: `repair-${place}`,
+      kind: place % 2 === 0 ? 'beersMerged' : 'codeMoved',
+      beerId: `beer-${place}`,
+      beerName: nameAt(place),
+      codes: place % 2 === 0 ? many(MOST_LOOK_ALIKES, () => '02000000000015') : ['02000000000015'],
+      before: nameAt(place + 1),
+      repairedAt: DAY,
+    })),
     factCount: 12_345,
     facts: many(FULL_QUEUE, (place) => ({
       id: `fact-${place}`,
@@ -179,6 +189,7 @@ const ANSWERS = {
   })),
   '/api/admin/beers/extreme': {
     ...beer,
+    catalogPhotos: [],
     memberCount: 12_345,
     toCheck: true,
     info: { brewery: 'brewery-0', story },

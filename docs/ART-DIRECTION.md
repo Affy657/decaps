@@ -208,7 +208,7 @@ Drawn on 2026-12-24 in the navigable mockup, with the same building blocks. Appr
 
 "Du jamais vu" now reads “Elle n'était pas au catalogue, merci ! Elle rejoint ta collection, et on vérifie sa fiche.”, because an entry is reviewed before everyone sees it. It also greets the first member who adds a beer that the catalog already had, without these words: the page is already checked, and one line of the gains says "Personne ne l’avait".
 
-Six more were built without a drawing, from the blocks of the other screens.
+Eight more were built without a drawing, from the blocks of the other screens.
 
 | Screen | What it does |
 |---|---|
@@ -216,6 +216,8 @@ Six more were built without a drawing, from the blocks of the other screens.
 | "Nouvelle bière" | Opened by the scan of a beer that is not in the collection. Takes the rating, the heart and the taste, and shows the XP to earn, line by line. "Ajouter à ma collection" saves it all. The ratings of the friends come below. When nobody picked the format of the code, "Quel format ?" is asked above the stars |
 | "Nouveau format" | The same, for a beer that the member has in another format, shown behind. "Déjà en canette 50 cl" says which one, and the rating already given can change. The same button adds the format |
 | "Ceci n'est pas une bière" | Opened by the scan of an energy drink. The large tilted can of a scanned beer, with a red cap and a lightning bolt, the stars and the heart. Chosen by Adrien on 2026-12-29 over a can in a golden frame |
+| "Bloquer" | A sheet opened from the profile of a member, next to the report. Says what the block changes, then asks |
+| "Membres bloqués" | Opened from the settings. Each blocked member with "Débloquer", and the search field of the long lists |
 | "Proposer un changement" | Opened from the menu of a beer page. Asks what is wrong, then the right value |
 | A brewery | Opened from the bottom of a beer page. How many of its beers are yours, with a bar and the total of our catalog, then those beers as in the collection. On the foam: the place, the year and the story |
 

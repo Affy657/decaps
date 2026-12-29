@@ -3,6 +3,7 @@ import { redraw, type Size } from '@/features/identify/shrinkPhoto'
 import { checkAnswer } from '@/shared/api/answers'
 import { apiClient } from '@/shared/api/client'
 import { ApiError } from '@/shared/api/errors'
+import type { BeerFormat } from '@/shared/domain/format'
 
 const SMALL_HEIGHT = 320
 const LARGE_HEIGHT = 960
@@ -26,10 +27,14 @@ async function catalogSizesOf(photo: File) {
   }
 }
 
-export async function replaceCatalogPhoto(beer: string, photo: File): Promise<void> {
+export async function replaceCatalogPhoto(
+  beer: string,
+  format: BeerFormat,
+  photo: File,
+): Promise<void> {
   checkAnswer(
-    await apiClient.PUT('/admin/beers/{beer}/photo', {
-      params: { path: { beer } },
+    await apiClient.PUT('/admin/beers/{beer}/formats/{format}/photo', {
+      params: { path: { beer, format } },
       body: await catalogSizesOf(photo),
       bodySerializer: formOf,
     }),

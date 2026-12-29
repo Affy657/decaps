@@ -19,7 +19,11 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(var(--cap-shadow, var(--shadow-hard-lg)));
+}
+
+.shadow {
+  --shadow-drop: var(--cap-shadow-drop, var(--shadow-drop-lg));
+  --shadow-opacity: var(--cap-shadow-opacity, var(--opacity-shadow));
 }
 
 .edge {

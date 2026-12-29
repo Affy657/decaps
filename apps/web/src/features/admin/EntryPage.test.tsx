@@ -109,19 +109,31 @@ describe('EntryPage', () => {
 
   it('replaces the photo, then reads the entry again', async () => {
     const { reads } = correct(
-      wholeEntryWith({ catalogPhoto: { small: '/small.webp', large: '/large.webp' } }),
+      wholeEntryWith({
+        catalogPhotos: [{ format: 'bottle33', small: '/small.webp', large: '/large.webp' }],
+      }),
     )
     const photo = new File(['photo'], 'canular.webp', { type: 'image/webp' })
-    await userEvent.upload(await screen.findByLabelText('Changer la photo'), photo)
+    await userEvent.upload(
+      await screen.findByLabelText('Changer la photo : Bouteille 33 cl'),
+      photo,
+    )
     await waitFor(() => expect(reads()).toBe(2))
-    expect(vi.mocked(replaceCatalogPhoto).mock.lastCall).toEqual(['canular-cerise', photo])
+    expect(vi.mocked(replaceCatalogPhoto).mock.lastCall).toEqual([
+      'canular-cerise',
+      'bottle33',
+      photo,
+    ])
   })
 
   it('offers a first photo, and says when it does not work', async () => {
     vi.mocked(replaceCatalogPhoto).mockRejectedValue(new ApiError(400, 'invalidPhoto'))
     correct()
     const photo = new File(['photo'], 'canular.webp', { type: 'image/webp' })
-    await userEvent.upload(await screen.findByLabelText('Ajouter une photo'), photo)
+    await userEvent.upload(
+      await screen.findByLabelText('Ajouter la photo : Bouteille 33 cl'),
+      photo,
+    )
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'On ne peut pas utiliser cette photo',
     )

@@ -1,6 +1,6 @@
 .choice {
   --cap-size: var(--option-cap-size);
-  --cap-shadow: 0 0 0 transparent;
+  --cap-shadow-opacity: 0;
 
   position: relative;
   display: flex;

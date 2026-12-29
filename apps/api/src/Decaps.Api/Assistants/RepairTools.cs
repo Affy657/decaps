@@ -1,0 +1,65 @@
+using System.ComponentModel;
+using Decaps.Application.Assistants;
+using Decaps.Domain.Assistants;
+using Decaps.Domain.Beers;
+using ModelContextProtocol;
+using ModelContextProtocol.Server;
+
+namespace Decaps.Api.Assistants;
+
+[McpServerToolType]
+public sealed class RepairTools(RepairCatalog repair)
+{
+    private const string AskFirst =
+        "Before you call it, show the person each beer with its name and its barcodes, say why, and wait for their yes to this very change.";
+
+    [McpServerTool(Name = "replace_code", Title = "Replace a misread barcode", Destructive = true, Idempotent = false, OpenWorld = false)]
+    [Description($"Puts the right barcode in the place of a misread one, on the same beer. The right one comes from the person who holds the can, or from the similar code of list_additions_to_check, never from a page. {AskFirst}")]
+    public async Task<string> ReplaceCodeAsync(
+        ShownBeer beer,
+        [Description("The misread barcode, on 14 digits, that the beer has now")] string misread,
+        [Description("The right barcode, on 14 digits")] string right,
+        CancellationToken cancellationToken) =>
+        Answer(await repair.ReplaceCodeAsync(beer.ToNamed(), ReadCode(misread), ReadCode(right), cancellationToken));
+
+    [McpServerTool(Name = "move_code", Title = "Move a barcode to another beer", Destructive = true, Idempotent = false, OpenWorld = false)]
+    [Description($"Moves a barcode from the wrong beer to the right one. What the members collected with this barcode follows it, and moving it back does not always give it back. {AskFirst}")]
+    public async Task<string> MoveCodeAsync(
+        [Description("The barcode, on 14 digits")] string code,
+        [Description("The beer that has the barcode now")] ShownBeer from,
+        [Description("The beer that should have it")] ShownBeer to,
+        CancellationToken cancellationToken) =>
+        Answer(await repair.MoveCodeAsync(ReadCode(code), from.ToNamed(), to.ToNamed(), cancellationToken));
+
+    [McpServerTool(Name = "merge_beers", Title = "Merge two beers for good", Destructive = true, Idempotent = false, OpenWorld = false)]
+    [Description($"Merges a duplicate into the beer to keep: its barcodes and what the members collected go to the beer kept, then the duplicate disappears. Nothing can undo it, so merge only two entries of the very same beer, never two variants. {AskFirst}")]
+    public async Task<string> MergeBeersAsync(
+        [Description("The beer that stays")] ShownBeer kept,
+        [Description("The beer that disappears")] ShownBeer duplicate,
+        CancellationToken cancellationToken) =>
+        Answer(await repair.MergeAsync(kept.ToNamed(), duplicate.ToNamed(), cancellationToken));
+
+    private static Gtin ReadCode(string code) =>
+        Gtin.TryCreate(code, out var read)
+            ? read
+            : throw new McpException("A code has 14 digits, and the last one checks the others.");
+
+    private static string Answer(RepairAnswer answer) => answer switch
+    {
+        RepairAnswer.Done => "Done.",
+        RepairAnswer.SameTwice => throw new McpException("Give two different ones."),
+        RepairAnswer.WrongName => throw new McpException(
+            "This id is not the one of the beer you named. Read both beers again, and show them to the person again."),
+        RepairAnswer.CodeElsewhere => throw new McpException(
+            "This beer does not have this code. The change may already be done."),
+        RepairAnswer.CodeTaken => throw new McpException(
+            "The right code is already in the catalog, on another beer or on a pack. If both entries are the same beer, merge them first."),
+        RepairAnswer.BeerToCheck => throw new McpException(
+            "Nobody has checked this beer yet: keep the other one, or ask the admin to check it first."),
+        RepairAnswer.AddedBeerKept => throw new McpException(
+            "You added the beer to keep, and the other one was checked by a person: keep that one."),
+        RepairAnswer.LimitReached => throw new McpException(
+            $"{CatalogRepair.DailyLimit} changes were made in the last 24 hours, the most that these tools can do. The admin can go on by hand."),
+        _ => throw new McpException("Nothing in the catalog has this id. The change may already be done."),
+    };
+}

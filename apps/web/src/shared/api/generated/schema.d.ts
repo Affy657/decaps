@@ -452,7 +452,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/me/collection/{beer}/photo": {
+    "/me/collection/{beer}/formats/{format}/photo": {
         parameters: {
             query?: never;
             header?: never;
@@ -607,6 +607,38 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/blocked-members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadBlockedMembers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/blocked-members/{username}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["BlockMember"];
+        post?: never;
+        delete: operations["UnblockMember"];
         options?: never;
         head?: never;
         patch?: never;
@@ -916,7 +948,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/admin/beers/{beer}/photo": {
+    "/admin/beers/{beer}/formats/{format}/photo": {
         parameters: {
             query?: never;
             header?: never;
@@ -1469,6 +1501,9 @@ export interface components {
             address: string;
             access: null | components["schemas"]["AssistantAccessResponse"];
             /** Format: int32 */
+            repairCount: number;
+            repairs: components["schemas"]["CatalogRepairResponse"][];
+            /** Format: int32 */
             factCount: number;
             facts: components["schemas"]["CatalogFactResponse"][];
         };
@@ -1528,6 +1563,7 @@ export interface components {
             /** Format: double */
             alcoholByVolume: null | number;
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+            catalogPhotos: components["schemas"]["FormatPhotoResponse"][];
             friends: components["schemas"]["FriendWithBeerResponse"][];
             totals: components["schemas"]["BeerTotalsResponse"];
             isChecked: boolean;
@@ -1633,6 +1669,7 @@ export interface components {
             /** Format: double */
             alcoholByVolume: null | number;
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+            catalogPhotos: components["schemas"]["FormatPhotoResponse"][];
             /** Format: int32 */
             memberCount: number;
             toCheck: boolean;
@@ -1696,6 +1733,18 @@ export interface components {
         CatalogPhotoResponse: {
             small: string;
             large: string;
+        };
+        CatalogRepairResponse: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["RepairKind"];
+            /** Format: uuid */
+            beerId: null | string;
+            beerName: string;
+            codes: string[];
+            before: string;
+            /** Format: date-time */
+            repairedAt: string;
         };
         ChangeRequestBody: {
             corrections: components["schemas"]["BeerCorrectionBody"][];
@@ -1765,7 +1814,7 @@ export interface components {
         /** @enum {unknown} */
         DeviceSystem: "iphone" | "ipad" | "macOrIpad" | "mac" | "android" | "windows" | "chromeOs" | "linux";
         /** @enum {unknown} */
-        ErrorCode: "unexpected" | "invalidGtin" | "invalidEmail" | "tooManyCodes" | "noMoreCodesForNow" | "emailNotSent" | "wrongCode" | "expiredCode" | "tooManyWrongCodes" | "secondCheckNeeded" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired" | "notInvited" | "addressExcluded" | "accountSuspended" | "invalidPhoto" | "invalidBeerName" | "unknownBeer" | "tooManyAdditions" | "unknownMember" | "cannotFollowYourself" | "cannotReportYourself" | "additionsBlocked" | "beerToCheck" | "invalidDescription" | "invalidFavorites" | "invalidFeedback" | "tooManyFeedback" | "breweryNameTaken" | "recipientUnavailable" | "tooManySentBeers" | "tooManyCalls" | "notFromClaude" | "factChangedSince" | "breweryInUse" | "beerInUse" | "codeTaken";
+        ErrorCode: "unexpected" | "invalidGtin" | "invalidEmail" | "tooManyCodes" | "noMoreCodesForNow" | "emailNotSent" | "wrongCode" | "expiredCode" | "tooManyWrongCodes" | "secondCheckNeeded" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired" | "notInvited" | "addressExcluded" | "accountSuspended" | "invalidPhoto" | "invalidBeerName" | "unknownBeer" | "tooManyAdditions" | "unknownMember" | "cannotFollowYourself" | "cannotReportYourself" | "cannotBlockYourself" | "additionsBlocked" | "beerToCheck" | "invalidDescription" | "invalidFavorites" | "invalidFeedback" | "tooManyFeedback" | "breweryNameTaken" | "recipientUnavailable" | "tooManySentBeers" | "tooManyCalls" | "notFromClaude" | "factChangedSince" | "breweryInUse" | "beerInUse" | "codeTaken";
         ExperienceGainsResponse: {
             /** Format: int32 */
             newBeer: number;
@@ -1843,6 +1892,11 @@ export interface components {
         };
         FormatBody: {
             format: components["schemas"]["BeerFormat"];
+        };
+        FormatPhotoResponse: {
+            format: components["schemas"]["BeerFormat"];
+            small: string;
+            large: string;
         };
         FriendBeerResponse: {
             username: string;
@@ -1932,6 +1986,7 @@ export interface components {
             /** Format: double */
             rating: null | number;
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+            catalogPhotos: components["schemas"]["FormatPhotoResponse"][];
             formats: components["schemas"]["MemberFormatResponse"][];
         };
         MemberFormatResponse: {
@@ -2020,6 +2075,10 @@ export interface components {
             /** Format: date-time */
             addedAt: string;
         };
+        OwnPhotoResponse: {
+            format: components["schemas"]["BeerFormat"];
+            address: string;
+        };
         OwnSessionResponse: {
             /** Format: uuid */
             id: string;
@@ -2061,9 +2120,10 @@ export interface components {
             rating: null | number;
             liked: boolean;
             taste: components["schemas"]["TasteResponse"];
-            photo: null | string;
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
-            awaitsPhoto: boolean;
+            catalogPhotos: components["schemas"]["FormatPhotoResponse"][];
+            ownPhotos: components["schemas"]["OwnPhotoResponse"][];
+            missingPhotos: components["schemas"]["BeerFormat"][];
             formats: components["schemas"]["OwnedFormatResponse"][];
             favoriteFormat: null | components["schemas"]["BeerFormat"];
         };
@@ -2142,6 +2202,7 @@ export interface components {
             /** Format: double */
             alcoholByVolume: null | number;
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+            catalogPhotos: components["schemas"]["FormatPhotoResponse"][];
             formats: components["schemas"]["BeerFormat"][];
             totals: components["schemas"]["BeerTotalsResponse"];
             tasteProfile: null | components["schemas"]["TasteProfileResponse"];
@@ -2180,6 +2241,8 @@ export interface components {
         RejectionBody: {
             strike: null | components["schemas"]["StrikeReason"];
         };
+        /** @enum {unknown} */
+        RepairKind: "codeReplaced" | "codeMoved" | "beersMerged";
         ReplacementBody: {
             gtin: string;
         };
@@ -3954,6 +4017,7 @@ export interface operations {
             header?: never;
             path: {
                 beer: string;
+                format: string;
             };
             cookie?: never;
         };
@@ -3992,6 +4056,7 @@ export interface operations {
             header?: never;
             path: {
                 beer: string;
+                format: string;
             };
             cookie?: never;
         };
@@ -4386,6 +4451,120 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BeerResponse"];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadBlockedMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberSummaryResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    BlockMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    UnblockMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unauthorized */
             401: {
@@ -5563,6 +5742,7 @@ export interface operations {
             header?: never;
             path: {
                 beer: string;
+                format: string;
             };
             cookie?: never;
         };

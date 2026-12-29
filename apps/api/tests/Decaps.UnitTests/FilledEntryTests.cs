@@ -215,14 +215,27 @@ public sealed class FilledEntryTests
     [Fact]
     public void Keeps_an_added_beer_that_someone_completed_or_photographed()
     {
+        var photographed = new Beer { Id = Unknown.Id, Name = Unknown.Name };
+        photographed.Show(BeerFormat.Can33, PhotoName.Generate());
+
         UndoNameOf(Unknown with { Brand = "Postiche" }).Should().Be(UndoAnswer.ChangedSince);
-        UndoNameOf(Unknown with { Photo = PhotoName.Generate() }).Should().Be(UndoAnswer.BeerInUse);
+        UndoNameOf(photographed).Should().Be(UndoAnswer.BeerInUse);
 
         static UndoAnswer UndoNameOf(Beer completed)
         {
             var entry = AddedBeer(completed, isUsed: false);
             return entry.Undo(entry.Facts[0].Id, Now);
         }
+    }
+
+    [Fact]
+    public void Tells_an_addition_that_nobody_touched_from_the_other_beers()
+    {
+        AddedBeer(Unknown, isUsed: true).IsUntouchedAddition.Should().BeTrue();
+        var completed = AddedBeer(Unknown with { Brand = "Postiche" }, isUsed: false);
+        completed.IsUntouchedAddition.Should().BeFalse();
+        completed.IsAdded.Should().BeTrue();
+        OfBeer(Unknown).IsUntouchedAddition.Should().BeFalse();
     }
 
     private static Brewery Postiche { get; } =

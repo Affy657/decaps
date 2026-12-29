@@ -2,7 +2,7 @@ import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { FORMAT_KINDS, type BeerFormat } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { useBrokenPhoto } from '@/shared/useBrokenPhoto'
-import { cutOutOf, type PicturedBeer } from './beerPhotos'
+import { cutOutOf, ownPhotoOf, type PicturedBeer } from './beerPhotos'
 import styles from './BeerPicture.module.css'
 import { BeerSilhouette } from './BeerSilhouette'
 import { BrandCap } from './BrandCap'
@@ -25,10 +25,11 @@ export function BeerPicture({ beer, format }: BeerPictureProps) {
   }
   const fallback =
     format === null ? <BrandCap /> : <BeerSilhouette name={beer.name} format={format} />
-  if (typeof beer.photo === 'string') {
+  const ownPhoto = ownPhotoOf(beer, format)
+  if (ownPhoto !== undefined) {
     return (
       <span className={styles.framed} role="img" aria-label={alt}>
-        <CrimpedFrame shape="portrait" photo={beer.photo} fallback={fallback} />
+        <CrimpedFrame shape="portrait" photo={ownPhoto} fallback={fallback} />
       </span>
     )
   }

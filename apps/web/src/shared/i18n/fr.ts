@@ -137,6 +137,7 @@ const errors: Record<ApiErrorCode, string> = {
   unknownMember: 'Ce membre n’existe pas, ou il a supprimé son compte.',
   cannotFollowYourself: 'Tu te suis déjà partout. Choisis quelqu’un d’autre.',
   cannotReportYourself: 'Tu ne peux pas te signaler toi-même.',
+  cannotBlockYourself: 'Tu ne peux pas te bloquer toi-même.',
   additionsBlocked:
     'Tu ne peux plus ajouter de bière au catalogue. Tu peux toujours scanner celles qui y sont déjà.',
   beerToCheck: 'Cette fiche est encore à vérifier. Valide-la d’abord.',
@@ -302,6 +303,14 @@ export const fr = {
     send: 'Envoyer le signalement',
     sentTitle: 'Signalement envoyé',
     sentText: 'Merci, on va regarder.',
+  },
+  block: {
+    open: (name: string) => `Bloquer ${name}`,
+    question: (name: string) => `Bloquer ${name} ?`,
+    text: (name: string) =>
+      `Vous ne vous suivrez plus et vous ne vous verrez plus dans l’appli. On ne préviendra pas ${name}. Tu peux changer d’avis dans tes réglages.`,
+    confirm: 'Bloquer',
+    keep: 'Ne pas bloquer',
   },
   memberFeedback: {
     title: 'Envoyer un retour',
@@ -503,6 +512,7 @@ export const fr = {
     account: 'Compte',
     signedInAs: (username: string) => `Tu utilises le compte ${username}`,
     devices: 'Appareils connectés',
+    blockedMembers: 'Membres bloqués',
     myData: 'Télécharger mes données',
     signOut: 'Se déconnecter',
     deleteAccount: 'Supprimer mon compte',
@@ -663,6 +673,7 @@ export const fr = {
     takePhoto: 'Prendre la photo',
     pickPhoto: 'Prendre une photo',
     noCameraTitle: 'Ajoute une photo',
+    beerInFormat: (name: string, format: string) => `${name} en ${format}`,
     noCameraText:
       'Pose la bière à la lumière, le logo vers toi, et prends-la en entier, sans tes doigts devant.',
     checkTitle: 'Vérifie la fiche',
@@ -996,6 +1007,7 @@ export const fr = {
     notYours: 'Pas dans ta collection',
     scanToRate: 'Scanne-la pour la noter.',
     photoMissing: 'Il manque sa photo',
+    formatPhotoMissing: 'Il manque la photo de ce format',
     takeItsPhoto: 'Prends-la en photo.',
     missing: 'Cette bière n’est plus au catalogue',
   },

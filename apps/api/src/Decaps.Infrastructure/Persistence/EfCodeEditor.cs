@@ -112,6 +112,7 @@ public sealed class EfCodeEditor(DecapsDbContext context, TimeProvider time) : I
         if (right.Format is { } format)
         {
             await context.CorrectFormatAsync(misread, format, now, cancellationToken);
+            await context.MovePhotoAsync(misread, format, cancellationToken);
         }
 
         await context.DeleteCodesAsync([misread], now, cancellationToken);

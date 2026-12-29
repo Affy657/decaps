@@ -298,6 +298,18 @@ describe('routes', () => {
     await waitFor(() => expect(address()).toBe('/app/settings'))
   })
 
+  it('leads a member from the settings to who they blocked and back', async () => {
+    stubApi({ ...MEMBER, 'GET /me/blocked-members': () => Response.json([]) })
+    const address = renderAt('/app/settings')
+    await userEvent.click(await screen.findByRole('link', { name: 'Membres bloqués' }))
+    expect(
+      await screen.findByRole('heading', { name: 'Membres bloqués', level: 1 }),
+    ).toBeInTheDocument()
+    expect(address()).toBe('/app/settings/blocked')
+    await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
+    await waitFor(() => expect(address()).toBe('/app/settings'))
+  })
+
   it('leads a member from the settings to their data and back', async () => {
     stubApi({ ...MEMBER, 'GET /me/extras': () => Response.json([]) })
     const address = renderAt('/app/settings')

@@ -291,7 +291,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         return code.Gtin;
     }
 
-    public async Task<PhotoName> PhotographAsync(BeerId beer)
+    public async Task<PhotoName> PhotographAsync(BeerId beer, BeerFormat format = BeerFormat.Can50)
     {
         Photo.TryCreate(SamplePhotos.ExtendedWebp(120, 320), out var small);
         Photo.TryCreate(SamplePhotos.ExtendedWebp(360, 960), out var large);
@@ -299,7 +299,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         var name = await Photos.PublishAsync(photo!, TestContext.Current.CancellationToken);
         using var scope = CreateScope();
         await scope.ServiceProvider.GetRequiredService<ICatalogEditor>()
-            .PhotographAsync(beer, name, TestContext.Current.CancellationToken);
+            .PhotographAsync(beer, format, name, TestContext.Current.CancellationToken);
         return name;
     }
 

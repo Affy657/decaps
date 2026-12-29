@@ -1,7 +1,7 @@
 .brand {
   --cap-size: 58cqw;
   --cap-font-size: 11cqw;
-  --cap-shadow: var(--shadow-hard);
+  --cap-shadow-drop: var(--shadow-drop);
 
   position: relative;
   display: grid;

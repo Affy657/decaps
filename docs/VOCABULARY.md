@@ -50,6 +50,7 @@ These words are the ones of the interface, in its two languages. The other words
 | Pastille | Badge | The color and the initial, when there is no photo | Rond |
 | Thème | Theme | Light, dark, or the one of the phone | Mode, apparence |
 | Signaler | Report | Warn the admin about a problem on a profile | Dénoncer |
+| Bloquer, Débloquer | Block, Unblock | Hide two members from each other, chosen by one of them. A `Block` in the code, apart from the additions that the admin blocks | Bannir, masquer |
 | Blâme | Strike | What the admin gives a member for a fake beer, false information, an off-topic photo, offensive content or abusive reports | Sanction, avertissement |
 | Suspension | Suspension | An account hidden from everyone for 30 days, before it is deleted | Bannissement |
 | Cas grave | Serious | A strike that suspends at once, whatever its rank | Extrême |
@@ -68,6 +69,7 @@ These words are the ones of the interface, in its two languages. The other words
 | Claude | Assistant | What fills the blanks of the catalog from a chat, once the admin has let it in. Its `AssistantAccess` is that permission | Robot, IA, bot |
 | Info de Claude | Catalog fact | A value that Claude wrote on a page, with its source. Not a `Repère` | Donnée, contribution |
 | Retirer | Undo | Take back a value that Claude wrote: the blank comes back | Supprimer, annuler |
+| Corrigé par Claude | Catalog repair | A barcode that Claude replaced or moved, or two beers it merged, after a yes in the chat | Réparation |
 | Ce qui sert | What gets used | The figures of the app for the admin, week by week. `Usage` in the code | Audience, analytics |
 | Membre actif | Active member | A member who opened the app during the week | Utilisateur actif |
 | Tester un cas | Simulation | A screen that is hard to reach, shown to the admin with made-up answers. Nothing is saved | Mode démo, bac à sable |

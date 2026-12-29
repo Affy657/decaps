@@ -8,7 +8,7 @@ import type { CollectionAnswer, MemberBeer } from '@/shared/api/client'
 import { heldAnswer, refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import figureStyles from './FacingFigures.module.css'
 import { openFriends } from './openFriends'
-import { memberBeerWith, profileWith } from './testFriends'
+import { memberBeerWith, pileWith, profileWith } from './testFriends'
 
 const MINE = collectionOf(ownedBeer({ id: 'a', rating: 4.5 }), ownedBeer({ id: 'b' }))
 
@@ -151,7 +151,7 @@ describe('MemberPage', () => {
     answerWith(profileWith())
     openFriends('/app/members/Lucas')
     const piles = await screen.findByRole('list', { name: '3 bières' })
-    expect(piles.querySelectorAll('svg')).toHaveLength(6)
+    expect(piles.querySelectorAll(`.${pileStyles['pile']}[aria-hidden="true"]`)).toHaveLength(6)
     expect(piles.querySelectorAll(`.${pileStyles['falling']}`)).toHaveLength(0)
   })
 
@@ -333,6 +333,74 @@ describe('MemberPage', () => {
     expect(
       await screen.findByText('Ce membre n’existe pas, ou il a supprimé son compte.'),
     ).toBeInTheDocument()
+  })
+
+  it('blocks a member after a question, then leaves for my friends without them', async () => {
+    const friends = [pileWith()]
+    const requests = stubApi({
+      'GET /me': () => Response.json(SAMPLE_PROFILE),
+      'GET /me/leaderboard': () => Response.json(friends),
+      'GET /me/followers': () => Response.json([]),
+      'GET /members/Lucas': () => Response.json(profileWith()),
+      'PUT /me/blocked-members/Lucas': () => {
+        friends.splice(0)
+        return new Response(null, { status: 204 })
+      },
+    })
+    const { container, router } = openFriends('/app/friends')
+    await userEvent.click(await screen.findByRole('link', { name: /^Lucas/ }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Bloquer Lucas' }))
+    const sheet = within(screen.getByRole('dialog', { name: 'Bloquer Lucas ?' }))
+    expect(sheet.getByText(/ne vous verrez plus/)).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+    expect(requests.map(({ route }) => route)).not.toContain('PUT /me/blocked-members/Lucas')
+    await userEvent.click(sheet.getByRole('button', { name: 'Bloquer' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/friends'))
+    expect(await screen.findByRole('heading', { name: 'Amis', level: 1 })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /^Lucas/ })).not.toBeInTheDocument()
+  })
+
+  it('keeps nothing of a blocked member on the phone', async () => {
+    const answers = [Response.json(profileWith()), refusal(404, 'unknownMember')()]
+    stubApi({
+      'GET /members/Lucas': () => answers.shift() ?? heldAnswer().promise,
+      'PUT /me/blocked-members/Lucas': () => new Response(null, { status: 204 }),
+    })
+    const { client, router } = openFriends('/app/members/Lucas')
+    client.setQueryData(['beers', 'sornette'], {})
+    await userEvent.click(await screen.findByRole('button', { name: 'Bloquer Lucas' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Bloquer' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/friends'))
+    expect(client.getQueryData(['beers', 'sornette'])).toBeUndefined()
+    await waitFor(() => expect(answers).toHaveLength(0))
+    await act(() => router.navigate('/app/members/Lucas'))
+    expect(
+      await screen.findByRole('heading', { name: 'Ce membre n’existe pas' }),
+    ).toBeInTheDocument()
+  })
+
+  it('blocks nobody when I change my mind', async () => {
+    const requests = answerWith(profileWith())
+    openFriends('/app/members/Lucas')
+    await userEvent.click(await screen.findByRole('button', { name: 'Bloquer Lucas' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Ne pas bloquer' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(requests.map(({ route }) => route)).not.toContain('PUT /me/blocked-members/Lucas')
+  })
+
+  it('says when the member is not blocked, and starts again without the error', async () => {
+    stubApi({
+      'GET /members/Lucas': () => Response.json(profileWith()),
+      'PUT /me/blocked-members/Lucas': refusal(400, 'unexpected'),
+    })
+    const { router } = openFriends('/app/members/Lucas')
+    await userEvent.click(await screen.findByRole('button', { name: 'Bloquer Lucas' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Bloquer' }))
+    expect(await screen.findByText(/Ça n’a pas marché/)).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/app/members/Lucas')
+    await userEvent.click(screen.getByRole('button', { name: 'Ne pas bloquer' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Bloquer Lucas' }))
+    expect(screen.queryByText(/Ça n’a pas marché/)).not.toBeInTheDocument()
   })
 
   it('follows the member', async () => {

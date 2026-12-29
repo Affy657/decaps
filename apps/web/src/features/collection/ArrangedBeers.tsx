@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Button } from '@/shared/components/Button/Button'
 import { ResultCount } from '@/shared/ResultCount'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { NearbyItem } from '@/shared/nearby/NearbyItem'
 import styles from './ArrangedBeers.module.css'
 import { ArrangeSheet } from './ArrangeSheet'
 import { BeerCard } from './BeerCard'
@@ -40,8 +41,10 @@ function BeerList({ beers, layout, choice }: BeerListProps) {
   const renderBeer = choice?.renderBeer ?? openableBeer
   return (
     <ul className={styles[layout]} aria-label={choice?.title}>
-      {putFirst(beers, choice?.first ?? []).map((beer) => (
-        <li key={beer.id}>{renderBeer(beer, layout)}</li>
+      {putFirst(beers, choice?.first ?? []).map((beer, place) => (
+        <NearbyItem key={beer.id} name={beer.id} place={place}>
+          {renderBeer(beer, layout)}
+        </NearbyItem>
       ))}
     </ul>
   )

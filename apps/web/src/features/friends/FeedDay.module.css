@@ -1,6 +1,6 @@
 .header {
   --cap-size: var(--round-button-size);
-  --cap-shadow: var(--shadow-hard);
+  --cap-shadow-drop: var(--shadow-drop);
 
   position: relative;
   display: flex;
@@ -122,7 +122,7 @@
 
 .discovery {
   --cap-size: var(--card-cap-size);
-  --cap-shadow: var(--shadow-hard);
+  --cap-shadow-drop: var(--shadow-drop);
 
   position: absolute;
   top: var(--badge-overhang);

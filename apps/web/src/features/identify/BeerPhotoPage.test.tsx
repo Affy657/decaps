@@ -15,14 +15,14 @@ vi.mock('./shrinkPhoto')
 vi.mock('./useBeerCamera')
 
 const COLLECTION = 'GET /me/collection'
-const PHOTO = 'PUT /me/collection/postiche/photo'
+const PHOTO = 'PUT /me/collection/postiche/formats/bottle33/photo'
 const noContent = () => new Response(null, { status: 204 })
 
 function answerWith(answer: () => Response | Promise<Response>) {
   const requests = stubApi({
     [COLLECTION]: () => {
       const isSent = requests.some(({ route }) => route === PHOTO)
-      return Response.json(collectionOf(ownedBeer({ awaitsPhoto: !isSent })))
+      return Response.json(collectionOf(ownedBeer({ missingPhotos: isSent ? [] : ['bottle33'] })))
     },
     [PHOTO]: answer,
   })
@@ -30,7 +30,7 @@ function answerWith(answer: () => Response | Promise<Response>) {
 }
 
 const BEER_PAGE = '/app/collection/postiche'
-const PHOTO_PAGE = `${BEER_PAGE}/photo`
+const PHOTO_PAGE = `${BEER_PAGE}/formats/bottle33/photo`
 
 function open(initialEntries = [BEER_PAGE, PHOTO_PAGE]) {
   const router = createMemoryRouter(
@@ -38,7 +38,7 @@ function open(initialEntries = [BEER_PAGE, PHOTO_PAGE]) {
       { path: '/', element: 'The home' },
       { path: '/app/scan', element: 'The scan' },
       { path: '/app/collection/:beerId', element: 'The beer page' },
-      { path: '/app/collection/:beerId/photo', Component: BeerPhotoPage },
+      { path: '/app/collection/:beerId/formats/:format/photo', Component: BeerPhotoPage },
     ],
     { initialEntries },
   )
@@ -68,10 +68,10 @@ describe('BeerPhotoPage', () => {
     vi.unstubAllGlobals()
   })
 
-  it('names the beer to photograph', async () => {
+  it('names the beer to photograph and its format', async () => {
     const { container } = open()
     expect(await screen.findByRole('heading', { name: 'Ajoute une photo' })).toHaveFocus()
-    expect(screen.getByText('Postiche')).toBeInTheDocument()
+    expect(screen.getByText('Postiche en bouteille 33 cl')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Bouteille' })).toBePressed()
     expect(await axe(container)).toHaveNoViolations()
   })
@@ -150,6 +150,7 @@ describe('BeerPhotoPage', () => {
     await act(() => router.navigate(PHOTO_PAGE, { replace: true }))
     await press('Fermer')
     expect(await screen.findByText('The beer page')).toBeInTheDocument()
+    expect(router.state.location.search).toBe('?format=bottle33')
     await act(() => router.navigate(-1))
     expect(screen.getByText('The home')).toBeInTheDocument()
   })
@@ -157,6 +158,11 @@ describe('BeerPhotoPage', () => {
   it('leads to the beer when it already has a photo', async () => {
     stubApi({ [COLLECTION]: () => Response.json(collectionOf(ownedBeer())) })
     open()
+    expect(await screen.findByText('The beer page')).toBeInTheDocument()
+  })
+
+  it('leads to the beer when the format of the address does not exist', async () => {
+    open([`${BEER_PAGE}/formats/bathtub/photo`])
     expect(await screen.findByText('The beer page')).toBeInTheDocument()
   })
 })

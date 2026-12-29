@@ -17,11 +17,12 @@ public sealed class SendBeerPhoto(
     public async Task<PhotoResult> ExecuteAsync(
         MemberId member,
         BeerId beer,
+        BeerFormat format,
         Photo photo,
         CancellationToken cancellationToken)
     {
         var collected = await collections.FindAsync(member, beer, cancellationToken);
-        if (collected?.Formats.MaxBy(format => format.AddedAt) is not { } latest)
+        if (collected?.Formats.FirstOrDefault(owned => owned.Format == format) is not { } photographed)
         {
             return PhotoResult.NotOwned;
         }
@@ -31,7 +32,7 @@ public sealed class SendBeerPhoto(
             return PhotoResult.Blocked;
         }
 
-        if (await additions.FindPhotoAsync(member, beer, cancellationToken) is not null)
+        if (await additions.FindPhotoAsync(member, beer, format, cancellationToken) is not null)
         {
             return PhotoResult.Sent;
         }
@@ -42,19 +43,19 @@ public sealed class SendBeerPhoto(
             return PhotoResult.TooMany;
         }
 
-        return await SaveToTheEndAsync(member, beer, latest, photo, limit);
+        return await SaveToTheEndAsync(member, beer, photographed, photo, limit);
     }
 
     private async Task<PhotoResult> SaveToTheEndAsync(
         MemberId member,
         BeerId beer,
-        CollectedFormat latest,
+        CollectedFormat photographed,
         Photo photo,
         AdditionLimit limit)
     {
         var name = PhotoName.Generate();
         await photos.SaveAsync(name, photo, CancellationToken.None);
-        var submission = new Submission(member, latest.Code, latest.Format, name, time.GetUtcNow());
+        var submission = new Submission(member, photographed.Code, photographed.Format, name, time.GetUtcNow());
         var outcome = await additions.AddUnlessTooManyAsync(
             Addition.OfPhoto(submission, beer),
             code: null,

@@ -12,6 +12,7 @@ import { useGoBack } from '@/shared/useGoBack'
 import pages from './AdminPages.module.css'
 import { AssistantFacts } from './AssistantFacts'
 import styles from './AssistantPage.module.css'
+import { AssistantRepairs } from './AssistantRepairs'
 import { ConfirmedAction } from './ConfirmedAction'
 import { CopyButton } from './CopyButton'
 import { useAssistant, useCloseAssistant } from './useAssistant'
@@ -58,8 +59,9 @@ export function AssistantPage() {
   const { admin, common } = useTexts()
   const { assistant } = usePageTexts()
   const goBack = useGoBack(PATHS.reviews)
-  const [factPages, setFactPages] = useState(1)
-  const query = useAssistant(factPages)
+  const [listPages, setListPages] = useState(1)
+  const query = useAssistant(listPages)
+  const readMore = () => setListPages(listPages + 1)
   return (
     <Screen
       title={admin.assistant}
@@ -68,7 +70,7 @@ export function AssistantPage() {
     >
       <div className={styles.page}>
         <Loaded query={query} loading={<LoadingMembers />}>
-          {({ address, access, factCount, facts }) => (
+          {({ address, access, repairCount, repairs, factCount, facts }) => (
             <>
               <div className={pages.section}>
                 {access === null ? (
@@ -77,12 +79,19 @@ export function AssistantPage() {
                   <OpenAccess access={access} readAt={query.dataUpdatedAt} />
                 )}
               </div>
+              <AssistantRepairs
+                repairs={repairs}
+                count={repairCount}
+                readAt={query.dataUpdatedAt}
+                isReadingMore={query.isPlaceholderData}
+                onReadMore={readMore}
+              />
               <AssistantFacts
                 facts={facts}
                 count={factCount}
                 readAt={query.dataUpdatedAt}
                 isReadingMore={query.isPlaceholderData}
-                onReadMore={() => setFactPages(factPages + 1)}
+                onReadMore={readMore}
               />
             </>
           )}

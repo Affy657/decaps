@@ -86,7 +86,7 @@ A round cap for a figure, a word or an icon, never the photo of a beer. `photo` 
 | `open` | something not chosen or not done yet, such as a beer to rate |
 | `accent` | the scan button of the bottom bar, yellow in the dark theme |
 
-`--cap-size` and `--cap-font-size` change its size. The text has to stay short, two words at most.
+`--cap-size` and `--cap-font-size` change its size, `--cap-shadow-drop` the height of its shadow, and `--cap-shadow-opacity: 0` removes it. The text has to stay short, two words at most.
 
 ### CrimpedFrame
 
@@ -99,6 +99,10 @@ The frame of a beer. `portrait` in a list. `square` for a big moment without a c
 | `ghost`, `strongGhost` | an empty place, and the first one to fill |
 
 `framesBehind` stacks one or two frames of the same color behind it. They rise above the frame by a tenth of its height, so what sits above leaves that room. `muted` turns a photo gray. What sits inside the frame needs `position: relative`, otherwise the frame covers it. The photo has no alternative text: the name of the beer is written next to it.
+
+### HardShadow
+
+The hard shadow of what is drawn in an `<svg>`: the same shape again, behind the drawing, filled with `currentcolor` and moved down by `--shadow-drop`. The element around it needs `position: relative`. It replaces `filter: drop-shadow()`, which an iPhone computes again with its processor each time the page scrolls. A box keeps `box-shadow`, which costs nothing.
 
 ### FormatIcon
 
