@@ -7,6 +7,7 @@ using Decaps.Domain.Additions;
 using Decaps.Domain.Assistants;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
+using ModelContextProtocol;
 
 namespace Decaps.Api.Assistants;
 
@@ -141,6 +142,29 @@ public sealed record ShownBeer(
     [property: Description("Its name, exactly as read_beer gives it")] string Name)
 {
     public NamedBeer ToNamed() => new(new BeerId(Id), Name);
+}
+
+public sealed record CorrectedCan(
+    [property: Description("The whole name, such as 1664 Blonde")] string? Name = null,
+    [property: Description("The brand, such as La Goudale")] string? Brand = null,
+    [property: Description("What tells this beer from the others of the brand, such as Blonde")] string? Variant = null,
+    [property: Description("In percent by volume, with one decimal at most, such as 6.5")] decimal? AlcoholByVolume = null,
+    [property: Description("Can or bottle, with its size")] BeerFormat? Format = null)
+{
+    public CanFacts ToFacts() =>
+        AlcoholByVolume is { } strength && !AlcoholContent.IsValid(strength)
+            ? throw NotValid()
+            : new CanFacts(Read(Name), Read(Brand), Read(Variant), AlcoholByVolume, Format);
+
+    private static BeerText? Read(string? typed) => typed switch
+    {
+        null => null,
+        _ when BeerText.TryCreate(typed, out var text) => text,
+        _ => throw NotValid(),
+    };
+
+    private static McpException NotValid() => new(
+        "A name, a brand or a variant has 1 to 160 characters, and a strength is between 0 and 100 with one decimal.");
 }
 
 public sealed record NewBeer(Guid BeerId);

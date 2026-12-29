@@ -4,7 +4,7 @@ namespace Decaps.Domain.Assistants;
 
 public sealed class CatalogRepair
 {
-    public const int DailyLimit = 20;
+    public const int DailyLimit = 40;
 
     private static readonly TimeSpan Day = TimeSpan.FromDays(1);
 
@@ -40,6 +40,9 @@ public sealed class CatalogRepair
         IReadOnlyList<Gtin> codes,
         DateTimeOffset at) =>
         Of(RepairKind.BeersMerged, kept, codes, duplicate.Name, at);
+
+    public static CatalogRepair Approve(Beer typed, Beer right, Gtin code, DateTimeOffset at) =>
+        Of(RepairKind.AdditionApproved, new NamedBeer(right.Id, right.Name), [code], typed.Name, at);
 
     private static CatalogRepair Of(
         RepairKind kind,

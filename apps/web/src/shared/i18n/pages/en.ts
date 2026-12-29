@@ -70,7 +70,7 @@ export const en: PageTexts = {
     nobodyYet: 'Nobody joined more than a week ago yet.',
   },
   assistant: {
-    info: 'Claude completes the pages, with the source of each fact. It also adds beers and series. When it has the proof, it corrects a code or merges two pages, 20 times a day at most. It sees the photos that were sent, without knowing by whom. Its access stops after 30 days.',
+    info: 'Claude completes the pages, with the source of each fact. It also adds beers and series. When it has the proof, it approves an addition, corrects a code or merges two pages, 40 times a day at most. It sees the photos that were sent, without knowing by whom. Its access stops after 30 days.',
     off: 'Claude is not connected',
     howTo: 'In the settings of Claude, add a custom connector and paste the address of Décaps’.',
     copyAddress: 'Copy the address',
@@ -85,6 +85,7 @@ export const en: PageTexts = {
     codeReplaced: (code, misread) => `Code ${code} in place of ${misread}`,
     codeMoved: (code, from) => `Code ${code}, moved from ${from}`,
     additionApproved: (code) => `Approved with the code ${code}`,
+    additionRenamed: (code, typed) => `Approved with the code ${code}. Before: ${typed}`,
     beersMerged: (duplicate, codes) =>
       [`Merged with ${duplicate}`, ...Array.from(codes, (code) => `code ${code}`)].join(', '),
     written: 'What Claude wrote',
@@ -123,10 +124,11 @@ export const en: PageTexts = {
       'see what waits for a check, photo included, without knowing who sent it',
       'add a beer or a brewery',
       'write, change or delete a series of beers',
+      'approve or correct an addition, without asking you',
       'correct a barcode or merge two beers, without asking you',
     ],
     refusedActions: [
-      'change what a page already says',
+      'change what a checked page says',
       'see the members, their ratings or their collections',
     ],
     approve: 'Give access for 30 days',

@@ -10,10 +10,14 @@ import { shownCode } from './shownCode'
 import { useAdminTexts } from './useAdminTexts'
 import { useDayName } from './useDayName'
 
-const describe = ({ kind, codes, before }: CatalogRepair, { assistant }: PageTexts) => {
+const describe = ({ kind, codes, before, beerName }: CatalogRepair, { assistant }: PageTexts) => {
   const shown = codes.map(shownCode)
   if (kind === 'beersMerged') return assistant.beersMerged(before, shown)
-  if (kind === 'additionApproved') return assistant.additionApproved(shown.join())
+  if (kind === 'additionApproved') {
+    return before === beerName
+      ? assistant.additionApproved(shown.join())
+      : assistant.additionRenamed(shown.join(), before)
+  }
   return kind === 'codeMoved'
     ? assistant.codeMoved(shown.join(), before)
     : assistant.codeReplaced(shown.join(), shownCode(before))
