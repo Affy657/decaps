@@ -4,6 +4,7 @@ What exists in the code, and when to use it. The intent is in the [art direction
 
 - **See them all**: `/design`, in development only, with every component in light and dark. It follows the language of the browser.
 - **Tokens**: `apps/web/src/styles/tokens.css`. A screen uses the roles (`--color-*`), never the primitives (`--p-*`).
+- **Sizes**: a text is in `rem`, so it follows the text size of the phone. What is drawn, such as a gap, a cap or a photo, is in `--phone-rem`, which hardly grows. Android gives its text size through the `text-scale` tag of `index.html`, iPhone through `shared/textSize.ts`, up to twice the usual size.
 - **Components**: `apps/web/src/shared/components`. A screen assembles them and does not restyle them.
 - **Surfaces**: what sits on foam or on a white card carries `data-surface="light"`, so that its accents stay brown in the dark theme. `Card`, `Sheet` and `MessageScreen` already do.
 
@@ -123,7 +124,7 @@ An action on the current screen.
 
 An action is never an underlined text: `underlinedActions.spec.ts` refuses it. Only a link inside a sentence is underlined. On a white `Card`, the pill takes the color of the foam. `--button-gutter` and `--button-font-size` make it fit a narrow place.
 
-`loading` says the button is busy and ignores `onClick`, but keeps the focus. It does not stop a form from being sent. `fullWidth` at the bottom of a screen or a sheet. A long text takes two lines.
+`loading` says the button is busy: it stays pressed and ignores `onClick`, but keeps the focus. It does not stop a form from being sent. `fullWidth` at the bottom of a screen or a sheet. A long text takes two lines.
 
 ### ButtonLink
 

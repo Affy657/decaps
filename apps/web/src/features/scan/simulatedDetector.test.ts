@@ -21,13 +21,14 @@ describe('simulatedDetector', () => {
     expect(firstUsefulCode(await detect())).toEqual({ kind: 'beer', gtin: code })
   })
 
-  it('leaves time to aim again after a code', async () => {
+  it('shows the code on several pictures, then leaves time to aim again', async () => {
     const { detect } = simulatedDetector(code)
     await detect()
     vi.advanceTimersByTime(1500)
-    await detect()
-    expect(await detect()).toEqual([])
-    vi.advanceTimersByTime(1500)
     expect(await detect()).toHaveLength(1)
+    vi.advanceTimersByTime(900)
+    expect(await detect()).toHaveLength(1)
+    vi.advanceTimersByTime(100)
+    expect(await detect()).toEqual([])
   })
 })

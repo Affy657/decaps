@@ -1,6 +1,27 @@
 {
   "versions": [
     {
+      "version": "0.30.0",
+      "date": "2026-12-29",
+      "added": [
+        {
+          "fr": "Compare plusieurs bières dans le prix d’une unité : chaque calcul reste affiché en bas de la page.",
+          "en": "Compare several beers in the price of a unit: each one stays in sight at the bottom of the page."
+        }
+      ],
+      "changed": [
+        {
+          "fr": "L’appli s’ouvre plus vite, surtout la première fois.",
+          "en": "The app opens faster, especially the first time."
+        },
+        {
+          "fr": "Le format d’une nouvelle bière se choisit en un ou deux touchers, sans quitter la fiche.",
+          "en": "Pick the format of a new beer in one or two taps, without leaving the entry."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.29.0",
       "date": "2026-12-29",
       "added": [

@@ -156,9 +156,11 @@ describe('the home', () => {
   })
 
   it('offers the invited person to try again once the server is known to be down', async () => {
-    stubApi({ 'GET /me': serverDown })
+    const waking = heldAnswer()
+    stubApi({ 'GET /me': () => waking.promise.then(serverDown) })
     openAt('/?invitation=secret')
     expect(await screen.findByText(/Scanne tes bières/)).toBeInTheDocument()
+    waking.release(visitor())
     expect(
       await screen.findByRole('button', { name: 'Réessayer' }, { timeout: 9000 }),
     ).toBeInTheDocument()

@@ -80,7 +80,7 @@
 
 .name {
   font: var(--font-heading);
-  font-size: clamp(var(--font-size-md), var(--fitting-size), var(--font-size-2xl));
+  font-size: clamp(var(--font-size-least), var(--fitting-size), var(--font-size-2xl));
   overflow-wrap: anywhere;
   text-wrap: balance;
 }

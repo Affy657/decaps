@@ -28,11 +28,11 @@
 
 .handle {
   fill: none;
-  stroke: var(--color-cap);
+  stroke: var(--color-darkest);
 }
 
 .container {
-  fill: var(--color-cap);
+  fill: var(--color-darkest);
 }
 
 .lines {
@@ -46,7 +46,7 @@
 
 .grooves {
   fill: none;
-  stroke: var(--color-cap);
+  stroke: var(--color-darkest);
 }
 
 .initials {

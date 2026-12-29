@@ -15,13 +15,14 @@
 }
 
 .words {
+  font-size: min(var(--font-size-md), var(--font-size-row));
   min-width: 0;
 }
 
 .format {
   display: block;
   padding-top: var(--space-1);
-  font-size: var(--font-size-sm);
+  font-size: min(var(--font-size-sm), var(--font-size-row));
 }
 
 .volume {
@@ -60,7 +61,7 @@
 
 .place:first-child .name {
   font-family: var(--font-family-title);
-  font-size: var(--font-size-lg);
+  font-size: min(var(--font-size-lg), var(--font-size-row));
   font-weight: var(--font-weight-title);
   -webkit-line-clamp: 2;
 }

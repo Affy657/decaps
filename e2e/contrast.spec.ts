@@ -39,6 +39,15 @@ test('the measure reads a faded group as it is painted', async ({ page }) => {
   expect(faded?.contrast).toBeCloseTo(1.86, 1)
 })
 
+test('the measure skips a text that is not shown over another one', async ({ page }) => {
+  await page.setContent(`
+    <body style="font-size: 16px; background: #74300f; color: white">
+      <p style="position: absolute; opacity: 0"><span>invisible</span></p>
+      <p style="position: absolute">visible</p>
+    </body>`)
+  expect(await findWeakTexts(page)).toEqual([])
+})
+
 const FIELD_WITH_A_MOVING_EDGE = `
   <input
     value="Factice"

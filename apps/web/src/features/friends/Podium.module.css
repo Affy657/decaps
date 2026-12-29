@@ -1,4 +1,5 @@
 .podium {
+  --ranked-name-size: var(--font-size-podium);
   --pile-width: var(--podium-pile-width);
   --cap-size: var(--podium-badge-size);
 
