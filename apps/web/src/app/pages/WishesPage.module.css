@@ -1,0 +1,12 @@
+.list {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--page-gutter) calc(var(--space-6) + var(--safe-bottom));
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: var(--beer-columns);
+  gap: var(--space-5) var(--space-3);
+  list-style: none;
+}

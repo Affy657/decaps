@@ -1,13 +1,14 @@
 import { Link } from 'react-router'
 import { BeerFrame, type BeerFrameProps } from '@/features/beers/BeerFrame'
 import { formatInSentence } from '@/features/collection/formatName'
-import { FORMAT_KINDS, volumeOf } from '@/shared/domain/format'
+import { FORMAT_KINDS, volumeOf, type BeerFormat } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { beerPath } from '@/shared/paths'
 import styles from './FavoriteBeer.module.css'
 
 type FavoriteBeerProps = BeerFrameProps & {
   readonly beer: { readonly id: string }
+  readonly format: BeerFormat
 }
 
 export function FavoriteBeer({ beer, format }: FavoriteBeerProps) {

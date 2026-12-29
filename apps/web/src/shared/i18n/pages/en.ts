@@ -631,7 +631,7 @@ export const en: PageTexts = {
   },
   myData: {
     title: 'My data',
-    info: 'The file opens in Excel, Numbers or Google Sheets. Your photos and the list of your friends are not in it. To get them too, write to the address on the Privacy page.',
+    info: 'The file opens in Excel, Numbers or Google Sheets. Your photos, your wish list and the list of your friends are not in it. To get them too, write to the address on the Privacy page.',
     contents: 'In the file',
     profile: 'Your profile',
     collection: 'Your collection',
@@ -723,6 +723,10 @@ export const en: PageTexts = {
           {
             name: 'Your collection',
             text: 'The beers you scanned, your ratings, the tastes you note and your hearts, until you remove them or delete your account.',
+          },
+          {
+            name: 'Your wish list',
+            text: 'The beers you would like to taste and the day you added them, until you remove them or delete your account. Other members do not see it.',
           },
           {
             name: 'The friends you follow',
@@ -956,6 +960,11 @@ export const en: PageTexts = {
         fromMemory: 'No connection, collection kept',
         overflowing: 'Foam that overflows',
         unowned: 'Beer of a friend',
+        wished: 'Beer already on the wish list',
+        wishes: 'Wish list',
+        noWish: 'Empty wish list',
+        manyWishes: 'Very long wish list',
+        wishesFailure: 'Wish list down',
         photoMissing: 'Beer without a photo',
         suggestChange: 'Change to suggest',
         beerRemoved: 'Beer removed from the catalog',
