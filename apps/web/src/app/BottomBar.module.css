@@ -72,7 +72,7 @@
 
 .scan {
   --cap-size: var(--bar-cap-size);
-  --cap-shadow: var(--shadow-hard);
+  --cap-shadow-drop: var(--shadow-drop);
 
   flex: none;
   margin: var(--bar-cap-rise) calc(-1 * var(--space-1-5)) 0;

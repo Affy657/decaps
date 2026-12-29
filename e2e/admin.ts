@@ -221,9 +221,30 @@ const FACT = {
   filledAt: NOW,
   isUndone: false,
 }
+const REPAIR = {
+  id: 'merged',
+  kind: 'beersMerged',
+  beerId: BEER.id,
+  beerName: BEER.name,
+  codes: ['02000000000046'],
+  before: 'Bobard ambre',
+  repairedAt: NOW,
+}
 const ASSISTANT = {
   address: 'https://decaps.example/api/mcp',
   access: { approvedAt: NOW, expiresAt: '2027-01-23T12:00:00Z', lastUsedAt: NOW },
+  repairCount: 3,
+  repairs: [
+    REPAIR,
+    {
+      ...REPAIR,
+      id: 'replaced',
+      kind: 'codeReplaced',
+      codes: ['02000000000015'],
+      before: '02000000000022',
+    },
+    { ...REPAIR, id: 'moved', kind: 'codeMoved', beerId: null, codes: ['02000000000039'] },
+  ],
   factCount: 3,
   facts: [
     FACT,

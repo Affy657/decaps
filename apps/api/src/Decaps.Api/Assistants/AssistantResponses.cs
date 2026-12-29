@@ -68,8 +68,29 @@ public sealed record CatalogFactResponse(
     };
 }
 
+public sealed record CatalogRepairResponse(
+    Guid Id,
+    RepairKind Kind,
+    Guid? BeerId,
+    string BeerName,
+    IReadOnlyList<string> Codes,
+    string Before,
+    DateTimeOffset RepairedAt)
+{
+    public static CatalogRepairResponse From(CatalogRepair repair) => new(
+        repair.Id.Value,
+        repair.Kind,
+        repair.BeerId?.Value,
+        repair.BeerName,
+        [.. repair.Codes.Select(code => code.Value)],
+        repair.Before,
+        repair.RepairedAt);
+}
+
 public sealed record AssistantResponse(
     string Address,
     AssistantAccessResponse? Access,
+    int RepairCount,
+    IReadOnlyList<CatalogRepairResponse> Repairs,
     int FactCount,
     IReadOnlyList<CatalogFactResponse> Facts);

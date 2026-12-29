@@ -6202,6 +6202,8 @@
         "required": [
           "address",
           "access",
+          "repairCount",
+          "repairs",
           "factCount",
           "facts"
         ],
@@ -6219,6 +6221,16 @@
                 "$ref": "#/components/schemas/AssistantAccessResponse"
               }
             ]
+          },
+          "repairCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "repairs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogRepairResponse"
+            }
           },
           "factCount": {
             "type": "integer",
@@ -7389,6 +7401,50 @@
           },
           "large": {
             "type": "string"
+          }
+        }
+      },
+      "CatalogRepairResponse": {
+        "required": [
+          "id",
+          "kind",
+          "beerId",
+          "beerName",
+          "codes",
+          "before",
+          "repairedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RepairKind"
+          },
+          "beerId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "beerName": {
+            "type": "string"
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "before": {
+            "type": "string"
+          },
+          "repairedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -9710,6 +9766,13 @@
             ]
           }
         }
+      },
+      "RepairKind": {
+        "enum": [
+          "codeReplaced",
+          "codeMoved",
+          "beersMerged"
+        ]
       },
       "ReplacementBody": {
         "required": [
