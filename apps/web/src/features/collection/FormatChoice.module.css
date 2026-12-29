@@ -32,5 +32,5 @@
 }
 
 .missing {
-  opacity: 0.55;
+  opacity: var(--opacity-format-to-find);
 }
