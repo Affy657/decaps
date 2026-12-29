@@ -51,6 +51,6 @@ public static class MemberEndpoints
         CancellationToken cancellationToken) =>
         Username.TryCreate(username, out var known)
             && await readMemberBeers.ExecuteAsync(user.GetMemberId(), known, cancellationToken) is { } collection
-            ? TypedResults.Ok(collection.Beers.Select(MemberBeerResponse.From).ToArray())
+            ? TypedResults.Ok(collection.Select(MemberBeerResponse.From).ToArray())
             : ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.UnknownMember);
 }

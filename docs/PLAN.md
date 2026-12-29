@@ -252,7 +252,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 - Handle reports.
 - Read the feedback of the members.
 
-**Before opening to the public**: block a member, done on 2026-12-29, see [decision 0056](adr/0056-block-a-member.md).
+**Before opening to the public**: block a member, done on 2026-12-29, see [decision 0056](adr/0056-block-a-member.md), and keep the name of an added beer from the others until it is checked, done the same day, see [decision 0058](adr/0058-hide-the-name-of-an-unchecked-beer.md).
 
 **Outside the MVP**: written reviews, badges, rarity, changes made offline, sharing cards on social networks, and the whole [backlog](BACKLOG.md).
 

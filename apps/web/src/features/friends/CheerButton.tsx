@@ -1,6 +1,7 @@
 import { clsx } from 'clsx'
 import { useId } from 'react'
 import { ClinkingGlasses } from '@/features/beers/ClinkingGlasses'
+import { shownName } from '@/features/beers/shownName'
 import type { FriendBeer } from '@/shared/api/client'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -13,7 +14,8 @@ type CheerButtonProps = {
 
 export function CheerButton({ beer, onToggle }: CheerButtonProps) {
   const id = useId()
-  const { activity } = useTexts()
+  const texts = useTexts()
+  const { activity } = texts
   const { username, beerName, cheers } = beer
   const names = activity.cheeredBy(cheers.yours, cheers.others)
   const toggle = () => {
@@ -25,7 +27,7 @@ export function CheerButton({ beer, onToggle }: CheerButtonProps) {
       <button
         type="button"
         className={clsx(styles.button, cheers.yours && styles.cheered)}
-        aria-label={activity.cheer(username, beerName)}
+        aria-label={activity.cheer(username, shownName(beerName, texts))}
         aria-pressed={cheers.yours}
         aria-describedby={names === null ? undefined : id}
         onClick={toggle}

@@ -3,6 +3,7 @@ using Decaps.Application.Collections;
 using Decaps.Application.Photos;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
 
 namespace Decaps.Application.Additions;
@@ -28,7 +29,7 @@ public sealed class AddUnknownBeer(
             return new AdditionResult.Blocked();
         }
 
-        if (request.Beer is BeerChoice.Known chosen && !await catalog.HasAsync(chosen.Beer, cancellationToken))
+        if (request.Beer is BeerChoice.Known chosen && !await CanChooseAsync(request.Member, chosen.Beer, cancellationToken))
         {
             return new AdditionResult.UnknownBeer();
         }
@@ -43,6 +44,10 @@ public sealed class AddUnknownBeer(
 
         return new AdditionResult.Scanned(await recordScan.ExecuteAsync(scan, cancellationToken));
     }
+
+    private async Task<bool> CanChooseAsync(MemberId member, BeerId beer, CancellationToken cancellationToken) =>
+        await catalog.HasAsync(beer, cancellationToken)
+        && !(await catalog.ReadHiddenFromAsync(member, cancellationToken)).Contains(beer);
 
     private async Task<AdditionOutcome> SaveToTheEndAsync(AdditionRequest request, DateTimeOffset now, AdditionLimit limit)
     {

@@ -17,6 +17,7 @@ These words are the ones of the interface, in its two languages. The other words
 | Sans alcool | Alcohol-free | A beer that holds 1.2% of alcohol at most, the French limit for that name | 0 % |
 | Catalogue | Catalog | All the beers known to Décaps' | Base |
 | Fiche | Beer page | The information about a beer | Page bière |
+| Bière en vérification | Unchecked beer | A beer that a member added and that the admin has not checked yet, shown without its name to the others. A `SeenBeer` in the API | Bière masquée, anonyme |
 | Version | Variant | What tells two beers of the same brand apart, such as Blonde or IPA | Format, variante |
 | Brasserie ou pays | Origin | What a member read on the label about where an unknown beer comes from. A clue for the admin | Provenance |
 | Bière qui ressemble | Look-alike | A beer of the catalog that the app shows before it adds one with a close name, and in the queue of the admin next to such a new beer, or to one with a similar code | |

@@ -40,6 +40,16 @@ public sealed class LookUpCodeTests
     }
 
     [Fact]
+    public async Task Shows_the_whole_beer_even_when_it_is_hidden_elsewhere()
+    {
+        _friends.Beers = [Blonde with { IsHidden = true }];
+
+        var shown = (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.NotOwned>().Subject;
+
+        shown.Beer.SeenBeer.Described.Should().Be(SampleBeers.Blonde);
+    }
+
+    [Fact]
     public async Task Tells_what_the_beer_would_bring_before_it_is_added()
     {
         var shown = (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.NotOwned>().Subject;
@@ -203,5 +213,5 @@ public sealed class LookUpCodeTests
     }
 
     private static BeerAmongFriends Among(Beer beer) =>
-        new(beer, Friends: [], new BeerTotals([]), IsChecked: true, TasteProfile: null, Info: null, Cheers: [], IsWished: false);
+        new(beer, Friends: [], new BeerTotals([]), IsChecked: true, IsHidden: false, TasteProfile: null, Info: null, Cheers: [], IsWished: false);
 }

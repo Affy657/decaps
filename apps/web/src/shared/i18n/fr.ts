@@ -198,6 +198,7 @@ export const fr = {
     photo: (kind: string, name: string) => `${kind} de ${name}`,
     rank: (position: number) => (position === 1 ? '1re' : `${position}e`),
     noun: 'bière',
+    unchecked: 'Bière en vérification',
     ratingLabel: 'Ta note',
     ratingNumber: (stars: number) => decimalFormat.format(stars),
     ratingCap: (stars: number | null) => (stars === null ? 'À noter' : decimalFormat.format(stars)),
@@ -978,6 +979,8 @@ export const fr = {
     photoMissing: 'Il manque sa photo',
     formatPhotoMissing: 'Il manque la photo de ce format',
     takeItsPhoto: 'Prends-la en photo.',
+    unchecked:
+      'Un membre vient d’ajouter cette bière au catalogue, et on n’a pas encore vérifié sa fiche. Tu verras son nom une fois la fiche vérifiée, ou dès que tu l’ajoutes à ta collection.',
     missing: 'Cette bière n’est plus au catalogue',
   },
   wishes: {

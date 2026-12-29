@@ -8,7 +8,7 @@ namespace Decaps.Api.Friends;
 
 public sealed record BeerResponse(
     Guid Id,
-    string Name,
+    string? Name,
     string? Brand,
     string? Variant,
     BeerStyle? Style,
@@ -26,20 +26,20 @@ public sealed record BeerResponse(
     bool IsWished)
 {
     public static BeerResponse From(BeerAmongFriends known, IReadOnlyList<SentBy> sentBy) => new(
-        known.Beer.Id.Value,
-        known.Beer.Name,
-        known.Beer.Brand,
-        known.Beer.Variant,
-        known.Beer.Style,
-        known.Beer.Color,
-        known.Beer.AlcoholByVolume,
-        CatalogPhotoResponse.Of(known.Beer),
-        FormatPhotoResponse.From(known.Beer),
+        known.SeenBeer.Id.Value,
+        known.SeenBeer.Described?.Name,
+        known.SeenBeer.Described?.Brand,
+        known.SeenBeer.Described?.Variant,
+        known.SeenBeer.Described?.Style,
+        known.SeenBeer.Color,
+        known.SeenBeer.Described?.AlcoholByVolume,
+        CatalogPhotoResponse.Of(known.SeenBeer.Described),
+        FormatPhotoResponse.From(known.SeenBeer.Described),
         [.. known.Friends.Select(FriendWithBeerResponse.From)],
         BeerTotalsResponse.From(known.Totals),
         known.IsChecked,
         TasteProfileResponse.From(known.TasteProfile),
-        BeerInfoResponse.From(known.Info),
+        BeerInfoResponse.From(known.SeenInfo),
         [.. known.Cheers.Select(member => member.Value)],
         SentByResponse.From(sentBy),
         known.IsWished);

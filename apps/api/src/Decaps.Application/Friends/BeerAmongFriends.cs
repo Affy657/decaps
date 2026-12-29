@@ -10,7 +10,13 @@ public sealed record BeerAmongFriends(
     IReadOnlyList<FriendWithBeer> Friends,
     BeerTotals Totals,
     bool IsChecked,
+    bool IsHidden,
     TasteProfile? TasteProfile,
     DescribedInfo? Info,
     IReadOnlyList<Username> Cheers,
-    bool IsWished);
+    bool IsWished)
+{
+    public SeenBeer SeenBeer => SeenBeer.Of(Beer, IsHidden);
+
+    public DescribedInfo? SeenInfo => IsHidden ? null : Info;
+}

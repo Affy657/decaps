@@ -1,5 +1,6 @@
 using Decaps.Api.Members;
 using Decaps.Api.Photos;
+using Decaps.Application.Beers;
 using Decaps.Application.Friends;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
@@ -18,13 +19,13 @@ public sealed record SentBeersResponse(
 
 public sealed record SentBeerResponse(
     Guid Id,
-    string Name,
+    string? Name,
     BeerColor? Color,
     BeerFormat Format,
     CatalogPhotoResponse? CatalogPhoto)
 {
-    public static SentBeerResponse From(Beer beer, BeerFormat format) =>
-        new(beer.Id.Value, beer.Name, beer.Color, format, CatalogPhotoResponse.Of(beer, format));
+    public static SentBeerResponse From(SeenBeer beer, BeerFormat format) =>
+        new(beer.Id.Value, beer.Described?.Name, beer.Color, format, CatalogPhotoResponse.Of(beer.Described, format));
 }
 
 public sealed record ReceivedBeerResponse(SentByResponse SentBy, SentBeerResponse Beer)

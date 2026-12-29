@@ -1523,7 +1523,7 @@ export interface components {
         BeerResponse: {
             /** Format: uuid */
             id: string;
-            name: string;
+            name: null | string;
             brand: null | string;
             variant: null | string;
             style: null | components["schemas"]["BeerStyle"];
@@ -1806,7 +1806,7 @@ export interface components {
         FavoriteBeerResponse: {
             /** Format: uuid */
             beerId: string;
-            beerName: string;
+            beerName: null | string;
             beerColor: null | components["schemas"]["BeerColor"];
             format: components["schemas"]["BeerFormat"];
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
@@ -1858,7 +1858,7 @@ export interface components {
             memberPhoto: null | string;
             /** Format: uuid */
             beerId: string;
-            beerName: string;
+            beerName: null | string;
             beerColor: null | components["schemas"]["BeerColor"];
             format: components["schemas"]["BeerFormat"];
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
@@ -1929,7 +1929,7 @@ export interface components {
         MemberBeerResponse: {
             /** Format: uuid */
             id: string;
-            name: string;
+            name: null | string;
             style: null | components["schemas"]["BeerStyle"];
             color: null | components["schemas"]["BeerColor"];
             /** Format: double */
@@ -2343,7 +2343,7 @@ export interface components {
         SentBeerResponse: {
             /** Format: uuid */
             id: string;
-            name: string;
+            name: null | string;
             color: null | components["schemas"]["BeerColor"];
             format: components["schemas"]["BeerFormat"];
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
@@ -2490,7 +2490,7 @@ export interface components {
         WishedBeerResponse: {
             /** Format: uuid */
             id: string;
-            name: string;
+            name: null | string;
             color: null | components["schemas"]["BeerColor"];
             format: null | components["schemas"]["BeerFormat"];
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];

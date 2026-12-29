@@ -1,4 +1,5 @@
 import { useProfile } from '@/features/account/useProfile'
+import { shownName } from '@/features/beers/shownName'
 import { filteredMemberCollectionPath } from '@/features/collection/collectionView'
 import { useCollectionQuery } from '@/features/collection/useCollection'
 import { rankColors } from '@/features/profile/collectionStatistics'
@@ -30,7 +31,8 @@ type TheirFavoritesProps = {
 }
 
 function TheirFavorites({ favorites }: TheirFavoritesProps) {
-  const { profile } = useTexts()
+  const texts = useTexts()
+  const { profile } = texts
   if (favorites.length === 0) return null
   return (
     <section className={styles.favorites}>
@@ -39,7 +41,12 @@ function TheirFavorites({ favorites }: TheirFavoritesProps) {
         {favorites.map(({ beerId, beerName, beerColor, catalogPhoto, format }) => (
           <FavoriteBeer
             key={beerId}
-            beer={{ id: beerId, name: beerName, color: beerColor, catalogPhoto }}
+            beer={{
+              id: beerId,
+              name: shownName(beerName, texts),
+              color: beerColor,
+              catalogPhoto,
+            }}
             format={format}
           />
         ))}
