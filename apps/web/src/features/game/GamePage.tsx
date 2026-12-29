@@ -123,6 +123,7 @@ export function GamePage() {
             <FoamEdge />
           </div>
         ))}
+        {waiting !== null && <MoveHorizontal className={styles.slide} aria-hidden="true" />}
       </div>
       <div className={styles.top}>
         <PageHeader
@@ -147,7 +148,6 @@ export function GamePage() {
       {waiting !== null && (
         <div className={styles.ready}>
           <StickerTitle size="lg">{texts[waiting]}</StickerTitle>
-          <MoveHorizontal className={styles.slide} aria-hidden="true" />
           {waiting === 'ready' && record > FIRST_CAP && (
             <p className={styles.goal}>{texts.record(record)}</p>
           )}

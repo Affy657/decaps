@@ -24,6 +24,7 @@ const capAbove = (round: Round, facts: Partial<FallingCap> = {}): FallingCap => 
   spin: 0,
   kind: 'cap',
   color: 'amber',
+  isFree: false,
   ...facts,
 })
 
@@ -44,10 +45,16 @@ const hitByTrap = (capCount: number) =>
   advance(withFalling(roundOf(capCount), { kind: 'trap' }), FRAME, middle)
 
 const nextDrop = (caught: number, random: () => number = middle) =>
-  advance(roundOf(2, { caught, wait: 0 }), FRAME, random)
+  advance(roundOf(2, { caught, wait: 0, nextShower: Infinity }), FRAME, random)
 
 const dropAfter = (gap: number): number => {
-  const round = roundOf(2, { caught: 400, wait: 0, gap, lastDrop: 60 })
+  const round = roundOf(2, {
+    caught: 400,
+    nextShower: Infinity,
+    wait: 0,
+    gap,
+    lastDrop: 60,
+  })
   return (advance(round, FRAME, () => 0.9).falling[0]?.x ?? 0) - 60
 }
 
@@ -82,6 +89,12 @@ describe('a round', () => {
     expect(round.lives).toBe(LIVES)
     expect(round.pile[0]?.x).toBe(195)
     expect(round.falling).toEqual([])
+  })
+
+  it.each([568, 844, 956])('leaves room for the finger under the pile, on %i pixels', (height) => {
+    const round = startRound(boardOf(390, height))
+    expect(heightOf(round, 0)).toBeLessThan(height * 0.72)
+    expect(heightOf(round, 0)).toBeGreaterThan(height * 0.65)
   })
 
   it('drops a first cap from above after a moment', () => {
@@ -163,6 +176,11 @@ describe('a round', () => {
     expect(passed(line + capStep / 2)).toEqual(['caught'])
     expect(passed(line + capWidth / 2)).toEqual([])
     expect(passed(line + capStep / 2, 'trap')).toEqual([])
+  })
+
+  it('takes the life as soon as the cap sinks in the foam, without waiting for the bottom', () => {
+    const y = PHONE.ground + PHONE.capWidth
+    expect(advance(withFalling(roundOf(1), { x: 20, y }), FRAME, middle).lives).toBe(LIVES - 1)
   })
 
   it('takes no life for a red cap left to fall', () => {

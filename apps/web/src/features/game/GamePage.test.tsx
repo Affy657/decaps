@@ -14,6 +14,7 @@ import { keepRecord, readRecord } from './record'
 const LONG_ENOUGH_TO_LOSE = 20_000
 const FAR_RIGHT = 0.9
 const MIDDLE = 0.5
+const PILE_HEIGHT = 400
 
 const board = () => screen.getByText('Des capsules tombent sur ta pile')
 const lives = () => screen.getByRole('img', { name: /te reste/ })
@@ -44,8 +45,13 @@ async function catchCaps(seconds: number) {
   await after(seconds * 1000)
 }
 
-const placeOfPile = ({ strokes }: ReturnType<typeof stubPen>) =>
-  Number(strokes.findLast(({ name }) => name === 'fillRect')?.values[0])
+function placeOfPile({ strokes }: ReturnType<typeof stubPen>): number {
+  const picture = strokes.slice(strokes.findLastIndex(({ name }) => name === 'clearRect'))
+  const bottomCap = picture.find(
+    ({ name, values }) => name === 'translate' && Number(values[1]) > PILE_HEIGHT,
+  )
+  return Number(bottomCap?.values[0])
+}
 
 describe('GamePage', () => {
   let canvas: ReturnType<typeof stubPen>
@@ -86,7 +92,7 @@ describe('GamePage', () => {
   it('counts each cap that lands on the pile, with a vibration', async () => {
     const vibrator = stubVibrator()
     await openGame()
-    await catchCaps(4)
+    await catchCaps(3)
     expect(screen.getByRole('heading', { name: '2 capsules' })).toBeInTheDocument()
     expect(vibrator).toHaveBeenCalledWith(12)
   })
