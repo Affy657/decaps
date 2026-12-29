@@ -1,7 +1,17 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
+import { changeShown } from '@/shared/api/changeShown'
 import type { FriendBeer, MemberBeer, MemberProfile, MemberSummary } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
+import {
+  FEED_KEY,
+  FRIENDS_KEY,
+  LEADERBOARD_KEY,
+  memberCollectionKey,
+  profileKey,
+  PROFILES_KEY,
+} from '@/shared/api/friendKeys'
+import { keptOnPhone } from '@/shared/api/keptAnswers'
 import {
   follow,
   raiseCheer,
@@ -18,12 +28,8 @@ import {
 } from './friendsApi'
 import { toMemberCollection } from './memberCollection'
 
-export const FRIENDS_KEY = ['friends']
-const FEED_KEY = [...FRIENDS_KEY, 'feed']
 const CHEERS_KEY = [...FRIENDS_KEY, 'cheers']
-const LEADERBOARD_KEY = [...FRIENDS_KEY, 'leaderboard']
 const LISTS_KEY = [...FRIENDS_KEY, 'lists']
-export const PROFILES_KEY = [...FRIENDS_KEY, 'profiles']
 const SHORTEST_USERNAME = 2
 
 type Followable = Pick<MemberSummary, 'username' | 'followed'>
@@ -34,7 +40,8 @@ export function useLeaderboard() {
   return useQuery({
     queryKey: LEADERBOARD_KEY,
     queryFn: readLeaderboard,
-    refetchOnWindowFocus: true,
+    ...keptOnPhone,
+    refetchOnWindowFocus: 'always',
   })
 }
 
@@ -42,7 +49,8 @@ export function useFeed() {
   return useQuery({
     queryKey: FEED_KEY,
     queryFn: readFeed,
-    refetchOnWindowFocus: true,
+    ...keptOnPhone,
+    refetchOnWindowFocus: 'always',
   })
 }
 
@@ -50,16 +58,17 @@ export function useSentBeers() {
   return useQuery({
     queryKey: [...FRIENDS_KEY, 'sent-beers'],
     queryFn: readSentBeers,
-    refetchOnWindowFocus: true,
+    ...keptOnPhone,
+    refetchOnWindowFocus: 'always',
   })
 }
 
 export function useFollowing() {
-  return useQuery({ queryKey: [...LISTS_KEY, 'following'], queryFn: readFollowing })
+  return useQuery({ queryKey: [...LISTS_KEY, 'following'], queryFn: readFollowing, ...keptOnPhone })
 }
 
 export function useFollowers() {
-  return useQuery({ queryKey: [...LISTS_KEY, 'followers'], queryFn: readFollowers })
+  return useQuery({ queryKey: [...LISTS_KEY, 'followers'], queryFn: readFollowers, ...keptOnPhone })
 }
 
 export function useMemberSearch(username: string) {
@@ -73,8 +82,9 @@ export function useMemberSearch(username: string) {
 
 export function useMember(username: string) {
   return useQuery({
-    queryKey: [...PROFILES_KEY, username],
+    queryKey: profileKey(username),
     queryFn: () => readMember(username),
+    ...keptOnPhone,
   })
 }
 
@@ -85,8 +95,9 @@ export function useMemberCollection(username: string) {
     [texts],
   )
   return useQuery({
-    queryKey: [...FRIENDS_KEY, 'collections', username],
+    queryKey: memberCollectionKey(username),
     queryFn: () => readMemberCollection(username),
+    ...keptOnPhone,
     select,
   })
 }
@@ -94,8 +105,8 @@ export function useMemberCollection(username: string) {
 export function useToggleCheer({ username, beerId }: FriendBeer) {
   const queryClient = useQueryClient()
   const show = (yours: boolean) =>
-    queryClient.setQueryData<readonly FriendBeer[]>(FEED_KEY, (feed) =>
-      feed?.map((beer) =>
+    changeShown<readonly FriendBeer[]>(queryClient, FEED_KEY, (feed) =>
+      feed.map((beer) =>
         beer.username === username && beer.beerId === beerId
           ? { ...beer, cheers: { ...beer.cheers, yours } }
           : beer,
@@ -129,15 +140,15 @@ export function useToggleFollow({ username, followed }: Followable) {
     networkMode: 'always',
     mutationFn: () => (followed ? unfollow(username) : follow(username)),
     onSuccess: async () => {
-      const isReading = queryClient.isFetching({ queryKey: FRIENDS_KEY }) > 0
+      const isReading = queryClient
+        .getQueryCache()
+        .findAll({ queryKey: FRIENDS_KEY, type: 'active' })
+        .some(({ state }) => state.fetchStatus !== 'idle' || state.status === 'error')
       await queryClient.cancelQueries({ queryKey: FRIENDS_KEY })
-      queryClient.setQueriesData<readonly MemberSummary[]>({ queryKey: LISTS_KEY }, (members) =>
-        members?.map(toggled),
+      changeShown<readonly MemberSummary[]>(queryClient, LISTS_KEY, (members) =>
+        members.map(toggled),
       )
-      queryClient.setQueriesData<MemberProfile>(
-        { queryKey: PROFILES_KEY },
-        (member) => member && toggled(member),
-      )
+      changeShown<MemberProfile>(queryClient, PROFILES_KEY, toggled)
       const refreshed = queryClient.invalidateQueries({
         queryKey: FRIENDS_KEY,
         refetchType: isReading ? 'active' : 'none',

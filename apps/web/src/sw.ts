@@ -1,8 +1,13 @@
 import { cacheNames, clientsClaim } from 'workbox-core'
+import { ExpirationPlugin } from 'workbox-expiration'
 import { cleanupOutdatedCaches, PrecacheController, PrecacheRoute } from 'workbox-precaching'
 import { NavigationRoute, registerRoute } from 'workbox-routing'
+import { CacheFirst } from 'workbox-strategies'
 import { downloadTogether } from './app/downloadTogether'
 import { openNotification, showNotification } from './app/notifications'
+import { CATALOG_PHOTOS, MEMBER_PHOTOS, photoCacheOf } from './shared/api/phoneCaches'
+
+const WEEK_SECONDS = 7 * 24 * 60 * 60
 
 declare const self: ServiceWorkerGlobalScope
 
@@ -36,7 +41,18 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(openNotification(self.clients, String(event.notification.data)))
 })
 
+function keepPhotos(cacheName: string, limits: ConstructorParameters<typeof ExpirationPlugin>[0]) {
+  const expiration = new ExpirationPlugin({ ...limits, purgeOnQuotaError: true })
+  registerRoute(
+    ({ url, sameOrigin }) => sameOrigin && photoCacheOf(url) === cacheName,
+    // @ts-expect-error Workbox declares its optional callbacks as undefined.
+    new CacheFirst({ cacheName, plugins: [expiration] }),
+  )
+}
+
 registerRoute(new PrecacheRoute(precache))
+keepPhotos(CATALOG_PHOTOS, { maxEntries: 1000 })
+keepPhotos(MEMBER_PHOTOS, { maxEntries: 300, maxAgeSeconds: WEEK_SECONDS })
 registerRoute(
   new NavigationRoute(precache.createHandlerBoundToURL('index.html'), {
     denylist: [/^\/api(?:\/|$)/],

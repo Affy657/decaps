@@ -5,7 +5,7 @@ import { withTexts } from './withTexts'
 
 export function withClient(client: QueryClient) {
   return function Client({ children }: { readonly children: ReactNode }) {
-    return <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    return <QueryClientProvider client={client}>{withTexts(children)}</QueryClientProvider>
   }
 }
 
