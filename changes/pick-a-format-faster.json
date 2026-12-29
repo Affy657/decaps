@@ -1,8 +1,0 @@
-{
-  "kind": "changed",
-  "changelog": "**Pick the format of a new beer faster**: bottle, can or keg, then the volume, without leaving the entry.",
-  "news": {
-    "fr": "Le format d’une nouvelle bière se choisit en un ou deux touchers, sans quitter la fiche.",
-    "en": "Pick the format of a new beer in one or two taps, without leaving the entry."
-  }
-}

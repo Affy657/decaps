@@ -2,6 +2,19 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.30.0] - 2026-12-29
+
+### Added
+
+- **Compare several prices of a unit**: each beer added to the comparison stays in a line under the calculator, with its amount, its strength, its price and the price of a unit.
+- **For the admin**: a page shows what gets used, week by week: active members, scans, beers added, friends followed, beers sent, and how many members come back after a week. These are totals without names, and the Privacy page says so.
+
+### Changed
+
+- **A faster opening**: the invitation link shows the home without waiting for the server, which wakes up as soon as the page opens.
+- **Pick the format of a new beer faster**: bottle, can or keg, then the volume, without leaving the entry.
+- **The beers that members add stand out among those to complete**: the admin shows them first, with the day, and Claude can list them alone, with their barcodes to recognize them.
+
 ## [0.29.0] - 2026-12-29
 
 ### Added
