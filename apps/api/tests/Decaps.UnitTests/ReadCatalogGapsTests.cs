@@ -36,15 +36,7 @@ public sealed class ReadCatalogGapsTests : ICatalogGaps
         var beer = Complete("Canular Cerise");
         _beers.Add(beer with
         {
-            Beer = beer.Beer with
-            {
-                Brand = null,
-                Variant = null,
-                Style = null,
-                Color = null,
-                AlcoholByVolume = null,
-                Photo = null,
-            },
+            Beer = new Beer { Id = beer.Beer.Id, Name = beer.Beer.Name },
             HasUnknownFormat = true,
             HasBrewery = false,
             HasStory = false,
@@ -213,8 +205,9 @@ public sealed class ReadCatalogGapsTests : ICatalogGaps
     private Task<FoundGaps> ReadAsync() =>
         new ReadCatalogGaps(this).ExecuteAsync(TestContext.Current.CancellationToken);
 
-    private static BeerToComplete Complete(string name) => new(
-        new Beer
+    private static BeerToComplete Complete(string name)
+    {
+        var beer = new Beer
         {
             Id = new BeerId(Guid.CreateVersion7()),
             Name = name,
@@ -223,14 +216,17 @@ public sealed class ReadCatalogGapsTests : ICatalogGaps
             Style = BeerStyle.Ipa,
             Color = BeerColor.Amber,
             AlcoholByVolume = 5.5m,
-            Photo = PhotoName.Generate(),
-        },
-        MemberCount: 0,
-        AddedAt: null,
-        IsToCheck: false,
-        HasUnknownFormat: false,
-        HasBrewery: true,
-        HasStory: true);
+        };
+        beer.Show(BeerFormat.Can50, PhotoName.Generate());
+        return new BeerToComplete(
+            beer,
+            MemberCount: 0,
+            AddedAt: null,
+            IsToCheck: false,
+            HasUnknownFormat: false,
+            HasBrewery: true,
+            HasStory: true);
+    }
 
     private static Brewery Brew(string name, string? city = null, int? foundedIn = null, Story? story = null) =>
         Brewery.Describe(new BreweryId(Guid.CreateVersion7()), name, Country.Fr, city, foundedIn, story)!;

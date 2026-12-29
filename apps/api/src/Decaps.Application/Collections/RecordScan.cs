@@ -98,7 +98,7 @@ public sealed class RecordScan(
             ?? OwnedBeer.From(
                 beer,
                 collected,
-                sentPhoto: null,
+                new Dictionary<BeerFormat, SentPhoto>(),
                 collection.IsBlocked,
                 new Dictionary<Gtin, BeerCode> { [request.Code] = code });
         var outcome = collected.OutcomeOf(request.Scan);

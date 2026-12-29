@@ -15,6 +15,7 @@ const PIPEAU: PublicBeer = {
   color: 'amber',
   alcoholByVolume: 7.8,
   catalogPhoto: null,
+  catalogPhotos: [],
   formats: ['bottle33', 'can50'],
   totals: { memberCount: 48, ratingCount: 41, averageRating: 4.1, likeCount: 23 },
   tasteProfile: { members: 12, bitter: 4, sweet: null, sour: null, fruity: 2, roasted: null },

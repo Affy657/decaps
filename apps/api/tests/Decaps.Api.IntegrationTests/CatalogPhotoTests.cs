@@ -55,9 +55,9 @@ public sealed class CatalogPhotoTests(PostgresApiFixture api) : IClassFixture<Po
         await api.PhotographAsync(beer);
         var after = await ReadOnlyBeerAsync(member);
 
-        before.Photo.Should().NotBeNull();
+        before.OwnPhotos.Should().ContainSingle();
         before.CatalogPhoto.Should().BeNull();
-        after.Photo.Should().BeNull();
+        after.OwnPhotos.Should().BeEmpty();
         after.CatalogPhoto.Should().NotBeNull();
     }
 

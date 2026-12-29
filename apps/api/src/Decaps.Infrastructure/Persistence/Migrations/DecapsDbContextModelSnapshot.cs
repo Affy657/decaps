@@ -618,6 +618,32 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("admin_keys", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Members.Block", b =>
+                {
+                    b.Property<Guid>("BlockerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("blocker_id");
+
+                    b.Property<Guid>("BlockedId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("blocked_id");
+
+                    b.Property<DateTimeOffset>("Since")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("since");
+
+                    b.HasKey("BlockerId", "BlockedId")
+                        .HasName("pk_blocks");
+
+                    b.HasIndex("BlockedId")
+                        .HasDatabaseName("ix_blocks_blocked_id");
+
+                    b.ToTable("blocks", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_blocks_yourself", "blocker_id <> blocked_id");
+                        });
+                });
+
             modelBuilder.Entity("Decaps.Domain.Members.Device", b =>
                 {
                     b.Property<string>("SessionHash")
@@ -1285,6 +1311,38 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_catalog_facts_breweries_brewery_id");
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Beers.Beer", b =>
+                {
+                    b.OwnsMany("Decaps.Domain.Beers.BeerPhoto", "Photos", b1 =>
+                        {
+                            b1.Property<Guid>("BeerId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("beer_id");
+
+                            b1.Property<string>("Format")
+                                .HasMaxLength(120)
+                                .HasColumnType("character varying(120)")
+                                .HasColumnName("format");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(32)
+                                .HasColumnType("character varying(32)")
+                                .HasColumnName("name");
+
+                            b1.HasKey("BeerId", "Format")
+                                .HasName("pk_beer_photos");
+
+                            b1.ToTable("beer_photos", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("BeerId")
+                                .HasConstraintName("fk_beer_photos_beers_beer_id");
+                        });
+
+                    b.Navigation("Photos");
+                });
+
             modelBuilder.Entity("Decaps.Domain.Beers.BeerCode", b =>
                 {
                     b.HasOne("Decaps.Domain.Beers.Beer", null)
@@ -1434,6 +1492,23 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_wishes_members_member_id");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Members.Block", b =>
+                {
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("BlockedId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_blocks_members_blocked_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("BlockerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_blocks_members_blocker_id");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Members.Device", b =>

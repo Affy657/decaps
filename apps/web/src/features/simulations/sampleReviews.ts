@@ -216,6 +216,7 @@ export const ENTRY: WholeEntry = {
   color: CATALOG_BEER.color,
   alcoholByVolume: CATALOG_BEER.alcoholByVolume,
   catalogPhoto: null,
+  catalogPhotos: [],
   memberCount: 48,
   toCheck: false,
   codes: [{ gtin: CODE, isPack: false, format: 'bottle33', volumeCentiliters: 33 }],

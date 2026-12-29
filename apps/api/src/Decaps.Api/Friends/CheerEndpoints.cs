@@ -42,13 +42,14 @@ public static class CheerEndpoints
         ICheerStore cheers,
         CancellationToken cancellationToken)
     {
+        var member = user.GetMemberId();
         if (!Username.TryCreate(username, out var friend)
-            || await cheers.FindNewBeerAsync(friend, new BeerId(beer), cancellationToken) is not { } newBeer)
+            || await cheers.FindNewBeerAsync(member, friend, new BeerId(beer), cancellationToken) is not { } newBeer)
         {
             return ApiAnswers.DoneOrNotFound(isFound: false);
         }
 
-        await cheers.RemoveAsync(user.GetMemberId(), newBeer, cancellationToken);
+        await cheers.RemoveAsync(member, newBeer, cancellationToken);
         return TypedResults.NoContent();
     }
 }

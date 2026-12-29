@@ -14,9 +14,10 @@ describe('toCollectedBeer', () => {
   })
 
   it('asks for the photo that the catalog misses, except of an invented beer', () => {
-    expect(toCollectedBeer(ownedBeer({ awaitsPhoto: true })).awaitsPhoto).toBe(true)
-    const invented = ownedBeer({ name: 'Pipeau', awaitsPhoto: true })
-    expect(toCollectedBeer(invented).awaitsPhoto).toBe(false)
+    const missingPhotos = ['bottle33' as const]
+    expect(toCollectedBeer(ownedBeer({ missingPhotos })).missingPhotos).toEqual(missingPhotos)
+    const invented = ownedBeer({ name: 'Pipeau', missingPhotos })
+    expect(toCollectedBeer(invented).missingPhotos).toEqual([])
   })
 
   it('refuses a beer without a format, which cannot be in a collection', () => {

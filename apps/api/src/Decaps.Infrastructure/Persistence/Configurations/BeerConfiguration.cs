@@ -1,4 +1,5 @@
 using Decaps.Domain.Beers;
+using Decaps.Domain.Photos;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -7,6 +8,8 @@ namespace Decaps.Infrastructure.Persistence.Configurations;
 internal sealed class BeerConfiguration : IEntityTypeConfiguration<Beer>
 {
     public const string NameKey = "NameKey";
+
+    private const string FormerPhoto = "Photo";
 
     private const int NameLength = BeerText.MaximumLength;
 
@@ -19,5 +22,17 @@ internal sealed class BeerConfiguration : IEntityTypeConfiguration<Beer>
         builder.Property(beer => beer.Variant).HasMaxLength(NameLength);
         builder.Property(beer => beer.Style).HasMaxLength(NameLength);
         builder.Property(beer => beer.AlcoholByVolume).HasPrecision(4, 1);
+        builder.Property<PhotoName?>(FormerPhoto);
+        builder.Ignore(beer => beer.MainPhoto);
+        builder.OwnsMany(beer => beer.Photos, ConfigurePhotos);
+    }
+
+    private static void ConfigurePhotos(OwnedNavigationBuilder<Beer, BeerPhoto> photos)
+    {
+        const string Beer = "BeerId";
+
+        photos.ToTable("beer_photos");
+        photos.WithOwner().HasForeignKey(Beer);
+        photos.HasKey(Beer, nameof(BeerPhoto.Format));
     }
 }
