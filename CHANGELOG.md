@@ -2,6 +2,12 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.41.0] - 2026-12-29
+
+### Added
+
+- **Add a can that is not a beer**: scan an energy drink that the app does not know, take its photo and give its name. It joins your oddities at once, and the admin checks it.
+
 ## [0.40.1] - 2026-12-29
 
 ### Fixed

@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "0.41.0",
+      "date": "2026-12-29",
+      "added": [
+        {
+          "fr": "Scanne une boisson énergisante que l’appli ne connaît pas, prends-la en photo, et elle rejoint tes hors-série.",
+          "en": "Scan an energy drink that the app does not know, take its photo, and it joins your oddities."
+        }
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
       "version": "0.40.1",
       "date": "2026-12-29",
       "added": [],
