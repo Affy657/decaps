@@ -628,6 +628,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/wishes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadWishes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/wishes/{beer}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["KeepWish"];
+        post?: never;
+        delete: operations["ForgetWish"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/additions": {
         parameters: {
             query?: never;
@@ -1471,6 +1503,7 @@ export interface components {
             info: null | components["schemas"]["BeerInfoResponse"];
             cheers: string[];
             sentBy: components["schemas"]["SentByResponse"][];
+            isWished: boolean;
         };
         /** @enum {unknown} */
         BeerStyle: "lager" | "paleAle" | "ipa" | "abbey" | "trappist" | "tripel" | "farmhouse" | "stout" | "sour" | "fruit" | "radler";
@@ -2390,6 +2423,14 @@ export interface components {
             followCount: number;
             /** Format: int32 */
             sentBeerCount: number;
+        };
+        WishedBeerResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            color: null | components["schemas"]["BeerColor"];
+            format: null | components["schemas"]["BeerFormat"];
+            catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
         };
     };
     responses: never;
@@ -3726,7 +3767,9 @@ export interface operations {
     };
     ReadOwnPhoto: {
         parameters: {
-            query?: never;
+            query?: {
+                version?: string;
+            };
             header?: never;
             path: {
                 beer: string;
@@ -4387,6 +4430,102 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SentBeersResponse"];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadWishes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WishedBeerResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    KeepWish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                beer: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ForgetWish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                beer: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unauthorized */
             401: {

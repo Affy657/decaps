@@ -189,6 +189,10 @@ const ANSWERS: Record<string, unknown> = {
     status: pick(['toCheck', 'approved', 'rejected'], place),
     addedAt: DAY,
   })),
+  '/api/me/wishes': many(BEERS, (place) => ({
+    ...sentBeer(place),
+    format: place % 4 === 0 ? null : 'can50',
+  })),
   '/api/me/sent-beers': {
     received: senders.map((sentBy, place) => ({ sentBy, beer: sentBeer(place) })),
     tasted: many(CARDS, (place) => ({
@@ -369,6 +373,7 @@ export const EXTREME_SCREENS = [
     '/app/collection/beer-2',
     '/app/collection/extreme',
     '/app/breweries/extreme',
+    '/app/wishes',
     '/app/activity',
     '/app/friends',
     '/app/friends?leaderboard=whole',

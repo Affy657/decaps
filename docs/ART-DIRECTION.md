@@ -258,6 +258,8 @@ The beer page was drawn again on 2026-12-25 and approved by Adrien the same day.
 | Its story | At most 600 characters, so it stays on the page. Left out when nobody wrote it |
 | Its brewery | The name, in three lines at most, and the country. Leads to the page of the brewery. Left out when we do not know it. The color, the style and the strength stand at the top of the page and are not repeated |
 
+A beer that you do not have opens the same page without the heart, the rating and the menu that changes it. "J'aimerais la goûter", with a bookmark, stands above the link to the scan. Once touched, it becomes the white button "Dans ta liste d'envies", and a second tap takes the beer out.
+
 A link opens the same page without an account. It only keeps the beer, the totals and the average taste of all the members, with a button that opens the app.
 
 "Amis" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup.
@@ -269,6 +271,8 @@ A link opens the same page without an account. It only keeps the beer, the total
 | The other places, on the foam | One row each, with a bar in the colors of the beers. A long ranking stops after seven rows and always shows yours, between its neighbors when it is further down. "Voir tout le classement" opens the rest |
 | All the piles, in the other view | Every member in a row that scrolls sideways, opened on your pile |
 | Who follows you | Two members that you do not follow yet, with the button to follow them. "Tout voir" leads to all of them. In every list, "Suivre" becomes a square button with a check once the member is followed, which leaves the room to the username |
+
+The wish list was built on 2026-12-29 without a drawing. It shows its beers in the same frames as the collection, three in a row on a phone, and opens from a row at the bottom of the profile. Adrien wants nothing more above the beers of the collection, which already gives a lot of its screen to its buttons.
 
 "Outils" was built on 2026-12-25 without a drawing, from the same blocks. It opens from the toolbox under the settings, on the profile.
 

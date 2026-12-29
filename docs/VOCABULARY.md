@@ -35,6 +35,7 @@ These words are the ones of the interface, in its two languages. The other words
 | Goût | Taste | What a beer tastes like: five flavors, each from 1 to 5 | Saveur, profil |
 | Aimer | Like | The heart on a beer | Liker |
 | Trinquer | Raise a glass | The two glasses under a friend's new beer in the activity. A `Cheer` in the code | Santé, liker, réagir |
+| Liste d'envies | Wish list | The beers that a member would like to taste and does not have yet. One of them is a `Wish` in the code, and its button says « J'aimerais la goûter » | À goûter, wishlist |
 | Favoris | Favorites | The 4 beers highlighted on the profile | Top |
 | Classement | Leaderboard | The different beers, between you and your friends | Rang |
 | Membre depuis | Member since | The sign-up date | Arrivé sur l'appli |

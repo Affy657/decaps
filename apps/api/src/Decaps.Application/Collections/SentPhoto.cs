@@ -1,8 +1,5 @@
+using Decaps.Domain.Photos;
+
 namespace Decaps.Application.Collections;
 
-public enum SentPhoto
-{
-    None,
-    Own,
-    OfAnotherMember,
-}
+public sealed record SentPhoto(PhotoName? Own);

@@ -53,6 +53,7 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | Profile picture | A photo, or a colored badge with the initial. |
 | Ratings | From 0.5 to 5 stars, and a heart, on the beers of your own collection. |
 | Taste | Five flavors from 1 to 5: bitter, sweet, sour, fruity, roasted (2026-12-25). Noting them is optional. The page of a beer shows the average of every member who noted them, from three members so that none is recognized, one profile per beer whatever the format. |
+| Wish list | On the page of a beer that you do not have, **"I'd like to taste it"** keeps it in your list (2026-12-29), whether a friend sent it or you saw it on a profile. Nobody else sees the list, it gives no XP, and a beer leaves it by itself once it joins your collection, see [decision 0053](adr/0053-a-wish-list-that-empties-itself.md). |
 | Reporting | A member can report a profile. Their name is never shown. The admin sees what was reported until they answer, even if the member changed it. |
 | Feedback | A member sends an idea, a problem or a question from the settings (2026-12-25). It reaches the admin with their username, and no email leaves. |
 | Game | Without a network, caps fall and the member stacks them (2026-12-28), with surprises to catch: a magnet, slow motion, a life and showers of caps (2026-12-29). It works offline and also hides in the settings. The record is the highest that the pile went, kept on the phone as soon as it is beaten. It gives no XP and says nothing about drinking. |
@@ -64,7 +65,7 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | Beta | Private, with a secret invitation link that can be switched off. Every member can send it to a friend, or show its QR code, from the sharing of their profile. |
 | Art direction | **"Foam and caps"**, approved on 2026-12-23 with its 96 screens. |
 
-**Rejected ideas, not to be suggested again**: shelf mode, wall of caps, first of the group, tasting notebook, monthly recap. Checking one beer in a shop is not the shelf mode: the scan stays the same, and only the addition waits for a button. The to-taste list left this list on 2026-12-25: Adrien likes the idea, once the catalog holds enough beers.
+**Rejected ideas, not to be suggested again**: shelf mode, wall of caps, first of the group, tasting notebook, monthly recap. Checking one beer in a shop is not the shelf mode: the scan stays the same, and only the addition waits for a button. The to-taste list left this list on 2026-12-25, and Adrien asked for it on 2026-12-29 without waiting for a larger catalog: it is the wish list.
 
 ### XP and levels
 
@@ -166,7 +167,7 @@ We found none that fully embraces the Pokédex-like collection angle (a research
 | Unknown code | Photo of the beer |
 | QR code of a member | Their profile. Any other QR code is ignored, since a beer often carries one |
 
-**A scan never adds a beer by itself**, so that you can check in a shop what you already have. The screen of the scan already takes the rating and the taste, and shows the XP to earn: "Add to my collection" saves it all at once, for a new beer as for a new format, with the animation on the same screen, see [0053](adr/0053-one-press-adds-the-beer-and-its-opinion.md). Chosen by Adrien on 2026-12-25 over an addition to undo and over two modes on the scan screen. See [0030](adr/0030-a-scan-reads-a-button-adds.md).
+**A scan never adds a beer by itself**, so that you can check in a shop what you already have. The screen of the scan already takes the rating and the taste, and shows the XP to earn: "Add to my collection" saves it all at once, for a new beer as for a new format, with the animation on the same screen, see [0054](adr/0054-one-press-adds-the-beer-and-its-opinion.md). Chosen by Adrien on 2026-12-25 over an addition to undo and over two modes on the scan screen. See [0030](adr/0030-a-scan-reads-a-button-adds.md).
 
 **Barcodes in a PWA**
 - Formats read: EAN-13, EAN-8, UPC, and the **GS1 Digital Link** QR code, which holds the same number. The QR code of a profile or of an invitation is read too, when it leads to the address of the app itself.
@@ -231,6 +232,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 - Cards or list, sorting and filters.
 - Beer page: photo, formats, style, alcohol content, units of alcohol per format, rating, taste, heart, the friends who have it, and the totals of all the members. A link opens it without an account, with the totals and the average taste only.
 - Delete a format or the beer, with an undo.
+- Wish list: the beers to find, kept from the page of a beer that you do not have. It opens from the profile.
 
 **Friends**
 - Search, follow, unfollow, share your link.
