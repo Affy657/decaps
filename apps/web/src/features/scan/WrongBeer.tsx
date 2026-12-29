@@ -14,7 +14,7 @@ import { useDispute } from './useDispute'
 type DisputedBeer = { readonly id: string; readonly name: string }
 
 const isSameBeer = (right: NamedBeer, disputed: DisputedBeer) =>
-  right.knownBeer === disputed.id ||
+  right.knownBeer?.id === disputed.id ||
   (right.knownBeer === null &&
     keptBeerName(right.name).toLowerCase() === disputed.name.toLowerCase())
 

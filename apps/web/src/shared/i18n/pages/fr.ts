@@ -738,7 +738,7 @@ export const fr = {
           },
           {
             name: 'Les bières que tu ajoutes au catalogue',
-            text: 'Leur nom et ta photo, qui sert à préparer la fiche et que les autres membres ne voient pas. Tout reste, sans ton nom, après la suppression du compte.',
+            text: 'Leur nom, ta photo et ce que tu as lu sur l’étiquette. La photo et la brasserie ou le pays servent à préparer la fiche, et les autres membres ne les voient pas. Tout reste, sans ton nom, après la suppression du compte.',
           },
           {
             name: 'Les erreurs que tu signales sur une bière',
@@ -915,6 +915,8 @@ export const fr = {
         pack: 'Code d’un pack',
         unknownCode: 'Bière inconnue',
         firstAddition: 'Premier ajout au catalogue',
+        lookAlike: 'Bière inconnue, une lui ressemble',
+        manyLookAlikes: 'Bière inconnue, trois lui ressemblent',
         firstBeer: 'Toute première bière',
         discovery: 'Bière que personne n’avait',
         addedWithoutPhoto: 'Nouvelle bière, sans photo',

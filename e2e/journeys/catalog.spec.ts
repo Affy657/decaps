@@ -25,6 +25,9 @@ test('a member adds a beer that the catalog does not know, and the next scan fin
   await expect(shutter).not.toHaveAttribute('aria-busy', 'true')
   await shutter.click()
   await page.getByLabel('Nom de la bière').fill(beer)
+  await page.getByLabel('Version').fill('Ambrée')
+  await page.getByLabel('Degré').fill('5,5')
+  await page.getByLabel('Brasserie ou pays').fill('Lille')
   await page.getByRole('radio', { name: '66 cl' }).check()
   await page.getByRole('button', { name: 'Ajouter au catalogue' }).click()
   await page.getByRole('button', { name: 'J’ai vérifié, j’envoie' }).click()
@@ -32,7 +35,8 @@ test('a member adds a beer that the catalog does not know, and the next scan fin
 
   await page.goto('/app/scan')
   await expect(page.getByRole('heading', { name: 'Tu l’as déjà' })).toBeVisible()
-  await expect(page.getByText(beer)).toBeVisible()
+  await expect(page.getByText(`${beer} Ambrée`)).toBeVisible()
+  await expect(page.getByText(/5,5/)).toBeVisible()
 })
 
 test('the admin approves an added beer, and handles a reported profile', async ({

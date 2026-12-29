@@ -3,9 +3,12 @@ import { openAsMember } from './account'
 import { findWeakTexts, showWholePage } from './contrast'
 import {
   addUnknownBeer,
+  answerSuggestions,
   gained,
   limitReached,
+  LOOK_ALIKE,
   notOwned,
+  openLookAlike,
   otherFormatOwned,
   progress,
   scan,
@@ -57,11 +60,18 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     test('every text of the entry of an unknown beer stands out', async ({ page }) => {
       await addUnknownBeer(page)
+      await answerSuggestions(page, [LOOK_ALIKE])
+      await page.getByLabel('Degré').fill('fort')
       await page.getByRole('button', { name: 'Ajouter au catalogue' }).click()
       await page.getByLabel('Nom de la bière').fill('cerise')
-      await expect(page.getByRole('button', { name: 'Canular Cerise Rouge' })).toBeVisible()
+      await expect(page.getByRole('button', { name: /^Canular Cerise Rouge/ })).toBeVisible()
       await showWholePage(page)
       expect(await findWeakTexts(page)).toEqual([])
+    })
+
+    test('every text of a beer that looks like the new one stands out', async ({ page }) => {
+      await openLookAlike(page)
+      expect(await findWeakTexts(page, 'dialog[open]')).toEqual([])
     })
 
     test('every text of a wrong typed code stands out', async ({ page }) => {

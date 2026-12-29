@@ -22,6 +22,7 @@ type SheetProps = {
   readonly info?: Explanation | undefined
   readonly closeLabel: string
   readonly onClose: () => void
+  readonly onClosed?: () => void
   readonly footer?: ReactNode
   readonly children: ReactNode
 }
@@ -47,7 +48,16 @@ function useHeld<Value>(value: Value, isHeld: boolean): Value {
   return value
 }
 
-export function Sheet({ open, title, info, closeLabel, onClose, footer, children }: SheetProps) {
+export function Sheet({
+  open,
+  title,
+  info,
+  closeLabel,
+  onClose,
+  onClosed,
+  footer,
+  children,
+}: SheetProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
@@ -85,7 +95,11 @@ export function Sheet({ open, title, info, closeLabel, onClose, footer, children
   }
 
   const reportBrowserClose = () => {
-    if (!open || dialogRef.current?.open === true) return
+    if (dialogRef.current?.open === true) return
+    if (!open) {
+      onClosed?.()
+      return
+    }
     flushSync(onClose)
     const dialog = dialogRef.current
     if (dialog?.hasAttribute('inert') === false) dialog.showModal()

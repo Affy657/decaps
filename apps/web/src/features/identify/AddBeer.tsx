@@ -1,20 +1,26 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useProfile } from '@/features/account/useProfile'
 import { AbuseWarning } from '@/features/beers/AbuseWarning'
-import type { AdditionAnswer } from '@/shared/api/client'
+import type { AdditionAnswer, BeerSuggestion } from '@/shared/api/client'
 import { printedCode, type Gtin } from '@/shared/domain/gtin'
 import { ApiError } from '@/shared/api/errors'
 import { BackStep } from '@/shared/BackStep'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { matchesSearch } from '@/shared/matchesSearch'
 import { AdditionsBlocked } from './AdditionsBlocked'
 import { CheckEntry } from './CheckEntry'
-import { contentOf, EMPTY_DRAFT, type Draft } from './draft'
+import { contentOf, EMPTY_DRAFT, fullNameOf, isBlank, type Draft } from './draft'
+import { LookAlikes } from './LookAlikes'
 import { TakePhoto } from './TakePhoto'
 import { useAddBeer } from './useAddBeer'
+import { useLookAlikes } from './useLookAlikes'
 import { useTakenPhoto } from './useTakenPhoto'
 
 const isBlocked = (error: Error | null) =>
   error instanceof ApiError && error.code === 'additionsBlocked'
+
+const saysNoMoreThan = (beers: readonly BeerSuggestion[], draft: Draft) =>
+  isBlank(draft.variant) && beers.map(({ name }) => name).some(matchesSearch(draft.name))
 
 type WarningStep = 'toWarn' | 'warning' | 'confirmed'
 
@@ -33,9 +39,13 @@ function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }:
   const [warning, setWarning] = useState<WarningStep>(isFirstAddition ? 'toWarn' : 'confirmed')
   const { identify } = useTexts()
   const adding = useAddBeer(onSaved)
+  const lookAlikes = useLookAlikes()
+  const variantRef = useRef<HTMLInputElement>(null)
+  const [isVariantWanted, setIsVariantWanted] = useState(false)
+  const isBusy = adding.isPending || lookAlikes.isSearching
 
   const change = (changed: Draft) => {
-    if (adding.isPending) return
+    if (isBusy) return
     setDraft(changed)
     adding.reset()
   }
@@ -54,25 +64,43 @@ function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }:
       </>
     )
   }
-  const content = contentOf(draft)
-  const send = () => {
+  const send = (entry: Draft) => {
+    const content = contentOf(entry)
     if (content === null) return
     setWarning('confirmed')
     adding.mutate(
       { gtin, scanId, photo: photo.file, ...content },
-      { onSuccess: (answer) => onAdded(answer, draft.knownBeer === null) },
+      { onSuccess: (answer) => onAdded(answer, entry.knownBeer === null) },
     )
   }
+  const warnThenSend = (entry: Draft) => {
+    if (warning === 'toWarn') setWarning('warning')
+    else send(entry)
+  }
   const check = () => {
-    if (content !== null && warning === 'toWarn') setWarning('warning')
-    else send()
+    if (contentOf(draft) === null) return
+    if (draft.knownBeer === null) {
+      lookAlikes.askAbout(fullNameOf(draft), () => warnThenSend(draft))
+    } else warnThenSend(draft)
+  }
+  const chooseLookAlike = (beer: BeerSuggestion) => {
+    const chosen = { ...draft, name: beer.name, knownBeer: beer }
+    lookAlikes.close()
+    change(chosen)
+    warnThenSend(chosen)
+  }
+  const declineLookAlikes = () => {
+    lookAlikes.decline()
+    if (saysNoMoreThan(lookAlikes.asked, draft)) setIsVariantWanted(true)
+    else warnThenSend(draft)
   }
   const closeWarning = () => {
     if (warning === 'warning') setWarning('toWarn')
   }
   const retakePhoto = () => {
-    if (adding.isPending) return
+    if (isBusy) return
     closeWarning()
+    lookAlikes.close()
     dropPhoto()
   }
   return (
@@ -82,16 +110,27 @@ function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }:
         gtin={gtin}
         photoAddress={photo.address}
         draft={draft}
-        sending={adding.isPending}
+        variantRef={variantRef}
+        isVariantWanted={isVariantWanted}
+        sending={isBusy}
         error={adding.error}
         onChange={change}
         onRetakePhoto={retakePhoto}
         onSend={check}
       />
+      <LookAlikes
+        beers={lookAlikes.asked}
+        onChoose={chooseLookAlike}
+        onDecline={declineLookAlikes}
+        onClose={lookAlikes.close}
+        onClosed={() => {
+          if (isVariantWanted) variantRef.current?.focus()
+        }}
+      />
       <AbuseWarning
         open={warning === 'warning'}
         text={identify.reviewText}
-        onSend={send}
+        onSend={() => send(draft)}
         onClose={closeWarning}
       />
     </>

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type Ref } from 'react'
 import { BeerForm } from '@/features/beers/BeerForm'
 import { FormatPicker } from '@/features/beers/FormatPicker'
 import { ApiError } from '@/shared/api/errors'
@@ -13,11 +13,14 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { BeerNameField } from './BeerNameField'
 import styles from './CheckEntry.module.css'
 import type { Draft } from './draft'
+import { LabelFields } from './LabelFields'
 
 type CheckEntryProps = {
   readonly gtin: Gtin
   readonly photoAddress: string
   readonly draft: Draft
+  readonly variantRef: Ref<HTMLInputElement>
+  readonly isVariantWanted: boolean
   readonly sending: boolean
   readonly error: Error | null
   readonly onChange: (draft: Draft) => void
@@ -37,6 +40,8 @@ export function CheckEntry({
   gtin,
   photoAddress,
   draft,
+  variantRef,
+  isVariantWanted,
   sending,
   error,
   onChange,
@@ -86,6 +91,16 @@ export function CheckEntry({
         onChange={(beer) => onChange({ ...draft, ...beer })}
         onChosen={() => formatRef.current?.focus()}
       />
+      {draft.knownBeer === null && (
+        <LabelFields
+          label={draft}
+          variantRef={variantRef}
+          isVariantWanted={isVariantWanted}
+          isChecked={isChecked}
+          readOnly={sending}
+          onChange={(label) => onChange({ ...draft, ...label })}
+        />
+      )}
       <Field
         label={identify.format}
         error={isChecked && draft.format === null ? identify.formatMissing : undefined}

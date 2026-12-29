@@ -9,6 +9,8 @@ import {
   describeBeer,
   gained,
   notOwned,
+  openFirstLookAlike,
+  openLookAlike,
   progress,
   scan,
   addScanned,
@@ -71,6 +73,39 @@ test('a member adds a beer that the catalog does not know', async ({ page }) => 
   expect(sent.headers()['content-type']).toContain('multipart/form-data')
   expect(sent.postDataBuffer()?.toString('latin1')).toMatch(/name="format"\s+can33\s/)
   expect(errors).toEqual([])
+})
+
+test('a member learns that their beer is already in the catalog', async ({ page }) => {
+  await openLookAlike(page)
+  const addition = page.waitForRequest(/\/api\/codes$/)
+  await page.getByRole('button', { name: 'Oui, c’est elle' }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  expect((await addition).postDataBuffer()?.toString('latin1')).toMatch(/name="beerId"\s+canular\s/)
+})
+
+test('a first beer that is already in the catalog is still checked before it leaves', async ({
+  page,
+}) => {
+  await openFirstLookAlike(page)
+  await page.getByRole('button', { name: 'Oui, c’est elle' }).click()
+  await expect(page.getByRole('dialog', { name: 'C’est celle-ci ?' })).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'Tout est juste ?' })).toBeFocused()
+  const addition = page.waitForRequest(/\/api\/codes$/)
+  await page.getByRole('button', { name: 'J’ai vérifié, j’envoie' }).click()
+  await addition
+})
+
+test('a member says that it is another beer, then writes its version', async ({ page }) => {
+  await openLookAlike(page)
+  await page.getByRole('button', { name: 'Non, une autre' }).click()
+  await expect(page.getByLabel('Version')).toBeFocused()
+  await page.keyboard.type('Noire')
+  const addition = page.waitForRequest(/\/api\/codes$/)
+  await page.getByRole('button', { name: 'Ajouter au catalogue' }).click()
+  expect((await addition).postDataBuffer()?.toString('utf8')).toMatch(
+    /name="name"\s+Canular Noire\s/,
+  )
+  await expect(page.getByRole('heading', { name: 'Du jamais vu' })).toBeVisible()
 })
 
 test('a member checks the first beer that they add before it leaves', async ({ page }) => {

@@ -729,7 +729,7 @@ export const en: PageTexts = {
           },
           {
             name: 'The beers you add to the catalog',
-            text: 'Their name and your photo, which helps to prepare the entry and which other members do not see. All of it stays, without your name, after the account is deleted.',
+            text: 'Their name, your photo and what you read on the label. The photo and the brewery or country help to prepare the entry, and other members do not see them. All of it stays, without your name, after the account is deleted.',
           },
           {
             name: 'The mistakes you report on a beer',
@@ -905,6 +905,8 @@ export const en: PageTexts = {
         limitReached: 'Limit of additions reached',
         pack: 'Code of a pack',
         unknownCode: 'Unknown beer',
+        lookAlike: 'Unknown beer, one looks like it',
+        manyLookAlikes: 'Unknown beer, three look like it',
         firstAddition: 'First addition to the catalog',
         firstBeer: 'Very first beer',
         discovery: 'Beer that nobody had',

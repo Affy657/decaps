@@ -23,7 +23,9 @@ import { BEER_PHOTO_SCREENS } from './beerPhoto'
 import {
   limitReached,
   limitReachedOnNewCode,
+  chooseSuggestion,
   openEntry,
+  openLookAlike,
   openNotOwned,
   openOtherFormatOwned,
   scanOverTheLimit,
@@ -156,6 +158,8 @@ export const SCREENS = [
     open: sendFirstBeer,
   },
   { address: '/app/scan', name: 'the entry of a new beer', open: openEntry },
+  { address: '/app/scan', name: 'the entry of a beer of the catalog', open: chooseSuggestion },
+  { address: '/app/scan', name: 'a beer that looks like the new one', open: openLookAlike },
   { address: '/app/collection', name: 'a strike', open: openWithStrike },
   { address: '/app/collection', name: 'a suspended account', open: openSuspended },
   { address: '/app/collection', name: 'no answer', open: openWithoutServer },

@@ -7,6 +7,13 @@ const plain = (text: string) =>
     text.normalize('NFD').replaceAll(COMBINING_MARKS, '').replaceAll('’', "'").toLowerCase(),
   )
 
+const wordsOf = (text: string) => plain(text).match(/[\p{L}\p{N}]+/gu) ?? []
+
+export function holdsWords(text: string, words: string): boolean {
+  const held = new Set(wordsOf(text))
+  return wordsOf(words).every((word) => held.has(word))
+}
+
 export function matchesSearch(search: string): (name: string) => boolean {
   const words = plain(search).split(/\s+/)
   return (name) => words.every((word) => plain(name).includes(word))
