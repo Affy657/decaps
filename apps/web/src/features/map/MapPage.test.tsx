@@ -152,6 +152,11 @@ describe('MapPage', () => {
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: 'Lyon, 0 sur 1' })).not.toBeInTheDocument(),
     )
+    const closer = screen.getByRole('button', { name: 'Zoomer' })
+    await userEvent.click(closer)
+    await userEvent.click(closer)
+    await userEvent.click(closer)
+    expect(await cap('Lyon, 0 sur 1')).toBeInTheDocument()
   })
 
   it('moves the map under a finger, without choosing the cap under it', async () => {
