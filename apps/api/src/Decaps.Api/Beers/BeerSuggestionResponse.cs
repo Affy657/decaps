@@ -8,8 +8,15 @@ public sealed record BeerSuggestionResponse(
     string Name,
     BeerColor? Color,
     decimal? AlcoholByVolume,
+    bool AlcoholFree,
     CatalogPhotoResponse? CatalogPhoto)
 {
     public static BeerSuggestionResponse From(Beer beer) =>
-        new(beer.Id.Value, beer.Name, beer.Color, beer.AlcoholByVolume, CatalogPhotoResponse.Of(beer));
+        new(
+            beer.Id.Value,
+            beer.Name,
+            beer.Color,
+            beer.AlcoholByVolume,
+            beer.IsAlcoholFree,
+            CatalogPhotoResponse.Of(beer));
 }

@@ -21,6 +21,10 @@ public sealed record Beer
 
     public decimal? AlcoholByVolume { get; init; }
 
+    public bool IsAlcoholFree => AlcoholByVolume is { } strength
+        ? AlcoholContent.IsAlcoholFree(strength)
+        : AlcoholFree.IsSaidBy($"{Name} {Variant}");
+
     public IReadOnlyList<BeerPhoto> Photos => _photos;
 
     public PhotoName? MainPhoto => _photos.MinBy(photo => photo.Format)?.Name;

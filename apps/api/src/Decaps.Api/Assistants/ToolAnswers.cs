@@ -40,12 +40,18 @@ public sealed record MissingData(
         [.. found.Breweries.Select(IncompleteBrewery.From)]);
 }
 
-public sealed record FoundBeer(Guid Id, string Name, string? Brand, string? Variant)
+public sealed record FoundBeer(
+    Guid Id,
+    string Name,
+    string? Brand,
+    string? Variant,
+    [property: Description("True for a beer without alcohol, which is never the same beer as the one with alcohol")]
+    bool AlcoholFree)
 {
     public static FoundBeer From(CatalogEntry entry) =>
         From(entry.Beer);
 
-    public static FoundBeer From(Beer beer) => new(beer.Id.Value, beer.Name, beer.Brand, beer.Variant);
+    public static FoundBeer From(Beer beer) => new(beer.Id.Value, beer.Name, beer.Brand, beer.Variant, beer.IsAlcoholFree);
 }
 
 public sealed record FoundBrewery(Guid Id, string Name, Country Country, string? City, int? FoundedIn)

@@ -68,7 +68,7 @@ describe('MergePage', () => {
     open(CHOSEN)
     await search('factice')
     const link = await screen.findByRole('link', { name: /Factice/ })
-    expect(link).toHaveTextContent('La Factice Ambrée9 membres, 2 codes-barres')
+    expect(link).toHaveTextContent('La Factice Ambrée5,5 %, 9 membres, 2 codes-barres')
   })
 
   it('marks the beer pages still to check, which cannot be kept', async () => {
@@ -103,6 +103,20 @@ describe('MergePage', () => {
     open(BOTH, [AMBER, { ...DOUBLE, toCheck: true }])
     await mergeButton()
     expect(screen.queryByRole('button', { name: 'Inverser les deux' })).not.toBeInTheDocument()
+  })
+
+  it('shows the strength of both, and says why it cannot merge one without alcohol', async () => {
+    const strong = { ...AMBER, alcoholByVolume: 5.5 }
+    const free = { ...DOUBLE, alcoholByVolume: 0, alcoholFree: true }
+    open(BOTH, [strong, free], {
+      'POST /admin/beers/merge': refusal(409, 'onlyOneAlcoholFree'),
+    })
+    expect(await screen.findByText(/^5,5\s%, 9 membres/)).toBeInTheDocument()
+    expect(screen.getByText(/^0\s%, 2 membres/)).toBeInTheDocument()
+    await userEvent.click(await mergeButton())
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Une seule des deux est sans alcool.',
+    )
   })
 
   it('says when one of the two is gone', async () => {

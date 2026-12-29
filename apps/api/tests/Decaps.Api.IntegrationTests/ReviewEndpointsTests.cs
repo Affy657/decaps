@@ -86,6 +86,42 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Shows_no_beer_with_alcohol_beside_one_without()
+    {
+        var known = await AddAsync(name: "Baliverne Givrée", gtin: "02000080000073", strength: "5.5");
+        await DecideAsync(known, "approval");
+        var free = await AddAsync(name: "Baliverne Givrée Sans Alcool", gtin: "02000110000073");
+        free.SimilarCode!.Gtin.Should().Be(known.Gtin);
+        free.LookAlikes.Should().BeEmpty();
+        await DecideAsync(free, "approval");
+
+        (await AddAsync(name: "Baliverne Givrée", strength: "0")).LookAlikes
+            .Should().ContainSingle().Which.Should().Match<BeerSuggestionResponse>(
+                beer => beer.Id == free.Beer.Id && beer.AlcoholFree);
+        (await AddAsync(name: "Baliverne Givrée 0,0 %")).LookAlikes
+            .Should().ContainSingle().Which.Id.Should().Be(free.Beer.Id);
+        (await AddAsync(name: "Baliverne Givrée")).LookAlikes
+            .Should().ContainSingle().Which.Id.Should().Be(known.Beer.Id);
+    }
+
+    [Fact]
+    public async Task Finds_the_beer_without_alcohol_behind_many_others()
+    {
+        await api.InDatabaseAsync(context =>
+        {
+            context.Beers.AddRange(Enumerable.Range(1, 12).Select(rank => BeerWith($"Carabistouille {rank}", 5)));
+            context.Beers.Add(BeerWith("Carabistouille Sans Alcool", strength: null));
+            return context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+
+        (await AddAsync(name: "Carabistouille 0,0 %")).LookAlikes
+            .Should().ContainSingle().Which.Name.Should().Be("Carabistouille Sans Alcool");
+
+        static Beer BeerWith(string name, decimal? strength) =>
+            new() { Id = new BeerId(Guid.CreateVersion7()), Name = name, AlcoholByVolume = strength };
+    }
+
+    [Fact]
     public async Task Shows_no_beer_that_waits_further_down_the_queue()
     {
         await AddAsync(name: "Galéjade");
@@ -400,10 +436,15 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
             });
     }
 
-    private async Task<AdditionToCheckResponse> AddAsync(string? name = null, BeerId? beer = null, string? gtin = null)
+    private async Task<AdditionToCheckResponse> AddAsync(
+        string? name = null,
+        BeerId? beer = null,
+        string? gtin = null,
+        string strength = "")
     {
         var code = gtin ?? SampleCodes.Next().Value;
-        using var content = SampleForms.ContentOf(SampleForms.Addition(Guid.CreateVersion7(), code, name, beer?.Value));
+        using var content = SampleForms.ContentOf(
+            SampleForms.Addition(Guid.CreateVersion7(), code, name, beer?.Value).With(("alcoholByVolume", strength)));
         using var response = await _lucas.PostAsync(
             new Uri("/codes", UriKind.Relative),
             content,

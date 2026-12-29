@@ -88,6 +88,7 @@ export const LOOK_ALIKE = {
   name: 'Canular Cerise',
   color: 'red',
   alcoholByVolume: 4.5,
+  alcoholFree: false,
   catalogPhoto: null,
 }
 

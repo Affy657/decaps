@@ -38,7 +38,7 @@ describe('CatalogPage', () => {
     expect(await screen.findByRole('heading', { name: 'Bières' })).toBeInTheDocument()
     const [first, second] = await shownBeers()
     expect(first).toHaveAttribute('href', `${ADDRESS}/canular-cerise`)
-    expect(first).toHaveTextContent('Canular Cerise9 membres, 2 codes-barres')
+    expect(first).toHaveTextContent('Canular Cerise5,5 %, 9 membres, 2 codes-barres')
     expect(second).toHaveTextContent('À vérifier')
     expect(screen.getByText('2 bières')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ajouter une bière' })).toHaveAttribute(

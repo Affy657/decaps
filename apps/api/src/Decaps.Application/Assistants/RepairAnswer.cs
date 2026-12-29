@@ -10,5 +10,6 @@ public enum RepairAnswer
     CodeTaken,
     BeerToCheck,
     AddedBeerKept,
+    OnlyOneAlcoholFree,
     LimitReached,
 }

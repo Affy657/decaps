@@ -1,0 +1,8 @@
+{
+  "kind": "fixed",
+  "changelog": "**Alcohol-free beers stand apart**: an unknown beer can be marked as alcohol-free, the app then offers no beer with alcohol in its place, and the admin cannot merge the two.",
+  "news": {
+    "fr": "Une bière sans alcool ne se mélange plus avec sa version alcoolisée quand tu l’ajoutes.",
+    "en": "An alcohol-free beer no longer gets mixed up with the one that has alcohol when you add it."
+  }
+}

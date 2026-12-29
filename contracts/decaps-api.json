@@ -18,6 +18,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "alcoholFree",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -6880,6 +6887,7 @@
           "name",
           "color",
           "alcoholByVolume",
+          "alcoholFree",
           "catalogPhoto"
         ],
         "type": "object",
@@ -6907,6 +6915,9 @@
               "number"
             ],
             "format": "double"
+          },
+          "alcoholFree": {
+            "type": "boolean"
           },
           "catalogPhoto": {
             "oneOf": [
@@ -7381,6 +7392,8 @@
           "id",
           "name",
           "color",
+          "alcoholByVolume",
+          "alcoholFree",
           "catalogPhoto",
           "memberCount",
           "codeCount",
@@ -7404,6 +7417,16 @@
                 "$ref": "#/components/schemas/BeerColor"
               }
             ]
+          },
+          "alcoholByVolume": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "alcoholFree": {
+            "type": "boolean"
           },
           "catalogPhoto": {
             "oneOf": [
@@ -8233,7 +8256,8 @@
           "factChangedSince",
           "breweryInUse",
           "beerInUse",
-          "codeTaken"
+          "codeTaken",
+          "onlyOneAlcoholFree"
         ]
       },
       "ExperienceGainsResponse": {

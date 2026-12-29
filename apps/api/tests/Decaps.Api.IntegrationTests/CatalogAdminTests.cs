@@ -377,6 +377,28 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
     }
 
     [Fact]
+    public async Task Refuses_to_merge_a_beer_without_alcohol_into_one_with()
+    {
+        var (strong, free) = (await api.AddBeerAsync(), await api.AddBeerAsync());
+        await api.InDatabaseAsync(context => context.Beers
+            .Where(known => known.Id == free)
+            .ExecuteUpdateAsync(
+                change => change.SetProperty(known => known.Name, "Canular Sans Alcool"),
+                TestContext.Current.CancellationToken));
+
+        (await MergeAsync(strong, free)).Should().Be(HttpStatusCode.Conflict);
+        using var refusal = await _admin.PostAsJsonAsync(
+            new Uri("/admin/beers/merge", UriKind.Relative),
+            new { kept = free.Value, duplicate = strong.Value },
+            TestContext.Current.CancellationToken);
+        (await refusal.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))
+            .Should().Contain("\"code\":\"onlyOneAlcoholFree\"");
+
+        (await FindBeerAsync(strong)).Should().NotBeNull();
+        (await FindBeerAsync(free)).Should().NotBeNull();
+    }
+
+    [Fact]
     public async Task Merges_while_members_scan_the_duplicate()
     {
         var (kept, duplicate) = (await api.AddBeerAsync(), await api.AddBeerAsync());

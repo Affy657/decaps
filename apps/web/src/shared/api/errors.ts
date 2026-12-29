@@ -26,6 +26,7 @@ const API_ERROR_CODES = [
   'cannotBlockYourself',
   'additionsBlocked',
   'beerToCheck',
+  'onlyOneAlcoholFree',
   'invalidDescription',
   'invalidFavorites',
   'invalidFeedback',

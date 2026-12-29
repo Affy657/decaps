@@ -155,6 +155,11 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
                     return CatalogChange.BeerToCheck;
                 }
 
+                if (await IsOnlyOneAlcoholFreeAsync(kept, duplicate, cancellationToken))
+                {
+                    return CatalogChange.OnlyOneAlcoholFree;
+                }
+
                 await MovePhotosAsync(kept, duplicate, cancellationToken);
                 await MoveInfoAsync(kept, duplicate, cancellationToken);
                 await MoveCodesAsync(kept, duplicate, cancellationToken);
@@ -172,6 +177,14 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
         context.SaveAsync(
             () => context.DeleteBeerAsync(beer, time.GetUtcNow(), cancellationToken),
             cancellationToken);
+
+    private async Task<bool> IsOnlyOneAlcoholFreeAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)
+    {
+        var both = await context.Beers
+            .Where(beer => beer.Id == kept || beer.Id == duplicate)
+            .ToListAsync(cancellationToken);
+        return both.DistinctBy(beer => beer.IsAlcoholFree).Count() > 1;
+    }
 
     private Task<bool> ExistsAsync(BeerId beer, CancellationToken cancellationToken) =>
         context.Beers.AnyAsync(candidate => candidate.Id == beer, cancellationToken);

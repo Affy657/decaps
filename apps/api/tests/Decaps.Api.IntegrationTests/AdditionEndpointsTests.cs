@@ -400,6 +400,20 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
         (await SearchAsync("wiblo ruby 75 cl")).Select(beer => beer.Name).Should().Equal("Wiblo Ruby", "Wiblo");
     }
 
+    [Fact]
+    public async Task Suggests_no_beer_with_alcohol_for_one_without()
+    {
+        await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Pouet Blonde")
+            .With(("alcoholByVolume", "5.5")));
+        await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Pouet Blonde Sans Alcool"));
+
+        (await SearchAsync("pouet blonde")).Select(beer => (beer.Name, beer.AlcoholFree))
+            .Should().Equal(("Pouet Blonde", false), ("Pouet Blonde Sans Alcool", true));
+        (await SearchAsync("pouet blonde 0,0 %")).Select(beer => beer.Name).Should().Equal("Pouet Blonde Sans Alcool");
+        (await SearchAsync("pouet", alcoholFree: true)).Select(beer => beer.Name).Should().Equal("Pouet Blonde Sans Alcool");
+        (await SearchAsync("pouet", alcoholFree: false)).Select(beer => beer.Name).Should().Equal("Pouet Blonde");
+    }
+
     private static Task<Addition> LatestAsync(DecapsDbContext context) =>
         context.Additions.OrderBy(addition => addition.AddedAt).LastAsync(TestContext.Current.CancellationToken);
 
@@ -431,9 +445,9 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
         problem.GetProperty("code").GetString().Should().Be(code);
     }
 
-    private async Task<BeerSuggestionResponse[]> SearchAsync(string typed) =>
+    private async Task<BeerSuggestionResponse[]> SearchAsync(string typed, bool? alcoholFree = null) =>
         (await _adrien.GetFromJsonAsync<BeerSuggestionResponse[]>(
-            new Uri($"/beers?search={Uri.EscapeDataString(typed)}", UriKind.Relative),
+            new Uri($"/beers?search={Uri.EscapeDataString(typed)}{(alcoholFree is null ? "" : $"&alcoholFree={alcoholFree}")}", UriKind.Relative),
             ApiJson.Options,
             TestContext.Current.CancellationToken))!;
 

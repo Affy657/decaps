@@ -27,8 +27,11 @@ export function ConfirmMerge({ first, second, start }: ConfirmMergeProps) {
   const merging = useMerge()
   const [order, setOrder] = useState(() => mergeOrder(first, second))
   const { kept, duplicate } = order
-  const factsOf = ({ memberCount, codeCount }: CatalogEntry) =>
-    admin.entryFacts(memberCount, codeCount)
+  const namedOf = ({ name, alcoholByVolume, memberCount, codeCount }: CatalogEntry) => ({
+    name,
+    alcoholByVolume,
+    facts: admin.entryFacts(memberCount, codeCount),
+  })
 
   const confirm = () =>
     merging.mutate(
@@ -51,10 +54,7 @@ export function ConfirmMerge({ first, second, start }: ConfirmMergeProps) {
     >
       <FoamPanel>
         <div className={styles.details}>
-          <PairNames
-            left={{ name: kept.name, detail: factsOf(kept) }}
-            right={{ name: duplicate.name, detail: factsOf(duplicate) }}
-          />
+          <PairNames left={namedOf(kept)} right={namedOf(duplicate)} />
           <Card>
             <p className={styles.text}>{admin.mergeText}</p>
           </Card>

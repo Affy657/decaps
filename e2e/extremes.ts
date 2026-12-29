@@ -245,7 +245,14 @@ const ANSWERS: Record<string, unknown> = {
   '/api/members/Lucas': profileOf(WIDEST_USERNAME),
   '/api/members/Lucas/collection': THEIR_BEERS,
   [`/api/members/${WIDEST_USERNAME}/collection`]: THEIR_BEERS,
-  '/api/beers': many(5, (place) => ({ id: `beer-${place}`, name: nameAt(place), color: 'blonde' })),
+  '/api/beers': many(5, (place) => ({
+    id: `beer-${place}`,
+    name: nameAt(place),
+    color: 'blonde',
+    alcoholByVolume: 99.9,
+    alcoholFree: false,
+    catalogPhoto: null,
+  })),
 }
 
 const recipients = many(FRIENDS, (place) => ({
@@ -323,6 +330,7 @@ const suggestions = many(5, (place) => ({
   name: nameAt(place),
   color: 'blonde',
   alcoholByVolume: 99.9,
+  alcoholFree: false,
   catalogPhoto: null,
 }))
 
