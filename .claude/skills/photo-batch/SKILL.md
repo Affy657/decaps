@@ -84,7 +84,7 @@ Write `publication.json` in the same folder. Every list is required, even empty:
 
 ```json
 {
-  "breweries": [{ "id": "…", "name": "Brasserie de la Factice", "country": "be", "city": "Faussebourg", "foundedIn": 1897, "story": { "french": "…", "english": "…" } }],
+  "breweries": [{ "id": "…", "name": "Brasserie de la Factice", "country": "be", "city": "Faussebourg", "foundedIn": 1897, "coordinates": { "latitude": 50.61, "longitude": 3.39 }, "story": { "french": "…", "english": "…" } }],
   "beers": [{ "id": "…", "name": "Canular Cerise", "brand": "Canular", "variant": "Cerise", "style": "fruit", "color": "red", "alcoholByVolume": 4.5 }],
   "infos": [{ "beer": "…", "brewery": "…", "story": { "french": "…", "english": "…" } }],
   "codes": [{ "gtin": "02000000000015", "beer": "…", "format": "can33", "volumeCentiliters": 33, "pack": false }],

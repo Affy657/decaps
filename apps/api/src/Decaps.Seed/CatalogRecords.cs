@@ -1,10 +1,13 @@
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
 using Decaps.Domain.Extras;
+using Decaps.Domain.Series;
 
 namespace Decaps.Seed;
 
 internal sealed record CatalogStory(string French, string English);
+
+internal sealed record CatalogCoordinates(decimal Latitude, decimal Longitude);
 
 internal sealed record CatalogBrewery(
     string Id,
@@ -12,7 +15,8 @@ internal sealed record CatalogBrewery(
     Country Country,
     string? City = null,
     int? FoundedIn = null,
-    CatalogStory? Story = null);
+    CatalogStory? Story = null,
+    CatalogCoordinates? Coordinates = null);
 
 internal sealed record CatalogBeer(
     string Id,
@@ -41,6 +45,7 @@ internal sealed record CatalogExtra(
 
 internal sealed record CatalogSeries(
     string Id,
+    SeriesCategory Category,
     CatalogStory Title,
     IReadOnlyList<string> Beers,
     CatalogStory? Story = null);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { breweryOf, EMPTY_BREWERY, type BreweryDraft } from './brewery'
+import { breweryOf, draftOfBrewery, EMPTY_BREWERY, type BreweryDraft } from './brewery'
+import { breweryWith } from './testReviews'
 
 const FACTICE: BreweryDraft = {
   ...EMPTY_BREWERY,
@@ -13,6 +14,7 @@ describe('breweryOf', () => {
       name: 'Brasserie de la Factice',
       country: 'be',
       city: null,
+      coordinates: null,
       foundedIn: null,
       story: null,
     })
@@ -27,7 +29,24 @@ describe('breweryOf', () => {
     })
   })
 
+  it.each([
+    ['50.15, 5.74', { latitude: 50.15, longitude: 5.74 }],
+    [' -33.92487 18.42406 ', { latitude: -33.92487, longitude: 18.42406 }],
+  ])('reads the place %s', (typed, coordinates) => {
+    expect(breweryOf({ ...FACTICE, coordinates: typed })).toMatchObject({ coordinates })
+  })
+
+  it('gives back the place of a brewery that nobody corrected', () => {
+    const coordinates = { latitude: 50.15, longitude: 5.74 }
+    const brewery = breweryWith({ coordinates })
+    expect(breweryOf(draftOfBrewery(brewery))).toMatchObject({ coordinates })
+  })
+
   it.each<[string, Partial<BreweryDraft>]>([
+    ['a place made of two numbers', { coordinates: '50.15' }],
+    ['a place without letters', { coordinates: 'Faussebourg, 5.74' }],
+    ['a latitude that exists', { coordinates: '91, 5.74' }],
+    ['a longitude that exists', { coordinates: '50.15, 181' }],
     ['a name', { name: ' ' }],
     ['a country', { country: null }],
     ['a year made of four digits', { foundedIn: '97' }],

@@ -34,6 +34,7 @@ export const onShelf = ({ extra, addedAt, rating, liked }: CollectedExtra): Coll
   style: null,
   alcoholByVolume: null,
   missingPhotos: [],
+  knownFormats: [extra.format],
   awaitedFields: [],
   favoriteFormat: null,
   taste: UNKNOWN_TASTE,

@@ -19,7 +19,9 @@ Three directions were drawn: series of chosen beers, grids where any beer that f
 - **A series brings no XP, no badge and no notification.** It counts different beers, never how many times, and has no date. Nothing says that a beer must be tasted soon.
 - **After an addition, the screen of the beer names the series that move on**, three at most, the closest to the end first.
 - The series open from a card at the top of the profile, next to the wish list. The collection keeps its screen for the beers.
-- **Claude writes the series from a chat**, with `list_series`, `add_series`, `replace_series` and `delete_series`, see [0049](0049-claude-fills-the-catalog-from-a-chat.md). A new series needs no new version of the app.
+- **Each series has one category**: a brand, a style, a region or a theme (2026-12-29). It is chosen by hand, because the beers do not tell it: the Corsican beers of one brewery carry three brands. The series written before are themes until they are moved.
+- **Beyond twelve series, the page gets a bar like the one of the collection**: a search, a sort and one filter for each category. The search looks in every category. The filter, the sort and the search stay in the address, so that going back finds them again. Adrien chose this bar over one row to slide for each category. A last filter shows the formats to find, see [0067](0067-formats-still-to-find.md).
+- **Claude writes the series from a chat**, with `list_series`, `add_series`, `replace_series`, `move_series` and `delete_series`, see [0049](0049-claude-fills-the-catalog-from-a-chat.md). A new series needs no new version of the app.
 
 ## Alternatives ruled out
 

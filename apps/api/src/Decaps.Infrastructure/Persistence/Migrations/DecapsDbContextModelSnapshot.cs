@@ -430,6 +430,19 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnName("name_key")
                         .HasComputedColumnSql("lower(regexp_replace(normalize(name, NFD), '[\\u0300-\\u036F]', '', 'g'))", true);
 
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Coordinates", "Decaps.Domain.Breweries.Brewery.Coordinates#Coordinates", b1 =>
+                        {
+                            b1.Property<decimal>("Latitude")
+                                .HasPrecision(8, 5)
+                                .HasColumnType("numeric(8,5)")
+                                .HasColumnName("coordinates_latitude");
+
+                            b1.Property<decimal>("Longitude")
+                                .HasPrecision(8, 5)
+                                .HasColumnType("numeric(8,5)")
+                                .HasColumnName("coordinates_longitude");
+                        });
+
                     b.ComplexProperty(typeof(Dictionary<string, object>), "Story", "Decaps.Domain.Breweries.Brewery.Story#Story", b1 =>
                         {
                             b1.Property<string>("English")
@@ -1458,6 +1471,14 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasDefaultValue("Theme")
+                        .HasColumnName("category");
 
                     b.Property<string>("TitleKey")
                         .ValueGeneratedOnAddOrUpdate()

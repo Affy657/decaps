@@ -22,7 +22,7 @@ type BreweryFormProps = {
   readonly onSaved: () => void
 }
 
-type TypedFact = 'name' | 'city' | 'foundedIn'
+type TypedFact = 'name' | 'city' | 'foundedIn' | 'coordinates'
 
 export function BreweryForm({ brewery, start, onSaved }: BreweryFormProps) {
   const texts = useTexts()
@@ -78,6 +78,7 @@ export function BreweryForm({ brewery, start, onSaved }: BreweryFormProps) {
         {typed('city')}
         {typed('foundedIn', 'numeric')}
       </div>
+      {typed('coordinates')}
       <StoryFields draft={draft.story} onChange={(story) => change({ story })} />
       {isRefused && described === null && (
         <p role="alert" className={styles.hint}>

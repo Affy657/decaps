@@ -1,0 +1,9 @@
+.land {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.groups {
+  list-style: none;
+}

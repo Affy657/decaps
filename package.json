@@ -1,6 +1,6 @@
 {
   "name": "decaps",
-  "version": "0.41.3",
+  "version": "0.42.0",
   "private": true,
   "packageManager": "pnpm@10.25.0",
   "engines": {
@@ -46,6 +46,7 @@
     "release": "node scripts/release.mjs",
     "release:publish": "node scripts/publish-release.mjs",
     "photos": "node scripts/photos.mjs",
+    "draw:map": "node scripts/draw-map.mjs",
     "test:tools": "uv run --locked --directory tools/cut-out pytest -q",
     "database:backup": "docker compose -f compose.backup.yaml run --rm backup",
     "database:restore": "docker compose -f compose.backup.yaml run --rm restore",
@@ -71,6 +72,9 @@
     "oxlint-tsgolint": "7.0.2009",
     "prettier": "3.9.10",
     "simple-git-hooks": "2.14.0",
-    "typescript": "6.0.3"
+    "topojson-client": "3.1.0",
+    "topojson-simplify": "3.0.3",
+    "typescript": "6.0.3",
+    "world-atlas": "2.0.2"
   }
 }

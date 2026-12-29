@@ -4,7 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
-import type { Series } from '@/shared/api/client'
+import type { OwnedBeer, Series, SeriesCategory } from '@/shared/api/client'
 import { PATHS, seriesPath } from '@/shared/paths'
 import { refusal, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
@@ -18,13 +18,53 @@ const TRIO: Series = {
   story: { french: 'Trois sœurs.', english: 'Three sisters.' },
 }
 
+const CATEGORIES: readonly SeriesCategory[] = ['brand', 'brand', 'region']
+const MANY = Array.from({ length: 13 }, (_, place) => ({
+  ...seriesOf(`${place}`, ['x', 'y']),
+  category: CATEGORIES[place] ?? 'theme',
+}))
+
+const titlesShown = () =>
+  screen.getAllByRole('link').map(({ ariaLabel }) => ariaLabel?.replace(/, .*/, ''))
+
 const answering = (series: readonly Series[]) => () => Response.json(series)
 
-function openAt(address: string, answer: () => Response, owned: readonly string[]) {
+const collected = (facts: Partial<OwnedBeer> & { readonly id: string }) =>
+  ownedBeer({ name: `Bière ${facts.id}`, ...facts })
+
+const IN_SEVERAL_FORMATS = [
+  collected({ id: 'a', knownFormats: ['bottle33', 'can50', 'bottle75'] }),
+  collected({
+    id: 'b',
+    addedAt: '2026-12-02T20:00:00Z',
+    formats: (['bottle33', 'can50'] as const).map((format) => ({
+      format,
+      volumeCentiliters: null,
+      addedAt: '2026-12-02T20:00:00Z',
+      correctableCode: null,
+    })),
+  }),
+  collected({
+    id: 'c',
+    addedAt: '2026-12-03T20:00:00Z',
+    knownFormats: ['bottle33', 'can50'],
+  }),
+  collected({ id: 'd' }),
+]
+
+function openAt(
+  address: string,
+  answer: () => Response,
+  owned: readonly string[] | readonly OwnedBeer[],
+) {
   stubApi({
     'GET /series': answer,
     'GET /me/collection': () =>
-      Response.json(collectionOf(...owned.map((id) => ownedBeer({ id, name: `Bière ${id}` })))),
+      Response.json(
+        collectionOf(
+          ...owned.map((beer) => (typeof beer === 'string' ? collected({ id: beer }) : beer)),
+        ),
+      ),
     'GET /me/wishes': () => Response.json([shownBeerOf('b')]),
   })
   const router = createMemoryRouter(
@@ -64,11 +104,121 @@ describe('AllSeriesPage', () => {
     ).toBeInTheDocument()
   })
 
-  it('finds a series in a long list', async () => {
-    const many = Array.from({ length: 13 }, (_, place) => seriesOf(`${place}`, ['x', 'y']))
-    openAt(PATHS.series, answering(many), [])
-    await userEvent.type(await screen.findByRole('searchbox'), 'série 12')
-    expect(screen.getAllByRole('link')).toHaveLength(1)
+  it('keeps a short list free of tools', async () => {
+    openAt(`${PATHS.series}?category=brand`, answering([TRIO]), [])
+    expect(await screen.findByRole('link', { name: 'Les 8,6, 0 sur 3' })).toBeInTheDocument()
+    expect(screen.queryByRole('group')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Trier' })).not.toBeInTheDocument()
+  })
+
+  it('shows the series of a category, then all of them again', async () => {
+    const { container } = openAt(PATHS.series, answering(MANY), [])
+    const chips = within(await screen.findByRole('group', { name: 'Catégories' }))
+    expect(chips.getAllByRole('button').map(({ textContent }) => textContent)).toEqual([
+      'Toutes 13',
+      'Marques 2',
+      'Voyages 1',
+      'Thèmes 10',
+    ])
+    expect(await axe(container)).toHaveNoViolations()
+
+    await userEvent.click(chips.getByRole('button', { name: 'Marques 2' }))
+    expect(chips.getByRole('button', { name: 'Marques 2', pressed: true })).toBeInTheDocument()
+    expect(titlesShown()).toEqual(['Série 0', 'Série 1'])
+
+    await userEvent.click(chips.getByRole('button', { name: 'Marques 2' }))
+    expect(chips.getByRole('button', { name: 'Toutes 13', pressed: true })).toBeInTheDocument()
+    expect(titlesShown()).toHaveLength(13)
+  })
+
+  it('opens on the category and the order of its address', async () => {
+    openAt(`${PATHS.series}?category=brand&order=newest`, answering(MANY), [])
+    await screen.findByRole('group', { name: 'Catégories' })
+    expect(titlesShown()).toEqual(['Série 1', 'Série 0'])
+  })
+
+  it('ignores an address that means nothing', async () => {
+    openAt(`${PATHS.series}?category=nowhere&order=sideways`, answering(MANY), [])
+    await screen.findByRole('group', { name: 'Catégories' })
+    expect(titlesShown()).toHaveLength(13)
+  })
+
+  it('shows every series when no series is left in the category of its address', async () => {
+    openAt(`${PATHS.series}?category=style`, answering(MANY), [])
+    const chips = within(await screen.findByRole('group', { name: 'Catégories' }))
+    expect(chips.getByRole('button', { name: 'Toutes 13', pressed: true })).toBeInTheDocument()
+    expect(titlesShown()).toHaveLength(13)
+  })
+
+  it('searches in every category, and goes back to the chosen one', async () => {
+    openAt(`${PATHS.series}?category=brand`, answering(MANY), [])
+    await userEvent.click(await screen.findByRole('button', { name: 'Chercher une série' }))
+    expect(screen.getByRole('searchbox')).toHaveFocus()
+    expect(titlesShown()).toHaveLength(2)
+    await userEvent.type(screen.getByRole('searchbox'), 'série 12')
+    expect(titlesShown()).toEqual(['Série 12'])
+
+    await userEvent.type(screen.getByRole('searchbox'), '0000')
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    expect(screen.getAllByText('Aucune série à ce nom')).not.toHaveLength(0)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Fermer la recherche' }))
+    expect(titlesShown()).toEqual(['Série 0', 'Série 1'])
+    expect(screen.getByRole('button', { name: 'Chercher une série' })).toHaveFocus()
+  })
+
+  it('sorts the series', async () => {
+    openAt(PATHS.series, answering(MANY), [])
+    await userEvent.click(await screen.findByRole('button', { name: 'Trier' }))
+    const orders = within(screen.getByRole('dialog', { name: 'Trier' }))
+    expect(orders.getByRole('radio', { name: 'Plus avancées' })).toBeChecked()
+    await userEvent.click(orders.getByRole('radio', { name: 'Plus récentes' }))
+    await userEvent.click(orders.getByRole('button', { name: 'Fermer' }))
+    expect(titlesShown().slice(0, 2)).toEqual(['Série 12', 'Série 11'])
+  })
+
+  it('shows my beers that exist in several formats, and what is left to find', async () => {
+    const { container } = openAt(PATHS.series, answering(MANY), IN_SEVERAL_FORMATS)
+    const chips = within(await screen.findByRole('group', { name: 'Catégories' }))
+    expect(chips.getAllByRole('button').map(({ textContent }) => textContent)).toEqual([
+      'Toutes 13',
+      'Marques 2',
+      'Voyages 1',
+      'Thèmes 10',
+      'Formats 3',
+    ])
+    expect(titlesShown()).toHaveLength(13)
+
+    await userEvent.click(chips.getByRole('button', { name: 'Formats 3' }))
+    expect(
+      screen.getAllByRole('link').map((link) => [link.ariaLabel, link.getAttribute('href')]),
+    ).toEqual([
+      ['Bière c, 1 sur 2', '/app/collection/c'],
+      ['Bière a, 1 sur 3', '/app/collection/a'],
+      ['Bière b, tous les formats', '/app/collection/b'],
+    ])
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('searches among the beers once their formats are shown', async () => {
+    openAt(`${PATHS.series}?category=formats&order=newest`, answering(MANY), IN_SEVERAL_FORMATS)
+    await userEvent.click(await screen.findByRole('button', { name: 'En savoir plus : Séries' }))
+    expect(screen.getByText(/bières qui existent en plusieurs formats/)).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    await userEvent.click(screen.getByRole('button', { name: 'Chercher une bière' }))
+    expect(titlesShown()).toEqual(['Bière c', 'Bière b', 'Bière a'])
+    await userEvent.type(screen.getByRole('searchbox'), 'b')
+    await userEvent.type(screen.getByRole('searchbox'), 'ière a')
+    expect(titlesShown()).toEqual(['Bière a'])
+    await userEvent.type(screen.getByRole('searchbox'), '0000')
+    expect(screen.getAllByText('Aucune bière à ce nom')).not.toHaveLength(0)
+  })
+
+  it('offers no formats when none of my beers has several', async () => {
+    openAt(`${PATHS.series}?category=formats`, answering(MANY), ['a'])
+    await screen.findByRole('group', { name: 'Catégories' })
+    expect(screen.queryByRole('button', { name: /Formats/ })).not.toBeInTheDocument()
+    expect(titlesShown()).toHaveLength(13)
   })
 
   it('reads the series again after a failure', async () => {

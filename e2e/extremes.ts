@@ -69,6 +69,7 @@ const beers = many(BEERS, (place) => ({
   awaitedFields: place === 0 ? ['style', 'color', 'alcoholByVolume'] : [],
   formats:
     place === 0 ? EVERY_FORMAT : EVERY_FORMAT.slice(place % 30, (place % 30) + 1 + (place % 4)),
+  knownFormats: BEER_FORMATS,
 }))
 const extras = many(BEERS, (place) => ({
   extra: {
@@ -214,6 +215,7 @@ const ANSWERS: Record<string, unknown> = {
   })),
   '/api/series': many(60, (place) => ({
     id: `series-${place}`,
+    category: pick(['brand', 'style', 'region', 'theme'], place),
     title: {
       french: pick([ONE_WORD, LONG_NAME, 'Les introuvables'], place)?.slice(0, LONGEST_TITLE),
       english: 'Nowhere to be found',
@@ -234,6 +236,17 @@ const ANSWERS: Record<string, unknown> = {
     })),
   },
   '/api/beers/extreme': catalogBeer,
+  '/api/breweries': many(300, (place) => ({
+    id: `brewery-${place}`,
+    name: nameAt(place),
+    country: pick(['cd', 'fr', 'be', 'vc', 'jp'], place),
+    city: place % 7 === 0 ? null : nameAt(place),
+    coordinates:
+      place % 11 === 0
+        ? null
+        : { latitude: ((place * 37) % 120) - 50, longitude: ((place * 61) % 340) - 170 },
+    beers: beers.slice(place, place + 12).map(({ id }) => id),
+  })),
   '/api/breweries/extreme': {
     id: 'extreme',
     name: LONG_NAME,
@@ -421,11 +434,15 @@ export const EXTREME_SCREENS = [
     '/app/collection',
     '/app/collection?layout=list',
     '/app/collection/beer-0',
+    '/app/collection/beer-1',
     '/app/collection/beer-2',
     '/app/collection/extreme',
+    '/app/breweries',
+    '/app/breweries?country=cd',
     '/app/breweries/extreme',
     '/app/wishes',
     '/app/series',
+    '/app/series?category=formats',
     '/app/series/series-0',
     '/app/series/series-1',
     '/app/activity',

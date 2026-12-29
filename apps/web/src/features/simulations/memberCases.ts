@@ -16,6 +16,7 @@ import {
 } from '@/shared/paths'
 import { beerKey } from '@/features/collection/useBeer'
 import { WISHES_KEY } from '@/features/collection/useWishes'
+import { MAPPED_BREWERIES_KEY } from '@/features/map/useMappedBreweries'
 import { SERIES_KEY } from '@/features/series/useSeries'
 import { FEED_KEY, LEADERBOARD_KEY, memberCollectionKey, profileKey } from '@/shared/api/friendKeys'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
@@ -26,7 +27,9 @@ import {
   catalogBeerOf,
   COLLECTION,
   EMPTY_COLLECTION,
+  EVERY_FORMAT_FOUND,
   FACTICE,
+  FORMATS_TO_FIND,
   FULL_SERIES,
   HUGE_COLLECTION,
   INES,
@@ -41,6 +44,7 @@ import {
   UNCHECKED_BEER,
   WISHES,
 } from './sampleBeers'
+import { CROWD_OF_BREWERIES, MAPPED_BREWERIES } from './sampleBreweries'
 import { EXTRAS, HUGE_EXTRAS } from './sampleExtras'
 import {
   CROWD_FOLLOWED,
@@ -88,6 +92,12 @@ const missingFacts = (answers: SimulatedAnswers) =>
     },
     { kept: { [STRIKES_KNOWN]: null } },
   )
+
+const beerInFormats = (beer: OwnedBeer) =>
+  caseAt(beerPath(beer.id), {
+    'GET /me/collection': answering(collectionWith(beer)),
+    'GET /beers/{beer}': answering(catalogBeerOf(beer)),
+  })
 
 export const collectionCases = {
   empty: caseAt(PATHS.collection, { 'GET /me/collection': answering(EMPTY_COLLECTION) }),
@@ -175,6 +185,20 @@ export const collectionCases = {
   series: caseAt(PATHS.series),
   noSeries: caseAt(PATHS.series, { 'GET /series': answering([]) }),
   manySeries: caseAt(PATHS.series, { 'GET /series': answering(MANY_SERIES) }),
+  seriesOfCategory: caseAt(`${PATHS.series}?category=region`, {
+    'GET /series': answering(MANY_SERIES),
+  }),
+  formatsToComplete: caseAt(`${PATHS.series}?category=formats`, {
+    'GET /series': answering(MANY_SERIES),
+    'GET /me/collection': answering(collectionWith(FORMATS_TO_FIND)),
+  }),
+  manyFormatsToComplete: caseAt(`${PATHS.series}?category=formats`, {
+    'GET /series': answering(MANY_SERIES),
+    'GET /me/collection': answering(HUGE_COLLECTION),
+  }),
+  noSuchSeries: caseAt(`${PATHS.series}?search=licorne`, {
+    'GET /series': answering(MANY_SERIES),
+  }),
   seriesFromMemory: caseAt(
     PATHS.series,
     {},
@@ -191,6 +215,25 @@ export const collectionCases = {
   }),
   seriesFull: caseAt(seriesPath(FULL_SERIES.id)),
   seriesRemoved: caseAt(seriesPath('gone')),
+  formatsToFind: beerInFormats(FORMATS_TO_FIND),
+  everyFormatFound: beerInFormats(EVERY_FORMAT_FOUND),
+  breweries: caseAt(PATHS.breweries),
+  noBreweryFound: caseAt(PATHS.breweries, { 'GET /me/collection': answering(EMPTY_COLLECTION) }),
+  noBrewery: caseAt(PATHS.breweries, { 'GET /breweries': answering([]) }),
+  manyBreweries: caseAt(PATHS.breweries, {
+    'GET /breweries': answering(CROWD_OF_BREWERIES),
+    'GET /me/collection': answering(HUGE_COLLECTION),
+  }),
+  breweriesFromMemory: caseAt(
+    PATHS.breweries,
+    {},
+    {
+      isOffline: true,
+      kept: writtenCopy('collection', COPIED_COLLECTION, LAST_NIGHT),
+      remembered: [fromLastNight(MAPPED_BREWERIES_KEY, MAPPED_BREWERIES)],
+    },
+  ),
+  breweriesFailure: caseAt(PATHS.breweries, { 'GET /breweries': BROKEN }),
   photoMissing: caseAt(beerPath(NEVER_PHOTOGRAPHED.id), {
     'GET /me/collection': [
       answering(collectionWith(NEVER_PHOTOGRAPHED)),
@@ -332,6 +375,7 @@ export const profileCases = {
     'GET /me/extras': answering([]),
     'GET /me/wishes': answering([]),
     'GET /series': answering([]),
+    'GET /breweries': answering([]),
   }),
   noTier: withTier(null, 2),
   ...tierCases,

@@ -9,6 +9,8 @@ public interface IBreweries
 {
     Task<BreweryPage?> ReadAsync(MemberId reader, BreweryId brewery, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<BreweryPage>> ReadBrewingAsync(MemberId reader, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<Brewery>> ReadAllByNameAsync(CancellationToken cancellationToken);
 
     Task<BreweryChange> SaveAsync(Brewery brewery, CancellationToken cancellationToken);

@@ -1,37 +1,34 @@
 import { clsx } from 'clsx'
-import { Check } from 'lucide-react'
 import { Link } from 'react-router'
+import { DoneMark } from '@/features/collection/DoneMark'
+import { fittingWords } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { seriesPath } from '@/shared/paths'
+import { useIsDrawn } from '@/shared/nearby/isDrawn'
 import styles from './Crate.module.css'
 import { CratedBeer } from './CratedBeer'
-import { crateOf, type FilledSeries } from './filledSeries'
+import type { ShownCrate } from './crates'
+import { crateOf } from './filledSeries'
 
-export function Crate({ series }: { readonly series: FilledSeries }) {
-  const { series: texts, story } = useTexts()
-  const { id, places, found, isComplete } = series
-  const title = story.tell(series.title)
+export function Crate({ crate }: { readonly crate: ShownCrate }) {
+  const { series: texts } = useTexts()
+  const isDrawn = useIsDrawn()
+  const { category, title, path, places, found, isComplete } = crate
+  const complete = category === 'formats' ? texts.everyFormat : texts.complete
   const count = texts.outOf(found, places.length)
   return (
     <Link
       className={clsx(styles.crate, isComplete && styles.complete)}
-      to={seriesPath(id)}
-      aria-label={texts.name(title, isComplete ? texts.complete : count)}
+      to={path}
+      aria-label={texts.name(title, isComplete ? complete : count)}
     >
       <span className={styles.beers} aria-hidden="true">
-        {crateOf(places).map((place) => (
-          <CratedBeer key={place.beer.id} {...place} />
-        ))}
+        {isDrawn && crateOf(places).map((place) => <CratedBeer key={place.beer.id} {...place} />)}
       </span>
       <span className={clsx(styles.plank, styles.front)}>
-        <span className={styles.title}>{title}</span>
-        {isComplete ? (
-          <span className={styles.done}>
-            <Check aria-hidden="true" />
-          </span>
-        ) : (
-          <strong className={styles.count}>{count}</strong>
-        )}
+        <span className={styles.title} style={fittingWords(title)}>
+          {title}
+        </span>
+        {isComplete ? <DoneMark /> : <strong className={styles.count}>{count}</strong>}
       </span>
       <span className={clsx(styles.plank, styles.slat)} />
     </Link>

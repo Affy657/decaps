@@ -14,6 +14,7 @@ const FEED_REQUEST = /\/api\/me\/feed$/
 const BEER_REQUEST = /\/api\/beers\/[^/]+$/
 const STRIKES_REQUEST = /\/api\/me\/strikes$/
 const BREWERY_REQUEST = /\/api\/breweries\/[^/]+$/
+const BREWERIES_REQUEST = /\/api\/breweries$/
 const OWN_SESSIONS_REQUEST = /\/api\/me\/sessions$/
 const EXTRAS_REQUEST = /\/api\/me\/extras$/
 const WISHES_REQUEST = /\/api\/me\/wishes$/
@@ -179,6 +180,7 @@ const shownBeer = ({ id, name, color, formats }: (typeof SAMPLE_COLLECTION.beers
 const SERIES = [
   {
     id: 'liars',
+    category: 'theme',
     title: { french: 'Les bobards en bouteille', english: 'Tall tales in a bottle' },
     story: {
       french: 'Des bières qui racontent n’importe quoi, réunies dans la même caisse.',
@@ -188,15 +190,53 @@ const SERIES = [
   },
   {
     id: 'full',
+    category: 'brand',
     title: { french: 'La caisse du patron', english: 'The crate of the boss' },
     story: null,
     beers: SAMPLE_COLLECTION.beers.slice(5, 9).map(shownBeer),
   },
   {
     id: 'untouched',
+    category: 'region',
     title: { french: 'Les introuvables', english: 'Nowhere to be found' },
     story: null,
     beers: WISHES,
+  },
+]
+const brewed = (from: number, to: number) =>
+  SAMPLE_COLLECTION.beers.slice(from, to).map(({ id }) => id)
+const MAPPED_BREWERIES = [
+  {
+    id: 'factice',
+    name: 'Brasserie de la Factice',
+    country: 'be',
+    city: 'Tournai',
+    coordinates: { latitude: 50.61, longitude: 3.39 },
+    beers: brewed(0, 3),
+  },
+  {
+    id: 'bobard',
+    name: 'Brasserie du Bobard',
+    country: 'fr',
+    city: 'Lyon',
+    coordinates: { latitude: 45.75, longitude: 4.85 },
+    beers: brewed(3, 4),
+  },
+  {
+    id: 'mirage',
+    name: 'Brasserie du Mirage',
+    country: 'be',
+    city: 'Liège',
+    coordinates: { latitude: 50.63, longitude: 5.57 },
+    beers: ['nowhere'],
+  },
+  {
+    id: 'songe',
+    name: 'Brasserie du Songe',
+    country: 'ie',
+    city: null,
+    coordinates: null,
+    beers: ['elsewhere'],
   },
 ]
 const [LUCAS_WITH_BEER, MANON_WITH_BEER] = CATALOG_BEER.friends
@@ -320,6 +360,7 @@ export async function answerMember(page: Page): Promise<void> {
   await page.route(MEMBER_REQUEST, (route) => route.fulfill({ json: LUCAS }))
   await page.route(MEMBER_COLLECTION_REQUEST, (route) => route.fulfill({ json: LUCAS_BEERS }))
   await page.route(BEER_REQUEST, (route) => route.fulfill({ json: CATALOG_BEER }))
+  await page.route(BREWERIES_REQUEST, (route) => route.fulfill({ json: MAPPED_BREWERIES }))
   await page.route(BREWERY_REQUEST, (route) => route.fulfill({ json: BREWERY }))
   await page.route(LEADERBOARD_REQUEST, (route) => route.fulfill({ json: PILES }))
   await page.route(FEED_REQUEST, (route) => route.fulfill({ json: FEED }))

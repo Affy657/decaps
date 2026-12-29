@@ -74,10 +74,14 @@ public sealed class QueueDownload(
         brewery.Country,
         brewery.City,
         brewery.FoundedIn,
-        ToCatalog(brewery.Story));
+        ToCatalog(brewery.Story),
+        ToCatalog(brewery.Coordinates));
 
     private static CatalogStory? ToCatalog(Story? story) =>
         story is null ? null : new CatalogStory(story.French.Value, story.English.Value);
+
+    private static CatalogCoordinates? ToCatalog(Coordinates? coordinates) =>
+        coordinates is null ? null : new CatalogCoordinates(coordinates.Latitude, coordinates.Longitude);
 
     private static QueuedBeer ToQueued(Beer beer, BeerInfo? info, IEnumerable<BeerCode> codes) => new(
         beer.Id.Value,

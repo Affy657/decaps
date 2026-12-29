@@ -25,6 +25,7 @@ function open(address: string) {
   return { router, client, ...render(withTexts(app)) }
 }
 
+const labelOf = (item: Element) => item.getAttribute('aria-label')
 const formats = (...list: readonly (readonly [BeerFormat, number, string])[]) =>
   list.map(([format, volumeCentiliters, day]) => ({
     format,
@@ -232,8 +233,8 @@ describe('BeerPage', () => {
     expect(screen.getByRole('img', { name: '1,6 unité d’alcool' })).toHaveTextContent('1,6')
     const choice = within(screen.getByRole('group', { name: 'Tes formats' }))
     expect(choice.getAllByRole('button').map((chip) => chip.getAttribute('aria-label'))).toEqual([
-      'Bouteille 33 cl',
       'Bouteille 25 cl',
+      'Bouteille 33 cl',
       'Bouteille 75 cl',
     ])
     expect(choice.getByRole('button', { name: 'Bouteille 33 cl', pressed: true })).toBeVisible()
@@ -274,10 +275,55 @@ describe('BeerPage', () => {
     expect(screen.getByText('Ambrée, 7,8 %')).toBeInTheDocument()
   })
 
+  it('shows the formats still to find among mine, the smallest first', async () => {
+    stubApi({
+      ...ANSWERS,
+      'GET /me/collection': () =>
+        Response.json(
+          collectionOf(
+            ownedBeer({
+              formats: formats(['bottle75', 75, '14'], ['bottle25', 25, '16']),
+              knownFormats: ['bottle25', 'bottle33', 'can50', 'bottle75'],
+            }),
+          ),
+        ),
+    })
+    const { container } = open('/app/collection/postiche')
+    const choice = within(await screen.findByRole('group', { name: 'Tes formats' }))
+    expect([...screen.getByRole('group', { name: 'Tes formats' }).children].map(labelOf)).toEqual([
+      'Bouteille 25 cl',
+      'Bouteille 33 cl, à trouver',
+      'Canette 50 cl, à trouver',
+      'Bouteille 75 cl',
+    ])
+    expect(choice.getAllByRole('button')).toHaveLength(2)
+    expect(choice.getByRole('button', { name: 'Bouteille 75 cl', pressed: true })).toBeVisible()
+    expect(screen.getByText('2 sur 4')).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('shows what is left to find even when I have a single format', async () => {
+    stubApi({
+      ...ANSWERS,
+      'GET /me/collection': () =>
+        Response.json(collectionOf(ownedBeer({ knownFormats: ['bottle33', 'can50'] }))),
+    })
+    open('/app/collection/postiche')
+    expect(await screen.findByText('1 sur 2')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Canette 50 cl, à trouver' })).toBeInTheDocument()
+  })
+
+  it('rewards the member who has every format', async () => {
+    open('/app/collection/la-factice-ambree')
+    expect(await screen.findByText('Tous les formats !')).toBeInTheDocument()
+    expect(screen.queryByText(/ sur 3/)).not.toBeInTheDocument()
+  })
+
   it('offers no choice for a single format', async () => {
     open('/app/collection/pipeau')
     expect(await screen.findByText('33 cl')).toBeInTheDocument()
     expect(screen.queryByRole('group', { name: 'Tes formats' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Tous les formats !')).not.toBeInTheDocument()
   })
 
   it('tells what a unit of alcohol is to the member who asks', async () => {

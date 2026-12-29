@@ -1,11 +1,9 @@
-import { ArrowDownUp, Funnel, Search } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowDownUp, Funnel } from 'lucide-react'
 import { Chip } from '@/shared/components/Chip/Chip'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
-import { SearchField } from '@/shared/components/SearchField/SearchField'
 import { isBeerColor } from '@/shared/domain/beer'
-import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
+import chipStyles from './Chips.module.css'
 import type { CollectedBeer } from './collectedBeer'
 import {
   countByColor,
@@ -18,6 +16,7 @@ import {
 } from './collectionFilters'
 import styles from './CollectionToolbar.module.css'
 import { formatName } from './formatName'
+import { SearchableTools } from './SearchableTools'
 import type { Shelf } from './shelf'
 
 type QuickFiltersProps = {
@@ -33,7 +32,7 @@ function QuickFilters({ beers, filters, onFilter }: QuickFiltersProps) {
   return (
     <>
       {chosenFormats.length > 0 && (
-        <fieldset className={styles.chips} aria-label={texts.collection.filterGroups.format}>
+        <fieldset className={chipStyles.chips} aria-label={texts.collection.filterGroups.format}>
           {chosenFormats.map((format) => (
             <Chip
               key={format}
@@ -45,7 +44,7 @@ function QuickFilters({ beers, filters, onFilter }: QuickFiltersProps) {
           ))}
         </fieldset>
       )}
-      <fieldset className={styles.chips} aria-label={texts.collection.colors}>
+      <fieldset className={chipStyles.chips} aria-label={texts.collection.colors}>
         <Chip selected={!filters.some(isBeerColor)} onClick={() => onFilter(withoutColors)}>
           {texts.collection.all(countable.length)}
         </Chip>
@@ -100,56 +99,28 @@ export function CollectionToolbar({
   ...quickFilters
 }: CollectionToolbarProps) {
   const texts = useTexts()
-  const [focused, setFocused] = useState<'field' | 'button' | null>(null)
-  const words = shelf.wordsOf(texts)
-
-  if (search === null && focused === 'field') setFocused(null)
-
   return (
     <div className={styles.toolbar}>
-      <div className={styles.row}>
-        <div className={styles.buttons}>
-          {search === null && (
+      <SearchableTools
+        label={shelf.wordsOf(texts).search}
+        search={search}
+        onSearch={onSearch}
+        buttons={
+          <>
             <IconButton
-              ref={focused === 'button' ? focusOnMount : undefined}
-              icon={Search}
-              ariaLabel={words.search}
+              icon={ArrowDownUp}
+              ariaLabel={texts.collection.arrange}
               variant="raised"
-              onClick={() => {
-                setFocused('field')
-                onSearch('')
-              }}
+              onClick={onOpenArrange}
             />
-          )}
-          <IconButton
-            icon={ArrowDownUp}
-            ariaLabel={texts.collection.arrange}
-            variant="raised"
-            onClick={onOpenArrange}
-          />
-          {shelf.isFilterable && (
-            <FilterButton activeCount={quickFilters.filters.length} onClick={onOpenFilters} />
-          )}
-        </div>
-        {search === null && shelf.isFilterable && <QuickFilters {...quickFilters} />}
-        {search !== null && (
-          <div className={styles.search}>
-            <SearchField
-              focused={focused === 'field'}
-              label={words.search}
-              value={search}
-              onChange={onSearch}
-              close={{
-                label: texts.collection.closeSearch,
-                onClose: () => {
-                  setFocused('button')
-                  onSearch(null)
-                },
-              }}
-            />
-          </div>
-        )}
-      </div>
+            {shelf.isFilterable && (
+              <FilterButton activeCount={quickFilters.filters.length} onClick={onOpenFilters} />
+            )}
+          </>
+        }
+      >
+        {shelf.isFilterable && <QuickFilters {...quickFilters} />}
+      </SearchableTools>
     </div>
   )
 }

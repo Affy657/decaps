@@ -39,7 +39,28 @@ describe('the simulated cases', () => {
     ['/app/wishes', 'wishes', 'noWish', 'manyWishes', 'wishesFromMemory', 'wishesFailure'],
     ['/app/collection/postiche/change', 'suggestChange'],
     ['/app/styles/ipa', 'styleWithoutBeer', 'styleFull', 'styleFailure'],
+    [
+      '/app/series',
+      'series',
+      'noSeries',
+      'manySeries',
+      'seriesOfCategory',
+      'formatsToComplete',
+      'manyFormatsToComplete',
+      'noSuchSeries',
+      'seriesFromMemory',
+      'seriesFailure',
+    ],
     ['/app/series/la-factice', 'seriesToFill', 'seriesNotStarted', 'seriesFull', 'seriesRemoved'],
+    [
+      '/app/breweries',
+      'breweries',
+      'noBreweryFound',
+      'noBrewery',
+      'manyBreweries',
+      'breweriesFromMemory',
+      'breweriesFailure',
+    ],
     ['/app/friends', 'alone', 'podium', 'crowd', 'fromMemory'],
     ['/app/friends/followers', 'alone', 'podium', 'crowd', 'fromMemory'],
     ['/app/members/Lucas/collection', 'collectionFromMemory', 'uncheckedBeers'],
@@ -67,7 +88,9 @@ describe('the simulated cases', () => {
 
   it('shows on the page of a beer neither the collection nor the wishes', () => {
     const names = namesOn('/app/collection/postiche')
-    expect(names).toEqual(expect.arrayContaining(['cheers', 'photoMissing', 'beerRemoved']))
+    expect(names).toEqual(
+      expect.arrayContaining(['cheers', 'formatsToFind', 'photoMissing', 'beerRemoved']),
+    )
     expect(names).not.toContain('huge')
     expect(names).not.toContain('manyWishes')
   })

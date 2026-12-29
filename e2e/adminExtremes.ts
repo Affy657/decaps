@@ -201,6 +201,7 @@ const ANSWERS = {
     country: 'cd',
     city: LONG_NAME,
     foundedIn: 1040,
+    coordinates: { latitude: -89.12345, longitude: -179.12345 },
     story,
   })),
   '/api/admin/beers/extreme': {

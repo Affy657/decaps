@@ -19,7 +19,8 @@ internal sealed record DescribedBrewery(
     Country Country,
     string? City,
     int? FoundedIn,
-    CatalogStory? Story);
+    CatalogStory? Story,
+    CatalogCoordinates? Coordinates = null);
 
 internal sealed record ToldBeer(Guid Beer, Guid? Brewery, CatalogStory? Story);
 

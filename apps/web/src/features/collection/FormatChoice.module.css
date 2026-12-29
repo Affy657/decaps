@@ -30,3 +30,7 @@
   max-width: var(--space-6);
   height: var(--space-8);
 }
+
+.missing {
+  opacity: var(--opacity-format-to-find);
+}

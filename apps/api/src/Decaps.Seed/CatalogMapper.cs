@@ -25,13 +25,15 @@ internal static class CatalogMapper
             brewery.Country,
             brewery.City,
             brewery.FoundedIn,
-            ToStory(brewery.Story, brewery.Id))
+            ToStory(brewery.Story, brewery.Id),
+            ToCoordinates(brewery.Coordinates, brewery.Id))
         ?? throw new InvalidDataException($"Invalid brewery: {brewery.Id}");
 
     public static BeerSeries ToSeries(CatalogSeries series) =>
         (SeriesTitle.Name(series.Title.French, series.Title.English) is { } title
             ? BeerSeries.Compose(
                 CatalogIdentifier.OfSeries(series.Id),
+                series.Category,
                 title,
                 ToStory(series.Story, series.Id),
                 [.. series.Beers.Select(CatalogIdentifier.Of)])
@@ -49,6 +51,12 @@ internal static class CatalogMapper
         story is null
             ? null
             : Story.Tell(story.French, story.English) ?? throw new InvalidDataException($"Invalid story: {subject}");
+
+    public static Coordinates? ToCoordinates(CatalogCoordinates? coordinates, object subject) =>
+        coordinates is null
+            ? null
+            : Coordinates.Of(coordinates.Latitude, coordinates.Longitude)
+                ?? throw new InvalidDataException($"Invalid coordinates: {subject}");
 
     public static BeerCode ToBeerCode(CatalogCode code)
     {

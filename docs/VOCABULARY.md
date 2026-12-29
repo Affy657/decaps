@@ -14,6 +14,7 @@ These words are the ones of the interface, in its two languages. The other words
 | De mémoire | From memory | A screen as the phone last read it, shown when the server cannot be reached. A `Copy` in the code for the collection and the profile, a `KeptAnswer` for the others | Hors ligne, cache |
 | Hors-série | Oddity | A can that is not a beer, kept on a shelf of its own, without XP. An `Extra` in the code | Intrus, soda, erreur |
 | Format | Format | The container and its volume | Variante |
+| Format connu | Known format | A format that a checked barcode of the beer has, or that the member has. The missing ones are « à trouver » | Format existant |
 | Unité d'alcool | Unit of alcohol | 10 g of pure alcohol, the French standard glass, counted for each format of a beer | Verre, dose |
 | Sans alcool | Alcohol-free | A beer that holds 1.2% of alcohol at most, the French limit for that name. Without a known strength, its name or its variant says so. It never shares the page of the beer that has alcohol | 0 % |
 | Catalogue | Catalog | All the beers known to Décaps' | Base |
@@ -25,6 +26,8 @@ These words are the ones of the interface, in its two languages. The other words
 | Doublon possible | Possible duplicate | A new beer of the queue that has a look-alike | |
 | Code douteux | Doubtful code | A code of the queue that ends like a known one, its `SimilarCode` in the code: one of the two was probably misread | Code faux |
 | Brasserie | Brewery | Who brews a beer. One brewery can have several brands | Marque, producteur |
+| Brasserie trouvée | Found brewery | A brewery with at least one beer in the member's collection | Débloquée, conquise |
+| Lieu sur la carte | Coordinates | Latitude and longitude of a brewery, or of its town | Adresse, position |
 | À compléter | To complete | A beer or a brewery that misses something. Each missing fact is a `Gap` in the code | Incomplet |
 | Sans données | No data | A beer without a style, a strength, a brewery nor a story, or a brewery known by its name and country alone | Vide |
 | Histoire | Story | A few lines about a beer or a brewery, written by us | Description |
@@ -39,6 +42,7 @@ These words are the ones of the interface, in its two languages. The other words
 | Trinquer | Raise a glass | The two glasses under a friend's new beer in the activity. A `Cheer` in the code | Santé, liker, réagir |
 | Liste d'envies | Wish list | The beers that a member would like to taste and does not have yet. One of them is a `Wish` in the code, and its button says « J'aimerais la goûter » | À goûter, wishlist |
 | Série | Series | A list of precise beers that go together, to complete. A `BeerSeries` in the API, and each of its beers has a `Place` | Collection, défi, set |
+| Catégorie | Category | What a series is about: `Brand`, `Style`, `Region` or `Theme`, shown as Marques, Styles, Voyages and Thèmes. A `SeriesCategory` in the API | Type, famille |
 | Favoris | Favorites | The 4 beers highlighted on the profile | Top |
 | Classement | Leaderboard | The different beers, between you and your friends | Rang |
 | Membre depuis | Member since | The sign-up date | Arrivé sur l'appli |
