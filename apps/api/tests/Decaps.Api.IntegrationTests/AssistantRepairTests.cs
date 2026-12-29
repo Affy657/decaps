@@ -144,12 +144,15 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
         var (added, second, checkedBeer) = (await AddedBeerAsync(), await AddedBeerAsync(), await NamedBeerAsync());
         var toCheck = await NamedBeerAsync();
         await api.AddNewBeerToCheckAsync(toCheck.Id);
+        var corrected = await AddedBeerAsync();
+        await api.InDatabaseAsync(context => context.Beers
+            .Where(known => known.Id == corrected.Id)
+            .ExecuteUpdateAsync(
+                change => change.SetProperty(known => known.Brand, "Bobard"),
+                TestContext.Current.CancellationToken));
 
-        await RefuseAsync(
-            _claude,
-            "merge_beers",
-            Merging(added, checkedBeer),
-            "You added the beer to keep, and the other one was checked by a person: keep that one.");
+        await RefuseAsync(_claude, "merge_beers", Merging(added, checkedBeer), CheckedBeer);
+        await RefuseAsync(_claude, "merge_beers", Merging(added, corrected), CheckedBeer);
 
         (await FindNameAsync(checkedBeer.Id)).Should().Be(checkedBeer.Name);
         await CallAsync(_claude, "merge_beers", Merging(added, second));
@@ -246,6 +249,20 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Lists_the_repairs_page_by_page()
+    {
+        await AddRepairsAsync(101, TimeProvider.System.GetUtcNow().AddDays(-2));
+        using var admin = await api.CreateAdminClientAsync();
+
+        var first = await admin.ReadAsync<AssistantResponse>("/admin/assistant");
+        var both = await admin.ReadAsync<AssistantResponse>("/admin/assistant?pages=2");
+
+        first.Repairs.Should().HaveCount(100);
+        first.RepairCount.Should().Be(101);
+        both.Repairs.Should().HaveCount(101);
+    }
+
+    [Fact]
     public async Task Counts_the_repairs_asked_at_the_same_time()
     {
         var beers = await Task.WhenAll(Enumerable.Range(0, 4).Select(async _ =>
@@ -264,6 +281,9 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
 
     private const string WrongName =
         "This id is not the one of the beer you named. Read both beers again, and show them to the person again.";
+
+    private const string CheckedBeer =
+        "You added the beer to keep, and the other one was checked by a person: keep that one.";
 
     private const string CodeElsewhere = "This beer does not have this code. The change may already be done.";
 

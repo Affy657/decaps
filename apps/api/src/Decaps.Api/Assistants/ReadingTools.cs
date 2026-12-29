@@ -16,9 +16,6 @@ namespace Decaps.Api.Assistants;
 [McpServerToolType]
 public sealed class ReadingTools(IFilledEntries entries)
 {
-    private static string[] CodesOf(CatalogBeer beer, bool isPack) =>
-        [.. beer.Codes.Where(code => code.IsPack == isPack).Select(code => code.Gtin.Value)];
-
     private const int AdditionLimit = 100;
     private const string PageDescription = "The page to read, from 1";
 
@@ -118,4 +115,7 @@ public sealed class ReadingTools(IFilledEntries entries)
         BreweryContent brewery => brewery.Brewery.Name,
         _ => string.Empty,
     };
+
+    private static string[] CodesOf(CatalogBeer beer, bool isPack) =>
+        [.. beer.Codes.Where(code => code.IsPack == isPack).Select(code => code.Gtin.Value)];
 }

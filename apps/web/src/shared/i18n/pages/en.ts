@@ -85,7 +85,7 @@ export const en: PageTexts = {
     codeReplaced: (code, misread) => `Code ${code} in place of ${misread}`,
     codeMoved: (code, from) => `Code ${code}, moved from ${from}`,
     beersMerged: (duplicate, codes) =>
-      [`Merged with ${duplicate}`, ...codes.map((code) => `code ${code}`)].join(', '),
+      [`Merged with ${duplicate}`, ...Array.from(codes, (code) => `code ${code}`)].join(', '),
     written: 'What Claude wrote',
     removedFromCatalog: 'removed from the catalog',
     nothingWritten: 'Claude has not written anything yet.',

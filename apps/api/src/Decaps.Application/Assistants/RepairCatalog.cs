@@ -130,11 +130,11 @@ public sealed class RepairCatalog(
         CatalogBeer? duplicate,
         CancellationToken cancellationToken) =>
         duplicate is { Entry: { IsToCheck: false, Beer.Id: var id } }
-        && await IsAddedAsync(kept.Id, cancellationToken)
-        && !await IsAddedAsync(id, cancellationToken)
+        && await ReadAsync(kept.Id, cancellationToken) is { IsAdded: true }
+        && await ReadAsync(id, cancellationToken) is not { IsUntouchedAddition: true }
             ? new AttemptedRepair(RepairAnswer.AddedBeerKept)
             : null;
 
-    private async Task<bool> IsAddedAsync(BeerId beer, CancellationToken cancellationToken) =>
-        await entries.ReadAsync(new EntryId.OfBeer(beer), cancellationToken) is { IsAdded: true };
+    private Task<FilledEntry?> ReadAsync(BeerId beer, CancellationToken cancellationToken) =>
+        entries.ReadAsync(new EntryId.OfBeer(beer), cancellationToken);
 }

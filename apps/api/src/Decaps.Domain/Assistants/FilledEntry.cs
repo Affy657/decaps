@@ -14,6 +14,8 @@ public sealed class FilledEntry(EntryId id, EntryContent content, IEnumerable<Ca
 
     public bool IsAdded => _facts.Exists(fact => fact is { Field: CatalogField.Name, IsUndone: false });
 
+    public bool IsUntouchedAddition => Array.TrueForAll(Fields, IsFromHere);
+
     public FactAnswer Fill(CatalogField field, string? value, string? source, DateTimeOffset now)
     {
         if (!FactSource.TryCreate(source, out var kept))
@@ -75,7 +77,7 @@ public sealed class FilledEntry(EntryId id, EntryContent content, IEnumerable<Ca
             return answer;
         }
 
-        if (!Array.TrueForAll(Fields, IsFromHere))
+        if (!IsUntouchedAddition)
         {
             return UndoAnswer.ChangedSince;
         }
