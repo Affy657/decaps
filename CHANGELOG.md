@@ -2,6 +2,12 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.43.0] - 2026-12-29
+
+### Added
+
+- **Try a notification without a friend**: on the settings, the blue flask of the admin sends each real notification to the admin's own phones, five seconds later.
+
 ## [0.42.0] - 2026-12-29
 
 ### Added
