@@ -52,13 +52,14 @@ test('a setting keeps the words of its label whole next to a long value', async 
   }
 })
 
-const roomRightOfTitle = (card: Locator) =>
-  card.evaluate((link) => {
-    const title = document.createRange()
-    title.selectNodeContents(link.querySelector('span > span > span:last-child')!)
-    const arrow = link.querySelector(':scope > span > svg')!.getBoundingClientRect()
-    const edge = arrow.width > 0 ? arrow.left : link.getBoundingClientRect().right
-    return edge - title.getBoundingClientRect().right
+const roomRightOf = (title: Locator) =>
+  title.evaluate((element) => {
+    const words = document.createRange()
+    words.selectNodeContents(element)
+    const card = element.closest('a')
+    const arrow = card?.querySelector(':scope > span > svg')?.getBoundingClientRect()
+    const edge = arrow?.width ? arrow.left : (card?.getBoundingClientRect().right ?? 0)
+    return edge - words.getBoundingClientRect().right
   })
 
 for (const width of [320, 360, 393]) {
@@ -68,9 +69,9 @@ for (const width of [320, 360, 393]) {
     test('the words of the cards of the profile keep clear of the arrow', async ({ page }) => {
       await openAtExtremes(page, '/app/profile')
       for (const name of [/Hors.*série$/, /Séries$/, /Envies$/]) {
-        const card = page.getByRole('link', { name })
-        await expect(card).toBeVisible()
-        expect(await roomRightOfTitle(card)).toBeGreaterThanOrEqual(0)
+        const title = page.getByRole('link', { name }).getByText(name)
+        await expect(title).toBeVisible()
+        expect(await roomRightOf(title)).toBeGreaterThanOrEqual(0)
       }
     })
   })
