@@ -31,7 +31,11 @@ const START = '/app/friends'
 const FOLLOWERS = '/app/friends/followers'
 const RETRIES_MS = 15_000
 
-test.use({ contextOptions: { reducedMotion: 'reduce' }, serviceWorkers: 'block' })
+test.use({
+  actionTimeout: RETRIES_MS,
+  contextOptions: { reducedMotion: 'reduce' },
+  serviceWorkers: 'block',
+})
 
 const sheetOf = (page: Page) => page.getByRole('dialog', { name: 'Tester un cas' })
 
