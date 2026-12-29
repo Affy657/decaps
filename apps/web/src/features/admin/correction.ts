@@ -15,13 +15,21 @@ export type CorrectionDraft = {
   readonly strength: string
 }
 
+function lastWordOf(name: string): string {
+  const words = name.split(' ')
+  return words.length > 1 ? (words.at(-1) ?? '') : ''
+}
+
+function nameBefore(variant: string, name: string): string {
+  const isAtTheEnd = name.toLowerCase().endsWith(` ${variant.toLowerCase()}`)
+  return isAtTheEnd ? name.slice(0, -variant.length).trim() : name
+}
+
 export function draftOf(beer: KnownFacts): CorrectionDraft {
-  const words = beer.name.split(' ')
-  const lastWord = words.length > 1 ? words.at(-1) : undefined
-  const firstWords = lastWord === undefined ? beer.name : words.slice(0, -1).join(' ')
+  const variant = beer.variant ?? lastWordOf(beer.name)
   return {
-    brand: beer.brand ?? firstWords,
-    variant: beer.variant ?? lastWord ?? '',
+    brand: beer.brand ?? nameBefore(variant, beer.name),
+    variant,
     style: beer.style,
     color: beer.color,
     strength: beer.alcoholByVolume?.toString() ?? '',

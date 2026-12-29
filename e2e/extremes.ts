@@ -4,9 +4,10 @@ import { answerMember, CATALOG_BEER, PROFILE, thenTouching } from './account'
 import { takePhoto } from './beerPhoto'
 import { showToCamera } from './camera'
 import { SAMPLE_COLLECTION } from './sampleCollection'
-import { answerCode, CODE, gained } from './scan'
+import { addUnknownBeer, answerCode, answerSuggestions, CODE, gained } from './scan'
 
 const LONGEST_NAME = 160
+const LONGEST_TYPED_TEXT = 80
 const LONGEST_USERNAME = 20
 const LONGEST_DESCRIPTION = 80
 const LONGEST_STORY = 600
@@ -277,6 +278,33 @@ export async function tasteBeer(page: Page, address: string): Promise<void> {
   await page.getByRole('heading', { name: 'Ajoutée !' }).waitFor()
 }
 
+const suggestions = many(5, (place) => ({
+  id: `suggestion-${place}`,
+  name: nameAt(place),
+  color: 'blonde',
+  alcoholByVolume: 99.9,
+  catalogPhoto: null,
+}))
+
+const openLookAlikes = (count: number) => async (page: Page) => {
+  await addUnknownBeer(page)
+  await answerSuggestions(page, suggestions.slice(0, count))
+  for (const field of ['Nom de la bière', 'Version', 'Brasserie ou pays']) {
+    await page.getByLabel(field).fill(LONG_NAME.slice(0, LONGEST_TYPED_TEXT))
+  }
+  await page.getByLabel('Degré').fill('99,99999')
+  await page.getByRole('radio', { name: '33 cl' }).check()
+  await page.getByRole('button', { name: 'Ajouter au catalogue' }).click()
+  await page.getByLabel('Degré').and(page.locator('[aria-invalid]')).waitFor()
+}
+
+const askAboutLookAlikes = (count: number, question: string) => async (page: Page) => {
+  await openLookAlikes(count)(page)
+  await page.getByLabel('Degré').fill('99,9')
+  await page.getByRole('button', { name: 'Ajouter au catalogue' }).click()
+  await page.getByRole('dialog', { name: question }).waitFor()
+}
+
 async function openDrinks(page: Page, address: string): Promise<void> {
   const drinks = many(20, (place) => ({
     name: nameAt(place),
@@ -397,6 +425,17 @@ export const EXTREME_SCREENS = [
   { address: '/app/profile', name: 'my level', open: openThen(/^Niveau \d/) },
   { address: '/app/profile/favorites', name: 'a favorite', open: openThen(/^Favori 1/) },
   { address: '/app/scan', name: 'a new beer', open: tasteBeer },
+  { address: '/app/scan', name: 'the entry of a new beer', open: openLookAlikes(5) },
+  {
+    address: '/app/scan',
+    name: 'a beer that looks like the new one',
+    open: askAboutLookAlikes(1, 'C’est celle-ci ?'),
+  },
+  {
+    address: '/app/scan',
+    name: 'five beers that look like the new one',
+    open: askAboutLookAlikes(5, 'C’est l’une d’elles ?'),
+  },
   {
     address: '/app/scan',
     name: 'a beer already owned',

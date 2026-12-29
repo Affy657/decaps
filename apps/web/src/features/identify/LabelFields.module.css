@@ -1,0 +1,18 @@
+.label {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  border: 0;
+}
+
+.legend {
+  padding-bottom: var(--space-3);
+  font-weight: var(--font-weight-heavy);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--space-3);
+}

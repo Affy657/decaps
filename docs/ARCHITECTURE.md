@@ -210,10 +210,12 @@ Reading a code gives `notOwned`, `otherFormatOwned`, `alreadyOwned`, `pack` or `
 
 **On the member's side**, three steps
 1. They take a photo of the whole beer, with a guide on screen.
-2. They type the name. The app suggests beers already in the catalog along the way: if they tap one, the code is linked to it.
+2. They type the name. The app suggests beers already in the catalog along the way, with their photo and their strength: if they tap one, the code is linked to it. When they send a name that looks like a beer of the catalog, the app asks whether it is that one.
 3. They pick the format.
 
-They are not asked for the style, alcohol content or color: those are on the label, so on the photo.
+They can also give the version, the strength and what the label says of the brewery or the country. Nothing forces them to. The version and the strength go straight on the new beer, and the version joins its name when the name does not hold it. The origin stays with the addition, as a clue for the admin.
+
+A beer looks like the typed name when it holds every typed word, or when its whole name is typed. Accents, case and punctuation do not count, so `86` finds `8.6 Blond`. The question never holds the member back: if the catalog does not answer within five seconds, the beer leaves without it.
 
 **On the back office side**, in batches
 1. The `fetch` command downloads the queue: photos, typed names, codes and formats, with the entries of the catalog to compare them to. It never writes who added what.

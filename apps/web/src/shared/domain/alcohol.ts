@@ -11,6 +11,8 @@ const toOneDecimal = (value: number) => Math.round(value * 10) / 10
 
 export const strengthIn = (typed: string) => numberIn(typed, { decimals: 1, highest: PERCENT })
 
+export const percentageIn = (typed: string) => strengthIn(typed.trim().replace(/%$/, ''))
+
 export const alcoholGramsIn = ({ centiliters, alcoholByVolume }: Drink) =>
   (centiliters * alcoholByVolume * GRAMS_PER_CENTILITER_OF_ALCOHOL) / PERCENT
 

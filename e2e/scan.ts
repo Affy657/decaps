@@ -65,11 +65,20 @@ export const scanOverTheLimit = (answer: object) => async (page: Page) => {
 
 export const unknownCode = { outcome: 'unknownCode', isFirstAddition: false }
 
+export const LOOK_ALIKE = {
+  id: 'canular',
+  name: 'Canular Cerise',
+  color: 'red',
+  alcoholByVolume: 4.5,
+  catalogPhoto: null,
+}
+
+export const answerSuggestions = (page: Page, beers: readonly object[]) =>
+  page.route(/\/api\/beers\?/, (route) => route.fulfill({ json: beers }))
+
 export async function addUnknownBeer(page: Page, answer: object = unknownCode) {
   await scan(page, answer)
-  await page.route(/\/api\/beers\?/, (route) =>
-    route.fulfill({ json: [{ id: 'canular', name: 'Canular Cerise', color: 'red' }] }),
-  )
+  await answerSuggestions(page, [])
   await page.route(/\/api\/codes$/, (route) =>
     route.fulfill({
       json: {
@@ -95,6 +104,26 @@ export async function describeBeer(page: Page) {
 export async function openEntry(page: Page) {
   await addUnknownBeer(page)
   await describeBeer(page)
+}
+
+const askAboutLookAlike = (answer: object) => async (page: Page) => {
+  await addUnknownBeer(page, answer)
+  await describeBeer(page)
+  await answerSuggestions(page, [LOOK_ALIKE])
+  await page.getByLabel('Nom de la bière').fill('Canular')
+  await page.getByRole('button', { name: 'Ajouter au catalogue' }).click()
+  await expect(page.getByRole('dialog', { name: 'C’est celle-ci ?' })).toBeVisible()
+}
+
+export const openLookAlike = askAboutLookAlike(unknownCode)
+export const openFirstLookAlike = askAboutLookAlike({ ...unknownCode, isFirstAddition: true })
+
+export async function chooseSuggestion(page: Page) {
+  await openEntry(page)
+  await answerSuggestions(page, [LOOK_ALIKE])
+  await page.getByLabel('Nom de la bière').fill('Canular')
+  await page.getByRole('button', { name: /^Canular Cerise/ }).click()
+  await expect(page.getByLabel('Version')).toBeHidden()
 }
 
 export async function sendFirstBeer(page: Page) {

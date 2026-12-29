@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { useEffect } from 'react'
 import { toGtin, type Gtin } from '@/shared/domain/gtin'
-import { addBeer, searchBeers } from '@/features/identify/additionApi'
+import { addBeer, findLookAlikes, searchBeers } from '@/features/identify/additionApi'
 import { shrinkPhoto } from '@/features/identify/shrinkPhoto'
 import { useBeerCamera } from '@/features/identify/useBeerCamera'
 import type { Collection } from '@/features/collection/collectedBeer'
@@ -198,6 +198,7 @@ async function sendUnknownBeer() {
   URL.createObjectURL = () => 'blob:photo'
   vi.mocked(shrinkPhoto).mockResolvedValue(new Blob(['photo']))
   vi.mocked(searchBeers).mockResolvedValue([])
+  vi.mocked(findLookAlikes).mockResolvedValue([])
   await screen.findByRole('heading', { name: 'Nouveau code' })
   await press('Prendre la photo')
   await userEvent.type(await screen.findByLabelText('Nom de la bière'), 'Canular Cerise')
@@ -789,6 +790,7 @@ describe('ScanPage', () => {
 
   it('lets the member dispute the beer of the code', async () => {
     vi.mocked(searchBeers).mockResolvedValue([])
+    vi.mocked(findLookAlikes).mockResolvedValue([])
     readCode()
     stubApi({
       [LOOK_UP]: () => Response.json(notOwned),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BeerFormat } from './format'
-import { alcoholUnitsIn } from './alcohol'
+import { alcoholUnitsIn, percentageIn } from './alcohol'
 
 describe('the alcohol units of a beer', () => {
   it.each<[BeerFormat, number, number]>([
@@ -17,5 +17,18 @@ describe('the alcohol units of a beer', () => {
 
   it('stays unknown when the strength is unknown', () => {
     expect(alcoholUnitsIn('can33', null)).toBeNull()
+  })
+})
+
+describe('the strength read on a label', () => {
+  it.each([
+    ['5,5', 5.5],
+    [' 5.5 % ', 5.5],
+    ['0%', 0],
+    ['101', null],
+    ['5,55', null],
+    ['fort', null],
+  ])('reads "%s"', (typed, strength) => {
+    expect(percentageIn(typed)).toBe(strength)
   })
 })

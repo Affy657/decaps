@@ -1,7 +1,9 @@
 import { Field } from '@/shared/components/Field/Field'
 import { LONGEST_BEER_NAME } from '@/shared/domain/beer'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { SuggestedBeer } from './SuggestedBeer'
 import { Suggestions } from './Suggestions'
+import styles from './BeerNameField.module.css'
 import type { NamedBeer } from './draft'
 
 type BeerNameFieldProps = {
@@ -22,10 +24,13 @@ export function BeerNameField({
   onChosen,
 }: BeerNameFieldProps) {
   const { identify } = useTexts()
-  const isKnown = beer.knownBeer !== null
   return (
     <div>
-      <Field label={identify.name} hint={isKnown ? knownHint : undefined} error={error}>
+      <Field
+        label={identify.name}
+        hint={beer.knownBeer === null ? undefined : knownHint}
+        error={error}
+      >
         {(control) => (
           <input
             {...control}
@@ -42,14 +47,18 @@ export function BeerNameField({
           />
         )}
       </Field>
-      {!isKnown && (
+      {beer.knownBeer === null ? (
         <Suggestions
           typed={beer.name}
-          onChoose={({ id, name }) => {
-            onChange({ name, knownBeer: id })
+          onChoose={(chosen) => {
+            onChange({ name: chosen.name, knownBeer: chosen })
             onChosen()
           }}
         />
+      ) : (
+        <div className={styles.known}>
+          <SuggestedBeer beer={beer.knownBeer} />
+        </div>
       )}
     </div>
   )

@@ -24,6 +24,16 @@ describe('draftOf', () => {
     })
   })
 
+  it('takes the variant that a member read off the end of the name', () => {
+    const beer = addedBeerWith({ name: 'La Factice Sans alcool', variant: 'Sans alcool' })
+    expect(draftOf(beer)).toMatchObject({ brand: 'La Factice', variant: 'Sans alcool' })
+  })
+
+  it('keeps the whole name as the brand when it does not end with the variant', () => {
+    const beer = addedBeerWith({ name: 'Triple Pipeau', variant: 'triple' })
+    expect(draftOf(beer)).toMatchObject({ brand: 'Triple Pipeau', variant: 'triple' })
+  })
+
   it('keeps what the catalog already knows', () => {
     const beer = addedBeerWith({
       name: 'Houblon Fictif IPA',
