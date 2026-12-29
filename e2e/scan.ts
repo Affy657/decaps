@@ -22,9 +22,19 @@ export const notOwned = {
   outcome: 'notOwned',
   catalogBeer: CATALOG_BEER,
   format: 'can50',
+  earnedExperience: gained.earnedExperience,
+  newTraits: gained.newTraits,
+  experienceGains: gained.experienceGains,
+  progress,
 }
 
-export const otherFormatOwned = { outcome: 'otherFormatOwned', beer, format: 'can50' }
+export const otherFormatOwned = {
+  outcome: 'otherFormatOwned',
+  beer,
+  format: 'can50',
+  earnedExperience: 5,
+  progress,
+}
 
 export const answerCode = (page: Page, answer: object) =>
   page.route(/\/api\/codes\/\d+$/, (route) => route.fulfill({ json: answer }))
@@ -133,12 +143,10 @@ export async function sendFirstBeer(page: Page) {
   await expect(page.getByRole('dialog', { name: 'Tout est juste ?' })).toBeVisible()
 }
 
-async function openAddition(page: Page, answer: object, action: string) {
+async function openAddition(page: Page, answer: object) {
   await scan(page, answer)
-  await expect(page.getByRole('button', { name: action })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Ajouter à ma collection' })).toBeVisible()
 }
 
-export const openNotOwned = (page: Page) => openAddition(page, notOwned, 'Ajouter à ma collection')
-
-export const openOtherFormatOwned = (page: Page) =>
-  openAddition(page, otherFormatOwned, 'Ajouter ce format')
+export const openNotOwned = (page: Page) => openAddition(page, notOwned)
+export const openOtherFormatOwned = (page: Page) => openAddition(page, otherFormatOwned)

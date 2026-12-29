@@ -2,11 +2,3 @@
   padding-top: var(--space-1);
   font-size: var(--font-size-sm);
 }
-
-.format {
-  --room-below-format: calc(var(--button-height) + var(--space-10) + var(--safe-bottom));
-
-  min-width: 0;
-  border: 0;
-  outline: none;
-}

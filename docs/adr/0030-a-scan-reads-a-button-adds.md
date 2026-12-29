@@ -12,7 +12,7 @@ A scan added the beer at once, with its XP, and the friends saw it. A member in 
 Reading a code and adding a beer are two calls.
 
 - `GET /codes/{gtin}` never writes. It tells whether the member has the beer, and in which format. For a beer that they do not have, it gives the ratings of their friends.
-- `POST /me/scans` adds the beer as before, when the member touches "Ajouter à ma collection" or "Ajouter ce format". The first one read "Je l'ai goûtée" until 2026-12-28.
+- `POST /me/scans` adds the beer as before, when the member touches "Ajouter à ma collection", which read "Je l'ai goûtée" until 2026-12-28. The same press saves the rating and the taste since 2026-12-29, see [0053](0053-one-press-adds-the-beer-and-its-opinion.md).
 
 The number of the scan is still created by the phone and still sent again after a bad network, so adding twice changes nothing.
 

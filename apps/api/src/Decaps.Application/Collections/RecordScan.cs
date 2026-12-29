@@ -62,12 +62,18 @@ public sealed class RecordScan(
                 return new ScanResult.LimitReached(new ScannedBeer(beer, format, code.VolumeCentiliters), wait);
             }
 
-            if (await TrySaveAsync(request.Member, beer.Id, collected, scan, cancellationToken) is not { } saved)
+            if (await TrySaveAsync(request, beer.Id, collected, scan, cancellationToken) is not { } saved)
             {
                 return null;
             }
 
             collected = saved;
+        }
+        else if (request.Opinion is { } opinion
+            && collected.Judge(opinion)
+            && !await collections.TrySaveAsync(collected, cancellationToken))
+        {
+            return null;
         }
 
         var kept = collected.FormatOf(scan.Id) ?? format;
@@ -107,14 +113,20 @@ public sealed class RecordScan(
     }
 
     private async Task<CollectedBeer?> TrySaveAsync(
-        MemberId member,
+        ScanRequest request,
         BeerId beer,
         CollectedBeer? known,
         BeerScan scan,
         CancellationToken cancellationToken)
     {
+        var member = request.Member;
         known?.Add(scan);
         var collected = known ?? CollectedBeer.Uncap(member, beer, scan);
+        if (request.Opinion is { } opinion)
+        {
+            collected.Judge(opinion);
+        }
+
         if (collected.ScanId == scan.Id && await collections.IsNeverSeenAsync(beer, member, cancellationToken))
         {
             collected.Discover();

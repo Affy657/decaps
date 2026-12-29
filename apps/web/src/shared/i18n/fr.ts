@@ -761,7 +761,6 @@ export const fr = {
     title: 'Nouveau format',
     ownedIn: (format: string) => `Déjà en ${format}`,
     ownedFormats: (count: number) => `Déjà en ${formatsCount(count)}`,
-    add: 'Ajouter ce format',
     added: 'Format ajouté !',
     noun: 'formats',
   },

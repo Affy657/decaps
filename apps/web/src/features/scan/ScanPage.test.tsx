@@ -114,11 +114,32 @@ const notOwned = {
   outcome: 'notOwned',
   catalogBeer: catalogBeerWith({ id: 'factice', name: 'La Factice Blonde' }),
   format: 'bottle33',
+  earnedExperience: 10,
+  newTraits: { color: null, style: null, brand: null },
+  experienceGains: EXPERIENCE_GAINS,
+  progress: { ...PROGRESS, experience: 175, levelProgress: 0.35, remainingExperience: 30 },
 }
 
-const answerAddition = (body: unknown) =>
+const otherFormatOwned = {
+  outcome: 'otherFormatOwned',
+  beer: ownedBeer({ ...FACTICE, rating: 2.5 }),
+  format: 'can50',
+  earnedExperience: 5,
+  progress: PROGRESS,
+}
+const newFormat = {
+  outcome: 'newFormat',
+  beer: FACTICE,
+  format: 'can50',
+  isFormatPicked: false,
+  earnedExperience: 5,
+  gainedTier: null,
+  progress: PROGRESS,
+}
+
+const answerAddition = (body: unknown, scanned: object = notOwned) =>
   stubApi({
-    [LOOK_UP]: () => Response.json(notOwned),
+    [LOOK_UP]: () => Response.json(scanned),
     [SCANS]: () => Response.json(body),
   })
 
@@ -193,6 +214,18 @@ async function chooseCan() {
   await userEvent.click(screen.getByRole('radio', { name: 'Canette' }))
   await userEvent.click(screen.getByRole('radio', { name: '50 cl' }))
 }
+
+const heart = () => screen.getByRole('button', { name: 'Aimer cette bière' })
+const giveStars = (count: number) =>
+  userEvent.click(document.querySelectorAll('[data-star]')[count - 1] as HTMLElement)
+
+async function noteBitter() {
+  await press('Noter le goût')
+  await userEvent.click(screen.getAllByRole('radio', { name: '4 sur 5' })[0] as HTMLElement)
+  await press('Valider')
+}
+
+const NOTED_TASTE = { bitter: 4, sweet: null, sour: null, fruity: null, roasted: null }
 
 async function takeItsPhoto() {
   URL.createObjectURL = () => 'blob:photo'
@@ -431,9 +464,98 @@ describe('ScanPage', () => {
   it('shows a beer whose format nobody picked yet', async () => {
     readCode()
     answerWith(200, { ...notOwned, format: null })
-    renderPage()
+    const { container } = renderPage()
     expect(await screen.findByRole('heading', { name: 'Nouvelle bière' })).toBeInTheDocument()
-    expect(screen.queryByText('Bouteille')).not.toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Quel format ?' })).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('takes the rating, the heart and the taste before the beer is added', async () => {
+    readCode()
+    const requests = answerAddition(newBeer)
+    renderPage()
+    await screen.findByRole('heading', { name: 'Nouvelle bière' })
+    await giveStars(4)
+    await userEvent.click(heart())
+    await noteBitter()
+    expect(requests).toHaveLength(1)
+    await add()
+    await screen.findByRole('heading', { name: 'Ajoutée !' })
+    expect(requests).toHaveLength(2)
+    expect(requests[1]).toEqual({
+      route: SCANS,
+      body: {
+        scanId: expect.any(String),
+        gtin: '02000000000015',
+        format: 'bottle33',
+        opinion: { rating: 4, liked: true, taste: NOTED_TASTE },
+      },
+    })
+    expect(heart()).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('slider', { name: 'Ta note' })).toHaveValue('4')
+    expect(screen.getByRole('button', { name: 'Goût noté' })).toBeInTheDocument()
+  })
+
+  it('saves the opinion changed after the addition on its own', async () => {
+    readCode()
+    const requests = stubApi({
+      [LOOK_UP]: () => Response.json(notOwned),
+      [SCANS]: () => Response.json(newBeer),
+      'PUT /me/collection/factice/rating': () => new Response(null, { status: 204 }),
+    })
+    renderPage()
+    await add()
+    await screen.findByRole('heading', { name: 'Ajoutée !' })
+    await giveStars(3)
+    await waitFor(() => expect(requests).toHaveLength(3))
+    expect(requests[2]).toEqual({
+      route: 'PUT /me/collection/factice/rating',
+      body: { rating: 3 },
+    })
+  })
+
+  it('tells the XP that the beer brings before it is added', async () => {
+    readCode()
+    answerWith(200, {
+      ...notOwned,
+      earnedExperience: 20,
+      newTraits: { color: null, style: 'ipa', brand: null },
+    })
+    renderPage()
+    expect(await screen.findByText('Ta première IPA')).toBeInTheDocument()
+    expect(screen.getByText('+20 XP')).toBeInTheDocument()
+    expect(screen.getByText(/encore 30 XP/)).toBeInTheDocument()
+  })
+
+  it('keeps the opinion when the addition fails, and sends what it became', async () => {
+    readCode()
+    stubApi({
+      [LOOK_UP]: () => Response.json(notOwned),
+      [SCANS]: () => Response.json({}, { status: 500 }),
+    })
+    renderPage()
+    await screen.findByRole('heading', { name: 'Nouvelle bière' })
+    await giveStars(4)
+    await add()
+    await screen.findByRole('alert')
+    expect(screen.getByRole('slider', { name: 'Ta note' })).toHaveValue('4')
+    await giveStars(2)
+    const retried = answerWith(200, newBeer, SCANS)
+    await press('Réessayer')
+    await screen.findByRole('heading', { name: 'Ajoutée !' })
+    expect(retried[0]?.body).toMatchObject({ opinion: { rating: 2, liked: false } })
+  })
+
+  it('locks the opinion that waits for the network with the beer', async () => {
+    readCode()
+    answerAddition(newBeer)
+    renderPage()
+    await screen.findByRole('heading', { name: 'Nouvelle bière' })
+    onlineManager.setOnline(false)
+    await giveStars(4)
+    await add()
+    await screen.findByRole('heading', { name: 'Pas de réseau' })
+    expect(document.querySelector('[data-star]')?.closest('[inert]')).toBeInTheDocument()
   })
 
   it('waits on the beer while it is added', async () => {
@@ -452,41 +574,42 @@ describe('ScanPage', () => {
 
   it('offers the format that the member does not have', async () => {
     readCode()
-    const requests = stubApi({
-      [LOOK_UP]: () =>
-        Response.json({
-          outcome: 'otherFormatOwned',
-          beer: ownedBeer({ ...FACTICE, rating: 2.5 }),
-          format: 'can50',
-        }),
-      [SCANS]: () =>
-        Response.json({
-          outcome: 'newFormat',
-          beer: FACTICE,
-          format: 'can50',
-          isFormatPicked: false,
-          earnedExperience: 5,
-          progress: PROGRESS,
-        }),
-    })
+    const requests = answerAddition(newFormat, otherFormatOwned)
     const { container } = renderPage()
     expect(await screen.findByRole('heading', { name: 'Nouveau format' })).toHaveFocus()
     expect(screen.getByText('Déjà en bouteille 33 cl')).toBeInTheDocument()
-    expect(screen.getByText('2,5')).toBeInTheDocument()
+    expect(screen.getByText('+5 XP')).toBeInTheDocument()
+    expect(screen.getByRole('slider', { name: 'Ta note' })).toHaveValue('2.5')
     expect(await axe(container)).toHaveNoViolations()
     expect(requests).toHaveLength(1)
-    await press('Ajouter ce format')
+    await add()
     expect(await screen.findByRole('heading', { name: 'Format ajouté !' })).toHaveFocus()
     expect(screen.queryByText('Déjà en bouteille 33 cl')).not.toBeInTheDocument()
+    expect(requests[1]?.body).toMatchObject({ format: 'can50', opinion: null })
   })
 
-  it('shows the beer that the member has when the format of the code is not known', async () => {
+  it('changes the rating of a beer along with its new format', async () => {
     readCode()
-    answerWith(200, { outcome: 'otherFormatOwned', beer: FACTICE, format: null })
+    const requests = answerAddition(newFormat, otherFormatOwned)
+    renderPage()
+    await screen.findByRole('heading', { name: 'Nouveau format' })
+    await giveStars(4)
+    await add()
+    await screen.findByRole('heading', { name: 'Format ajouté !' })
+    expect(requests.map(({ route }) => route)).toEqual([LOOK_UP, SCANS])
+    expect(requests[1]?.body).toMatchObject({ opinion: { rating: 4, liked: false } })
+    expect(screen.getByRole('slider', { name: 'Ta note' })).toHaveValue('4')
+  })
+
+  it('promises no XP for a picked format that the member already has', async () => {
+    readCode()
+    answerWith(200, { ...otherFormatOwned, format: null })
     renderPage()
     expect(await screen.findByRole('heading', { name: 'Nouveau format' })).toBeInTheDocument()
     expect(screen.getByText('Déjà en bouteille 33 cl')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Ajouter ce format' })).toBeInTheDocument()
+    expect(screen.getByText('+5 XP')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('radio', { name: '33 cl' }))
+    expect(screen.queryByText('+5 XP')).not.toBeInTheDocument()
   })
 
   it('adds the beer to the collection once the member says so', async () => {
@@ -501,7 +624,12 @@ describe('ScanPage', () => {
       { route: LOOK_UP, body: null },
       {
         route: SCANS,
-        body: { scanId: expect.any(String), gtin: '02000000000015', format: null },
+        body: {
+          scanId: expect.any(String),
+          gtin: '02000000000015',
+          format: 'bottle33',
+          opinion: null,
+        },
       },
     ])
   })
@@ -509,7 +637,7 @@ describe('ScanPage', () => {
   it('tells how many formats of the beer are already there', async () => {
     readCode()
     answerWith(200, {
-      outcome: 'otherFormatOwned',
+      ...otherFormatOwned,
       beer: ownedBeer({
         ...FACTICE,
         formats: (['bottle33', 'bottle75'] as const).map((format) => ({
@@ -519,7 +647,6 @@ describe('ScanPage', () => {
           correctableCode: null,
         })),
       }),
-      format: 'can50',
     })
     renderPage()
     expect(await screen.findByText('Déjà en 2 formats')).toBeInTheDocument()
@@ -915,19 +1042,6 @@ describe('ScanPage', () => {
     expect(screen.getByText(/5 nouvelles bières en 10 minutes/)).toBeInTheDocument()
   })
 
-  it('keeps a refused beer on screen when nobody picked its format yet', async () => {
-    readCode()
-    answerAddition({
-      ...LIMIT_REACHED,
-      scannedBeer: { ...LIMIT_REACHED.scannedBeer, format: null },
-    })
-    renderPage()
-    await add()
-    expect(await screen.findByRole('heading', { name: 'Tout doux !' })).toHaveFocus()
-    expect(screen.getByText('La Factice Blonde')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Voir la bière' })).toBeInTheDocument()
-  })
-
   it('refuses an unknown code over the limit before its photo', async () => {
     readCode()
     answerWith(200, { ...LIMIT_REACHED, scannedBeer: null, waitSeconds: 480 })
@@ -942,54 +1056,34 @@ describe('ScanPage', () => {
     expect(scanner.scan).toHaveBeenCalledOnce()
   })
 
-  it('asks for the format, then adds the beer with it', async () => {
+  it('asks for the format on the same screen, then adds the beer with it', async () => {
     readCode()
-    const questions = answerAddition({
-      outcome: 'formatNeeded',
-      beerId: 'factice',
-      beerName: 'La Factice Blonde',
-    })
-    const { container } = renderPage()
+    const requests = answerAddition(newBeer, { ...notOwned, format: null })
+    renderPage()
     await add()
-    expect(await screen.findByRole('heading', { name: 'Quel format ?' })).toHaveFocus()
-    expect(screen.getAllByRole('radio')).toHaveLength(10)
-    expect(await axe(container)).toHaveNoViolations()
+    expect(screen.getByRole('group', { name: 'Quel format ?' })).toHaveFocus()
+    expect(screen.getByText('Choisis son format.')).toBeInTheDocument()
+    expect(requests).toHaveLength(1)
     await chooseCan()
-    const answers = answerWith(200, newBeer, SCANS)
-    await userEvent.click(screen.getByRole('button', { name: 'Valider ce format' }))
+    expect(screen.queryByText('Choisis son format.')).not.toBeInTheDocument()
+    await add()
     expect(await screen.findByRole('heading', { name: 'Ajoutée !' })).toBeInTheDocument()
-    expect(answers[0]?.body).toEqual({ ...(questions.at(-1)?.body as object), format: 'can50' })
+    expect(screen.queryByRole('group', { name: 'Quel format ?' })).not.toBeInTheDocument()
+    expect(requests[1]?.body).toMatchObject({ format: 'can50' })
   })
 
-  it('waits for a choice before it offers to confirm', async () => {
+  it('asks for the format when the catalog lost it in the meantime', async () => {
     readCode()
     answerAddition({ outcome: 'formatNeeded', beerId: 'factice', beerName: 'La Factice Blonde' })
     renderPage()
     await add()
-    await screen.findByRole('heading', { name: 'Quel format ?' })
-    expect(screen.queryByRole('button', { name: 'Valider ce format' })).not.toBeInTheDocument()
-    const vibrator = stubVibrator()
-    await chooseCan()
-    expect(vibrator).toHaveBeenCalledTimes(2)
-    expect(screen.getByRole('button', { name: 'Valider ce format' })).toBeInTheDocument()
-  })
-
-  it('comes back to the beer from the choice of its format, without adding it', async () => {
-    readCode()
-    const requests = answerAddition({
-      outcome: 'formatNeeded',
-      beerId: 'factice',
-      beerName: 'La Factice Blonde',
-    })
-    renderPage()
-    await add()
-    await screen.findByRole('heading', { name: 'Quel format ?' })
-    await press('Retour')
+    expect(await screen.findByRole('group', { name: 'Quel format ?' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Nouvelle bière' })).toBeInTheDocument()
-    expect(scanner.scan).not.toHaveBeenCalled()
+    await chooseCan()
+    const added = answerWith(200, newBeer, SCANS)
     await add()
-    expect(await screen.findByRole('heading', { name: 'Quel format ?' })).toBeInTheDocument()
-    expect(requests.map(({ route }) => route)).toEqual([LOOK_UP, SCANS, SCANS])
+    await screen.findByRole('heading', { name: 'Ajoutée !' })
+    expect(added[0]?.body).toMatchObject({ format: 'can50' })
   })
 
   it('shows the level gained once the beer was celebrated', async () => {

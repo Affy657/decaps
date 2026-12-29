@@ -6,7 +6,7 @@
   display: grid;
   grid-template: minmax(var(--stage-min-height), 1fr) auto / minmax(0, 1fr);
   min-height: 100dvh;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .direct {
@@ -27,6 +27,12 @@
 
 .short {
   --stage-min-height: var(--short-stage-min-height);
+}
+
+@media (max-height: 43rem) {
+  .short {
+    --stage-min-height: var(--shortest-stage-min-height);
+  }
 }
 
 .stage {

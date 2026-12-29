@@ -8624,6 +8624,29 @@
           }
         }
       },
+      "OpinionBody": {
+        "required": [
+          "rating",
+          "liked",
+          "taste"
+        ],
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "liked": {
+            "type": "boolean"
+          },
+          "taste": {
+            "$ref": "#/components/schemas/TasteBody"
+          }
+        }
+      },
       "OwnAdditionResponse": {
         "required": [
           "id",
@@ -9533,6 +9556,16 @@
                 "$ref": "#/components/schemas/BeerFormat"
               }
             ]
+          },
+          "opinion": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OpinionBody"
+              }
+            ]
           }
         }
       },
@@ -9779,6 +9812,10 @@
         "required": [
           "catalogBeer",
           "format",
+          "earnedExperience",
+          "newTraits",
+          "experienceGains",
+          "progress",
           "outcome"
         ],
         "properties": {
@@ -9800,6 +9837,19 @@
                 "$ref": "#/components/schemas/BeerFormat"
               }
             ]
+          },
+          "earnedExperience": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newTraits": {
+            "$ref": "#/components/schemas/NewTraitsResponse"
+          },
+          "experienceGains": {
+            "$ref": "#/components/schemas/ExperienceGainsResponse"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/ProgressResponse"
           }
         }
       },
@@ -9807,6 +9857,8 @@
         "required": [
           "beer",
           "format",
+          "earnedExperience",
+          "progress",
           "outcome"
         ],
         "properties": {
@@ -9828,6 +9880,13 @@
                 "$ref": "#/components/schemas/BeerFormat"
               }
             ]
+          },
+          "earnedExperience": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/ProgressResponse"
           }
         }
       },

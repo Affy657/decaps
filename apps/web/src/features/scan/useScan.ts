@@ -7,12 +7,12 @@ import { apiClient, type AdditionAnswer, type ScanRequest } from '@/shared/api/c
 import { problemOf, type Problem } from '@/shared/api/problem'
 import { shouldRetry } from '@/shared/api/queryClient'
 import { findNetwork } from '@/shared/api/findNetwork'
-import type { BeerFormat } from '@/shared/domain/format'
 import type { Gtin } from '@/shared/domain/gtin'
 
 const SCAN_KEY = ['scan']
 
 type CodeScan = ScanRequest & { readonly gtin: Gtin; readonly isAddition: boolean }
+export type Addition = Pick<ScanRequest, 'format' | 'opinion'>
 
 const SECOND_MS = 1000
 
@@ -29,7 +29,8 @@ export type AnswerTo<Outcome extends ScanAnswer['outcome']> = Extract<
   ScanAnswer,
   { outcome: Outcome }
 >
-type ScanResult =
+export type BeerToAdd = AnswerTo<'notOwned' | 'otherFormatOwned'>
+export type ScanResult =
   | {
       readonly kind: 'answered'
       readonly answer: ScanAnswer
@@ -49,6 +50,9 @@ function resultOf(
 
 const isOffline = (result: ScanResult | null) =>
   result?.kind === 'failed' && result.problem === 'offline'
+
+export const isToAdd = (answer: ScanAnswer): answer is BeerToAdd =>
+  answer.outcome === 'notOwned' || answer.outcome === 'otherFormatOwned'
 
 const isWaitingForNetwork = ({ state }: Mutation) => state.isPaused
 
@@ -71,7 +75,7 @@ export function useScan() {
   const queryClient = useQueryClient()
   const [added, setAdded] = useState<ScanResult | null>(null)
   const [previous, setPrevious] = useState<ScanResult | null>(null)
-  const [lookedUp, setLookedUp] = useState<ScanAnswer | null>(null)
+  const [lookedUp, setLookedUp] = useState<BeerToAdd | null>(null)
   const collect = (answer: ScanAnswer) => {
     if (!('beer' in answer)) return
     const progress = 'progress' in answer ? answer.progress : null
@@ -96,7 +100,7 @@ export function useScan() {
     (request: CodeScan) =>
       mutate(request, {
         onSuccess: (answer) => {
-          if (!request.isAddition) setLookedUp(answer)
+          if (isToAdd(answer)) setLookedUp(answer)
         },
       }),
     [mutate],
@@ -116,12 +120,15 @@ export function useScan() {
   }
   const settle = (addition: AdditionAnswer, isNeverSeen: boolean) =>
     setAdded({ kind: 'answered', answer: toScanAnswer(addition), isNeverSeen })
-  const sendAgain = (change: Pick<Partial<CodeScan>, 'format' | 'isAddition'>) => {
+  const sendAgain = (change: Partial<CodeScan>) => {
     if (variables === undefined) return
     setPrevious(added ?? latest)
     setAdded(null)
     send({ ...variables, ...change })
   }
+
+  const sendOrFindNetwork = (change: Partial<CodeScan>) =>
+    isPaused ? void findNetwork() : sendAgain(change)
 
   return {
     request: variables ?? null,
@@ -132,9 +139,7 @@ export function useScan() {
     forget,
     keep: (addition: AdditionAnswer) => collect(toScanAnswer(addition)),
     settle,
-    retry: () => (isPaused ? void findNetwork() : sendAgain({})),
-    add: () => sendAgain({ isAddition: true }),
-    goBackToBeer: () => lookedUp !== null && setAdded({ kind: 'answered', answer: lookedUp }),
-    chooseFormat: (format: BeerFormat) => sendAgain({ format }),
+    retry: () => sendOrFindNetwork({}),
+    add: (addition: Addition) => sendOrFindNetwork({ ...addition, isAddition: true }),
   }
 }
