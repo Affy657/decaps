@@ -7,9 +7,11 @@ import {
 } from '@/shared/components/Cap/capShapes'
 import {
   BONUS_CAPS,
+  FIRST_CAP,
   heightOf,
   isInSight,
   SCORE_SECONDS,
+  type Board,
   type CapColor,
   type FallingCap,
   type Round,
@@ -20,9 +22,15 @@ export type Paints = Readonly<
   Record<CapColor | 'outline' | 'line' | 'bonus' | 'shadow' | 'font', string>
 >
 
+export type Words = {
+  readonly spared: string
+  readonly beaten: string
+  readonly record: string
+}
+
 type Look = {
   readonly paints: Paints
-  readonly spared: string
+  readonly words: Words
 }
 
 type SideCap = {
@@ -36,6 +44,9 @@ type SideCap = {
 const SIDE_CAP_MIDDLE = 8
 const SHAKE_SWINGS = 18
 const SHAKE_REACH = 6
+const LETTER_WIDTH = 13
+const RECORD_MARGIN = 14
+const RECORD_DASHES = [10, 8]
 
 const paths = new Map<string, Path2D>()
 
@@ -143,14 +154,40 @@ function paintFalling(
   pen.restore()
 }
 
-const signed = (gain: number) => (gain > 0 ? `+${gain}` : String(gain))
+function paintRecordLine(pen: CanvasRenderingContext2D, round: Round, { paints, words }: Look) {
+  const { board, record } = round
+  const y = heightOf(round, record - 1)
+  if (record === FIRST_CAP || y < 0 || y > board.height) return
+  const left = board.left + RECORD_MARGIN
+  pen.save()
+  pen.strokeStyle = paints.line
+  pen.lineWidth = 2
+  pen.setLineDash(RECORD_DASHES)
+  pen.beginPath()
+  pen.moveTo(left, y)
+  pen.lineTo(board.left + board.playWidth - RECORD_MARGIN, y)
+  pen.stroke()
+  pen.font = `18px ${paints.font}`
+  pen.fillStyle = paints.dark
+  pen.fillText(words.record, left, y - 8)
+  pen.restore()
+}
+
+function textOf(gain: Score['gain'], { spared, beaten }: Words): string {
+  if (gain === 'record') return beaten
+  if (gain === 0) return spared
+  return gain > 0 ? `+${gain}` : String(gain)
+}
 
 function paintScore(
   pen: CanvasRenderingContext2D,
   { x, y, age, gain }: Score,
-  { paints, spared }: Look,
+  { board, look }: { readonly board: Board; readonly look: Look },
 ) {
-  const text = gain === 0 ? spared : signed(gain)
+  const { paints, words } = look
+  const text = textOf(gain, words)
+  const reach = text.length * LETTER_WIDTH + RECORD_MARGIN
+  const middle = Math.max(board.left + reach, Math.min(board.left + board.playWidth - reach, x))
   const height = y - age * 60
   pen.save()
   pen.globalAlpha = Math.min(1, (SCORE_SECONDS - age) * 3)
@@ -159,9 +196,9 @@ function paintScore(
   pen.lineJoin = 'round'
   pen.lineWidth = 10
   pen.strokeStyle = paints.outline
-  pen.strokeText(text, x, height)
-  pen.fillStyle = gain < 0 ? paints.trap : paints.dark
-  pen.fillText(text, x, height)
+  pen.strokeText(text, middle, height)
+  pen.fillStyle = gain !== 'record' && gain < 0 ? paints.trap : paints.dark
+  pen.fillText(text, middle, height)
   pen.restore()
 }
 
@@ -171,8 +208,9 @@ export function paintRound(pen: CanvasRenderingContext2D, round: Round, look: Lo
   pen.clearRect(0, 0, width, height)
   pen.save()
   pen.translate(Math.sin(round.shake * SHAKE_SWINGS) * round.shake * SHAKE_REACH, 0)
+  paintRecordLine(pen, round, look)
   paintSides(pen, round, paints)
   for (const cap of round.falling) paintFalling(pen, cap, { capWidth, paints })
-  for (const score of round.scores) paintScore(pen, score, look)
+  for (const score of round.scores) paintScore(pen, score, { board: round.board, look })
   pen.restore()
 }

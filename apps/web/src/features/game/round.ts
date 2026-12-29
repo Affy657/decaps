@@ -45,14 +45,16 @@ export type Score = {
   readonly x: number
   readonly y: number
   readonly age: number
-  readonly gain: number
+  readonly gain: number | 'record'
 }
 
-export type RoundEvent = 'caught' | 'trapped' | 'missed' | 'collapsed'
+export type RoundEvent = 'caught' | 'beaten' | 'trapped' | 'missed' | 'collapsed'
 
 export type Round = {
   readonly board: Board
   readonly aim: number
+  readonly top: number
+  readonly sway: number
   readonly pile: readonly PiledCap[]
   readonly falling: readonly FallingCap[]
   readonly loose: readonly LooseCap[]
@@ -60,9 +62,13 @@ export type Round = {
   readonly events: readonly RoundEvent[]
   readonly lives: number
   readonly caught: number
+  readonly record: number
+  readonly tallest: number
   readonly finalCount: number | null
   readonly wait: number
+  readonly gap: number
   readonly lastDrop: number
+  readonly lastTrap: number | null
   readonly sink: number
   readonly shake: number
 }
@@ -70,6 +76,7 @@ export type Round = {
 export const LIVES = 3
 export const BONUS_CAPS = 3
 export const SCORE_SECONDS = 0.9
+export const FIRST_CAP = 1
 
 const WIDEST_PLAY = 480
 const NARROWEST_CAP = 64
@@ -78,18 +85,31 @@ const CAP_SHARE = 0.2
 const GROUND_HEIGHT = 58
 const EDGE_MARGIN = 4
 
-const FIRST_WAIT = 1.2
-const CATCHES_TO_TOP_PACE = 45
+const FIRST_WAIT = 0.6
+const CATCHES_TO_FULL_PACE = 50
+const LATE_PACE = 0.5
+const CATCHES_TO_LATE_PACE = 350
+const PLAY_WIDTHS_PER_SECOND = 1.15
 const CATCHES_BEFORE_TRAPS = 6
 const CATCHES_BEFORE_BONUS = 10
 const TRAP_LOSS = 5
 const PLAIN_COLORS = ['blonde', 'amber', 'white', 'brown', 'black', 'blonde', 'amber'] as const
+
+const FOLLOW_SECONDS = 0.025
+const EASE_SECONDS = 0.08
+const SWAY_SECONDS = 0.05
+const SWAY_REACH = 0.03
+const CAPS_TO_FULL_SWAY = 14
+const STRAIGHTENING = 0.85
+const CATCH_REACH = 0.66
+const LATE_CATCH = 0.3
 
 const GRAVITY = 1500
 const PILE_TOP_SHARE = 0.34
 
 const clamp = (value: number, least: number, most: number) => Math.max(least, Math.min(most, value))
 const around = (random: Random) => random() - 0.5
+const easing = (seconds: number, settleSeconds: number) => 1 - Math.exp(-seconds / settleSeconds)
 
 export function boardOf(width: number, height: number): Board {
   const playWidth = Math.min(width, WIDEST_PLAY)
@@ -104,11 +124,13 @@ export function boardOf(width: number, height: number): Board {
   }
 }
 
-export function startRound(board: Board): Round {
+export function startRound(board: Board, record: number = FIRST_CAP): Round {
   const middle = board.width / 2
   return {
     board,
     aim: middle,
+    top: middle,
+    sway: 0,
     pile: [{ x: middle, slip: 0, squash: 0, color: 'dark' }],
     falling: [],
     loose: [],
@@ -116,9 +138,13 @@ export function startRound(board: Board): Round {
     events: [],
     lives: LIVES,
     caught: 0,
+    record,
+    tallest: FIRST_CAP,
     finalCount: null,
     wait: FIRST_WAIT,
+    gap: FIRST_WAIT,
     lastDrop: middle,
+    lastTrap: null,
     sink: 0,
     shake: 0,
   }
@@ -132,7 +158,11 @@ export const heightOf = ({ board, sink }: Round, place: number): number =>
 export const isInSight = (round: Round, place: number): boolean =>
   heightOf(round, place) < round.board.height + round.board.capWidth / 2
 
-export const aimAt = (round: Round, aim: number): Round => ({ ...round, aim })
+export function aimAt(round: Round, aim: number): Round {
+  const { left, playWidth, capWidth } = round.board
+  const edge = capWidth / 2 + EDGE_MARGIN
+  return { ...round, aim: clamp(aim, left + edge, left + playWidth - edge) }
+}
 
 export function fitTo(round: Round, board: Board): Round {
   const { board: before } = round
@@ -142,25 +172,30 @@ export function fitTo(round: Round, board: Board): Round {
     ...cap,
     x: across(cap.x),
   })
-  return {
+  const turned: Round = {
     ...round,
     board,
-    aim: across(round.aim),
+    top: across(round.top),
+    lastDrop: across(round.lastDrop),
+    lastTrap: null,
     pile: round.pile.map(place),
     falling: round.falling.map((cap) => ({
       ...place(cap),
       y: (cap.y / before.height) * board.height,
     })),
   }
+  return aimAt(turned, across(round.aim))
 }
 
-const paceOf = ({ caught }: Round) => Math.min(1, caught / CATCHES_TO_TOP_PACE)
+const paceOf = ({ caught }: Round) =>
+  Math.min(1, caught / CATCHES_TO_FULL_PACE) +
+  clamp((caught - CATCHES_TO_FULL_PACE) / CATCHES_TO_LATE_PACE, 0, LATE_PACE)
 
 const plainColor = (random: Random): CapColor =>
   PLAIN_COLORS[Math.floor(random() * PLAIN_COLORS.length)] ?? 'blonde'
 
 function kindOf(round: Round, chance: number): FallingCap['kind'] {
-  if (round.caught >= CATCHES_BEFORE_TRAPS && chance < 0.16 + paceOf(round) * 0.14) return 'trap'
+  if (round.caught >= CATCHES_BEFORE_TRAPS && chance < 0.14 + paceOf(round) * 0.12) return 'trap'
   if (round.caught >= CATCHES_BEFORE_BONUS && chance > 0.93) return 'bonus'
   return 'cap'
 }
@@ -170,20 +205,29 @@ const colorOf = (kind: FallingCap['kind'], random: Random): CapColor => {
   return kind === 'bonus' ? 'dark' : plainColor(random)
 }
 
+type Detour = { readonly board: Board; readonly distance: number }
+
+function awayFrom(place: number, x: number, { board, distance }: Detour): number {
+  if (Math.abs(x - place) >= distance) return x
+  const middle = board.left + board.playWidth / 2
+  const direction = place > middle ? -1 : 1
+  return place + direction * distance
+}
+
 function dropPlace(round: Round, kind: FallingCap['kind'], random: Random): number {
-  const { left, playWidth, capWidth } = round.board
-  const margin = capWidth * 0.62
-  const reach = playWidth * (0.45 + paceOf(round) * 0.4)
-  const suits = (x: number) => {
-    const distance = Math.abs(x - round.lastDrop)
-    return kind === 'trap' ? distance > capWidth * 1.5 : distance < reach
+  const { board, lastDrop, lastTrap, gap } = round
+  const margin = board.capWidth * 0.62
+  const least = board.left + margin
+  const most = board.left + board.playWidth - margin
+  if (kind === 'trap') {
+    const x = least + random() * (most - least)
+    return awayFrom(lastDrop, x, { board, distance: board.capWidth * 1.5 })
   }
-  let x = 0
-  for (let tries = 0; tries < 8; tries += 1) {
-    x = left + margin + random() * (playWidth - margin * 2)
-    if (suits(x)) break
-  }
-  return x
+  const share = Math.min(0.45 + paceOf(round) * 0.4, gap * PLAY_WIDTHS_PER_SECOND)
+  const nearest = Math.max(least, lastDrop - board.playWidth * share)
+  const farthest = Math.min(most, lastDrop + board.playWidth * share)
+  const x = nearest + random() * (farthest - nearest)
+  return lastTrap === null ? x : awayFrom(lastTrap, x, { board, distance: board.capWidth * 1.25 })
 }
 
 function dropNext(round: Round, seconds: number, random: Random): Round {
@@ -196,36 +240,45 @@ function dropNext(round: Round, seconds: number, random: Random): Round {
   const next: FallingCap = {
     x,
     y: -board.capWidth,
-    speed: board.height * (0.36 + pace * 0.42) * (0.94 + random() * 0.12),
+    speed: board.height * (0.42 + pace * 0.36) * (0.97 + random() * 0.06),
     turn: random() * 6,
     spin: around(random) * 7,
     kind,
     color: colorOf(kind, random),
   }
+  const gap = 1 - pace * 0.5 + random() * 0.15
   return {
     ...round,
     falling: [...falling, next],
-    lastDrop: x,
-    wait: 1.12 - pace * 0.6 + random() * 0.18,
+    ...(kind === 'trap' ? { lastTrap: x } : { lastDrop: x, lastTrap: null }),
+    wait: gap,
+    gap,
   }
 }
 
 function followFinger(round: Round, seconds: number): Round {
-  const { board, aim, sink } = round
-  const edge = board.capWidth / 2 + EDGE_MARGIN
-  const goal = clamp(aim, board.left + edge, board.left + board.playWidth - edge)
-  const slide = 1 - 0.0000001 ** seconds
-  const sway = 1 - 0.18 ** (seconds * 60)
-  const lowestInSight = Math.floor(sink / board.capStep) - 1
-  let below = 0
-  const pile = round.pile.map((cap, place) => {
-    const rest = below + cap.slip
-    const swaying = place < lowestInSight ? rest : cap.x + (rest - cap.x) * sway
-    const x = place === 0 ? cap.x + (goal - cap.x) * slide : swaying
-    below = x
-    return { ...cap, x, squash: Math.max(0, cap.squash - seconds * 6) }
-  })
-  return { ...round, pile }
+  const top = round.top + (round.aim - round.top) * easing(seconds, FOLLOW_SECONDS)
+  const moved = top - round.top
+  const speed = moved / seconds
+  const sway = round.sway + (speed - round.sway) * easing(seconds, SWAY_SECONDS)
+  const ease = easing(seconds, EASE_SECONDS)
+  let lean = 0
+  const pile = round.pile
+    .toReversed()
+    .map(({ x: before, slip, squash, color }, depth) => {
+      const bend = sway * SWAY_REACH * Math.min(1, depth / CAPS_TO_FULL_SWAY)
+      const rest = top + lean + bend
+      lean -= slip * STRAIGHTENING ** depth
+      const x = before + moved
+      return {
+        x: x + (rest - x) * ease,
+        slip,
+        squash: Math.max(0, squash - seconds * 6),
+        color,
+      }
+    })
+    .toReversed()
+  return { ...round, top, sway, pile }
 }
 
 type Throw = { readonly from: number; readonly force: number }
@@ -261,8 +314,6 @@ function loseLife(round: Round, random: Random): Round {
   }
 }
 
-const topOf = ({ pile, aim }: Round) => pile.at(-1)?.x ?? aim
-
 function hitTrap(round: Round, cap: FallingCap, random: Random): Round {
   const from = Math.max(1, round.pile.length - TRAP_LOSS)
   const hit = throwOff(round, { from, force: 420 }, random)
@@ -272,37 +323,55 @@ function hitTrap(round: Round, cap: FallingCap, random: Random): Round {
     loose: [...hit.loose, { ...bounced, color: cap.color }],
     scores: [
       ...hit.scores,
-      { x: topOf(round), y: cap.y - 30, age: 0, gain: from - round.pile.length },
+      { x: round.top, y: cap.y - 30, age: 0, gain: from - round.pile.length },
     ],
     events: [...hit.events, 'trapped'],
     shake: 1,
   }
 }
 
-function pileUp(round: Round, slip: number, color: CapColor): Round {
-  return { ...round, pile: [...round.pile, { x: topOf(round) + slip, slip, squash: 1, color }] }
+const pileUp = (round: Round, cap: Omit<PiledCap, 'squash'>): Round => ({
+  ...round,
+  pile: [...round.pile, { ...cap, squash: 1 }],
+})
+
+function measure(round: Round, y: number): Round {
+  const tallest = Math.max(round.tallest, round.pile.length)
+  const { record } = round
+  const isBeaten = record > FIRST_CAP && round.tallest <= record && tallest > record
+  if (!isBeaten) return { ...round, tallest }
+  return {
+    ...round,
+    tallest,
+    scores: [{ x: round.top, y, age: 0, gain: 'record' }],
+    events: [...round.events, 'beaten'],
+  }
 }
 
 function catchCap(round: Round, cap: FallingCap, random: Random): Round {
   const furthest = round.board.capWidth * 0.13
-  const slip = clamp((cap.x - topOf(round)) * 0.3, -furthest, furthest)
+  const slip = clamp((cap.x - round.top) * 0.3, -furthest, furthest)
+  const above = cap.y - 30
   const caught: Round = {
-    ...pileUp(round, slip, cap.color),
+    ...pileUp(round, { x: cap.x, slip, color: cap.color }),
     caught: round.caught + 1,
     events: [...round.events, 'caught'],
   }
-  if (cap.kind !== 'bonus') return caught
-  const score = { x: topOf(round), y: cap.y - 30, age: 0, gain: BONUS_CAPS }
-  return Array.from({ length: BONUS_CAPS - 1 }).reduce<Round>(
-    (current) => pileUp(current, around(random) * 4, plainColor(random)),
+  if (cap.kind !== 'bonus') return measure(caught, above)
+  const score = { x: round.top, y: above, age: 0, gain: BONUS_CAPS }
+  const grown = Array.from({ length: BONUS_CAPS - 1 }).reduce<Round>(
+    (current) => pileUp(current, { x: cap.x, slip: around(random) * 4, color: plainColor(random) }),
     { ...caught, scores: [...round.scores, score] },
   )
+  return measure(grown, above)
 }
 
-function crossesTop(round: Round, before: number, { x, y }: FallingCap): boolean {
+function reachesPile(round: Round, before: number, { x, y, kind }: FallingCap): boolean {
+  const { capWidth } = round.board
   const line = heightOf(round, round.pile.length - 1) - 6
-  const isAbovePile = Math.abs(x - topOf(round)) < round.board.capWidth * 0.66
-  return before <= line && y > line && isAbovePile
+  const lowest = line + (kind === 'trap' ? 0 : capWidth * LATE_CATCH)
+  const isAbovePile = Math.abs(x - round.top) < capWidth * CATCH_REACH
+  return before <= lowest && y > line && isAbovePile
 }
 
 const moveFalling =
@@ -310,7 +379,7 @@ const moveFalling =
   (round: Round, cap: FallingCap): Round => {
     if (round.finalCount !== null) return round
     const moved = { ...cap, y: cap.y + cap.speed * seconds, turn: cap.turn + cap.spin * seconds }
-    if (crossesTop(round, cap.y, moved)) {
+    if (reachesPile(round, cap.y, moved)) {
       return cap.kind === 'trap' ? hitTrap(round, moved, random) : catchCap(round, moved, random)
     }
     if (moved.y <= round.board.height + round.board.capWidth) {
@@ -345,6 +414,7 @@ function settle(round: Round, seconds: number): Round {
 }
 
 export function advance(round: Round, seconds: number, random: Random): Round {
+  if (seconds <= 0) return { ...round, events: [] }
   const settled = settle({ ...round, events: [] }, seconds)
   if (round.finalCount !== null) return settled
   const ready = followFinger(dropNext(settled, seconds, random), seconds)

@@ -1,27 +1,22 @@
 import { playSound } from '@/shared/feedback/sounds'
 import { vibrate } from '@/shared/feedback/vibrations'
-import { paintRound, type Paints } from './paintRound'
-import {
-  advance,
-  aimAt,
-  boardOf,
-  capCountOf,
-  fitTo,
-  startRound,
-  type Round,
-  type RoundEvent,
-} from './round'
+import { paintRound, type Paints, type Words } from './paintRound'
+import { advance, aimAt, boardOf, fitTo, startRound, type Round, type RoundEvent } from './round'
 
-type Watcher = {
-  readonly spared: string
+type Game = {
+  readonly words: Words
+  readonly record: number
+  readonly startsAtOnce: boolean
   readonly onStart: () => void
+  readonly onPause: () => void
   readonly onChange: (round: Round) => void
-  readonly onEnd: (capCount: number) => void
+  readonly onEnd: () => void
 }
 
 const LONGEST_FRAME = 0.034
 const SHARPEST_PIXELS = 3
 const KEY_STEP = 0.8
+const SLIDE_GAIN = 1.4
 const CLINKS_OF_THE_END = [0, 140, 260, 420]
 const END_MS = 950
 
@@ -30,6 +25,7 @@ const FEEDBACKS: Readonly<Record<RoundEvent, () => void>> = {
     vibrate('tap')
     playSound('clink')
   },
+  beaten: () => vibrate('success'),
   trapped: () => {
     vibrate('refused')
     playSound('clink')
@@ -67,18 +63,19 @@ function sizeUp(canvas: HTMLCanvasElement, pen: CanvasRenderingContext2D) {
   return boardOf(clientWidth, clientHeight)
 }
 
-export function playRound(canvas: HTMLCanvasElement, watcher: Watcher): () => void {
+export function playRound(canvas: HTMLCanvasElement, game: Game): () => void {
   const pen = canvas.getContext('2d')
   if (pen === null) return () => undefined
 
-  const { spared, onStart, onChange, onEnd } = watcher
+  const { words, record, startsAtOnce, onStart, onPause, onChange, onEnd } = game
   const paints = paintsOf(canvas)
   const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches
   const listeners = new AbortController()
   const { signal } = listeners
   const timers: ReturnType<typeof setTimeout>[] = []
-  let round = startRound(sizeUp(canvas, pen))
-  let isStarted = false
+  let round = startRound(sizeUp(canvas, pen), record)
+  let isStarted = startsAtOnce
+  let finger: { readonly id: number; readonly x: number } | null = null
   let shownAt = performance.now()
 
   const start = () => {
@@ -88,7 +85,7 @@ export function playRound(canvas: HTMLCanvasElement, watcher: Watcher): () => vo
   }
   const end = () => {
     for (const at of CLINKS_OF_THE_END) timers.push(setTimeout(() => playSound('clink'), at))
-    timers.push(setTimeout(() => onEnd(capCountOf(round)), END_MS))
+    timers.push(setTimeout(() => onEnd(), END_MS))
   }
   const move = (seconds: number) => {
     round = advance(round, seconds, Math.random)
@@ -100,27 +97,40 @@ export function playRound(canvas: HTMLCanvasElement, watcher: Watcher): () => vo
   const show = (now: number) => {
     if (isStarted) move(Math.min(LONGEST_FRAME, (now - shownAt) / 1000))
     shownAt = now
-    paintRound(pen, isCalm ? { ...round, shake: 0 } : round, { paints, spared })
+    paintRound(pen, isCalm ? { ...round, shake: 0 } : round, { paints, words })
     frame = requestAnimationFrame(show)
   }
   let frame = requestAnimationFrame(show)
 
-  const follow = ({ clientX }: PointerEvent) => {
-    round = aimAt(round, clientX - canvas.getBoundingClientRect().left)
+  const pointAt = (x: number) => {
+    round = aimAt(round, x - canvas.getBoundingClientRect().left)
   }
-  const press = (event: PointerEvent) => {
+  const press = ({ pointerId, pointerType, clientX }: PointerEvent) => {
     start()
-    follow(event)
+    if (pointerType === 'touch') finger = { id: pointerId, x: clientX }
+    else pointAt(clientX)
+  }
+  const follow = ({ pointerId, pointerType, clientX }: PointerEvent) => {
+    if (pointerType !== 'touch') pointAt(clientX)
+    else if (finger?.id === pointerId) {
+      round = aimAt(round, round.aim + (clientX - finger.x) * SLIDE_GAIN)
+      finger = { id: pointerId, x: clientX }
+    }
+  }
+  const pause = () => {
+    if (document.visibilityState !== 'hidden' || !isStarted || round.finalCount !== null) return
+    isStarted = false
+    onPause()
   }
   const step = ({ key }: KeyboardEvent) => {
     if (key !== 'ArrowLeft' && key !== 'ArrowRight') return
     start()
-    const { capWidth, width } = round.board
-    const aim = round.aim + (key === 'ArrowLeft' ? -capWidth : capWidth) * KEY_STEP
-    round = aimAt(round, Math.max(0, Math.min(width, aim)))
+    const { capWidth } = round.board
+    round = aimAt(round, round.aim + (key === 'ArrowLeft' ? -capWidth : capWidth) * KEY_STEP)
   }
   canvas.addEventListener('pointerdown', press, { signal })
   canvas.addEventListener('pointermove', follow, { signal })
+  document.addEventListener('visibilitychange', pause, { signal })
   window.addEventListener('keydown', step, { signal })
   window.addEventListener(
     'resize',

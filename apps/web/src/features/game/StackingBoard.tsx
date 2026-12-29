@@ -5,28 +5,38 @@ import type { Round } from './round'
 import styles from './StackingBoard.module.css'
 
 type StackingBoardProps = {
+  readonly record: number
+  readonly startsAtOnce: boolean
   readonly onStart: () => void
+  readonly onPause: () => void
   readonly onChange: (round: Round) => void
-  readonly onEnd: (capCount: number) => void
+  readonly onEnd: () => void
 }
 
-export function StackingBoard(props: StackingBoardProps) {
+export function StackingBoard({ record, startsAtOnce, ...props }: StackingBoardProps) {
   const { game: texts } = usePageTexts()
   const canvas = useRef<HTMLCanvasElement>(null)
   const onStart = useEffectEvent(props.onStart)
+  const onPause = useEffectEvent(props.onPause)
   const onChange = useEffectEvent(props.onChange)
   const onEnd = useEffectEvent(props.onEnd)
-  const { spared } = texts
 
   useEffect(() => {
     if (canvas.current === null) return undefined
     return playRound(canvas.current, {
-      spared,
+      words: {
+        spared: texts.spared,
+        beaten: texts.beaten,
+        record: texts.recordLine(record),
+      },
+      record,
+      startsAtOnce,
       onStart: () => onStart(),
+      onPause: () => onPause(),
       onChange: (round) => onChange(round),
-      onEnd: (capCount) => onEnd(capCount),
+      onEnd: () => onEnd(),
     })
-  }, [spared])
+  }, [texts, record, startsAtOnce])
 
   return (
     <canvas ref={canvas} className={styles.board}>

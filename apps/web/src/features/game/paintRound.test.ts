@@ -19,6 +19,8 @@ const PAINTS: Paints = {
   font: 'Titan One',
 }
 
+const WORDS = { spared: 'Ouf', beaten: 'Record !', record: 'Record 12' }
+
 const falling = (facts: Partial<FallingCap>): FallingCap => ({
   x: 100,
   y: 200,
@@ -33,9 +35,14 @@ const falling = (facts: Partial<FallingCap>): FallingCap => ({
 function paint(facts: Partial<Round>) {
   const canvas = stubPen()
   const round = { ...startRound(boardOf(390, 844)), ...facts }
-  paintRound(canvas.pen, round, { paints: PAINTS, spared: 'Ouf' })
+  paintRound(canvas.pen, round, { paints: PAINTS, words: WORDS })
   return canvas
 }
+
+const placeOf = (x: number) =>
+  paint({ scores: [{ x, y: 1, age: 0.2, gain: 'record' }] }).strokes.find(
+    ({ name }) => name === 'fillText',
+  )?.values[1]
 
 describe('the picture of a round', () => {
   afterEach(() => {
@@ -81,9 +88,28 @@ describe('the picture of a round', () => {
     { gain: 3, text: '+3' },
     { gain: -5, text: '-5' },
     { gain: 0, text: 'Ouf' },
+    { gain: 'record' as const, text: 'Record !' },
   ])('writes $text above the pile for $gain', ({ gain, text }) => {
     const { writtenTexts } = paint({ scores: [{ x: 1, y: 1, age: 0.2, gain }] })
     expect(writtenTexts()).toEqual([text])
+  })
+
+  it('keeps a word whole on the board when the pile is at the edge', () => {
+    expect(placeOf(5)).toBeGreaterThan(60)
+    expect(placeOf(385)).toBeLessThan(330)
+    expect(placeOf(195)).toBe(195)
+  })
+
+  it('draws a line at the height of the record, with its name', () => {
+    const { writtenTexts, strokes } = paint({ record: 12 })
+    expect(writtenTexts()).toEqual(['Record 12'])
+    expect(strokes.filter(({ name }) => name === 'setLineDash')).toHaveLength(1)
+  })
+
+  it('draws no line without a record, nor for one out of sight', () => {
+    expect(paint({ record: 1 }).writtenTexts()).toEqual([])
+    expect(paint({ record: 500 }).writtenTexts()).toEqual([])
+    expect(paint({ record: 12, sink: 2000 }).writtenTexts()).toEqual([])
   })
 
   it('shakes only for an instant after a mistake', () => {
