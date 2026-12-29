@@ -2,11 +2,14 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using AwesomeAssertions;
 using Decaps.Api.Assistants;
+using Decaps.Application.Assistants;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Assistants;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Domain.Reviews;
+using Decaps.Infrastructure.Persistence;
 using Decaps.Tests;
 using Microsoft.EntityFrameworkCore;
 using ModelContextProtocol.Client;
@@ -168,6 +171,94 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Corrects_the_format_of_a_new_code_with_what_was_collected()
+    {
+        var beer = await NamedBeerAsync();
+        var addition = await AddCodeToCheckAsync(beer);
+        var scan = new BeerScan(
+            new ScanId(Guid.NewGuid()),
+            addition.Gtin,
+            BeerFormat.Can50,
+            TimeProvider.System.GetUtcNow());
+        var collected = CollectedBeer.Uncap(await api.JoinAsync(), beer.Id, scan);
+        await api.InDatabaseAsync(context =>
+        {
+            context.Add(collected);
+            return context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+
+        await CallAsync(_claude, "approve_addition", Approving(addition, beer, new { format = "bottle33" }));
+
+        (await FormatOfAsync(addition.Gtin)).Should().Be(BeerFormat.Bottle33);
+        var formats = await api.InDatabaseAsync(context => context.CollectedBeers
+            .Where(known => known.BeerId == beer.Id)
+            .SelectMany(known => known.Formats.Select(format => format.Format))
+            .ToListAsync(TestContext.Current.CancellationToken));
+        formats.Should().Equal(BeerFormat.Bottle33);
+    }
+
+    [Fact]
+    public async Task Leaves_a_new_beer_whose_code_went_to_another_one()
+    {
+        var (beer, other) = (await NamedBeerAsync(), await NamedBeerAsync());
+        var code = await api.AddCodeAsync(beer.Id);
+        var addition = await api.AddNewBeerToCheckAsync(beer.Id, code);
+        await CallAsync(_claude, "move_code", Moving(code, beer, other));
+
+        await RefuseAsync(
+            _claude,
+            "approve_addition",
+            Approving(addition, beer, new { name = "Postiche", format = "can33" }),
+            CodeElsewhere);
+
+        (await CodesOfAsync(other.Id)).Should().Equal(code);
+        (await FindNameAsync(beer.Id)).Should().Be(beer.Name);
+        (await StatusOfAsync(addition)).Should().Be(ReviewStatus.ToCheck);
+    }
+
+    [Fact]
+    public async Task Refuses_to_replace_a_checked_beer_by_one_it_approved()
+    {
+        var checkedBeer = await NamedBeerAsync();
+        var (approved, second) = (await ApprovedBeerAsync(), await ApprovedBeerAsync());
+
+        await RefuseAsync(_claude, "merge_beers", Merging(approved, checkedBeer), CheckedBeer);
+
+        (await FindNameAsync(checkedBeer.Id)).Should().Be(checkedBeer.Name);
+        await CallAsync(_claude, "merge_beers", Merging(approved, second));
+        await CallAsync(_claude, "merge_beers", Merging(checkedBeer, approved));
+    }
+
+    [Fact]
+    public async Task Still_keeps_a_checked_beer_once_it_approved_a_code_of_it()
+    {
+        var (beer, other) = (await NamedBeerAsync(), await NamedBeerAsync());
+        await CallAsync(_claude, "approve_addition", Approving(await AddCodeToCheckAsync(beer), beer));
+
+        await CallAsync(_claude, "merge_beers", Merging(beer, other));
+    }
+
+    [Fact]
+    public async Task Keeps_nothing_of_a_repair_that_ends_in_a_refusal()
+    {
+        var beer = await NamedBeerAsync();
+
+        var answer = await api.InDatabaseAsync(context => new EfCatalogRepairs(context).RunAsync(
+            TimeProvider.System.GetUtcNow(),
+            async cancelled =>
+            {
+                await context.Beers
+                    .Where(known => known.Id == beer.Id)
+                    .ExecuteUpdateAsync(change => change.SetProperty(known => known.Name, "Postiche"), cancelled);
+                return new AttemptedRepair(RepairAnswer.NotFound);
+            },
+            TestContext.Current.CancellationToken));
+
+        answer.Should().Be(RepairAnswer.NotFound);
+        (await FindNameAsync(beer.Id)).Should().Be(beer.Name);
+    }
+
+    [Fact]
     public async Task Refuses_to_approve_twice_or_on_another_beer()
     {
         var (beer, other) = (await NamedBeerAsync(), await NamedBeerAsync());
@@ -198,8 +289,8 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
         await RefuseAsync(
             _claude,
             "approve_addition",
-            Approving(code, beer),
-            "Nobody has checked this beer yet. Approve it first, or keep the other one.");
+            Approving(code, beer, new { variant = "Ambrée" }),
+            UncheckedBeer);
 
         (await CountRepairsAsync()).Should().Be(0);
     }
@@ -315,7 +406,7 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
             _claude,
             "merge_beers",
             Merging(kept, duplicate),
-            "Nobody has checked this beer yet. Approve it first, or keep the other one.");
+            UncheckedBeer);
 
         (await FindNameAsync(duplicate.Id)).Should().Be(duplicate.Name);
         (await CountRepairsAsync()).Should().Be(0);
@@ -419,7 +510,10 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
         "This id is not the one of the beer you named. Read both beers again.";
 
     private const string CheckedBeer =
-        "You added the beer to keep, and the other one was checked by a person: keep that one.";
+        "You added or approved the beer to keep, and the other one was checked by a person: keep that one.";
+
+    private const string UncheckedBeer =
+        "Nobody has checked this beer yet. Keep the other one, or approve this one first when it is not a duplicate.";
 
     private const string OnlyOneAlcoholFree =
         "Only one of the two is alcohol-free, so they are not the same beer. If a strength is missing, fill it first.";
@@ -455,6 +549,14 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
                 change => change.SetProperty(known => known.Name, name),
                 TestContext.Current.CancellationToken));
         return new NamedBeer(beer, name);
+    }
+
+    private async Task<NamedBeer> ApprovedBeerAsync()
+    {
+        var beer = await NamedBeerAsync();
+        var addition = await api.AddNewBeerToCheckAsync(beer.Id, await api.AddCodeAsync(beer.Id));
+        await CallAsync(_claude, "approve_addition", Approving(addition, beer));
+        return beer;
     }
 
     private async Task<NamedBeer> AddedBeerAsync()

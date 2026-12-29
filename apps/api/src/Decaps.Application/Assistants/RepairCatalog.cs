@@ -100,18 +100,19 @@ public sealed class RepairCatalog(
                 }
 
                 return await review.FindToCheckAsync(addition, cancelled) is { } waiting && waiting.BeerId == beer.Id
-                    ? RefuseAddition(waiting, facts)
-                        ?? await ApproveAsync(waiting, known.Entry.Beer, facts, now, cancelled)
+                    ? RefuseAddition(waiting, known, facts)
+                        ?? await ApproveAsync(waiting, known, facts, now, cancelled)
                     : new AttemptedRepair(RepairAnswer.NotWaiting);
             },
             cancellationToken);
     }
 
-    private static AttemptedRepair? RefuseAddition(Addition waiting, CanFacts facts) => waiting.Kind switch
+    private static AttemptedRepair? RefuseAddition(Addition waiting, CatalogBeer beer, CanFacts facts) => waiting.Kind switch
     {
         AdditionKind.Photo => new AttemptedRepair(RepairAnswer.PhotoToPrepare),
+        AdditionKind.NewCode when beer.Entry.IsToCheck => new AttemptedRepair(RepairAnswer.BeerToCheck),
         AdditionKind.NewCode when facts.DescribeTheBeer => new AttemptedRepair(RepairAnswer.BeerAlreadyChecked),
-        _ => null,
+        _ => RefuseCodeElsewhere(beer, waiting.Gtin),
     };
 
     private static Gtin[] CodesOf(CatalogBeer? beer) => [.. beer?.Codes.Select(code => code.Gtin) ?? []];
@@ -130,19 +131,22 @@ public sealed class RepairCatalog(
 
     private async Task<AttemptedRepair> ApproveAsync(
         Addition waiting,
-        Beer typed,
+        CatalogBeer known,
         CanFacts facts,
         DateTimeOffset at,
         CancellationToken cancellationToken)
     {
+        var typed = known.Entry.Beer;
         var right = facts.Correct(typed);
-        var change = await review.ApproveAsync(waiting.Id, cancellationToken);
+        var change = await review.ApproveAsync(waiting.Id, at, cancellationToken);
         if (change == CatalogChange.Done && facts.DescribeTheBeer)
         {
             change = await catalog.CorrectAsync(right, cancellationToken);
         }
 
-        if (change == CatalogChange.Done && facts.Format is { } format)
+        if (change == CatalogChange.Done
+            && facts.Format is { } format
+            && known.Codes.Single(code => code.Gtin == waiting.Gtin).Format != format)
         {
             change = await catalog.CorrectAsync(
                 BeerCode.Of(waiting.Gtin, typed.Id, format, volumeCentiliters: null),
@@ -191,8 +195,10 @@ public sealed class RepairCatalog(
         CatalogBeer? duplicate,
         CancellationToken cancellationToken) =>
         duplicate is { Entry: { IsToCheck: false, Beer.Id: var id } }
-        && await ReadAsync(kept.Id, cancellationToken) is { IsAdded: true }
+        && (await ReadAsync(kept.Id, cancellationToken) is { IsAdded: true }
+            || await repairs.HasApprovedAsync(kept.Id, cancellationToken))
         && await ReadAsync(id, cancellationToken) is not { IsUntouchedAddition: true }
+        && !await repairs.HasApprovedAsync(id, cancellationToken)
             ? new AttemptedRepair(RepairAnswer.AddedBeerKept)
             : null;
 

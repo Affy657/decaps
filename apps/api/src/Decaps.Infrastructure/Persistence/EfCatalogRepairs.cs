@@ -1,5 +1,6 @@
 using Decaps.Application.Assistants;
 using Decaps.Domain.Assistants;
+using Decaps.Domain.Beers;
 using Microsoft.EntityFrameworkCore;
 
 namespace Decaps.Infrastructure.Persistence;
@@ -32,6 +33,16 @@ public sealed class EfCatalogRepairs(DecapsDbContext context) : ICatalogRepairs
 
                 return answer;
             },
+            answer => answer == RepairAnswer.Done,
+            cancellationToken);
+
+    public Task<bool> HasApprovedAsync(BeerId beer, CancellationToken cancellationToken) =>
+        context.CatalogRepairs.AnyAsync(
+            repair => repair.Kind == RepairKind.AdditionApproved
+                && repair.BeerId == beer
+                && context.Additions.Any(addition => addition.BeerId == beer
+                    && addition.Name != null
+                    && addition.DecidedAt == repair.RepairedAt),
             cancellationToken);
 
     public async Task<DoneRepairs> ReadLatestAsync(int count, CancellationToken cancellationToken) => new(

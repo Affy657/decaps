@@ -16,7 +16,7 @@ const describe = ({ kind, codes, before, beerName }: CatalogRepair, { assistant 
   if (kind === 'additionApproved') {
     return before === beerName
       ? assistant.additionApproved(shown.join())
-      : assistant.additionRenamed(before)
+      : assistant.additionRenamed(shown.join(), before)
   }
   return kind === 'codeMoved'
     ? assistant.codeMoved(shown.join(), before)

@@ -45,6 +45,12 @@ public sealed class EfAdditionReview(DecapsDbContext context, TimeProvider time)
                 cancellationToken);
 
     public Task<CatalogChange> ApproveAsync(AdditionId addition, CancellationToken cancellationToken) =>
+        ApproveAsync(addition, time.GetUtcNow(), cancellationToken);
+
+    public Task<CatalogChange> ApproveAsync(
+        AdditionId addition,
+        DateTimeOffset at,
+        CancellationToken cancellationToken) =>
         context.SaveAsync(
             async () =>
             {
@@ -65,7 +71,7 @@ public sealed class EfAdditionReview(DecapsDbContext context, TimeProvider time)
                     await SettleFormatAsync(approved.Gtin, cancellationToken);
                 }
 
-                return CatalogChanges.AnswerOf(approved.Approve(time.GetUtcNow()));
+                return CatalogChanges.AnswerOf(approved.Approve(at));
             },
             cancellationToken);
 

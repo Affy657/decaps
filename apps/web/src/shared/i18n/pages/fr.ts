@@ -86,7 +86,8 @@ export const fr = {
     codeReplaced: (code: string, misread: string) => `Code ${code} à la place de ${misread}`,
     codeMoved: (code: string, from: string) => `Code ${code}, déplacé depuis ${from}`,
     additionApproved: (code: string) => `Validée avec le code ${code}`,
-    additionRenamed: (typed: string) => `Validée et renommée. Avant : ${typed}`,
+    additionRenamed: (code: string, typed: string) =>
+      `Validée avec le code ${code}. Avant : ${typed}`,
     beersMerged: (duplicate: string, codes: readonly string[]) =>
       [`Fusionnée avec ${duplicate}`, ...Array.from(codes, (code) => `code ${code}`)].join(', '),
     written: 'Ce que Claude a écrit',

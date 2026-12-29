@@ -85,7 +85,7 @@ export const en: PageTexts = {
     codeReplaced: (code, misread) => `Code ${code} in place of ${misread}`,
     codeMoved: (code, from) => `Code ${code}, moved from ${from}`,
     additionApproved: (code) => `Approved with the code ${code}`,
-    additionRenamed: (typed) => `Approved and renamed. Before: ${typed}`,
+    additionRenamed: (code, typed) => `Approved with the code ${code}. Before: ${typed}`,
     beersMerged: (duplicate, codes) =>
       [`Merged with ${duplicate}`, ...Array.from(codes, (code) => `code ${code}`)].join(', '),
     written: 'What Claude wrote',

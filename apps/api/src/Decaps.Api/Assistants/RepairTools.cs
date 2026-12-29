@@ -69,9 +69,9 @@ public sealed class RepairTools(RepairCatalog repair)
         RepairAnswer.CodeTaken => throw new McpException(
             "The right code is already in the catalog, on another beer or on a pack. If both entries are the same beer, merge them first."),
         RepairAnswer.BeerToCheck => throw new McpException(
-            "Nobody has checked this beer yet. Approve it first, or keep the other one."),
+            "Nobody has checked this beer yet. Keep the other one, or approve this one first when it is not a duplicate."),
         RepairAnswer.AddedBeerKept => throw new McpException(
-            "You added the beer to keep, and the other one was checked by a person: keep that one."),
+            "You added or approved the beer to keep, and the other one was checked by a person: keep that one."),
         RepairAnswer.OnlyOneAlcoholFree => throw new McpException(
             "Only one of the two is alcohol-free, so they are not the same beer. If a strength is missing, fill it first."),
         RepairAnswer.NotWaiting => throw new McpException(

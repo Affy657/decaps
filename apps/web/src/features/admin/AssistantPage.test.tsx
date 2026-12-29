@@ -153,7 +153,9 @@ describe('AssistantPage', () => {
     const approved = await factRow('Fariboles')
     expect(approved.getByText('Validée avec le code 2 000000 000022')).toBeInTheDocument()
     const renamed = await factRow('Balivernes')
-    expect(renamed.getByText('Validée et renommée. Avant : Balivern')).toBeInTheDocument()
+    expect(
+      renamed.getByText('Validée avec le code 2 000000 000053. Avant : Balivern'),
+    ).toBeInTheDocument()
     expect(screen.getByText('Les 5 premières sur 60')).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
