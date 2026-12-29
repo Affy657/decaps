@@ -967,6 +967,7 @@ export const en: PageTexts = {
         fromMemory: 'No connection, collection kept',
         overflowing: 'Foam that overflows',
         unowned: 'Beer of a friend',
+        ownedFromMemory: 'No connection, beer of my collection kept',
         unownedFromMemory: 'No connection, beer of a friend kept',
         wished: 'Beer already on the wish list',
         wishes: 'Wish list',

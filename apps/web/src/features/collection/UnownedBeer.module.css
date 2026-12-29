@@ -1,7 +1,3 @@
 .scan {
   margin-top: var(--space-5);
 }
-
-.notice {
-  margin-inline: calc(-1 * var(--space-3));
-}

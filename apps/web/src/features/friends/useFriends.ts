@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { changeShown } from '@/shared/api/changeShown'
 import type { FriendBeer, MemberProfile, MemberSummary } from '@/shared/api/client'
 import {
   FEED_KEY,
@@ -95,8 +96,8 @@ export function useMemberCollection(username: string) {
 export function useToggleCheer({ username, beerId }: FriendBeer) {
   const queryClient = useQueryClient()
   const show = (yours: boolean) =>
-    queryClient.setQueryData<readonly FriendBeer[]>(FEED_KEY, (feed) =>
-      feed?.map((beer) =>
+    changeShown<readonly FriendBeer[]>(queryClient, FEED_KEY, (feed) =>
+      feed.map((beer) =>
         beer.username === username && beer.beerId === beerId
           ? { ...beer, cheers: { ...beer.cheers, yours } }
           : beer,
@@ -132,13 +133,10 @@ export function useToggleFollow({ username, followed }: Followable) {
     onSuccess: async () => {
       const isReading = queryClient.isFetching({ queryKey: FRIENDS_KEY }) > 0
       await queryClient.cancelQueries({ queryKey: FRIENDS_KEY })
-      queryClient.setQueriesData<readonly MemberSummary[]>({ queryKey: LISTS_KEY }, (members) =>
-        members?.map(toggled),
+      changeShown<readonly MemberSummary[]>(queryClient, LISTS_KEY, (members) =>
+        members.map(toggled),
       )
-      queryClient.setQueriesData<MemberProfile>(
-        { queryKey: PROFILES_KEY },
-        (member) => member && toggled(member),
-      )
+      changeShown<MemberProfile>(queryClient, PROFILES_KEY, toggled)
       const refreshed = queryClient.invalidateQueries({
         queryKey: FRIENDS_KEY,
         refetchType: isReading ? 'active' : 'none',

@@ -2,7 +2,7 @@ import { MutationCache, onlineManager, QueryCache, QueryClient } from '@tanstack
 import { currentSimulation, isNetworkThere } from '../simulation/simulation'
 import { copyAnswer } from './copies'
 import { ApiError, TooLongError } from './errors'
-import { freshness } from './freshness'
+import { freshness, noteReadings } from './freshness'
 
 const MAX_RETRIES = 2
 const FIRST_SERVER_ERROR = 500
@@ -38,5 +38,6 @@ export function createQueryClient(): QueryClient {
       queries: { retry: shouldRetry, refetchOnWindowFocus: false, staleTime: freshness },
     },
   })
+  noteReadings(client.getQueryCache())
   return client
 }

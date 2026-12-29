@@ -1,17 +1,11 @@
-import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { WishedBeer } from '@/shared/api/client'
-import { keepCopy } from '@/shared/api/copies'
-import { keepAnswers } from '@/shared/api/keptAnswers'
-import { createQueryClient } from '@/shared/api/queryClient'
 import { refusal, stubApi } from '@/shared/test/answers'
-import { stubCaches } from '@/shared/test/caches'
 import { withApp } from '@/shared/test/withApp'
-import { withTexts } from '@/shared/test/withTexts'
 import { WishesPage } from './WishesPage'
 
 const POSTICHE: WishedBeer = {
@@ -30,16 +24,11 @@ const wishesOf = (count: number): WishedBeer[] =>
     name: `Canular ${place}`,
   }))
 
-function open(client?: QueryClient) {
+function open() {
   const router = createMemoryRouter([{ path: '/app/wishes', Component: WishesPage }], {
     initialEntries: ['/app/wishes'],
   })
-  const page = <RouterProvider router={router} />
-  return render(
-    client === undefined
-      ? withApp(page)
-      : withTexts(<QueryClientProvider client={client}>{page}</QueryClientProvider>),
-  )
+  return render(withApp(<RouterProvider router={router} />))
 }
 
 const openWith = (...wishes: WishedBeer[]) => {
@@ -48,10 +37,7 @@ const openWith = (...wishes: WishedBeer[]) => {
 }
 
 describe('WishesPage', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals()
-    localStorage.clear()
-  })
+  afterEach(() => vi.unstubAllGlobals())
 
   it('shows the beers to find, and opens their pages', async () => {
     const { container } = openWith(POSTICHE, PIPEAU)
@@ -99,15 +85,5 @@ describe('WishesPage', () => {
     answer = () => Response.json([POSTICHE])
     await userEvent.click(retry)
     expect(await screen.findByRole('link', { name: 'Postiche' })).toBeInTheDocument()
-  })
-  it('stays on the phone for the next time that the app opens', async () => {
-    const keptAddresses = stubCaches()
-    keepCopy('profile', { username: 'Adrien' })
-    const client = createQueryClient()
-    await keepAnswers(client, '1.0.0')
-    stubApi({ 'GET /me/wishes': () => Response.json([POSTICHE]) })
-    open(client)
-    expect(await screen.findByRole('link', { name: 'Postiche' })).toBeInTheDocument()
-    await vi.waitFor(async () => expect(await keptAddresses()).toHaveLength(1))
   })
 })

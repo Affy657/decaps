@@ -42,6 +42,7 @@ export function UnownedBeer({ beer, notice }: UnownedBeerProps) {
   return (
     <BeerPanel
       beer={beer}
+      notice={notice}
       stage={
         <BeerStage
           beer={beer}
@@ -52,7 +53,6 @@ export function UnownedBeer({ beer, notice }: UnownedBeerProps) {
         </BeerStage>
       }
     >
-      <div className={styles.notice}>{notice}</div>
       <SentByFriends sentBy={beer.sentBy} title={sending.sentBy} />
       <WishButton beer={beer} />
       <div className={styles.scan}>

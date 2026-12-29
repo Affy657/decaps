@@ -9,6 +9,7 @@ import { BeerStage } from './BeerStage'
 import type { CollectedBeer } from './collectedBeer'
 import { EveryMember } from './EveryMember'
 import { FriendsWithBeer } from './FriendsWithBeer'
+import { MemoryNotice } from './MemoryNotice'
 import { MissingPhoto } from './MissingPhoto'
 import { Opinion } from './Opinion'
 import { OwnCheers } from './OwnCheers'
@@ -21,11 +22,13 @@ import { useOpinion } from './useOpinion'
 export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
   const texts = useTexts()
   const { rating, liked, taste, rate, describe, toggleLike } = useOpinion(beer)
-  const { data: known } = useBeer(beer.id)
+  const query = useBeer(beer.id)
+  const { data: known } = query
   return (
     <BeerPanel
       reader="owner"
       beer={beer}
+      notice={known !== undefined && <MemoryNotice query={query} />}
       stage={
         <BeerStage
           beer={beer}

@@ -976,6 +976,7 @@ export const fr = {
         fromMemory: 'Sans réseau, collection gardée',
         overflowing: 'Mousse qui déborde',
         unowned: 'Bière d’un ami',
+        ownedFromMemory: 'Sans réseau, bière de ma collection gardée',
         unownedFromMemory: 'Sans réseau, bière d’un ami gardée',
         wished: 'Bière déjà dans la liste d’envies',
         wishes: 'Liste d’envies',

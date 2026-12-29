@@ -56,7 +56,11 @@ export function ActivityPage() {
         <Loaded query={feed} loading={<LoadingFeed />}>
           {(beers) => (
             <>
-              {sent.data !== undefined && <SentBeerCards sentBeers={sent.data} />}
+              {sent.data !== undefined && (
+                <Loaded query={sent} loading={<LoadingFeed />}>
+                  {(sentBeers) => <SentBeerCards sentBeers={sentBeers} />}
+                </Loaded>
+              )}
               {beers.length === 0 ? (
                 <EmptyFeed />
               ) : (

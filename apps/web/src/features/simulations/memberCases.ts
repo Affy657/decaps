@@ -97,6 +97,22 @@ export const collectionCases = {
   unowned: caseAt(beerPath(CATALOG_BEER.id), {
     'GET /beers/{beer}': answering({ ...CATALOG_BEER, sentBy: [INES] }),
   }),
+  ownedFromMemory: caseAt(
+    beerPath(FACTICE.id),
+    {},
+    {
+      isOffline: true,
+      kept: writtenCopy('collection', COPIED_COLLECTION, LAST_NIGHT),
+      remembered: [
+        fromLastNight(beerKey(FACTICE.id), {
+          ...CATALOG_BEER,
+          id: FACTICE.id,
+          name: FACTICE.name,
+          cheers: ['Lucas', 'Inès'],
+        }),
+      ],
+    },
+  ),
   unownedFromMemory: caseAt(
     beerPath(CATALOG_BEER.id),
     {},

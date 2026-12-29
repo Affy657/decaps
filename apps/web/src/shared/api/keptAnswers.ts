@@ -4,6 +4,7 @@ import { currentSimulation } from '../simulation/simulation'
 import { copiedMember } from './copies'
 import { isMissing } from './errors'
 import { MEMBER_ANSWERS } from './phoneCaches'
+import { PROFILE_KEY } from './queryClient'
 
 const DAY_MS = 24 * 60 * 60_000
 const LONGEST_KEPT_MS = 7 * DAY_MS
@@ -16,6 +17,7 @@ type KeptAnswer = {
   readonly key: QueryKey
   readonly data: unknown
 }
+type Kept = { readonly usable: readonly KeptAnswer[]; readonly others: readonly Request[] }
 type Found = { readonly request: Request; readonly answer: KeptAnswer | null }
 
 const isKeptAnswer = objectOf<KeptAnswer>({
@@ -35,7 +37,7 @@ async function find(cache: Cache, request: Request): Promise<Found> {
   return { request, answer: isKeptAnswer(kept) ? kept : null }
 }
 
-async function readKeptAnswers(version: string): Promise<readonly KeptAnswer[]> {
+async function readKeptAnswers(version: string): Promise<Kept> {
   const cache = await caches.open(MEMBER_ANSWERS)
   const found = await Promise.all((await cache.keys()).map((request) => find(cache, request)))
   const member = copiedMember()
@@ -47,19 +49,24 @@ async function readKeptAnswers(version: string): Promise<readonly KeptAnswer[]> 
     .toSorted((one, other) => other.readAt - one.readAt)
     .slice(0, MOST_KEPT)
   const others = found.filter(({ answer }) => answer === null || !usable.includes(answer))
-  await Promise.all(others.map(({ request }) => cache.delete(request)))
-  return usable
+  return { usable, others: others.map(({ request }) => request) }
 }
 
 function show(client: QueryClient, { key, data, readAt }: KeptAnswer): void {
   const query = client.getQueryCache().build(client, { queryKey: key, ...keptOnPhone })
-  if (query.state.data !== undefined) return
+  if (query.state.data !== undefined || isMissing(query.state.error)) return
   query.setData(data, { updatedAt: readAt, manual: true })
-  query.invalidate()
+  void client.invalidateQueries({ queryKey: key, exact: true }, { cancelRefetch: false })
 }
 
-async function keepAnswer(query: Query, version: string): Promise<void> {
+function memberOf(client: QueryClient): string | null {
   const member = copiedMember()
+  const profile = client.getQueryData<{ readonly username: string } | null>(PROFILE_KEY)
+  return profile === undefined || profile?.username === member ? member : null
+}
+
+async function keepAnswer(client: QueryClient, query: Query, version: string): Promise<void> {
+  const member = memberOf(client)
   if (member === null) return
   const { data, dataUpdatedAt: readAt } = query.state
   const answer: KeptAnswer = { member, version, readAt, key: query.queryKey, data }
@@ -67,22 +74,28 @@ async function keepAnswer(query: Query, version: string): Promise<void> {
   await cache.put(addressOf(query), Response.json(answer))
 }
 
-async function forgetAnswer(query: Query): Promise<void> {
+async function forgetAnswers(requests: readonly RequestInfo[]): Promise<void> {
   const cache = await caches.open(MEMBER_ANSWERS)
-  await cache.delete(addressOf(query))
+  await Promise.all(requests.map((request) => cache.delete(request)))
 }
 
+const NOTHING_KEPT: Kept = { usable: [], others: [] }
 const ignore = () => undefined
 
 export async function keepAnswers(client: QueryClient, version: string): Promise<void> {
   if (!('caches' in globalThis)) return
-  const shown = await readKeptAnswers(version).catch(() => [])
-  for (const answer of shown) show(client, answer)
   client.getQueryCache().subscribe((event) => {
     if (event.type !== 'updated' || currentSimulation() !== null) return
     const { query, action } = event
     if (query.meta?.isKept !== true) return
-    if (action.type === 'success') keepAnswer(query, version).catch(ignore)
-    if (action.type === 'error' && isMissing(action.error)) forgetAnswer(query).catch(ignore)
+    if (action.type === 'success' && action.manual !== true) {
+      keepAnswer(client, query, version).catch(ignore)
+    }
+    if (action.type === 'error' && isMissing(action.error)) {
+      forgetAnswers([addressOf(query)]).catch(ignore)
+    }
   })
+  const { usable, others } = await readKeptAnswers(version).catch(() => NOTHING_KEPT)
+  for (const answer of usable) show(client, answer)
+  await forgetAnswers(others).catch(ignore)
 }

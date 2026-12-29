@@ -5,7 +5,7 @@ import { stubCaches } from '../test/caches'
 import { forgetCopies, keepCopy } from './copies'
 import { ApiError } from './errors'
 import { keepAnswers, keptOnPhone } from './keptAnswers'
-import { createQueryClient } from './queryClient'
+import { createQueryClient, PROFILE_KEY } from './queryClient'
 
 const FEED = ['friends', 'feed']
 const NOW = Date.UTC(2026, 11, 29, 20)
@@ -75,11 +75,58 @@ describe('the answers that the phone keeps', () => {
     expect(client.getQueryData(FEED)).toEqual(['two new beers'])
   })
 
-  it('follow what the member changes on a screen', async () => {
+  it('leave out a change that the server has not told', async () => {
     const client = await openApp()
     await read(client, FEED, ['a new beer'])
     client.setQueryData(FEED, ['a new beer, cheered'])
-    await vi.waitFor(async () => expect(await shownNextTime()).toEqual(['a new beer, cheered']))
+    await read(client, ['beers', 'postiche'], 'Postiche')
+    await areKept(2)
+    expect(await shownNextTime()).toEqual(['a new beer'])
+  })
+
+  it('hold what the server said while the phone was still opening them', async () => {
+    const client = createQueryClient()
+    const opening = keepAnswers(client, '1.0.0')
+    await read(client, FEED, ['a new beer'])
+    await opening
+    await areKept(1)
+  })
+
+  it('do not bring back what the server just said is gone', async () => {
+    await read(await openApp(), FEED, ['a new beer'])
+    await areKept(1)
+    const client = createQueryClient()
+    await client.query({ queryKey: FEED, queryFn: missing, ...keptOnPhone }).catch(() => undefined)
+    await keepAnswers(client, '1.0.0')
+    expect(client.getQueryData(FEED)).toBeUndefined()
+  })
+
+  it('are read again when the server failed before the phone showed them', async () => {
+    await read(await openApp(), FEED, ['a new beer'])
+    await areKept(1)
+    const client = createQueryClient()
+    const answers = [() => Promise.reject(new ApiError(400, 'unexpected')), () => ['two new beers']]
+    const observer = new QueryObserver<unknown>(client, {
+      queryKey: FEED,
+      queryFn: () => answers.shift()?.(),
+      ...keptOnPhone,
+    })
+    const stop = observer.subscribe(vi.fn())
+    await vi.waitFor(() => expect(observer.getCurrentResult().isError).toBe(true))
+    await keepAnswers(client, '1.0.0')
+    await vi.waitFor(() => expect(observer.getCurrentResult().data).toEqual(['two new beers']))
+    stop()
+  })
+
+  it('are not written under the name of a member who signed in from another tab', async () => {
+    const client = await openApp()
+    client.setQueryData(PROFILE_KEY, { username: 'Adrien' })
+    keepCopy('profile', { username: 'Lucas' })
+    await read(client, FEED, ['a beer of the friends of Adrien'])
+    client.setQueryData(PROFILE_KEY, { username: 'Lucas' })
+    await read(client, ['beers', 'postiche'], 'Postiche')
+    await areKept(1)
+    expect(await shownNextTime()).toBeUndefined()
   })
 
   it('leave out what no screen asked to keep', async () => {
