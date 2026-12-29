@@ -1,4 +1,4 @@
-import type { CatalogPhoto } from '@/shared/api/client'
+import type { CatalogPhoto, FormatPhoto, OwnPhoto } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
 
 const PHOTO_URLS = import.meta.glob<string>('./sample-photos/*.webp', {
@@ -11,8 +11,9 @@ type PhotographedBeer = { readonly name: string; readonly format: BeerFormat }
 
 export type PicturedBeer = {
   readonly name: string
-  readonly photo?: string | null
   readonly catalogPhoto: CatalogPhoto | null
+  readonly catalogPhotos?: readonly FormatPhoto[]
+  readonly ownPhotos?: readonly OwnPhoto[]
 }
 
 const COMBINING_MARKS = /\p{Mn}/gu
@@ -26,10 +27,24 @@ export function photoOf(beer: PhotographedBeer): string | undefined {
   return PHOTO_URLS[`./sample-photos/${photoNameOf(beer)}.webp`]
 }
 
+const photoOfFormat = <TPhoto extends { readonly format: BeerFormat }>(
+  photos: readonly TPhoto[] | undefined,
+  format: BeerFormat,
+) => photos?.find((photo) => photo.format === format)
+
 export function cutOutOf(
-  { name, catalogPhoto }: PicturedBeer,
+  { name, catalogPhoto, catalogPhotos }: PicturedBeer,
   format: BeerFormat | null,
   size: keyof CatalogPhoto,
 ): string | undefined {
-  return catalogPhoto?.[size] ?? (format === null ? undefined : photoOf({ name, format }))
+  if (format === null) return catalogPhoto?.[size]
+  const shown = catalogPhotos === undefined ? catalogPhoto : photoOfFormat(catalogPhotos, format)
+  return shown?.[size] ?? photoOf({ name, format })
+}
+
+export function ownPhotoOf(
+  { ownPhotos }: PicturedBeer,
+  format: BeerFormat | null,
+): string | undefined {
+  return format === null ? undefined : photoOfFormat(ownPhotos, format)?.address
 }

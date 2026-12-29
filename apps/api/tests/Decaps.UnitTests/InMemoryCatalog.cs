@@ -105,6 +105,11 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
         return Task.FromResult(AdditionOutcome.Added);
     }
 
-    public Task<PhotoName?> FindPhotoAsync(MemberId member, BeerId beer, CancellationToken cancellationToken) =>
-        Task.FromResult(_additions.Find(addition => addition.MemberId == member && addition.BeerId == beer)?.Photo);
+    public Task<PhotoName?> FindPhotoAsync(
+        MemberId member,
+        BeerId beer,
+        BeerFormat format,
+        CancellationToken cancellationToken) =>
+        Task.FromResult(_additions
+            .Find(addition => addition.MemberId == member && addition.BeerId == beer && addition.Format == format)?.Photo);
 }

@@ -104,8 +104,8 @@ No session opens `POST /mcp`, not even the one of the admin: it takes the token 
 | `POST /beers/{beer}/change-requests` | 401 | yes | 403 | yes | yes |
 | `GET /me/collection` | 401 | yes | 403 | yes | yes |
 | `PUT /me/favorites` | 401 | 404 | 403 | yes | 404 |
-| `GET /me/collection/{beer}/photo` | 401 | 404 | 403 | yes | 404 |
-| `PUT /me/collection/{beer}/photo` | 401 | 404 | 403 | yes | 404 |
+| `GET /me/collection/{beer}/formats/{format}/photo` | 401 | 404 | 403 | yes | 404 |
+| `PUT /me/collection/{beer}/formats/{format}/photo` | 401 | 404 | 403 | yes | 404 |
 | `DELETE /me/collection/{beer}` | 401 | 404 | 403 | yes | 404 |
 | `POST /me/collection/{beer}/restore` | 401 | 404 | 403 | yes | 404 |
 | `DELETE /me/collection/{beer}/formats/{format}` | 401 | 404 | 403 | yes | 404 |
@@ -171,7 +171,7 @@ Being on the admin list is not enough: the admin of this table passed the second
 | `POST /admin/beers` | 401 | 404 | 403 | 404 | yes |
 | `GET /admin/beers/{beer}` | 401 | 404 | 403 | 404 | yes |
 | `PUT /admin/beers/{beer}` | 401 | 404 | 403 | 404 | yes |
-| `PUT /admin/beers/{beer}/photo` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/beers/{beer}/formats/{format}/photo` | 401 | 404 | 403 | 404 | yes |
 | `DELETE /admin/beers/{beer}` | 401 | 404 | 403 | 404 | yes |
 | `PUT /admin/beers/{beer}/info` | 401 | 404 | 403 | 404 | yes |
 | `GET /admin/breweries` | 401 | 404 | 403 | 404 | yes |

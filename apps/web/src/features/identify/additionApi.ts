@@ -54,10 +54,10 @@ export async function addBeer({ beer, ...addition }: Addition): Promise<Addition
   )
 }
 
-export async function sendBeerPhoto(beer: string, photo: Blob): Promise<void> {
+export async function sendBeerPhoto(beer: string, format: BeerFormat, photo: Blob): Promise<void> {
   checkAnswer(
-    await apiClient.PUT('/me/collection/{beer}/photo', {
-      params: { path: { beer } },
+    await apiClient.PUT('/me/collection/{beer}/formats/{format}/photo', {
+      params: { path: { beer, format } },
       body: { photo },
       bodySerializer: formOf,
       fetch: fetchWithin(PHOTO_WAIT_MS),

@@ -32,7 +32,7 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | Catalog | **Ours, made by us from zero** (2026-12-23). Open Food Facts data is no longer used, not even for tests (2026-12-24). |
 | New beer | Added to the catalog **automatically**, checked afterwards by the admin. |
 | Visuals | **Real photos** (2026-12-23), in a crimped frame. The drawn silhouettes are dropped. |
-| Beer photos | **Managed by us** (2026-12-23): chosen, cut out and optimized by the admin, in batches, in a session with Claude. No automatic processing behind the app. One photo per beer to begin with. A member does not put their own photo on a beer page. |
+| Beer photos | **Managed by us** (2026-12-23): chosen, cut out and optimized by the admin, in batches, in a session with Claude. No automatic processing behind the app. One photo per format of a beer. A member does not put their own photo on a beer page. |
 | Catalog quality | **Few entries, but clean ones** (2026-12-23). We start from the most common beers, and the beta members add the rest with good photos. |
 | Back office | A queue receives every new entry. The admin goes through it before it counts as clean. |
 | Catalog mistakes | A member suggests a change, the admin decides. See [the rules](#unknown-beers-abuse-and-corrections). |
@@ -116,7 +116,7 @@ Approved on 2026-12-23.
 - Before a suggested change leaves, and before the first addition of a member, the app says that sending nonsense can earn a strike, what the first three do, and that an honest mistake risks nothing.
 - A suspended account is hidden, and deleted after 30 days if the admin does not take the strike back. Its address cannot sign up again for a year.
 
-**Sending a missing photo**: a beer of the collection that has no photo offers to take one. The member sees it at once, and we cut it out before the others do, see [decision 0046](adr/0046-ask-members-for-missing-photos.md). A rejected photo leaves the beer in the collection.
+**Sending a missing photo**: a format of the collection that has no photo offers to take one. The member sees it at once, and we cut it out before the others do, see [decision 0046](adr/0046-ask-members-for-missing-photos.md). A rejected photo leaves the beer in the collection.
 
 **Correcting an entry**: "Suggest a change" asks what is wrong and what the right values are, several at once if needed. What a member suggests on a beer before the admin answers makes a single request, and gives its XP once, so that splitting it earns nothing. The admin can accept only a part of it. Nothing changes before the admin agrees. No votes and no discussion between members.
 

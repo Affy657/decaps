@@ -167,7 +167,7 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
 
         await SyncAsync();
 
-        (await ScannedBeerAsync(BlondeCode))!.Beer.Photo.Should().Be(photo);
+        (await ScannedBeerAsync(BlondeCode))!.Beer.MainPhoto.Should().Be(photo);
     }
 
     [Fact]

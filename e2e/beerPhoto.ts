@@ -2,24 +2,37 @@ import type { Page } from '@playwright/test'
 import { answerMember } from './account'
 import { showToCamera } from './camera'
 import { SAMPLE_COLLECTION } from './sampleCollection'
-import { CODE } from './scan'
+import { addScanned, CODE, progress } from './scan'
 
 const BEER = '/app/collection/never-photographed'
-const PHOTO = `${BEER}/photo`
+const PHOTO = `${BEER}/formats/can50/photo`
+const CAN_PICTURE = '/src/features/beers/sample-photos/houblon-fictif-rouge-can50.webp'
 const PARTY_LIGHT = 'rgb(60, 30, 170)'
 
-async function openWithoutPhoto(page: Page, address: string, background = 'white') {
-  const [sample, ...others] = SAMPLE_COLLECTION.beers
-  const beer = {
-    ...sample,
-    id: 'never-photographed',
-    name: 'Calembredaine Rousse',
-    awaitsPhoto: true,
-  }
+const [SAMPLE, ...OTHERS] = SAMPLE_COLLECTION.beers
+const WITHOUT_PHOTO = {
+  ...SAMPLE,
+  id: 'never-photographed',
+  name: 'Calembredaine Rousse',
+  missingPhotos: ['can50'],
+}
+const [CAN] = SAMPLE.formats
+const WITH_ITS_CAN_PHOTOGRAPHED = {
+  ...WITHOUT_PHOTO,
+  formats: [CAN, { ...CAN, format: 'bottle33' }],
+  ownPhotos: [{ format: 'can50', address: CAN_PICTURE }],
+  missingPhotos: ['bottle33'],
+}
+
+async function openBeer(
+  page: Page,
+  address: string,
+  { beer = WITHOUT_PHOTO, background = 'white' }: { beer?: object; background?: string } = {},
+) {
   await showToCamera(page, CODE, { background })
   await answerMember(page)
   await page.route(/\/api\/me\/collection$/, (route) =>
-    route.fulfill({ json: { ...SAMPLE_COLLECTION, beers: [beer, ...others] } }),
+    route.fulfill({ json: { ...SAMPLE_COLLECTION, beers: [beer, ...OTHERS] } }),
   )
   await page.goto(address)
 }
@@ -46,17 +59,46 @@ async function sendPhoto(page: Page) {
 }
 
 export const BEER_PHOTO_SCREENS = [
-  { address: BEER, name: 'a beer without a photo', open: openWithoutPhoto },
+  {
+    address: BEER,
+    name: 'a beer without a photo',
+    open: (page: Page, address: string) => openBeer(page, address),
+  },
+  {
+    address: BEER,
+    name: 'a beer with one format without a photo',
+    open: async (page: Page, address: string) => {
+      await openBeer(page, address, { beer: WITH_ITS_CAN_PHOTOGRAPHED })
+      await page.getByRole('button', { name: 'Bouteille 33 cl' }).click()
+      await page.getByRole('link', { name: 'Il manque la photo de ce format' }).waitFor()
+    },
+  },
+  {
+    address: '/app/scan',
+    name: 'a new format without a photo',
+    open: async (page: Page) => {
+      await addScanned(page, {
+        outcome: 'newFormat',
+        beer: WITH_ITS_CAN_PHOTOGRAPHED,
+        format: 'bottle33',
+        isFormatPicked: false,
+        earnedExperience: 5,
+        gainedTier: null,
+        progress,
+      })
+      await page.getByRole('link', { name: 'Il manque la photo de ce format' }).waitFor()
+    },
+  },
   {
     address: PHOTO,
     name: 'taking its photo',
-    open: (page: Page, address: string) => openWithoutPhoto(page, address),
+    open: (page: Page, address: string) => openBeer(page, address),
   },
   {
     address: PHOTO,
     name: 'checking its photo',
     open: async (page: Page, address: string) => {
-      await openWithoutPhoto(page, address)
+      await openBeer(page, address)
       await takePhoto(page)
     },
   },
@@ -64,7 +106,7 @@ export const BEER_PHOTO_SCREENS = [
     address: PHOTO,
     name: 'taking its photo again',
     open: async (page: Page, address: string) => {
-      await openWithoutPhoto(page, address, PARTY_LIGHT)
+      await openBeer(page, address, { background: PARTY_LIGHT })
       await takePoorPhoto(page)
     },
   },
@@ -72,7 +114,7 @@ export const BEER_PHOTO_SCREENS = [
     address: PHOTO,
     name: 'sending its photo',
     open: async (page: Page, address: string) => {
-      await openWithoutPhoto(page, address)
+      await openBeer(page, address)
       await takePhoto(page)
       await sendPhoto(page)
     },

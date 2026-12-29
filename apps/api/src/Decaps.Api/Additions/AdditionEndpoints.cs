@@ -27,10 +27,10 @@ public static class AdditionEndpoints
             .ProducesApiProblem(StatusCodes.Status403Forbidden)
             .ProducesApiProblem(StatusCodes.Status404NotFound)
             .ProducesApiProblem(StatusCodes.Status429TooManyRequests);
-        routes.MapGet("/me/collection/{beer}/photo", ReadPhotoAsync)
+        routes.MapGet("/me/collection/{beer}/formats/{format}/photo", ReadPhotoAsync)
             .WithName("ReadOwnPhoto")
             .ProducesPhoto().ProducesApiProblem(StatusCodes.Status401Unauthorized);
-        routes.MapPut("/me/collection/{beer}/photo", SendPhotoAsync)
+        routes.MapPut("/me/collection/{beer}/formats/{format}/photo", SendPhotoAsync)
             .WithName("SendBeerPhoto")
             .Accepts<PhotoForm>(MediaTypeNames.Multipart.FormData)
             .WithMetadata(new RequestSizeLimitAttribute(SentPhotos.MaximumWeight))
@@ -40,8 +40,8 @@ public static class AdditionEndpoints
         return routes;
     }
 
-    internal static string? AddressOf(BeerId beer, PhotoName? photo) =>
-        photo is { } name ? $"{ApiAddress.Base}/me/collection/{beer.Value}/photo?version={name.Value}" : null;
+    internal static string AddressOf(BeerId beer, BeerPhoto photo) =>
+        $"{ApiAddress.Base}/me/collection/{beer.Value}/formats/{EnumNames.Of(photo.Format)}/photo?version={photo.Name.Value}";
 
     private static async Task<Results<Ok<ScanResponse>, ProblemHttpResult>> AddAsync(
         AdditionForm form,
@@ -86,29 +86,43 @@ public static class AdditionEndpoints
 
     private static async Task<Results<FileContentHttpResult, ProblemHttpResult>> ReadPhotoAsync(
         Guid beer,
+        string format,
         string? version,
         ClaimsPrincipal user,
         ReadOwnPhoto readOwnPhoto,
         HttpContext context,
         CancellationToken cancellationToken)
     {
-        var own = await readOwnPhoto.ExecuteAsync(user.GetMemberId(), new BeerId(beer), cancellationToken);
+        var own = EnumNames.TryRead<BeerFormat>(format, out var photographed)
+            ? await readOwnPhoto.ExecuteAsync(user.GetMemberId(), new BeerId(beer), photographed, cancellationToken)
+            : null;
         return own?.Name.Value == version ? context.ShowToMembers(own?.Content) : context.Show(own?.Content);
     }
 
     private static async Task<Results<NoContent, ProblemHttpResult>> SendPhotoAsync(
         Guid beer,
+        string format,
         PhotoForm form,
         ClaimsPrincipal user,
         SendBeerPhoto sendBeerPhoto,
         CancellationToken cancellationToken)
     {
+        if (!EnumNames.TryRead<BeerFormat>(format, out var photographed))
+        {
+            return ApiAnswers.DoneOrNotFound(false);
+        }
+
         if (await form.Photo.ReadPhotoAsync(cancellationToken) is not { } photo)
         {
             return Refuse(ErrorCode.InvalidPhoto);
         }
 
-        return await sendBeerPhoto.ExecuteAsync(user.GetMemberId(), new BeerId(beer), photo, cancellationToken) switch
+        return await sendBeerPhoto.ExecuteAsync(
+            user.GetMemberId(),
+            new BeerId(beer),
+            photographed,
+            photo,
+            cancellationToken) switch
         {
             PhotoResult.Blocked => ApiProblems.Problem(StatusCodes.Status403Forbidden, ErrorCode.AdditionsBlocked),
             PhotoResult.TooMany => ApiProblems.Problem(StatusCodes.Status429TooManyRequests, ErrorCode.TooManyAdditions),

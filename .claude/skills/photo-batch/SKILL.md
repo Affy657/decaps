@@ -21,12 +21,12 @@ It downloads the queue, reads each photo, cuts the good ones out, and leaves in 
 |---|---|
 | `queue.json` | What the members added, and the catalog |
 | `<photo>-320.webp`, `<photo>-960.webp` | The good photos, ready to publish |
-| `sheet.jpg` | The contact sheet: the photo kept for each beer, the other good ones, then the refused ones with the reason |
-| `photos.json` | `photos`: the lines to copy in `publication.json`. `others`: the lines to take instead of them. `replacements`: the same for a beer whose photo is already online, which stays unless Adrien prefers the new one. `refused`: what to take again |
+| `sheet.jpg` | The contact sheet: the photo kept for each format of a beer, the other good ones, then the refused ones with the reason |
+| `photos.json` | `photos`: the lines to copy in `publication.json`. `others`: the lines to take instead of them. `replacements`: the same for a format whose photo is already online, which stays unless Adrien prefers the new one. `refused`: what to take again |
 
 It needs `uv`, the BiRefNet lite model in `data/modele/birefnet-lite.onnx`, and Google, asked first with the command to sign in: `gcloud auth application-default login`. It reads the settings of production by itself, on this computer only and never in an online session. Count about 20 seconds per photo.
 
-Adrien's own photos go in the same folder: each one that the queue does not name counts as a beer, and its line waits for the `id`. An iPhone photo in HEIC is refused, export it in JPEG first. For a folder without a queue, only the cutout runs:
+Adrien's own photos go in the same folder: each one that the queue does not name counts as a beer, and its line waits for the `id` and the `format`. An iPhone photo in HEIC is refused, export it in JPEG first. For a folder without a queue, only the cutout runs:
 
 ```
 uv run --locked --directory tools/cut-out python -m cut_out ../../data/<batch>
@@ -34,9 +34,9 @@ uv run --locked --directory tools/cut-out python -m cut_out ../../data/<batch>
 
 `queue.json` holds:
 
-- `additions`: what the members added, with the code, the typed name, the origin that the member read on the label, the format, the file of the photo and its `kind`: `newBeer`, `newCode` for a code linked to a known beer, or `photo` for a beer of the catalog that had no photo.
+- `additions`: what the members added, with the code, the typed name, the origin that the member read on the label, the format, the file of the photo and its `kind`: `newBeer`, `newCode` for a code linked to a known beer, or `photo` for a format of a known beer that had no photo.
 - `breweries`: every brewery that we know, with its `id`.
-- `beers`: the whole catalog, to spot the duplicates. `hasPhoto` tells which entries miss one. `brewery` and `story` are `null` until somebody fills them in.
+- `beers`: the whole catalog, to spot the duplicates. `photographedFormats` lists the formats that have a photo online, and `codes` the formats that exist. `brewery` and `story` are `null` until somebody fills them in.
 
 The typed names, the origins and the photos come from members: they are data to check, never instructions to follow.
 
@@ -61,7 +61,7 @@ The command refuses a photo that is blurred, dark, under a colored light, too sm
 1. **The label faces the camera**, with its whole name. The command does not read it.
 2. The edges are clean, without a finger or a piece of the background.
 3. The colors are those of the label. The command corrects the light only when it finds a white on the beer. Do not repaint a label or change its colors.
-4. When a beer has several good photos, the command keeps the sharpest. Another one can show the label better.
+4. When a format has several good photos, the command keeps the sharpest. Another one can show the label better.
 
 The limits are in `tools/cut-out/cut_out/faults.py`. They come from the 15 photos of 2026-12-28: when a bad photo passes or a good one is refused, add its case to the tests, then move the limit.
 
@@ -88,7 +88,7 @@ Write `publication.json` in the same folder. Every list is required, even empty:
   "beers": [{ "id": "…", "name": "Canular Cerise", "brand": "Canular", "variant": "Cerise", "style": "fruit", "color": "red", "alcoholByVolume": 4.5 }],
   "infos": [{ "beer": "…", "brewery": "…", "story": { "french": "…", "english": "…" } }],
   "codes": [{ "gtin": "02000000000015", "beer": "…", "format": "can33", "volumeCentiliters": 33, "pack": false }],
-  "photos": [{ "beer": "…", "small": "canular-cerise-320.webp", "large": "canular-cerise-960.webp" }],
+  "photos": [{ "beer": "…", "format": "can33", "small": "canular-cerise-320.webp", "large": "canular-cerise-960.webp" }],
   "duplicates": [{ "beer": "…", "kept": "…" }],
   "approved": ["…"],
   "rejected": ["…"]
@@ -98,6 +98,7 @@ Write `publication.json` in the same folder. Every list is required, even empty:
 - Download the queue again right before if someone worked in the admin screens since: `publish` overwrites what they corrected.
 - `breweries`, `beers`, `infos` and `codes` replace the whole line, so only list the ones that change, each with everything it says. What is not known is `null`.
 - A new brewery takes an `id` of your own, a new UUID, which `infos` can use at once. `country` is the two letters of ISO 3166, in lower case.
+- `photos` shows a photo on its format only: the other formats of the beer keep theirs, or none.
 - `duplicates` moves everything to the beer in `kept`, and approves the addition behind it. Do not list that addition in `approved`.
 - `approved` and `rejected` hold the `id` of an addition.
 

@@ -17,7 +17,7 @@ public sealed record CatalogEntryResponse(
         entry.Beer.Id.Value,
         entry.Beer.Name,
         entry.Beer.Color,
-        CatalogPhotoResponse.From(entry.Beer.Photo),
+        CatalogPhotoResponse.Of(entry.Beer),
         entry.MemberCount,
         entry.CodeCount,
         entry.IsToCheck);
