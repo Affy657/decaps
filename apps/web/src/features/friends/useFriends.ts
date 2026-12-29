@@ -1,6 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback } from 'react'
 import { changeShown } from '@/shared/api/changeShown'
-import type { FriendBeer, MemberProfile, MemberSummary } from '@/shared/api/client'
+import type { FriendBeer, MemberBeer, MemberProfile, MemberSummary } from '@/shared/api/client'
+import { useTexts } from '@/shared/i18n/useTexts'
 import {
   FEED_KEY,
   FRIENDS_KEY,
@@ -24,6 +26,7 @@ import {
   takeCheerBack,
   unfollow,
 } from './friendsApi'
+import { toMemberCollection } from './memberCollection'
 
 const CHEERS_KEY = [...FRIENDS_KEY, 'cheers']
 const LISTS_KEY = [...FRIENDS_KEY, 'lists']
@@ -86,10 +89,16 @@ export function useMember(username: string) {
 }
 
 export function useMemberCollection(username: string) {
+  const texts = useTexts()
+  const select = useCallback(
+    (beers: readonly MemberBeer[]) => toMemberCollection(beers, texts),
+    [texts],
+  )
   return useQuery({
     queryKey: memberCollectionKey(username),
     queryFn: () => readMemberCollection(username),
     ...keptOnPhone,
+    select,
   })
 }
 

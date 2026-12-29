@@ -1,5 +1,5 @@
 import type { QueryKey } from '@tanstack/react-query'
-import { collectedByMember, toCollectedBeer } from '@/features/collection/collectedBeer'
+import { toCollectedBeer } from '@/features/collection/collectedBeer'
 import { RECORD_NAME } from '@/features/game/record'
 import type { OwnedBeer, Tier, TierStep } from '@/shared/api/client'
 import { writtenCopy } from '@/shared/api/copies'
@@ -31,6 +31,7 @@ import {
   NEVER_PHOTOGRAPHED,
   PHOTOGRAPHED_IN_ONE_FORMAT,
   WISHES,
+  UNCHECKED_BEER,
 } from './sampleBeers'
 import { EXTRAS, HUGE_EXTRAS } from './sampleExtras'
 import {
@@ -48,6 +49,8 @@ import {
   PODIUM_FRIENDS,
   RECEIVED,
   TASTED,
+  UNCHECKED_BEERS,
+  UNCHECKED_FEED,
 } from './sampleFriends'
 import { PHOTO } from './sampleReviews'
 import { caseAt } from './simulatedCase'
@@ -138,6 +141,9 @@ export const collectionCases = {
       remembered: [fromLastNight(beerKey(CATALOG_BEER.id), CATALOG_BEER)],
     },
   ),
+  unchecked: caseAt(beerPath(UNCHECKED_BEER.id), {
+    'GET /beers/{beer}': answering(UNCHECKED_BEER),
+  }),
   wished: caseAt(beerPath(CATALOG_BEER.id), {
     'GET /beers/{beer}': answering({ ...CATALOG_BEER, isWished: true }),
   }),
@@ -201,6 +207,7 @@ export const activityCases = {
     {},
     { isOffline: true, remembered: [fromLastNight(FEED_KEY, FEED.slice(1))] },
   ),
+  unchecked: caseAt(PATHS.activity, { 'GET /me/feed': answering(UNCHECKED_FEED) }),
 }
 
 export const friendsCases = {
@@ -228,7 +235,7 @@ export const friendsCases = {
       isOffline: true,
       remembered: [
         fromLastNight(profileKey(LUCAS.username), LUCAS),
-        fromLastNight(memberCollectionKey(LUCAS.username), collectedByMember(LUCAS_BEERS)),
+        fromLastNight(memberCollectionKey(LUCAS.username), LUCAS_BEERS),
       ],
     },
   ),
@@ -237,6 +244,9 @@ export const friendsCases = {
   }),
   newMember: caseAt(memberPath(NEW_MEMBER.username), {
     'GET /members/{username}': answering(NEW_MEMBER),
+  }),
+  uncheckedBeers: caseAt(memberCollectionPath(LUCAS.username), {
+    'GET /members/{username}/collection': answering(UNCHECKED_BEERS),
   }),
   stuckBlocking: caseAt(memberPath(LUCAS.username), {
     'PUT /me/blocked-members/{username}': BROKEN,

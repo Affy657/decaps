@@ -1002,6 +1002,7 @@ export const en: PageTexts = {
         unowned: 'Beer of a friend',
         ownedFromMemory: 'No connection, beer of my collection kept',
         unownedFromMemory: 'No connection, beer of a friend kept',
+        unchecked: 'Beer being checked, at a friend’s',
         wished: 'Beer already on the wish list',
         wishes: 'Wish list',
         noWish: 'Empty wish list',
@@ -1025,6 +1026,7 @@ export const en: PageTexts = {
         beerTasted: 'A friend tasted your beer',
         cheers: 'Friends raised a glass',
         fromMemory: 'No connection, activity kept',
+        unchecked: 'Beers being checked',
       },
       friends: {
         alone: 'No friends',
@@ -1034,6 +1036,7 @@ export const en: PageTexts = {
         collectionFromMemory: 'No connection, collection of a friend kept',
         memberMissing: 'Member not found',
         newMember: 'Profile without a beer',
+        uncheckedBeers: 'Collection with beers being checked',
         stuckBlocking: 'Blocking fails',
         greatCollector: 'Profile with over a thousand beers',
         nothingInCommon: 'Nothing in common',

@@ -1,5 +1,6 @@
 import { ScanBarcode } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { withShownName } from '@/features/beers/shownName'
 import { TasteBars } from '@/features/beers/TasteBars'
 import type { CatalogBeer } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -17,7 +18,9 @@ import { formatsOfFriends, useFormatsOnStage } from './shownFormats'
 import styles from './UnownedBeer.module.css'
 import { WishButton } from './WishButton'
 
-function ShareMenu({ beer }: { readonly beer: CatalogBeer }) {
+type NamedBeer = CatalogBeer & { readonly name: string }
+
+function ShareMenu({ beer }: { readonly beer: NamedBeer }) {
   const [isOpen, setIsOpen] = useState(false)
   return (
     <BeerMenu
@@ -36,14 +39,21 @@ type UnownedBeerProps = {
   readonly notice: ReactNode
 }
 
-export function UnownedBeer({ beer, notice }: UnownedBeerProps) {
-  const { beerPage, sending } = useTexts()
+export function UnownedBeer({ beer: known, notice }: UnownedBeerProps) {
+  const texts = useTexts()
+  const { beerPage, common, sending } = texts
+  const beer = withShownName(known, texts)
   const { friends, tasteProfile } = beer
   const onStage = useFormatsOnStage(formatsOfFriends(friends))
   return (
     <BeerPanel
       beer={beer}
       notice={notice}
+      info={
+        known.name === null
+          ? { ariaLabel: common.about(beer.name.toLowerCase()), text: beerPage.unchecked }
+          : undefined
+      }
       stage={
         <BeerStage beer={beer} onStage={onStage} formatsTitle={beerPage.friendsFormats}>
           {beer.isChecked && <ShareMenu beer={beer} />}

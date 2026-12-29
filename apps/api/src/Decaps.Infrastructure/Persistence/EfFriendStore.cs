@@ -1,3 +1,4 @@
+using Decaps.Application.Beers;
 using Decaps.Application.Friends;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
@@ -111,7 +112,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
                 (collected, beer) => new { collected, beer })
             .OrderBy(favorite => favorite.collected.FavoritePosition)
             .Select(favorite => new FavoriteBeer(
-                favorite.beer,
+                SeenBeer.Of(favorite.beer, context.BeersHiddenFrom(reader).Any(hidden => hidden.Id == favorite.beer.Id)),
                 favorite.collected.Formats
                     .Where(format => format.RemovedAt == null)
                     .OrderByDescending(format => format.Format == favorite.collected.FavoriteFormat)
@@ -207,6 +208,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             friends.ConvertAll(friend => friend.Shown with { Tier = statistics[friend.Id].Progress.Tier }),
             await ReadTotalsAsync(beer, cancellationToken),
             await context.CheckedBeers().AnyAsync(known => known.Id == beer, cancellationToken),
+            await context.BeersHiddenFrom(member).AnyAsync(known => known.Id == beer, cancellationToken),
             await context.ReadTasteProfileAsync(beer, cancellationToken),
             await context.ReadInfoAsync(beer, cancellationToken),
             await ReadOwnCheersAsync(member, beer, cancellationToken),
@@ -263,7 +265,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
                     added.friend.BadgeColor,
                     null,
                     added.friend.Photo == null ? null : added.friend.Photo.Name,
-                    added.beer,
+                    SeenBeer.Of(added.beer, context.BeersHiddenFrom(member).Any(hidden => hidden.Id == added.beer.Id)),
                     added.collected.Formats
                         .Where(format => format.RemovedAt == null)
                         .OrderBy(format => format.AddedAt)

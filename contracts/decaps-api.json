@@ -6710,7 +6710,10 @@
             "format": "uuid"
           },
           "name": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "brand": {
             "type": [
@@ -8319,7 +8322,10 @@
             "format": "uuid"
           },
           "beerName": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "beerColor": {
             "oneOf": [
@@ -8549,7 +8555,10 @@
             "format": "uuid"
           },
           "beerName": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "beerColor": {
             "oneOf": [
@@ -8845,7 +8854,10 @@
             "format": "uuid"
           },
           "name": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "style": {
             "oneOf": [
@@ -10757,7 +10769,10 @@
             "format": "uuid"
           },
           "name": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "color": {
             "oneOf": [
@@ -11326,7 +11341,10 @@
             "format": "uuid"
           },
           "name": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "color": {
             "oneOf": [

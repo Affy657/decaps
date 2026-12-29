@@ -673,6 +673,30 @@ describe('BeerPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('hides the name of a beer that nobody checked, and says why to the member who asks', async () => {
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/sornette': () =>
+        Response.json(
+          catalogBeerWith({
+            id: 'sornette',
+            name: null,
+            isChecked: false,
+            friends: [friendWithBeer({ username: 'Lucas', formats: ['bottle33'] })],
+          }),
+        ),
+    })
+    const { container } = open('/app/collection/sornette')
+    const title = await screen.findByRole('heading', { name: 'Bière en vérification', level: 1 })
+    expect(title).toHaveFocus()
+    expect(screen.queryByRole('button', { name: 'Plus d’actions' })).not.toBeInTheDocument()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'En savoir plus : bière en vérification' }),
+    )
+    expect(screen.getByText(/Tu verras son nom/)).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
   it('shows a beer that nobody around has', async () => {
     stubApi({
       ...ANSWERS,

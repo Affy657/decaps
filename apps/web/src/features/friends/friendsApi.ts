@@ -1,8 +1,8 @@
 import { checkAnswer, dataOf } from '@/shared/api/answers'
-import { collectedByMember, type CollectedBeer } from '@/features/collection/collectedBeer'
 import {
   apiClient,
   type FriendBeer,
+  type MemberBeer,
   type MemberProfile,
   type MemberSummary,
   type Pile,
@@ -34,11 +34,9 @@ export async function readMember(username: string): Promise<MemberProfile> {
   return dataOf(await apiClient.GET('/members/{username}', { params: { path: { username } } }))
 }
 
-export async function readMemberCollection(username: string): Promise<readonly CollectedBeer[]> {
-  return collectedByMember(
-    dataOf(
-      await apiClient.GET('/members/{username}/collection', { params: { path: { username } } }),
-    ),
+export async function readMemberCollection(username: string): Promise<readonly MemberBeer[]> {
+  return dataOf(
+    await apiClient.GET('/members/{username}/collection', { params: { path: { username } } }),
   )
 }
 

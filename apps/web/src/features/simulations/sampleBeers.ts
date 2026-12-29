@@ -216,7 +216,7 @@ const FRIENDS: FriendWithBeer[] = [
   },
 ]
 
-export const CATALOG_BEER: CatalogBeer = {
+export const CATALOG_BEER: CatalogBeer & { readonly name: string } = {
   id: 'pipeau',
   name: 'Pipeau',
   brand: 'Pipeau',
@@ -264,6 +264,20 @@ const wishOf = ({ id, name, color, formats, catalogPhoto }: OwnedBeer): WishedBe
   format: formats[0]?.format ?? null,
   catalogPhoto,
 })
+
+export const UNCHECKED_BEER: CatalogBeer = {
+  ...CATALOG_BEER,
+  id: 'biere-en-verification',
+  name: null,
+  brand: null,
+  variant: null,
+  style: null,
+  color: null,
+  alcoholByVolume: null,
+  isChecked: false,
+  info: null,
+  tasteProfile: null,
+}
 
 export const MANY_WISHES: WishedBeer[] = HUGE_COLLECTION.beers.map(wishOf)
 
