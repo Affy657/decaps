@@ -2,7 +2,6 @@ import { clsx } from 'clsx'
 import { Beer, ExternalLink, Factory } from 'lucide-react'
 import { SearchedList } from '@/features/friends/SearchedList'
 import type { CatalogFact } from '@/shared/api/client'
-import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { usePageTexts, type PageTexts } from '@/shared/i18n/pageTexts'
@@ -12,13 +11,12 @@ import { entryPath, knownBreweryPath } from './adminPaths'
 import { AdminRow } from './AdminRow'
 import styles from './AssistantFacts.module.css'
 import { ConfirmedAction } from './ConfirmedAction'
+import { NextOnes } from './NextOnes'
 import { StatusTag } from './StatusTag'
 import { useAdminTexts } from './useAdminTexts'
 import { useUndoFact } from './useAssistant'
 import { useDayName } from './useDayName'
 import { useFieldValue } from './useFieldValue'
-
-const PAGE_SIZE = 100
 
 const siteOf = (source: string) => new URL(source).hostname.replace(/^www\./, '')
 
@@ -125,13 +123,7 @@ export function AssistantFacts({
           </ul>
         )}
       </SearchedList>
-      {leftOut > 0 && (
-        <div className={pages.actions}>
-          <Button variant="ghost" loading={isReadingMore} onClick={onReadMore}>
-            {admin.nextOnes(Math.min(leftOut, PAGE_SIZE))}
-          </Button>
-        </div>
-      )}
+      <NextOnes leftOut={leftOut} isReading={isReadingMore} onRead={onReadMore} />
     </section>
   )
 }
