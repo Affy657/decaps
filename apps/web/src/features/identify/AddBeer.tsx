@@ -29,7 +29,7 @@ type AddBeerProps = {
 }
 
 function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }: AddBeerProps) {
-  const { photo, keepShot, acceptPhoto, dropPhoto } = useTakenPhoto()
+  const { container, aimAt, photo, keepShot, acceptPhoto, dropPhoto } = useTakenPhoto()
   const [draft, setDraft] = useState(EMPTY_DRAFT)
   const [warning, setWarning] = useState<WarningStep>(isFirstAddition ? 'toWarn' : 'confirmed')
   const { identify } = useTexts()
@@ -46,7 +46,13 @@ function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }:
     return (
       <>
         <BackStep onBack={onCancel} />
-        <TakePhoto title={identify.photoTitle} onShot={keepShot} onCancel={onCancel} />
+        <TakePhoto
+          title={identify.photoTitle}
+          container={container}
+          onAim={aimAt}
+          onShot={keepShot}
+          onCancel={onCancel}
+        />
       </>
     )
   }

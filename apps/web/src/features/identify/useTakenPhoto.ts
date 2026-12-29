@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { PhotoProblem } from '@/shared/domain/photoProblem'
 import type { Shot } from './beerShot'
+import type { AimedContainer } from './photoProblem'
 
 type TakenPhoto = {
   readonly file: Blob
@@ -8,7 +9,8 @@ type TakenPhoto = {
   readonly problem: PhotoProblem | null
 }
 
-export function useTakenPhoto() {
+export function useTakenPhoto(startsWith: AimedContainer = 'can') {
+  const [container, setContainer] = useState(startsWith)
   const [photo, setPhoto] = useState<TakenPhoto | null>(null)
   const address = photo?.address
 
@@ -20,6 +22,8 @@ export function useTakenPhoto() {
   )
 
   return {
+    container,
+    aimAt: setContainer,
     photo,
     keepShot: ({ photo: file, problem }: Shot) =>
       setPhoto({ file, address: URL.createObjectURL(file), problem }),

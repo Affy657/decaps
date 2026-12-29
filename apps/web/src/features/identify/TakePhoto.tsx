@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { Camera, ImageOff, X } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { LightButton } from '@/shared/components/LightButton/LightButton'
@@ -24,26 +24,19 @@ import { useLightCheck } from './useLightCheck'
 type TakePhotoProps = {
   readonly title: string
   readonly caption?: string
-  readonly startsWith?: AimedContainer
+  readonly container: AimedContainer
+  readonly onAim: (container: AimedContainer) => void
   readonly onShot: (shot: Shot) => void
   readonly onCancel: () => void
 }
 
-export function TakePhoto({
-  title,
-  caption,
-  startsWith = 'can',
-  onShot,
-  onCancel,
-}: TakePhotoProps) {
+export function TakePhoto({ title, caption, container, onAim, onShot, onCancel }: TakePhotoProps) {
   const texts = useTexts()
   const outlineRef = useRef<SVGPathElement>(null)
-  const [container, setContainer] = useState(startsWith)
   const { videoRef, status, light, toggleLight } = useBeerCamera()
   const taking = useMutation({
     networkMode: 'always',
     mutationFn: (take: TakeShot) => take(),
-    onSuccess: onShot,
   })
   const { isPending, isError: isRefused } = taking
 
@@ -66,10 +59,11 @@ export function TakePhoto({
     const aimed = aim()
     if (status !== 'ready' || isPending || aimed === null) return
     vibrate('tap')
-    taking.mutate(() => shootBeer(aimed.video, aimed.framing, container))
+    taking.mutate(() => shootBeer(aimed.video, aimed.framing, container), { onSuccess: onShot })
   }
   const pick = (file: File) => {
-    if (!isPending) taking.mutate(async () => ({ photo: await shrinkPhoto(file), problem: null }))
+    const take = async () => ({ photo: await shrinkPhoto(file), problem: null })
+    if (!isPending) taking.mutate(take, { onSuccess: onShot })
   }
 
   return (
@@ -107,7 +101,7 @@ export function TakePhoto({
               <BeerOutline ref={outlineRef} container={container} />
             </div>
             <div className={styles.controls}>
-              <ContainerButton container="can" aimed={container} onAim={setContainer} />
+              <ContainerButton container="can" aimed={container} onAim={onAim} />
               <button
                 type="button"
                 className={styles.shutter}
@@ -119,7 +113,7 @@ export function TakePhoto({
                   <Camera className={styles.shutterIcon} aria-hidden="true" />
                 </Cap>
               </button>
-              <ContainerButton container="bottle" aimed={container} onAim={setContainer} />
+              <ContainerButton container="bottle" aimed={container} onAim={onAim} />
             </div>
             <LightButton light={light} onToggle={toggleLight} />
           </div>

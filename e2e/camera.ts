@@ -53,6 +53,8 @@ export async function showToCamera(
           context.fillRect(0, 0, canvas.width, canvas.height)
           context.imageSmoothingEnabled = false
           context.drawImage(barcode, 240, 400, 600, height)
+          context.fillStyle = 'black'
+          for (const top of [1040, 1120, 1200]) context.fillRect(340, top, 400, 40)
         }, 50)
         return canvas.captureStream(20)
       }

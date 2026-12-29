@@ -7,6 +7,7 @@ import {
   sharpnessOf,
   type AimedContainer,
   type Pixels,
+  type Sharpness,
 } from './photoProblem'
 import { shrinkPhoto } from './shrinkPhoto'
 
@@ -18,7 +19,7 @@ export type Shot = { readonly photo: Blob; readonly problem: PhotoProblem | null
 export type TakeShot = () => Promise<Shot>
 
 type Drawable = HTMLVideoElement | ImageBitmap
-type Picture = { readonly bitmap: ImageBitmap; readonly sharpness: number }
+type Picture = { readonly bitmap: ImageBitmap; readonly sharpness: Sharpness }
 
 function pixelsOf(source: Drawable, area: Box, height: number): Pixels {
   const width = Math.max(1, Math.round((area.width * height) / area.height))
@@ -53,35 +54,39 @@ export function lookAtLight(
 
 const pause = () => new Promise((resolve) => setTimeout(resolve, PAUSE_MS))
 
-async function takePicture(video: HTMLVideoElement, { beer, photo }: Framing): Promise<Picture> {
-  const bitmap = await createImageBitmap(video, photo.left, photo.top, photo.width, photo.height)
-  const beerInPhoto = { ...beer, left: beer.left - photo.left, top: beer.top - photo.top }
-  return { bitmap, sharpness: sharpnessOf(pixelsOf(bitmap, beerInPhoto, beer.height)) }
+async function takeBurst(
+  take: () => Promise<Picture>,
+  left = PICTURE_COUNT,
+): Promise<readonly Picture[]> {
+  const picture = await take()
+  if (left === 1) return [picture]
+  await pause()
+  return [picture, ...(await takeBurst(take, left - 1))]
 }
 
-async function takeSharper(
-  sharpest: Picture,
-  take: () => Promise<Picture>,
-  left: number,
-): Promise<Picture> {
-  if (left === 0) return sharpest
-  await pause()
-  const next = await take()
-  const [kept, dropped] = next.sharpness > sharpest.sharpness ? [next, sharpest] : [sharpest, next]
-  dropped.bitmap.close()
-  return takeSharper(kept, take, left - 1)
-}
+const sharper = (one: Picture, other: Picture) =>
+  other.sharpness.detail > one.sharpness.detail ? other : one
 
 export async function shootBeer(
   video: HTMLVideoElement,
   framing: Framing,
   container: AimedContainer,
 ): Promise<Shot> {
+  const { beer, photo: area } = framing
+  const beerInPhoto = { ...beer, left: beer.left - area.left, top: beer.top - area.top }
   const light = lookAtLight(video, framing, container)
-  const take = () => takePicture(video, framing)
-  const { bitmap, sharpness } = await takeSharper(await take(), take, PICTURE_COUNT - 1)
-  const photo = await shrinkPhoto(bitmap)
-  bitmap.close()
-  const seen = light ?? (isBlurry(sharpness) ? 'blurry' : null)
-  return { photo, problem: simulatedProblem() ?? seen }
+  const bitmaps: ImageBitmap[] = []
+  const take = async () => {
+    const bitmap = await createImageBitmap(video, area.left, area.top, area.width, area.height)
+    bitmaps.push(bitmap)
+    return { bitmap, sharpness: sharpnessOf(pixelsOf(bitmap, beerInPhoto, beer.height)) }
+  }
+  try {
+    const { bitmap, sharpness } = (await takeBurst(take)).reduce(sharper)
+    const photo = await shrinkPhoto(bitmap)
+    const seen = light ?? (isBlurry(sharpness) ? 'blurry' : null)
+    return { photo, problem: simulatedProblem() ?? seen }
+  } finally {
+    for (const bitmap of bitmaps) bitmap.close()
+  }
 }

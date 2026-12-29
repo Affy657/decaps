@@ -24,19 +24,19 @@ async function openWithoutPhoto(page: Page, address: string, background = 'white
   await page.goto(address)
 }
 
-async function shoot(page: Page) {
+export async function shootBeer(page: Page) {
   const shutter = page.getByRole('button', { name: 'Prendre la photo' })
   await shutter.and(page.locator(':not([aria-busy="true"])')).click()
 }
 
 export async function takePhoto(page: Page) {
-  await shoot(page)
+  await shootBeer(page)
   await page.getByRole('heading', { name: 'Vérifie ta photo' }).waitFor()
 }
 
 export async function takePoorPhoto(page: Page) {
   await page.getByRole('status').filter({ hasText: 'Lumière colorée' }).waitFor()
-  await shoot(page)
+  await shootBeer(page)
   await page.getByRole('heading', { name: 'Ambiance boîte de nuit' }).waitFor()
 }
 

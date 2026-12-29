@@ -30,7 +30,9 @@ function BeerPhoto({ beer }: { readonly beer: CollectedBeer }) {
   const texts = useTexts()
   const { identify } = texts
   const leave = useLeavePhoto(beer.id)
-  const { photo, keepShot, dropPhoto } = useTakenPhoto()
+  const { container, aimAt, photo, keepShot, dropPhoto } = useTakenPhoto(
+    containerOf(favoriteFormatOf(beer)) === 'bottle' ? 'bottle' : 'can',
+  )
   const sending = useSendBeerPhoto(beer.id)
 
   if (!beer.awaitsPhoto && sending.isIdle) return <Navigate to={beerPath(beer.id)} replace />
@@ -39,7 +41,8 @@ function BeerPhoto({ beer }: { readonly beer: CollectedBeer }) {
       <TakePhoto
         title={identify.noCameraTitle}
         caption={beer.name}
-        startsWith={containerOf(favoriteFormatOf(beer)) === 'bottle' ? 'bottle' : 'can'}
+        container={container}
+        onAim={aimAt}
         onShot={keepShot}
         onCancel={leave}
       />

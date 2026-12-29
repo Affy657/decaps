@@ -3,6 +3,7 @@ import type { LightProblem } from '@/shared/domain/photoProblem'
 import type { Box } from './framing'
 
 export type AimedContainer = Exclude<ContainerKind, 'keg'>
+export type Sharpness = { readonly detail: number; readonly drawing: number }
 export type Pixels = Pick<ImageData, 'data' | 'width' | 'height'>
 
 const DARKEST_AROUND_GLASS = 60
@@ -10,7 +11,7 @@ const COLD_GAP = 40
 const COLD_SHADES = { darkest: 50, brightest: 230 }
 const TINTED_SHARE = 0.5
 const SOFTEST = 0.365
-const FLAT_CONTRAST = 1
+const FAINTEST_DETAIL = 2
 const FINE_BLUR = 1
 const COARSE_BLUR = 4
 const LABEL_MARGIN = 0.2
@@ -117,11 +118,14 @@ function spreadBetween(ones: Float32Array, others: Float32Array): number {
   return Math.sqrt(gaps.reduce((sum, gap) => sum + (gap - mean) ** 2, 0) / gaps.length)
 }
 
-export function sharpnessOf(beer: Pixels): number {
+export function sharpnessOf(beer: Pixels): Sharpness {
   const shades = shadesOfLabel(beer)
   const softened = blur(shades, FINE_BLUR)
-  const drawing = spreadBetween(softened, blur(shades, COARSE_BLUR))
-  return drawing < FLAT_CONTRAST ? Infinity : spreadBetween(shades.values, softened) / drawing
+  return {
+    detail: spreadBetween(shades.values, softened),
+    drawing: spreadBetween(softened, blur(shades, COARSE_BLUR)),
+  }
 }
 
-export const isBlurry = (sharpness: number): boolean => sharpness < SOFTEST
+export const isBlurry = ({ detail, drawing }: Sharpness): boolean =>
+  detail < Math.max(FAINTEST_DETAIL, SOFTEST * drawing)

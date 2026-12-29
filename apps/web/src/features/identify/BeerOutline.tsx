@@ -1,4 +1,4 @@
-import { useId, type Ref } from 'react'
+import type { Ref } from 'react'
 import styles from './BeerOutline.module.css'
 import type { AimedContainer } from './photoProblem'
 
@@ -16,8 +16,7 @@ const OUTLINES = {
 }
 const HEIGHT = 100
 const ROOM_AROUND = 1
-const FAR = 2000
-const EVERYWHERE = { x: -FAR, y: -FAR, width: 2 * FAR, height: 2 * FAR }
+const EVERYWHERE = 'M-2000-2000H2000V2000H-2000Z'
 
 type BeerOutlineProps = {
   readonly container: AimedContainer
@@ -25,16 +24,11 @@ type BeerOutlineProps = {
 }
 
 export function BeerOutline({ container, ref }: BeerOutlineProps) {
-  const holeId = useId()
   const { width, shape } = OUTLINES[container]
   const room = `${-ROOM_AROUND} ${-ROOM_AROUND} ${width + 2 * ROOM_AROUND} ${HEIGHT + 2 * ROOM_AROUND}`
   return (
     <svg className={styles.outline} viewBox={room} aria-hidden="true">
-      <mask id={holeId} maskUnits="userSpaceOnUse" {...EVERYWHERE}>
-        <rect fill="white" {...EVERYWHERE} />
-        <path fill="black" d={shape} />
-      </mask>
-      <rect className={styles.veil} mask={`url(#${holeId})`} {...EVERYWHERE} />
+      <path className={styles.veil} d={`${EVERYWHERE}${shape}`} />
       <path ref={ref} className={styles.contour} d={shape} />
     </svg>
   )

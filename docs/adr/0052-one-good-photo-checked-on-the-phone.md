@@ -20,7 +20,7 @@ He also asked whether several photos, from several angles, would help.
 - **One photo.** A second one would have the same light, the same blur and the same dark background. Only the two turned logos would gain from it, and the advice "logo facing you" settles them in the first photo.
 - **The screen shows the shape to fill**, a can or a bottle, at the largest size the phone allows. It asks to put the beer down, in the light, logo facing, without fingers.
 - **The photo is cropped around the shape**, so that the beer fills most of it.
-- **The shutter takes five pictures and keeps the sharpest.**
+- **The shutter takes five pictures and keeps the sharpest.** That is the one with the most fine detail.
 - **The phone checks the light before the photo**, and the sharpness after it. A doubtful photo is shown with its problem, and taking it again is the main button.
 - **The member can keep it anyway.** The checks can be wrong, and the admin still decides what enters the catalog.
 - **Nothing is sent for these checks.** They read the colors of the picture on the phone, without a model.
@@ -34,6 +34,7 @@ He also asked whether several photos, from several angles, would help.
 ## Consequences
 
 - The thresholds come from the same 15 photos that they were tried on. The next batch says whether they hold.
-- A dark background is only a problem for a bottle: a can stands out from it.
+- A dark background is only a problem for a bottle: a can stands out from it. A bottle photographed in the shape of a can is therefore not warned about.
+- Only a blue or violet light is recognized. A red or green one is not: the warm light of a bar and the colors of a table look too much like it.
 - A photo picked from the files, when the camera does not work, is not checked.
 - The second angle was judged from the causes of the failures. No pair of photos of the same beer was there to compare.

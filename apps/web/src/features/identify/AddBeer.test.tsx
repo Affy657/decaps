@@ -310,6 +310,61 @@ describe('AddBeer', () => {
     expect(release).not.toHaveBeenCalled()
   })
 
+  it('keeps the shape of the bottle when the photo is taken again', async () => {
+    vi.mocked(shootBeer).mockResolvedValueOnce({ photo: PHOTO, problem: 'dark' })
+    renderPage()
+    await press('Bouteille')
+    await press('Prendre la photo')
+    await screen.findByRole('heading', { name: 'On n’y voit rien !' })
+    await press('Reprendre la photo')
+    expect(screen.getByRole('button', { name: 'Bouteille' })).toBePressed()
+    await press('Prendre la photo')
+    expect(vi.mocked(shootBeer).mock.lastCall?.[2]).toBe('bottle')
+  })
+
+  it('puts taking the photo again before keeping a poor one', async () => {
+    vi.mocked(shootBeer).mockResolvedValueOnce({ photo: PHOTO, problem: 'blurry' })
+    renderPage()
+    await press('Prendre la photo')
+    await screen.findByRole('heading', { name: 'Ça a bougé !' })
+    const names = screen.getAllByRole('button').map(({ textContent }) => textContent)
+    expect(names).toEqual(['Reprendre la photo', 'Garder quand même'])
+  })
+
+  it('says what makes a good photo', () => {
+    renderPage()
+    const tips = screen.getAllByRole('listitem').map(({ textContent }) => textContent)
+    expect(tips).toEqual(['À la lumière', 'Logo de face', 'Sans les doigts'])
+  })
+
+  it('forgets a photo that arrives once the member has left', async () => {
+    const shots: ((shot: Shot) => void)[] = []
+    const address = vi.spyOn(URL, 'createObjectURL')
+    vi.mocked(shootBeer).mockReturnValue(new Promise((resolve) => shots.push(resolve)))
+    const { unmount } = renderPage()
+    await press('Prendre la photo')
+    unmount()
+    await act(async () => shots[0]?.({ photo: PHOTO, problem: null }))
+    expect(address).not.toHaveBeenCalled()
+  })
+
+  it('does not look at the light before the camera films', async () => {
+    vi.useFakeTimers()
+    try {
+      vi.mocked(useBeerCamera).mockReturnValue({
+        videoRef: { current: document.createElement('video') },
+        status: 'starting',
+        light: 'absent',
+        toggleLight: vi.fn(),
+      })
+      renderPage()
+      await act(() => vi.advanceTimersByTimeAsync(1400))
+      expect(lookAtLight).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('says before the photo that the light is wrong, and stops once it is right', async () => {
     vi.useFakeTimers()
     try {

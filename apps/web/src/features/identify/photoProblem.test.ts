@@ -69,7 +69,15 @@ describe('sharpnessOf', () => {
     expect(isBlurry(sharpnessOf(faded))).toBe(true)
   })
 
-  it('does not call a plain color blurry', () => {
-    expect(isBlurry(sharpnessOf(paint({ width: 60, height: 60 }, () => LABEL)))).toBe(false)
+  it.each([0, 1])('calls a drawing that melted away blurry, with a noise of %i', (noise) => {
+    const melted = paint({ width: 60, height: 60 }, (x, y) => {
+      const shade = 128 + 4 * Math.sin(x / 10) + noise * ((x + y) % 2 === 0 ? 1 : -1)
+      return [shade, shade, shade]
+    })
+    expect(isBlurry(sharpnessOf(melted))).toBe(true)
+  })
+
+  it('finds less detail in a softer picture of the same beer', () => {
+    expect(sharpnessOf(faded).detail).toBeLessThan(sharpnessOf(stripes(6)).detail)
   })
 })

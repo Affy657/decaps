@@ -6,6 +6,7 @@
 
 .veil {
   fill: var(--color-camera-veil);
+  fill-rule: evenodd;
 }
 
 .contour {

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { openAsAdmin } from './admin'
-import { takePhoto } from './beerPhoto'
+import { shootBeer, takePhoto } from './beerPhoto'
 import { showToCamera } from './camera'
 import { findCutTexts, widthOf } from './fit'
 import { CODE } from './scan'
@@ -132,7 +132,7 @@ async function checkPhoto(page: Page, name: string, width: number | undefined) {
 
 async function checkPoorPhoto(page: Page, name: string, width: number | undefined) {
   if (!(name in POOR_PHOTOS)) return
-  await page.getByRole('button', { name: 'Prendre la photo' }).click()
+  await shootBeer(page)
   await expect(page.getByRole('heading', { name: POOR_PHOTOS[name] })).toBeVisible()
   await checkFit(page, `${name}, once taken`, width)
 }

@@ -37,8 +37,8 @@ describe('a shot of a beer', () => {
     vi.mocked(shrinkPhoto).mockResolvedValue(PHOTO)
     vi.mocked(lightProblemOf).mockReturnValue(null)
     vi.mocked(isBlurry).mockReturnValue(false)
-    for (const sharpness of [0.4, 0.5, 0.9, 0.3, 0.6]) {
-      vi.mocked(sharpnessOf).mockReturnValueOnce(sharpness)
+    for (const detail of [4, 5, 9, 3, 6]) {
+      vi.mocked(sharpnessOf).mockReturnValueOnce({ detail, drawing: 10 })
     }
   })
 
@@ -53,11 +53,23 @@ describe('a shot of a beer', () => {
   it('keeps the sharpest of several pictures, cut around the beer', async () => {
     expect(await shoot()).toEqual({ photo: PHOTO, problem: null })
     expect(shrinkPhoto).toHaveBeenCalledExactlyOnceWith(pictures[2])
-    expect(isBlurry).toHaveBeenCalledWith(0.9)
+    expect(isBlurry).toHaveBeenCalledWith({ detail: 9, drawing: 10 })
     expect(createImageBitmap).toHaveBeenCalledTimes(5)
     expect(createImageBitmap).toHaveBeenCalledWith(video, 50, 100, 900, 1200)
     expect(drawImage).toHaveBeenLastCalledWith(pictures[4], 250, 100, 400, 1000, 0, 0, 400, 1000)
     for (const { close } of pictures) expect(close).toHaveBeenCalledOnce()
+  })
+
+  it('lets go of every picture when the camera stops during the shot', async () => {
+    vi.mocked(createImageBitmap)
+      .mockResolvedValueOnce(pictures[0] as never)
+      .mockResolvedValueOnce(pictures[1] as never)
+      .mockRejectedValueOnce(new Error('The camera is lost.'))
+    const reason = shootBeer(video, FRAMING, 'can').catch((error: unknown) => error)
+    await vi.runAllTimersAsync()
+    expect(await reason).toEqual(new Error('The camera is lost.'))
+    expect(pictures[0]?.close).toHaveBeenCalledOnce()
+    expect(pictures[1]?.close).toHaveBeenCalledOnce()
   })
 
   it('says that even the sharpest is blurry', async () => {

@@ -72,6 +72,7 @@ describe('BeerPhotoPage', () => {
     const { container } = open()
     expect(await screen.findByRole('heading', { name: 'Ajoute une photo' })).toHaveFocus()
     expect(screen.getByText('Postiche')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Bouteille' })).toBePressed()
     expect(await axe(container)).toHaveNoViolations()
   })
 
