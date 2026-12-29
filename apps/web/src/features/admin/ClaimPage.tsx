@@ -40,7 +40,10 @@ function ClaimSource({ review, readAt }: Omit<ClaimProps, 'onHandled'>) {
   return <Source member={member} sentAt={claimedAt} readAt={readAt} gtin={gtin} />
 }
 
-function CompareBeers({ right, ...claim }: ClaimProps & { readonly right: BeerSuggestion }) {
+function CompareBeers({
+  right,
+  ...claim
+}: ClaimProps & { readonly right: Omit<BeerSuggestion, 'alcoholByVolume'> }) {
   const admin = useAdminTexts()
   const { review, onHandled } = claim
   const { disputed } = review

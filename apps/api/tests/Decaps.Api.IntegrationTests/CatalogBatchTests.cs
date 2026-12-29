@@ -34,6 +34,7 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
         var queued = Find(queue, "additions", addition.Id.Value);
         queued.GetProperty("kind").GetString().Should().Be("newBeer");
         queued.GetProperty("typedName").GetString().Should().Be("Canular Cerise");
+        queued.GetProperty("origin").GetString().Should().Be("Lille");
         queued.GetProperty("beer").GetGuid().Should().Be(addition.BeerId!.Value.Value);
         queued.GetProperty("gtin").GetString().Should().Be(addition.Gtin.Value);
         queued.GetProperty("format").GetString().Should().Be("can50");
@@ -366,9 +367,10 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
     private async Task<Addition> AddNewBeerAsync(string typed, MemberId? member = null)
     {
         BeerName.TryCreate(typed, out var name);
+        BeerText.TryCreate("Lille", out var origin);
         var beer = new Beer { Id = new BeerId(Guid.CreateVersion7()), Name = typed };
         var submission = await SubmitAsync(member);
-        var addition = Addition.OfNewBeer(submission, beer.Id, name);
+        var addition = Addition.OfNewBeer(submission, beer.Id, name, origin);
         await SaveAsync(beer, BeerCode.Of(submission.Code, beer.Id, submission.Format, null), addition);
         return addition;
     }
