@@ -157,7 +157,10 @@ export const GREAT_COLLECTOR: MemberProfile = {
 }
 
 export const LUCAS_BEERS: MemberBeer[] = COLLECTION.beers.map(
-  ({ id, name, style, color, alcoholByVolume, addedAt, catalogPhoto, formats }, place) => ({
+  (
+    { id, name, style, color, alcoholByVolume, addedAt, catalogPhoto, catalogPhotos, formats },
+    place,
+  ) => ({
     id,
     name,
     style,
@@ -166,6 +169,7 @@ export const LUCAS_BEERS: MemberBeer[] = COLLECTION.beers.map(
     addedAt,
     rating: 1 + (place % 5),
     catalogPhoto,
+    catalogPhotos,
     formats: formats.map(({ format, volumeCentiliters, addedAt: formatAddedAt }) => ({
       format,
       volumeCentiliters,
@@ -252,6 +256,7 @@ export const PUBLIC_BEER: PublicBeer = {
   color: CATALOG_BEER.color,
   alcoholByVolume: CATALOG_BEER.alcoholByVolume,
   catalogPhoto: null,
+  catalogPhotos: [],
   formats: ['bottle33', 'can50'],
   totals: CATALOG_BEER.totals,
   tasteProfile: CATALOG_BEER.tasteProfile,

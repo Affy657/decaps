@@ -49,16 +49,16 @@ public sealed class MissingPhotoTests(PostgresApiFixture api) : IClassFixture<Po
     [Fact]
     public async Task Asks_for_a_photo_until_a_member_sends_one()
     {
-        (await ReadBeerAsync(_adrien)).AwaitsPhoto.Should().BeTrue();
+        (await ReadBeerAsync(_adrien)).MissingPhotos.Should().Equal(BeerFormat.Bottle33);
 
         (await SendAsync(_adrien)).Should().Be(HttpStatusCode.NoContent);
 
         var mine = await ReadBeerAsync(_adrien);
-        mine.AwaitsPhoto.Should().BeFalse();
-        mine.Photo.Should().NotBeNull();
+        mine.MissingPhotos.Should().BeEmpty();
+        mine.OwnPhotos.Should().ContainSingle().Which.Format.Should().Be(BeerFormat.Bottle33);
         var theirs = await ReadBeerAsync(_lucas);
-        theirs.AwaitsPhoto.Should().BeFalse();
-        theirs.Photo.Should().BeNull();
+        theirs.MissingPhotos.Should().BeEmpty();
+        theirs.OwnPhotos.Should().BeEmpty();
     }
 
     [Fact]
@@ -79,19 +79,19 @@ public sealed class MissingPhotoTests(PostgresApiFixture api) : IClassFixture<Po
     {
         using var ines = await api.CreateMemberClientAsync();
 
-        (await CollectAsync(ines)).Beer.AwaitsPhoto.Should().BeTrue();
+        (await CollectAsync(ines)).Beer.MissingPhotos.Should().Equal(BeerFormat.Bottle33);
     }
 
     [Fact]
     public async Task Asks_for_no_photo_of_a_beer_that_has_one()
     {
-        await api.PhotographAsync(_beer);
+        await api.PhotographAsync(_beer, BeerFormat.Bottle33);
 
-        (await ReadBeerAsync(_adrien)).AwaitsPhoto.Should().BeFalse();
+        (await ReadBeerAsync(_adrien)).MissingPhotos.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task Puts_the_photo_in_the_queue_with_the_last_format_of_the_member()
+    public async Task Puts_the_photo_in_the_queue_with_its_format()
     {
         await SendAsync(_adrien);
 
@@ -128,7 +128,7 @@ public sealed class MissingPhotoTests(PostgresApiFixture api) : IClassFixture<Po
         (await DecideAsync("approval")).Should().Be(HttpStatusCode.NoContent);
 
         (await ReadExperienceAsync()).Should().Be(before + CatalogHelp.PhotoExperience);
-        (await ReadBeerAsync(_lucas)).AwaitsPhoto.Should().BeFalse();
+        (await ReadBeerAsync(_lucas)).MissingPhotos.Should().BeEmpty();
     }
 
     [Fact]
@@ -153,8 +153,8 @@ public sealed class MissingPhotoTests(PostgresApiFixture api) : IClassFixture<Po
 
         (await api.InDatabaseAsync(context => context.BeerCodes.AnyAsync(code => code.Gtin == _code, Cancelled)))
             .Should().BeTrue();
-        (await ReadBeerAsync(_adrien)).AwaitsPhoto.Should().BeTrue();
-        (await ReadBeerAsync(_lucas)).AwaitsPhoto.Should().BeTrue();
+        (await ReadBeerAsync(_adrien)).MissingPhotos.Should().Equal(BeerFormat.Bottle33);
+        (await ReadBeerAsync(_lucas)).MissingPhotos.Should().Equal(BeerFormat.Bottle33);
         (await SendAsync(_adrien)).Should().Be(HttpStatusCode.NoContent);
         (await CountPhotosAsync()).Should().Be(2);
     }
@@ -234,7 +234,7 @@ public sealed class MissingPhotoTests(PostgresApiFixture api) : IClassFixture<Po
             Cancelled);
         blocked.EnsureSuccessStatusCode();
 
-        (await ReadBeerAsync(_adrien)).AwaitsPhoto.Should().BeFalse();
+        (await ReadBeerAsync(_adrien)).MissingPhotos.Should().BeEmpty();
         using var response = await PutAsync(_adrien, SamplePhotos.Jpeg(1200, 1600));
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
@@ -262,7 +262,7 @@ public sealed class MissingPhotoTests(PostgresApiFixture api) : IClassFixture<Po
     private async Task<HttpResponseMessage> PutAsync(HttpClient member, byte[] photo)
     {
         using var form = SampleForms.ContentOf(SampleForms.SinglePhoto(photo));
-        return await member.PutAsync(new Uri($"/me/collection/{_beer.Value}/photo", UriKind.Relative), form, Cancelled);
+        return await member.PutAsync(new Uri($"/me/collection/{_beer.Value}/formats/bottle33/photo", UriKind.Relative), form, Cancelled);
     }
 
     private static async Task<string?> CodeOfAsync(HttpResponseMessage response) =>

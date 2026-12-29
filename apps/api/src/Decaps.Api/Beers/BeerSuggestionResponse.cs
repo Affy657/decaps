@@ -11,5 +11,5 @@ public sealed record BeerSuggestionResponse(
     CatalogPhotoResponse? CatalogPhoto)
 {
     public static BeerSuggestionResponse From(Beer beer) =>
-        new(beer.Id.Value, beer.Name, beer.Color, beer.AlcoholByVolume, CatalogPhotoResponse.From(beer.Photo));
+        new(beer.Id.Value, beer.Name, beer.Color, beer.AlcoholByVolume, CatalogPhotoResponse.Of(beer));
 }

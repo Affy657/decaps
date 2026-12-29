@@ -1,4 +1,4 @@
-# 0055 A block hides two members from each other
+# 0056 A block hides two members from each other
 
 - Status: Accepted
 - Date: 2026-12-29

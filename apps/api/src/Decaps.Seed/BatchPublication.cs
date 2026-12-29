@@ -33,10 +33,10 @@ public sealed class BatchPublication(
         var codes = publication.Codes.Select(ToCode).ToList();
         var prepared = await ReadPhotosAsync(publication.Photos, folder, cancellationToken);
 
-        var published = new List<(BeerId Beer, PhotoName Photo)>();
-        foreach (var (beer, photo) in prepared)
+        var published = new List<(BeerId Beer, BeerFormat Format, PhotoName Photo)>();
+        foreach (var (beer, format, photo) in prepared)
         {
-            published.Add((beer, await photos.PublishAsync(photo, cancellationToken)));
+            published.Add((beer, format, await photos.PublishAsync(photo, cancellationToken)));
         }
 
         await context.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
@@ -73,7 +73,7 @@ public sealed class BatchPublication(
     private async Task CorrectAsync(
         List<Beer> beers,
         List<BeerCode> codes,
-        List<(BeerId Beer, PhotoName Photo)> published,
+        List<(BeerId Beer, BeerFormat Format, PhotoName Photo)> published,
         CancellationToken cancellationToken)
     {
         foreach (var beer in beers)
@@ -86,9 +86,9 @@ public sealed class BatchPublication(
             Require(await editor.CorrectAsync(code, cancellationToken), code.Gtin);
         }
 
-        foreach (var (beer, photo) in published)
+        foreach (var (beer, format, photo) in published)
         {
-            Require(await editor.PhotographAsync(beer, photo, cancellationToken), beer);
+            Require(await editor.PhotographAsync(beer, format, photo, cancellationToken), beer);
         }
     }
 
@@ -128,15 +128,15 @@ public sealed class BatchPublication(
         }
     }
 
-    private static async Task<List<(BeerId Beer, CatalogPhoto Photo)>> ReadPhotosAsync(
+    private static async Task<List<(BeerId Beer, BeerFormat Format, CatalogPhoto Photo)>> ReadPhotosAsync(
         IReadOnlyList<PreparedPhoto> prepared,
         string folder,
         CancellationToken cancellationToken)
     {
-        var read = new List<(BeerId, CatalogPhoto)>();
-        foreach (var (beer, small, large) in prepared)
+        var read = new List<(BeerId, BeerFormat, CatalogPhoto)>();
+        foreach (var (beer, format, small, large) in prepared)
         {
-            read.Add((new BeerId(beer), await ReadPhotoAsync(folder, small, large, cancellationToken)));
+            read.Add((new BeerId(beer), format, await ReadPhotoAsync(folder, small, large, cancellationToken)));
         }
 
         return read;

@@ -16,5 +16,5 @@ public sealed record FavoriteBeerResponse(
         favorite.Beer.Name,
         favorite.Beer.Color,
         favorite.Format,
-        CatalogPhotoResponse.From(favorite.Beer.Photo));
+        CatalogPhotoResponse.Of(favorite.Beer, favorite.Format));
 }

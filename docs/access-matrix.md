@@ -105,8 +105,8 @@ No session opens `POST /mcp`, not even the one of the admin: it takes the token 
 | `POST /beers/{beer}/change-requests` | 401 | yes | 403 | yes | yes |
 | `GET /me/collection` | 401 | yes | 403 | yes | yes |
 | `PUT /me/favorites` | 401 | 404 | 403 | yes | 404 |
-| `GET /me/collection/{beer}/photo` | 401 | 404 | 403 | yes | 404 |
-| `PUT /me/collection/{beer}/photo` | 401 | 404 | 403 | yes | 404 |
+| `GET /me/collection/{beer}/formats/{format}/photo` | 401 | 404 | 403 | yes | 404 |
+| `PUT /me/collection/{beer}/formats/{format}/photo` | 401 | 404 | 403 | yes | 404 |
 | `DELETE /me/collection/{beer}` | 401 | 404 | 403 | yes | 404 |
 | `POST /me/collection/{beer}/restore` | 401 | 404 | 403 | yes | 404 |
 | `DELETE /me/collection/{beer}/formats/{format}` | 401 | 404 | 403 | yes | 404 |
@@ -123,7 +123,7 @@ No session opens `POST /mcp`, not even the one of the admin: it takes the token 
 
 Any member may read the profile and the collection of any other, without the hearts, the tastes nor the photos that the member took, and follow without asking. A follow belongs to the one who follows. A cheer goes to a beer that the other member has, never to your own, and everyone who sees that beer in the activity sees who cheered. The page of a beer names only the friends of the reader who have it, and counts everyone. On a beer that the reader has, it also names who cheered them. Its public page counts too, names nobody, and answers `404` until an admin has checked a beer that a member added. So that a total does not give one member away, the hearts are counted from three members who have the beer, and visitors see the average from three ratings. The average taste shows once three members noted it. A beer goes only to a member who follows the sender, so unfollowing stops what someone sends, and only the two of them see it. Only the member sees their own wish list.
 
-Blocking a member hides the two from each other: every route of this table that names a member then answers as if the other did not exist, whoever blocked, and their names leave the lists. Two things go on: the totals of a beer count everyone, and a report still arrives, so that nobody escapes one by blocking first. `BlockEndpointsTests` covers both sides. The reasons are in [decision 0055](adr/0055-block-a-member.md).
+Blocking a member hides the two from each other: every route of this table that names a member then answers as if the other did not exist, whoever blocked, and their names leave the lists. Two things go on: the totals of a beer count everyone, and a report still arrives, so that nobody escapes one by blocking first. `BlockEndpointsTests` covers both sides. The reasons are in [decision 0056](adr/0056-block-a-member.md).
 
 | Route | Visitor | Member | Suspended | Author | Admin |
 |---|---|---|---|---|---|
@@ -177,7 +177,7 @@ Being on the admin list is not enough: the admin of this table passed the second
 | `POST /admin/beers` | 401 | 404 | 403 | 404 | yes |
 | `GET /admin/beers/{beer}` | 401 | 404 | 403 | 404 | yes |
 | `PUT /admin/beers/{beer}` | 401 | 404 | 403 | 404 | yes |
-| `PUT /admin/beers/{beer}/photo` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/beers/{beer}/formats/{format}/photo` | 401 | 404 | 403 | 404 | yes |
 | `DELETE /admin/beers/{beer}` | 401 | 404 | 403 | 404 | yes |
 | `PUT /admin/beers/{beer}/info` | 401 | 404 | 403 | 404 | yes |
 | `GET /admin/breweries` | 401 | 404 | 403 | 404 | yes |

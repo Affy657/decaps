@@ -37,15 +37,15 @@ def cell_of(photo: "ReadPhoto", title: str, note: str) -> Image.Image:
 
 def cells_of(beer: "PreparedBeer") -> list[Image.Image]:
     note = "replaces the photo online\n" if beer.has_photo else ""
-    kept = [cell_of(beer.kept, beer.name, note + beer.kept.source)] if beer.kept else []
-    others = [cell_of(photo, beer.name, f"other choice\n{photo.source}") for photo in beer.others]
+    kept = [cell_of(beer.kept, beer.title, note + beer.kept.source)] if beer.kept else []
+    others = [cell_of(photo, beer.title, f"other choice\n{photo.source}") for photo in beer.others]
     return kept + others
 
 
 def sheet_of(beers: "list[PreparedBeer]") -> Image.Image:
     good = [cell for beer in beers for cell in cells_of(beer)]
     out = [
-        cell_of(photo, beer.name, "refused: " + "\n".join(photo.faults))
+        cell_of(photo, beer.title, "refused: " + "\n".join(photo.faults))
         for beer in beers
         for photo in beer.refused
     ]

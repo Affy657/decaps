@@ -670,6 +670,7 @@ export const en: Texts = {
     takePhoto: 'Take the photo',
     pickPhoto: 'Take a photo',
     noCameraTitle: 'Add a photo',
+    beerInFormat: (name, format) => `${name}, ${format}`,
     noCameraText:
       'Put the beer in the light, logo towards you, and take all of it, without your fingers in front.',
     checkTitle: 'Check the entry',
@@ -974,6 +975,7 @@ export const en: Texts = {
     notYours: 'Not in your collection',
     scanToRate: 'Scan it to rate it.',
     photoMissing: 'Its photo is missing',
+    formatPhotoMissing: 'The photo of this format is missing',
     takeItsPhoto: 'Take a picture of it.',
     missing: 'This beer is no longer in the catalog',
   },

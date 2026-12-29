@@ -39,6 +39,6 @@ internal sealed record CompletedCode(
     decimal? VolumeCentiliters,
     bool Pack = false);
 
-internal sealed record PreparedPhoto(Guid Beer, string Small, string Large);
+internal sealed record PreparedPhoto(Guid Beer, BeerFormat Format, string Small, string Large);
 
 internal sealed record Duplicate(Guid Beer, Guid Kept);

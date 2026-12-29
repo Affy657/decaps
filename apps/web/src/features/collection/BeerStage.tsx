@@ -1,5 +1,5 @@
 import { ChevronLeft } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { BrandCap } from '@/features/beers/BrandCap'
 import type { BeerFrameProps } from '@/features/beers/BeerFrame'
 import { BeerPicture } from '@/features/beers/BeerPicture'
@@ -15,7 +15,7 @@ import { amberAtTop } from '@/shared/topOfScreen'
 import styles from './BeerStage.module.css'
 import { FormatChoice } from './FormatChoice'
 import { FormatFigures } from './FormatFigures'
-import type { ShownFormat } from './shownFormats'
+import type { FormatsOnStage } from './shownFormats'
 
 type StagedBeer = BeerFrameProps['beer'] & {
   readonly id?: string
@@ -34,7 +34,7 @@ function BeerWithoutFormat({ beer }: { readonly beer: StagedBeer }) {
 
 type BeerStageProps = {
   readonly beer: StagedBeer
-  readonly formats: readonly ShownFormat[]
+  readonly onStage: FormatsOnStage
   readonly formatsTitle: string
   readonly backTo?: string
   readonly children?: ReactNode
@@ -42,15 +42,13 @@ type BeerStageProps = {
 
 export function BeerStage({
   beer,
-  formats,
+  onStage: { formats, shown, onChoose },
   formatsTitle,
   backTo = PATHS.collection,
   children,
 }: BeerStageProps) {
   const texts = useTexts()
   const goBack = useGoBack(backTo)
-  const [chosen, setChosen] = useState(formats[0]?.format)
-  const shown = formats.find(({ format }) => format === chosen) ?? formats[0]
 
   return (
     <div ref={amberAtTop} className={styles.stage}>
@@ -83,7 +81,7 @@ export function BeerStage({
           title={formatsTitle}
           formats={formats}
           chosen={shown.format}
-          onChoose={setChosen}
+          onChoose={onChoose}
         />
       )}
       <div className={styles.foam}>

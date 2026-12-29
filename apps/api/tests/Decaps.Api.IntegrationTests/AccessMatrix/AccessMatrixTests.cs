@@ -62,7 +62,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             secret = Base64Url.EncodeToString(new byte[16]),
         },
         ["PUT /me/favorites"] = new { beers = new[] { PostgresApiFixture.Blonde.Value } },
-        ["PUT /me/collection/{beer}/photo"] = SampleForms.SinglePhoto(SamplePhotos.Jpeg(1200, 1600)),
+        ["PUT /me/collection/{beer}/formats/{format}/photo"] = SampleForms.SinglePhoto(SamplePhotos.Jpeg(1200, 1600)),
         ["PUT /me/collection/{beer}/rating"] = new { rating = 4.5 },
         ["PUT /me/collection/{beer}/taste"] = new { bitter = 4 },
         ["POST /admin/assistant/authorizations"] = SampleAssistant.Request,
@@ -75,7 +75,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             color = "blonde",
             alcoholByVolume = 5,
         },
-        ["PUT /admin/beers/{beer}/photo"] = SampleForms.CatalogPhoto(
+        ["PUT /admin/beers/{beer}/formats/{format}/photo"] = SampleForms.CatalogPhoto(
             SamplePhotos.ExtendedWebp(120, 320),
             SamplePhotos.ExtendedWebp(360, 960)),
         ["PUT /admin/beers/{beer}/info"] = new { story = new { french = "Née d'une blague.", english = "Born as a joke." } },
