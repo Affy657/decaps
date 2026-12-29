@@ -8,7 +8,7 @@ export type Size = {
   readonly height: number
 }
 
-export type PhotoSource = Blob | HTMLVideoElement
+export type PhotoSource = Blob | ImageBitmap
 
 export function fittedSize({ width, height }: Size): Size {
   const scale = Math.min(1, LONGEST_SIDE / Math.max(width, height))

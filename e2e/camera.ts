@@ -28,14 +28,16 @@ async function reattachSilentCameras(page: Page): Promise<void> {
   }, FIRST_PICTURE_DELAY_MS)
 }
 
+type Filmed = { readonly format?: Format; readonly background?: string }
+
 export async function showToCamera(
   page: Page,
   code: string,
-  format: Format = 'EAN13',
+  { format = 'EAN13', background = 'white' }: Filmed = {},
 ): Promise<void> {
   await reattachSilentCameras(page)
   await page.addInitScript(
-    ({ picture, height }) => {
+    ({ picture, height, color }) => {
       const barcodeUrl = URL.createObjectURL(new Blob([picture], { type: 'image/svg+xml' }))
       const getUserMedia = async () => {
         const barcode = new Image()
@@ -47,7 +49,7 @@ export async function showToCamera(
         const context = canvas.getContext('2d')
         if (context === null) throw new Error('The browser cannot draw on a canvas.')
         setInterval(() => {
-          context.fillStyle = 'white'
+          context.fillStyle = color
           context.fillRect(0, 0, canvas.width, canvas.height)
           context.imageSmoothingEnabled = false
           context.drawImage(barcode, 240, 400, 600, height)
@@ -56,6 +58,6 @@ export async function showToCamera(
       }
       Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia } })
     },
-    { picture: await drawBarcodePicture(code, format), height: HEIGHTS[format] },
+    { picture: await drawBarcodePicture(code, format), height: HEIGHTS[format], color: background },
   )
 }

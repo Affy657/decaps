@@ -1,20 +1,29 @@
 import { useEffect, useState } from 'react'
+import type { PhotoProblem } from '@/shared/domain/photoProblem'
+import type { Shot } from './beerShot'
 
-type TakenPhoto = { readonly file: Blob; readonly address: string }
+type TakenPhoto = {
+  readonly file: Blob
+  readonly address: string
+  readonly problem: PhotoProblem | null
+}
 
 export function useTakenPhoto() {
   const [photo, setPhoto] = useState<TakenPhoto | null>(null)
+  const address = photo?.address
 
   useEffect(
     () => () => {
-      if (photo !== null) URL.revokeObjectURL(photo.address)
+      if (address !== undefined) URL.revokeObjectURL(address)
     },
-    [photo],
+    [address],
   )
 
   return {
     photo,
-    keepPhoto: (file: Blob) => setPhoto({ file, address: URL.createObjectURL(file) }),
+    keepShot: ({ photo: file, problem }: Shot) =>
+      setPhoto({ file, address: URL.createObjectURL(file), problem }),
+    acceptPhoto: () => setPhoto((taken) => taken && { ...taken, problem: null }),
     dropPhoto: () => setPhoto(null),
   }
 }

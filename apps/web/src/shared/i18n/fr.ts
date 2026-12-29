@@ -629,11 +629,33 @@ export const fr = {
   },
   identify: {
     photoTitle: 'Nouveau code',
-    photoText: 'Photographie la bière entière',
+    photoText: 'Pose la bière et remplis la forme',
+    photoTips: { light: 'À la lumière', logo: 'Logo de face', fingers: 'Sans les doigts' },
+    lightProblems: {
+      dark: 'Trop sombre, va sous une lampe',
+      tinted: 'Lumière colorée, change de lampe',
+    },
+    photoProblems: {
+      dark: {
+        title: 'On n’y voit rien !',
+        text: 'Le bas de la bouteille se perd dans le noir. Pose-la sous une lampe, devant un fond clair.',
+      },
+      tinted: {
+        title: 'Ambiance boîte de nuit',
+        text: 'Cette lumière change les couleurs de la bière. Reprends-la sous une lampe normale.',
+      },
+      blurry: {
+        title: 'Ça a bougé !',
+        text: 'La photo est floue. Pose la bière, tiens ton téléphone à deux mains et recommence.',
+      },
+    },
+    keepPhoto: 'Garder quand même',
+    sendAnyway: 'Envoyer quand même',
     takePhoto: 'Prendre la photo',
     pickPhoto: 'Prendre une photo',
     noCameraTitle: 'Ajoute une photo',
-    noCameraText: 'Photographie la bière entière.',
+    noCameraText:
+      'Pose la bière à la lumière, le logo vers toi, et prends-la en entier, sans tes doigts devant.',
     checkTitle: 'Vérifie la fiche',
     checkPhoto: 'Vérifie ta photo',
     photoThanks: 'Merci pour la photo !',

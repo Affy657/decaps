@@ -5,7 +5,7 @@ import { AimFrame } from './AimFrame'
 
 it('shows what waits inside the frame', async () => {
   const { container } = render(
-    <AimFrame shape="code" sweeping>
+    <AimFrame sweeping>
       <p>Loading</p>
     </AimFrame>,
   )
@@ -14,8 +14,8 @@ it('shows what waits inside the frame', async () => {
 })
 
 it('sweeps only while it looks for something', () => {
-  const { container, rerender } = render(<AimFrame shape="code" sweeping />)
+  const { container, rerender } = render(<AimFrame sweeping />)
   expect(container.querySelector('.line')).toBeInTheDocument()
-  rerender(<AimFrame shape="code" />)
+  rerender(<AimFrame />)
   expect(container.querySelector('.line')).not.toBeInTheDocument()
 })

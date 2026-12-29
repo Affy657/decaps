@@ -44,7 +44,7 @@ export function Viewfinder({ aiming, light, onToggleLight, onType }: ViewfinderP
         {needsHelp && <p className={styles.hint}>{texts.scan.closerHint}</p>}
       </div>
       <div className={styles.window}>
-        <AimFrame shape="code" sweeping={aiming}>
+        <AimFrame sweeping={aiming}>
           {!aiming && <Spinner size="lg" ariaLabel={texts.common.loading} />}
         </AimFrame>
       </div>

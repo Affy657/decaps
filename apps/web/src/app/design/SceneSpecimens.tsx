@@ -74,10 +74,7 @@ export function SceneSpecimens() {
       </Specimen>
       <Specimen name="AimFrame">
         <div className={styles.camera}>
-          <AimFrame shape="code" sweeping />
-        </div>
-        <div className={styles.camera}>
-          <AimFrame shape="beer" />
+          <AimFrame sweeping />
         </div>
       </Specimen>
       <Specimen name="LightButton">
