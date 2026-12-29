@@ -88,6 +88,7 @@ export function memberBeerWith(facts: Partial<MemberBeer> = {}): MemberBeer {
     addedAt: '2026-12-01T20:00:00Z',
     rating: null,
     catalogPhoto: null,
+    catalogPhotos: [],
     formats: [{ format: 'bottle33', volumeCentiliters: 33, addedAt: '2026-12-01T20:00:00Z' }],
     ...facts,
   }

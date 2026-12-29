@@ -2,6 +2,16 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.36.0] - 2026-12-29
+
+### Added
+
+- **Block a member**, from their profile: you no longer see each other in the app. The settings list who you blocked, to unblock them.
+
+### Fixed
+
+- **Each format of a beer keeps its own photo**: the photo of a bottle no longer stands for the can, and the page of a beer asks for the photo of the format that has none.
+
 ## [0.35.1] - 2026-12-29
 
 ### Changed

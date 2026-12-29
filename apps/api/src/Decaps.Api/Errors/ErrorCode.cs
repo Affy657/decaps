@@ -26,6 +26,7 @@ public enum ErrorCode
     UnknownMember,
     CannotFollowYourself,
     CannotReportYourself,
+    CannotBlockYourself,
     AdditionsBlocked,
     BeerToCheck,
     InvalidDescription,

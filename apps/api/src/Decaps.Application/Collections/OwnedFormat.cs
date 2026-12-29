@@ -6,4 +6,5 @@ public sealed record OwnedFormat(
     BeerFormat Format,
     decimal? VolumeCentiliters,
     DateTimeOffset AddedAt,
-    Gtin? CorrectableCode);
+    Gtin? CorrectableCode,
+    SentPhoto? SentPhoto);

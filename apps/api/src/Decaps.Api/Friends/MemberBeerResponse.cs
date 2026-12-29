@@ -15,6 +15,7 @@ public sealed record MemberBeerResponse(
     DateTimeOffset AddedAt,
     decimal? Rating,
     CatalogPhotoResponse? CatalogPhoto,
+    IReadOnlyList<FormatPhotoResponse> CatalogPhotos,
     IReadOnlyList<MemberFormatResponse> Formats)
 {
     public static MemberBeerResponse From(OwnedBeer owned) => new(
@@ -25,7 +26,8 @@ public sealed record MemberBeerResponse(
         owned.Beer.AlcoholByVolume,
         owned.AddedAt,
         owned.Rating?.Stars,
-        CatalogPhotoResponse.From(owned.Beer.Photo),
+        CatalogPhotoResponse.Of(owned.Beer),
+        FormatPhotoResponse.From(owned.Beer),
         [.. owned.Formats.Select(format =>
             new MemberFormatResponse(format.Format, format.VolumeCentiliters, format.AddedAt))]);
 }

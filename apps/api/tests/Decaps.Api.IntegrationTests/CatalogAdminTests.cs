@@ -67,7 +67,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
         });
 
         answer.Should().Be(HttpStatusCode.NoContent);
-        (await FindBeerAsync(beer)).Should().Be(new Beer
+        (await FindBeerAsync(beer)).Should().BeEquivalentTo(new
         {
             Id = beer,
             Name = "Postiche Soleil",
@@ -76,7 +76,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
             Style = BeerStyle.Lager,
             Color = BeerColor.Blonde,
             AlcoholByVolume = 5.2m,
-            Photo = photo,
+            MainPhoto = photo,
         });
     }
 
@@ -254,7 +254,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
         (await SendPhotoAsync(beer, small, [1, 2, 3])).Should().Be(HttpStatusCode.BadRequest);
 
         api.Photos.Photos.Should().HaveCount(stored);
-        (await FindBeerAsync(beer))!.Photo.Should().BeNull();
+        (await FindBeerAsync(beer))!.Photos.Should().BeEmpty();
     }
 
     [Fact]
@@ -351,7 +351,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
         await MergeAsync(kept, duplicate);
         await MergeAsync(kept, photographed);
 
-        (await FindBeerAsync(kept))!.Photo.Should().Be(photo);
+        (await FindBeerAsync(kept))!.MainPhoto.Should().Be(photo);
     }
 
     [Fact]
@@ -527,7 +527,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
     {
         using var form = SampleForms.ContentOf(SampleForms.CatalogPhoto(small, large));
         using var response = await _admin.PutAsync(
-            new Uri($"/admin/beers/{beer.Value}/photo", UriKind.Relative),
+            new Uri($"/admin/beers/{beer.Value}/formats/can50/photo", UriKind.Relative),
             form,
             TestContext.Current.CancellationToken);
         return response.StatusCode;

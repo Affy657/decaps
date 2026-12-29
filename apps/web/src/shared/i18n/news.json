@@ -1,6 +1,23 @@
 {
   "versions": [
     {
+      "version": "0.36.0",
+      "date": "2026-12-29",
+      "added": [
+        {
+          "fr": "Bloque un membre depuis son profil : vous ne vous verrez plus dans l’appli.",
+          "en": "Block a member from their profile: you no longer see each other in the app."
+        }
+      ],
+      "changed": [],
+      "fixed": [
+        {
+          "fr": "Chaque format d’une bière garde sa propre photo : la bouteille ne remplace plus la canette.",
+          "en": "Each format of a beer keeps its own photo: the bottle no longer replaces the can."
+        }
+      ]
+    },
+    {
       "version": "0.35.1",
       "date": "2026-12-29",
       "added": [],

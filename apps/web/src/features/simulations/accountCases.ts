@@ -3,6 +3,7 @@ import { PATHS } from '@/shared/paths'
 import { answering, BROKEN } from '@/shared/simulation/simulation'
 import { daysFromNow } from './daysFromNow'
 import { EMPTY_COLLECTION, HUGE_COLLECTION } from './sampleBeers'
+import { CROWD_BLOCKED } from './sampleFriends'
 import { ONLY_SESSION, TEN_SESSIONS, THREE_SESSIONS } from './sampleSessions'
 import { caseAt } from './simulatedCase'
 
@@ -53,6 +54,14 @@ export const accountCases = {
     'GET /me/sessions': answering(THREE_SESSIONS),
     'DELETE /me/sessions': BROKEN,
     'DELETE /me/sessions/{session}': BROKEN,
+  }),
+  blockedMembers: caseAt(PATHS.blockedMembers),
+  manyBlocked: caseAt(PATHS.blockedMembers, {
+    'GET /me/blocked-members': answering(CROWD_BLOCKED),
+  }),
+  nobodyBlocked: caseAt(PATHS.blockedMembers, { 'GET /me/blocked-members': answering([]) }),
+  stuckUnblocking: caseAt(PATHS.blockedMembers, {
+    'DELETE /me/blocked-members/{username}': BROKEN,
   }),
   hugeData: caseAt(PATHS.myData, { 'GET /me/collection': answering(HUGE_COLLECTION) }),
   emptyData: caseAt(PATHS.myData, { 'GET /me/collection': answering(EMPTY_COLLECTION) }),
