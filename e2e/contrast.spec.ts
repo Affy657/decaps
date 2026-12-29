@@ -66,6 +66,13 @@ const FIELD_WITH_A_MOVING_EDGE = `
   </script>
 `
 
+test('a short text of a field that starts after an icon is measured', async ({ page }) => {
+  await page.setContent(
+    '<input type="search" value="fac" style="width: 300px; padding: 0 16px 0 52px; border: 0; appearance: none; font: 16px sans-serif">',
+  )
+  expect(await findWeakTexts(page)).toEqual([])
+})
+
 test('the text of a field is measured without the edge of the field', async ({ page }) => {
   await page.setContent(FIELD_WITH_A_MOVING_EDGE)
   expect(await findWeakTexts(page)).toEqual([])

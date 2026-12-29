@@ -44,7 +44,7 @@ def largest_part(mask: np.ndarray) -> np.ndarray | None:
 
 
 def sides_of(part: np.ndarray) -> Sides:
-    rows = np.where(part.any(axis=1))[0]
+    rows = np.nonzero(part.any(axis=1))[0]
     left = part.argmax(axis=1)[rows]
     right = part.shape[1] - 1 - part[:, ::-1].argmax(axis=1)[rows]
     return Sides(rows.astype(float), left.astype(float), right.astype(float))
