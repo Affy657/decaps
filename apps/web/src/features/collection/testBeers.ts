@@ -43,6 +43,7 @@ export function ownedBeer(changes: Partial<OwnedBeer> = {}): OwnedBeer {
     catalogPhotos: [],
     ownPhotos: [],
     missingPhotos: [],
+    awaitedFields: [],
     color: 'blonde',
     style: 'lager',
     alcoholByVolume: 5,

@@ -36,6 +36,7 @@ type Setting = {
   readonly newTraits?: NewTraits
   readonly sentBy?: SentBy[]
   readonly discovered?: boolean
+  readonly isNeverSeen?: boolean
 }
 
 const gains = () => screen.getAllByRole('listitem').map((gain) => gain.textContent)
@@ -49,6 +50,7 @@ function renderNewBeer(
     newTraits = NOTHING_NEW,
     sentBy = [],
     discovered = false,
+    isNeverSeen = false,
   }: Setting = {},
 ) {
   const onScanAgain = vi.fn()
@@ -60,7 +62,7 @@ function renderNewBeer(
             gtin={toGtin('2000000000015', 'ean_13') as Gtin}
             beerToAdd={null}
             setback={null}
-            isNeverSeen={false}
+            isNeverSeen={isNeverSeen}
             isSending={false}
             onAdd={vi.fn()}
             answer={{
@@ -169,6 +171,53 @@ describe('Addition', () => {
   it('asks for no photo of a beer that has one', () => {
     renderNewBeer(blonde)
     expect(screen.queryByRole('link', { name: /Il manque sa photo/ })).not.toBeInTheDocument()
+  })
+
+  it('asks for one missing fact only, the strength before the photo', async () => {
+    renderNewBeer(
+      beerWith({
+        id: 'pipeau',
+        alcoholByVolume: null,
+        color: null,
+        missingPhotos: ['bottle33'],
+        awaitedFields: ['alcoholByVolume', 'color'],
+      }),
+    )
+    expect(screen.getByRole('button', { name: /Il manque son degré/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Il manque sa couleur/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Il manque sa photo/ })).not.toBeInTheDocument()
+    expect(await axe(document.body)).toHaveNoViolations()
+  })
+
+  it('thanks for the fact, then leaves its place to the photo', async () => {
+    const requests = stubApi({ 'POST /beers/pipeau/change-requests': noContent })
+    renderNewBeer(
+      beerWith({
+        id: 'pipeau',
+        color: null,
+        style: null,
+        missingPhotos: ['bottle33'],
+        awaitedFields: ['color', 'style'],
+      }),
+    )
+    await userEvent.click(screen.getByRole('button', { name: /Il manque sa couleur/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Ambrée' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Envoyer' }))
+    await userEvent.click(screen.getByRole('button', { name: 'J’ai vérifié, j’envoie' }))
+    expect(await screen.findByText('Merci, on vérifie ça.')).toBeInTheDocument()
+    expect(requests).toEqual([
+      {
+        route: 'POST /beers/pipeau/change-requests',
+        body: { corrections: [{ field: 'color', value: 'amber' }] },
+      },
+    ])
+    expect(screen.queryByRole('button', { name: /Il manque/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Il manque sa photo/ })).toBeInTheDocument()
+  })
+
+  it('asks nothing more of the member who has just written the page', () => {
+    renderNewBeer(beerWith({ style: null, awaitedFields: ['style'] }), { isNeverSeen: true })
+    expect(screen.queryByRole('button', { name: /Il manque/ })).not.toBeInTheDocument()
   })
 
   it('has nothing to detail when the beer brings no first time', () => {
