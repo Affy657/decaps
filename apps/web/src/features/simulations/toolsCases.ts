@@ -1,3 +1,4 @@
+import { writtenComparedPrices } from '@/shared/comparedPrices'
 import { writtenLog, type DrunkBeer } from '@/shared/drinkLog'
 import { PATHS } from '@/shared/paths'
 import { writtenRecentBeers } from '@/shared/recentBeers'
@@ -63,6 +64,20 @@ export const toolsCases = {
         { centiliters: 50, alcoholByVolume: 8 },
         { centiliters: 25, alcoholByVolume: 4.5 },
       ]),
+    },
+  ),
+  comparedPrices: caseAt(
+    PATHS.unitPrice,
+    {},
+    {
+      kept: writtenComparedPrices(
+        Array.from({ length: 20 }, (_, place) => ({
+          name: [null, FACTICE.name, LONG_NAME][place % 3] ?? null,
+          centiliters: place % 2 === 0 ? 50 : 33,
+          alcoholByVolume: 8.6 - (place % 4),
+          price: 1.3 + place / 4,
+        })),
+      ),
     },
   ),
   priceWithoutCollection: caseAt(PATHS.unitPrice, {

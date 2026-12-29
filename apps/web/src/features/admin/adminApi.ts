@@ -14,6 +14,7 @@ import {
   type ScannedBeer,
   type StrikeBody,
   type StrikeReason,
+  type Usage,
   type WholeEntry,
 } from '@/shared/api/client'
 import { ApiError } from '@/shared/api/errors'
@@ -24,6 +25,10 @@ export async function readReviews(): Promise<Reviews> {
 
 export async function readCatalogGaps(): Promise<CatalogGaps> {
   return dataOf(await apiClient.GET('/admin/catalog-gaps'))
+}
+
+export async function readUsage(): Promise<Usage> {
+  return dataOf(await apiClient.GET('/admin/usage'))
 }
 
 export async function readEntry(beer: string): Promise<WholeEntry> {

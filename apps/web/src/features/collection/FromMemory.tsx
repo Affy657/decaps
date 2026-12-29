@@ -2,7 +2,7 @@ import { clsx } from 'clsx'
 import { RotateCw, WifiOff } from 'lucide-react'
 import { useState } from 'react'
 import { problemTitle, type Problem } from '@/shared/api/problem'
-import { findNetwork } from '@/shared/api/wakeServer'
+import { findNetwork } from '@/shared/api/findNetwork'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './Notice.module.css'
 

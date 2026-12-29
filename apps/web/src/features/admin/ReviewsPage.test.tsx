@@ -57,6 +57,10 @@ describe('ReviewsPage', () => {
     const codes = within(screen.getByRole('list', { name: 'Nouveaux codes-barres' }))
     expect(codes.getByRole('link')).toHaveTextContent('Toc PilsAujourd’hui, par Inès')
     expect(screen.getByRole('link', { name: 'Bières' })).toHaveAttribute('href', '/app/admin/beers')
+    expect(screen.getByRole('link', { name: 'Ce qui sert' })).toHaveAttribute(
+      'href',
+      '/app/admin/usage',
+    )
     expect(screen.getByRole('link', { name: 'Fusionner deux fiches' })).toHaveAttribute(
       'href',
       '/app/admin/merge',

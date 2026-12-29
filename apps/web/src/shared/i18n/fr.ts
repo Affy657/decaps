@@ -521,6 +521,7 @@ export const fr = {
     mergeTwo: 'Fusionner deux fiches',
     additions: 'Ses ajouts',
     secondCheck: 'Deuxième vérification',
+    usage: 'Ce qui sert',
     assistant: 'Claude',
     connectAssistant: 'Connecter Claude',
   },

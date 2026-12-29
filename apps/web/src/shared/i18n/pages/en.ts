@@ -6,6 +6,11 @@ import type { PageTexts } from '../pageTexts'
 const dayInSentence = dayInSentenceIn('en-US')
 const euroFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'EUR' })
 const levelFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1 })
+const weekFormat = new Intl.DateTimeFormat('en-US', {
+  day: '2-digit',
+  month: '2-digit',
+  timeZone: 'UTC',
+})
 const timeFormat = new Intl.DateTimeFormat('en-US', { timeStyle: 'short' })
 
 export const en: PageTexts = {
@@ -46,6 +51,23 @@ export const en: PageTexts = {
     notCopied: 'Nothing was copied. Try again.',
     codesLeft: (count) => countOf(count, 'recovery code', 'recovery codes'),
     almostNone: 'Running out',
+  },
+  usage: {
+    info: 'Each bar is a week, from Monday to Sunday, and the last one is still going on. These are totals: they do not say who did what.',
+    measures: {
+      memberCount: 'Active members',
+      scanCount: 'Scans',
+      addedBeerCount: 'Beers added',
+      followCount: 'Friends followed',
+      sentBeerCount: 'Beers sent',
+    },
+    day: (day) => weekFormat.format(day),
+    returning: 'Back after a week',
+    returningInfo:
+      'Among the members who joined at least a week ago, this counts the ones who opened the app seven days or more after joining. A member who signed out everywhere does not count.',
+    returned: (returned, joined) =>
+      `${countOf(returned, 'member', 'members')} out of ${numberFormat.format(joined)}`,
+    nobodyYet: 'Nobody joined more than a week ago yet.',
   },
   assistant: {
     info: 'Claude reads the list of pages to complete and fills in the blanks, with the source of each fact. It cannot change what is already written, and it sees nothing about the members. Its access stops after 30 days.',
@@ -110,6 +132,7 @@ export const en: PageTexts = {
     navigation: 'Admin',
     everything: 'See everything',
     catalog: 'Catalog',
+    members: 'Members',
     countOnly: (count) => numberFormat.format(count),
     seeAll: (count) => `See all ${numberFormat.format(count)}`,
     firstOnes: (shown, count) => `The first ${shown} out of ${numberFormat.format(count)}`,
@@ -445,6 +468,11 @@ export const en: PageTexts = {
       price: 'Write the price of this beer.',
     },
     typedNumber: String,
+    compare: 'Compare',
+    compared: 'Compared prices',
+    eraseCompared: 'Erase all the compared prices',
+    removeCompared: (name, price) => `Remove ${name} at ${price}`,
+    perUnit: 'a unit',
     amount: (euros) => euroFormat.format(euros),
     withoutAlcohol: 'There is no alcohol in this beer, so there is no price to work out.',
   },
@@ -718,7 +746,7 @@ export const en: PageTexts = {
           },
           {
             name: 'Your sessions and the codes we sent',
-            text: 'For security. For each signed-in device, we keep its type, its browser, the day it signed in and the day of its last visit, until you disconnect it. Otherwise, this is erased the night after 180 days. You can see them in the settings. The codes and the date of the alerts about a new device are erased within two days. With Google, your address is encrypted while you sign in, then erased the following night at the latest.',
+            text: 'For security, and to count how many members come back. For each signed-in device, we keep its type, its browser, the day it signed in and the day of its last visit, until you disconnect it. Otherwise, this is erased the night after 180 days. You can see them in the settings. The codes and the date of the alerts about a new device are erased within two days. With Google, your address is encrypted while you sign in, then erased the following night at the latest.',
           },
         ],
       },
@@ -745,7 +773,7 @@ export const en: PageTexts = {
         title: 'The calculators',
         paragraphs: [
           'Your weight and the beers that you add to the blood alcohol estimate stay on your phone. Décaps’ does not receive them. After two days, a beer goes away when you open the app again.',
-          'The last five beers that you chose in the calculators stay on your phone too, without a date, until you erase them. Everything goes away when you sign out or delete your account.',
+          'The last five beers that you chose in the calculators and the last twenty prices that you compared stay on your phone too, without a date, until you erase them. Everything goes away when you sign out or delete your account.',
         ],
         entries: [],
       },
@@ -787,6 +815,7 @@ export const en: PageTexts = {
         paragraphs: [
           'Décaps’ uses no audience measurement and no advertising tool. The only cookie keeps you signed in. Your phone also remembers a few choices, such as the language.',
           'It keeps a copy of your profile and your collection, to show them without a connection. The copy goes away when you sign out or delete your account.',
+          'To know what gets used, we only keep totals for each week, such as the number of scans. They do not say who did what.',
         ],
         entries: [],
       },
@@ -802,7 +831,7 @@ export const en: PageTexts = {
       title: 'Your rights',
       paragraphs: [
         'You can ask to see your data, correct it, get a copy, limit its use or erase it. In the settings, you download your profile, collection and ratings yourself, and you can delete your account. For the rest, write to the address above.',
-        'Security and technical logs rely on our legitimate interest in protecting the app.',
+        'Security, technical logs and the weekly totals rely on our legitimate interest in protecting the app and making it better.',
         'If the answer does not suit you, you can turn to the CNIL, the French data protection authority.',
       ],
       complaint: 'Write to the CNIL',
@@ -945,6 +974,7 @@ export const en: PageTexts = {
         dangerous: 'Dangerous level',
         fullLog: 'Twenty beers drunk',
         recentBeers: 'Five recent beers',
+        comparedPrices: 'Twenty compared prices',
         priceWithoutCollection: 'Price without a collection',
         priceWithHugeCollection: 'Price, 180 beers to choose from',
       },
@@ -969,6 +999,8 @@ export const en: PageTexts = {
         tooManyWrongCodes: 'Too many wrong codes',
         sensitiveAction: 'Code asked before blocking',
         fewRecoveryCodes: 'Running out of recovery codes',
+        usage: 'Six weeks of figures',
+        firstWeek: 'Figures of the first week',
         assistantToConnect: 'Claude to connect',
         assistantConnected: 'Claude to disconnect',
         factToUndo: 'Fact from Claude to remove',
