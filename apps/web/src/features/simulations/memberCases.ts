@@ -20,6 +20,7 @@ import {
   NEVER_PHOTOGRAPHED,
   PHOTOGRAPHED_IN_ONE_FORMAT,
 } from './sampleBeers'
+import { EXTRAS, HUGE_EXTRAS } from './sampleExtras'
 import {
   CROWD_FOLLOWED,
   CROWD_OF_FRIENDS,
@@ -223,9 +224,21 @@ const tierCases = {
 } satisfies Record<Tier, unknown>
 
 export const profileCases = {
-  empty: caseAt(PATHS.profile, { 'GET /me/collection': answering(EMPTY_COLLECTION) }),
+  empty: caseAt(PATHS.profile, {
+    'GET /me/collection': answering(EMPTY_COLLECTION),
+    'GET /me/extras': answering([]),
+    'GET /me/wishes': answering([]),
+  }),
   noTier: withTier(null, 2),
   ...tierCases,
+  extras: caseAt(PATHS.extras, {
+    'PUT /me/extras/{extra}': answering(EXTRAS),
+    'DELETE /me/extras/{extra}': DONE,
+  }),
+  manyExtras: caseAt(PATHS.extras, { 'GET /me/extras': answering(HUGE_EXTRAS) }),
+  shelves: caseAt(PATHS.profile),
+  noExtra: caseAt(PATHS.extras, { 'GET /me/extras': answering([]) }),
+  extrasFailure: caseAt(PATHS.extras, { 'GET /me/extras': BROKEN }),
   additions: caseAt(PATHS.sentBeers, () => ({
     'GET /me/additions': answering(
       (

@@ -50,6 +50,7 @@ function FallingPart({ part, caps }: PartProps) {
       key={position}
       className={clsx(styles[part], styles.falling)}
       viewBox={`${-left} 0 ${SIDE_CAP_WIDTH} ${CAP_HEIGHT}`}
+      aria-hidden="true"
       style={{
         '--side-color': color,
         '--caps-below': position,
@@ -65,7 +66,7 @@ type StandingPartProps = PartProps & Pick<ReturnType<typeof usePileSway>, 'pushe
 
 function StandingPart({ part, caps, pushes, swayOf }: StandingPartProps) {
   return (
-    <svg key={pushes} className={styles.standing} viewBox={boxOf(caps.length)}>
+    <svg key={pushes} className={styles.standing} viewBox={boxOf(caps.length)} aria-hidden="true">
       {caps.map(({ position, color, left, top }) => (
         <path
           key={position}

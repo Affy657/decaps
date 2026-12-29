@@ -1,4 +1,4 @@
-# 0059 A right fact earns XP once, and the page thanks its author
+# 0060 A right fact earns XP once, and the page thanks its author
 
 - Status: Accepted
 - Date: 2026-12-29

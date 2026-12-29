@@ -1,0 +1,23 @@
+.page:focus {
+  outline: none;
+}
+
+.content {
+  position: relative;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-6) var(--space-8);
+  font-size: var(--font-size-lg);
+  text-align: center;
+}
+
+.title {
+  font: var(--font-heading-sm);
+  text-wrap: balance;
+}

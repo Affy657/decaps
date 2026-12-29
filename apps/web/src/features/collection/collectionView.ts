@@ -28,11 +28,15 @@ function known<Value extends string>(values: readonly Value[], text: string | nu
   return values.find((value) => value === text)
 }
 
-export function parseView(params: URLSearchParams, fallback = DEFAULT_VIEW): CollectionView {
+export function parseView(
+  params: URLSearchParams,
+  fallback = DEFAULT_VIEW,
+  orders: readonly CollectionOrder[] = COLLECTION_ORDERS,
+): CollectionView {
   const filters = (params.get('filters') ?? '').split(FILTER_SEPARATOR)
   return {
     layout: known(COLLECTION_LAYOUTS, params.get('layout')) ?? fallback.layout,
-    order: known(COLLECTION_ORDERS, params.get('order')) ?? fallback.order,
+    order: known(orders, params.get('order')) ?? fallback.order,
     filters: filters.flatMap((filter) => known(COLLECTION_FILTERS, filter) ?? []),
     search: params.get('search'),
   }

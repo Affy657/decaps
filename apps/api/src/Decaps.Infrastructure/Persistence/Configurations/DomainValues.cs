@@ -4,6 +4,7 @@ using Decaps.Domain.Assistants;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
 using Decaps.Domain.Collections;
+using Decaps.Domain.Extras;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
 using Decaps.Domain.Reviews;
@@ -49,6 +50,7 @@ internal static class DomainValues
         model.Properties<StoryText>().HaveConversion<StoryTextConverter>().HaveMaxLength(StoryText.MaximumLength);
         model.Properties<BreweryId>().HaveConversion<BreweryIdConverter>();
         model.Properties<BeerId>().HaveConversion<BeerIdConverter>();
+        model.Properties<ExtraId>().HaveConversion<ExtraIdConverter>();
         model.Properties<MemberId>().HaveConversion<MemberIdConverter>();
         model.Properties<LoginCodeId>().HaveConversion<LoginCodeIdConverter>();
         model.Properties<SignInAlertId>().HaveConversion<SignInAlertIdConverter>();
@@ -146,6 +148,8 @@ internal static class DomainValues
         : ValueConverter<FeedbackId, Guid>(id => id.Value, value => new FeedbackId(value));
 
     private sealed class BeerIdConverter() : ValueConverter<BeerId, Guid>(id => id.Value, value => new BeerId(value));
+
+    private sealed class ExtraIdConverter() : ValueConverter<ExtraId, Guid>(id => id.Value, value => new ExtraId(value));
 
     private sealed class BreweryIdConverter()
         : ValueConverter<BreweryId, Guid>(id => id.Value, value => new BreweryId(value));

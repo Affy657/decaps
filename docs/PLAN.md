@@ -40,6 +40,7 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | Formats | As many as beer is sold in: 84 cans, bottles, large formats and kegs, from 13.5 cl to 50 L. **Packs do not count.** |
 | Level | It rises with **XP** (2026-12-23), see [the scale](#xp-and-levels). |
 | Collection | No empty slots: we show the beers that the member added. |
+| Oddities | Cans that are not beers, starting with the energy drinks (2026-12-29). The scan makes the joke, "Ceci n'est pas une bière", then the can joins a shelf of its own, with a rating and a heart. No XP, no leaderboard, no shared tastes, and nothing about mixing it with alcohol. See [decision 0059](adr/0059-cans-that-are-not-beers.md). |
 | Deletion | A whole beer or a single format, immediately, with an undo for 6 seconds. |
 | Friends | **You follow freely**, with no request to accept. You find someone by their username or their profile link, which is also a QR code that the scan of the app reads. Following is **never automatically mutual** (2026-12-23): someone with many followers does not have to follow everyone. |
 | Who follows me | A counter and a list, with a follow button. Nothing in the activity feed, so as not to flood it. |
@@ -120,7 +121,7 @@ Approved on 2026-12-23.
 
 **Sending a missing fact**: the page of a beer of the collection lists what it misses among its strength, its color, its style and its photo, and each one opens the right field. Right after an addition, the same screen asks for one of them at most, and the member can leave it. See [decision 0058](adr/0058-ask-for-one-missing-fact.md).
 
-**Saying thank you**: the member is told when their photo or their fact is accepted, and the page of the beer says "Completed by Lucas" while what they sent is still there. No ranking of the contributors. See [decision 0058](adr/0059-thank-who-completes-a-page.md).
+**Saying thank you**: the member is told when their photo or their fact is accepted, and the page of the beer says "Completed by Lucas" while what they sent is still there. No ranking of the contributors. See [decision 0058](adr/0060-thank-who-completes-a-page.md).
 
 **Correcting an entry**: "Suggest a change" asks what is wrong and what the right values are, several at once if needed. What a member suggests on a beer before the admin answers makes a single request. Each accepted fact gives its XP when the admin accepts it, never when it is sent, and once: sending it again, or sending the same field again after a change, earns nothing. The admin can accept only a part of it. Nothing changes before the admin agrees. No votes and no discussion between members.
 
@@ -166,6 +167,7 @@ We found none that fully embraces the Pokédex-like collection angle (a research
 | Beer that you do not have | "New beer", with the rating to give, the XP to earn and the ratings of your friends. Nothing is added |
 | Known beer, new format | "New format", and those that you already have. Nothing is added |
 | Beer and format already there | "You already have it" |
+| A can that is not a beer | "This is not a beer", with its rating, and a button that adds it to the oddities |
 | Pack | Packs do not count, scan a bottle or a can |
 | Code without a known format | "Which format?", on the same screen |
 | Unknown code | Photo of the beer |

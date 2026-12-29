@@ -22,6 +22,7 @@ import {
 import { BEER_PHOTO_SCREENS } from './beerPhoto'
 import { MISSING_INFO_SCREENS } from './missingInfo'
 import {
+  addCan,
   limitReached,
   limitReachedOnNewCode,
   chooseSuggestion,
@@ -29,7 +30,9 @@ import {
   openLookAlike,
   openNotOwned,
   openOtherFormatOwned,
+  scanCan,
   scanOverTheLimit,
+  scanOwnedCan,
   sendFirstBeer,
 } from './scan'
 import { SECOND_CHECK_SCREENS } from './secondCheck'
@@ -59,6 +62,8 @@ export const SCREENS = [
     '/app/styles/lager',
     '/app/wishes',
     '/app/activity',
+    '/app/extras',
+    '/app/extras?layout=list',
     '/app/friends',
     '/app/friends/search',
     '/app/profile',
@@ -101,6 +106,15 @@ export const SCREENS = [
     name: 'how the estimate works',
     open: openThen('Comprendre l’estimation'),
   },
+  { address: '/app/extras', name: 'a can', open: openThen(/^Turbo Mouette Citron/) },
+  {
+    address: '/app/extras',
+    name: 'removing a can',
+    open: openThen(/^Turbo Mouette Citron/, 'Retirer la canette'),
+  },
+  { address: '/app/scan', name: 'a can without beer', open: scanCan },
+  { address: '/app/scan', name: 'a can just added', open: addCan },
+  { address: '/app/scan', name: 'a can already owned', open: scanOwnedCan },
   {
     address: '/app/profile/favorites',
     name: 'the formats of a favorite',

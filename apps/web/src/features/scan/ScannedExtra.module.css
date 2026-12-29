@@ -1,0 +1,11 @@
+.stamp {
+  display: grid;
+  justify-items: center;
+  font-size: min(var(--font-size-cap-xs), var(--fitting-size));
+  transform: rotate(-10deg);
+}
+
+.icon {
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+}
