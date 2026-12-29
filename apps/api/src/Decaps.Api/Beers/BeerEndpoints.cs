@@ -1,4 +1,6 @@
+using System.Security.Claims;
 using Decaps.Api.Errors;
+using Decaps.Api.Members;
 using Decaps.Application.Beers;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -16,7 +18,9 @@ public static class BeerEndpoints
 
     private static async Task<Ok<IEnumerable<BeerSuggestionResponse>>> SearchAsync(
         string? search,
+        ClaimsPrincipal user,
         SearchBeers searchBeers,
         CancellationToken cancellationToken) =>
-        TypedResults.Ok((await searchBeers.ExecuteAsync(search, cancellationToken)).Select(BeerSuggestionResponse.From));
+        TypedResults.Ok((await searchBeers.ExecuteAsync(user.GetMemberId(), search, cancellationToken))
+            .Select(BeerSuggestionResponse.From));
 }

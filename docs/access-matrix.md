@@ -104,6 +104,9 @@ No session opens `POST /mcp`, not even the one of the admin: it takes the token 
 | `PUT /codes/{gtin}/format` | 401 | 404 | 403 | yes | 404 |
 | `POST /beers/{beer}/change-requests` | 401 | yes | 403 | yes | yes |
 | `GET /me/collection` | 401 | yes | 403 | yes | yes |
+| `GET /me/extras` | 401 | yes | 403 | yes | yes |
+| `PUT /me/extras/{extra}` | 401 | yes | 403 | yes | yes |
+| `DELETE /me/extras/{extra}` | 401 | 404 | 403 | yes | 404 |
 | `PUT /me/favorites` | 401 | 404 | 403 | yes | 404 |
 | `GET /me/collection/{beer}/formats/{format}/photo` | 401 | 404 | 403 | yes | 404 |
 | `PUT /me/collection/{beer}/formats/{format}/photo` | 401 | 404 | 403 | yes | 404 |
@@ -124,6 +127,8 @@ No session opens `POST /mcp`, not even the one of the admin: it takes the token 
 Any member may read the profile and the collection of any other, without the hearts, the tastes nor the photos that the member took, and follow without asking. A follow belongs to the one who follows. A cheer goes to a beer that the other member has, never to your own, and everyone who sees that beer in the activity sees who cheered. The page of a beer names only the friends of the reader who have it, and counts everyone. On a beer that the reader has, it also names who cheered them. Its public page counts too, names nobody, and answers `404` until an admin has checked a beer that a member added. So that a total does not give one member away, the hearts are counted from three members who have the beer, and visitors see the average from three ratings. The average taste shows once three members noted it. A beer goes only to a member who follows the sender, so unfollowing stops what someone sends, and only the two of them see it. Only the member sees their own wish list.
 
 Blocking a member hides the two from each other: every route of this table that names a member then answers as if the other did not exist, whoever blocked, and their names leave the lists. Two things go on: the totals of a beer count everyone, and a report still arrives, so that nobody escapes one by blocking first. `BlockEndpointsTests` covers both sides. The reasons are in [decision 0056](adr/0056-block-a-member.md).
+
+A beer that a member added reads without its name until an admin checks it, in every route of this table and in the wish list, and `GET /beers` leaves it out. The member who added it and those who have or had it read it whole, and so does whoever scans its code. `UncheckedBeerTests` covers each case. The reasons are in [decision 0060](adr/0060-hide-the-name-of-an-unchecked-beer.md).
 
 | Route | Visitor | Member | Suspended | Author | Admin |
 |---|---|---|---|---|---|

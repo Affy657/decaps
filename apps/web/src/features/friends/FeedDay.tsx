@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { Problem } from '@/features/account/Problem'
 import { BeerTile } from '@/features/beers/BeerTile'
 import { RatedFrame } from '@/features/beers/RatedFrame'
+import { shownName } from '@/features/beers/shownName'
 import { hasLeftCollection } from '@/features/collection/collectionChanges'
 import type { FriendBeer } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
@@ -41,8 +42,9 @@ type FeedBeerProps = {
 }
 
 function FeedBeer({ beer, isAlone, unfoldedRank, onProblem }: FeedBeerProps) {
-  const { beerId, beerName, catalogPhoto, beerColor, format, discovered } = beer
+  const { beerId, catalogPhoto, beerColor, format, discovered } = beer
   const texts = useTexts()
+  const name = shownName(beer.beerName, texts)
   const { mutate } = useToggleCheer(beer)
   const toggleCheer = () => {
     onProblem(null)
@@ -52,14 +54,14 @@ function FeedBeer({ beer, isAlone, unfoldedRank, onProblem }: FeedBeerProps) {
   }
   const rating = beer.rating === null ? null : toRating(beer.rating)
   const label = [
-    beerName,
+    name,
     discovered && texts.activity.discovered.toLowerCase(),
     rating !== null && texts.collection.rating(rating),
   ]
     .filter(Boolean)
     .join(', ')
   const picture = {
-    beer: { name: beerName, color: beerColor, catalogPhoto },
+    beer: { name, color: beerColor, catalogPhoto },
     format,
     rating,
     children: discovered && <Discovery />,
@@ -77,7 +79,7 @@ function FeedBeer({ beer, isAlone, unfoldedRank, onProblem }: FeedBeerProps) {
       <Link className={styles.beer} to={beerPath(beerId)} aria-label={label}>
         {isAlone ? (
           <span className={styles.loneName} aria-hidden="true">
-            {beerName}
+            {name}
           </span>
         ) : (
           <BeerTile {...picture} />

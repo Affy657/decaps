@@ -5,6 +5,8 @@ import { it } from 'node:test'
 
 const PLAYWRIGHT = 'node_modules/@playwright/test/cli.js'
 const TEST_LINE = /^ {2}\[.+$/gm
+const GROUP = /^ {2}\[(?<project>[^\]]+)\] › (?<file>[^:]+)/
+const PARTS_OF_CI = /^ +part: \[(?<parts>[\d, ]+)\]$/m
 
 const listTests = (part) =>
   execFileSync(process.execPath, [PLAYWRIGHT, 'test', '--list'], {
@@ -12,18 +14,33 @@ const listTests = (part) =>
     env: { ...process.env, ...part },
   }).match(TEST_LINE) ?? []
 
-const PART_OF_CI = /\{ phone: (?<phone>\w+), part: (?<part>\d), parts: (?<parts>\d) \}/g
+const listParts = () => {
+  const found = PARTS_OF_CI.exec(readFileSync('.github/workflows/ci.yml', 'utf8'))
+  assert.ok(found?.groups, 'ci.yml no longer lists the parts of the browser tests')
+  const numbers = found.groups.parts.split(', ')
+  return numbers.map((part) =>
+    listTests({ BROWSER_PART: part, BROWSER_PARTS: String(numbers.length) }),
+  )
+}
 
-const partsOfCi = () =>
-  [...readFileSync('.github/workflows/ci.yml', 'utf8').matchAll(PART_OF_CI)].map(({ groups }) => ({
-    BROWSER_PHONE: groups?.phone,
-    BROWSER_PART: groups?.part,
-    BROWSER_PARTS: groups?.parts,
-  }))
+const groupOf = (line) => {
+  const { project, file } = GROUP.exec(line)?.groups ?? {}
+  return `${project} ${file}`
+}
+
+const all = listTests({ BROWSER_PART: '', BROWSER_PARTS: '' })
+const parts = listParts()
 
 it('plays every browser test once when the CI cuts them in parts', () => {
-  const all = listTests({ BROWSER_PHONE: '', BROWSER_PART: '', BROWSER_PARTS: '' })
-  const played = partsOfCi().flatMap(listTests)
+  const played = parts.flat()
   assert.equal(played.length, all.length)
   assert.deepEqual(new Set(played), new Set(all))
+})
+
+it('gives each part the same share of every file, slow or fast', () => {
+  const uneven = [...new Set(all.map(groupOf))].filter((group) => {
+    const shares = parts.map((tests) => tests.filter((line) => groupOf(line) === group).length)
+    return Math.max(...shares) - Math.min(...shares) > 1
+  })
+  assert.deepEqual(uneven, [])
 })

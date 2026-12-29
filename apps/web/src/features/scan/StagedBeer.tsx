@@ -1,5 +1,5 @@
 import { clsx } from 'clsx'
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import type { PicturedBeer } from '@/features/beers/beerPhotos'
 import { BeerPicture } from '@/features/beers/BeerPicture'
 import { FormatTag } from '@/features/beers/FormatTag'
@@ -10,19 +10,22 @@ import landingStyles from './landing.module.css'
 import { BEER_LANDING, CAP_LANDING, LONE_BEER_LANDING, UNCAPPING } from './moments'
 import styles from './StagedBeer.module.css'
 
+type CapTone = ComponentProps<typeof Cap>['tone']
+
 type StagedCapProps = {
+  readonly tone: CapTone
   readonly uncapping: boolean
   readonly children: ReactNode
 }
 
-function StagedCap({ uncapping, children }: StagedCapProps) {
+function StagedCap({ tone = 'brown', uncapping, children }: StagedCapProps) {
   const moveCap = useMoments(uncapping ? UNCAPPING : CAP_LANDING)
   return (
     <div
       className={clsx(styles.cap, uncapping ? styles.uncapping : landingStyles.fall)}
       onAnimationStart={moveCap}
     >
-      <Cap>{children}</Cap>
+      <Cap tone={tone}>{children}</Cap>
     </div>
   )
 }
@@ -47,6 +50,7 @@ type StagedBeerProps = {
   readonly otherFormat?: BeerFormat | undefined
   readonly cap?: ReactNode
   readonly capKey?: string
+  readonly capTone?: CapTone
   readonly uncapping?: boolean | undefined
   readonly opensUncapping?: boolean
   readonly mood?: 'waiting' | 'refused' | undefined
@@ -58,6 +62,7 @@ export function StagedBeer({
   otherFormat,
   cap,
   capKey = 'only',
+  capTone,
   uncapping = false,
   opensUncapping = false,
   mood,
@@ -82,7 +87,7 @@ export function StagedBeer({
         </div>
       </div>
       {cap !== undefined && (
-        <StagedCap key={capKey} uncapping={uncapping}>
+        <StagedCap key={capKey} tone={capTone} uncapping={uncapping}>
           {cap}
         </StagedCap>
       )}

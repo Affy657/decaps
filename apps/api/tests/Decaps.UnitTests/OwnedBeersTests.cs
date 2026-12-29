@@ -55,5 +55,6 @@ public sealed class OwnedBeersTests
         FavoritePosition: null,
         FavoriteFormat: null,
         CanSendPhoto: true,
+        AwaitedFields: [],
         [new OwnedFormat(BeerFormat.Can33, VolumeCentiliters: null, addedAt, CorrectableCode: null, SentPhoto: null)]);
 }

@@ -1,3 +1,4 @@
+using Decaps.Application.Beers;
 using Decaps.Application.Collections;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
@@ -33,7 +34,7 @@ public sealed class EfWishStore(DecapsDbContext context) : IWishStore
                 wish => wish.BeerId,
                 beer => beer.Id,
                 (wish, beer) => new WishedBeer(
-                    beer,
+                    SeenBeer.Of(beer, context.BeersHiddenFrom(member).Any(hidden => hidden.Id == beer.Id)),
                     Collected
                         .Where(collected => collected.BeerId == beer.Id)
                         .SelectMany(collected => collected.Formats)

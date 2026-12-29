@@ -40,6 +40,7 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | Formats | As many as beer is sold in: 84 cans, bottles, large formats and kegs, from 13.5 cl to 50 L. **Packs do not count.** |
 | Level | It rises with **XP** (2026-12-23), see [the scale](#xp-and-levels). |
 | Collection | No empty slots: we show the beers that the member added. |
+| Oddities | Cans that are not beers, starting with the energy drinks (2026-12-29). The scan makes the joke, "Ceci n'est pas une bière", then the can joins a shelf of its own, with a rating and a heart. No XP, no leaderboard, no shared tastes, and nothing about mixing it with alcohol. See [decision 0059](adr/0059-cans-that-are-not-beers.md). |
 | Deletion | A whole beer or a single format, immediately, with an undo for 6 seconds. |
 | Friends | **You follow freely**, with no request to accept. You find someone by their username or their profile link, which is also a QR code that the scan of the app reads. Following is **never automatically mutual** (2026-12-23): someone with many followers does not have to follow everyone. |
 | Who follows me | A counter and a list, with a follow button. Nothing in the activity feed, so as not to flood it. |
@@ -113,10 +114,12 @@ Approved on 2026-12-23.
 - The admin can block a member's additions.
 - The admin can give a member a strike, by hand, for a fake beer, false information, an off-topic photo, offensive content or abusive reports. The first warns, the second blocks the additions for 30 days, the third suspends the account, and each one expires after 6 months. A serious case suspends at once.
 - Refusing an addition or a suggested change can give a strike, when the admin chooses a reason. None is chosen in advance.
-- Before a suggested change leaves, and before the first addition of a member, the app says that sending nonsense can earn a strike, what the first three do, and that an honest mistake risks nothing.
+- Before a suggested change leaves, before the first missing fact that a member sends, and before their first addition, the app says that sending nonsense can earn a strike, what the first three do, and that an honest mistake risks nothing.
 - A suspended account is hidden, and deleted after 30 days if the admin does not take the strike back. Its address cannot sign up again for a year.
 
 **Sending a missing photo**: a format of the collection that has no photo offers to take one. The member sees it at once, and we cut it out before the others do, see [decision 0046](adr/0046-ask-members-for-missing-photos.md). A rejected photo leaves the beer in the collection.
+
+**Sending a missing fact**: the page of a beer of the collection lists what it misses among its strength, its color, its style and its photo, and each one opens the right field. Right after an addition, the same screen asks for one of them at most, and the member can leave it. See [decision 0058](adr/0058-ask-for-one-missing-fact.md).
 
 **Correcting an entry**: "Suggest a change" asks what is wrong and what the right values are, several at once if needed. What a member suggests on a beer before the admin answers makes a single request, and gives its XP once, so that splitting it earns nothing. The admin can accept only a part of it. Nothing changes before the admin agrees. No votes and no discussion between members.
 
@@ -162,6 +165,7 @@ We found none that fully embraces the Pokédex-like collection angle (a research
 | Beer that you do not have | "New beer", with the rating to give, the XP to earn and the ratings of your friends. Nothing is added |
 | Known beer, new format | "New format", and those that you already have. Nothing is added |
 | Beer and format already there | "You already have it" |
+| A can that is not a beer | "This is not a beer", with its rating, and a button that adds it to the oddities |
 | Pack | Packs do not count, scan a bottle or a can |
 | Code without a known format | "Which format?", on the same screen |
 | Unknown code | Photo of the beer |
@@ -252,7 +256,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 - Handle reports.
 - Read the feedback of the members.
 
-**Before opening to the public**: block a member, done on 2026-12-29, see [decision 0056](adr/0056-block-a-member.md).
+**Before opening to the public**: block a member, done on 2026-12-29, see [decision 0056](adr/0056-block-a-member.md), and keep the name of an added beer from the others until it is checked, done the same day, see [decision 0060](adr/0060-hide-the-name-of-an-unchecked-beer.md).
 
 **Outside the MVP**: written reviews, badges, rarity, changes made offline, sharing cards on social networks, and the whole [backlog](BACKLOG.md).
 

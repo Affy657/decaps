@@ -37,7 +37,7 @@ public sealed class LookUpCode(
         {
             return await friends.ReadBeerAsync(member, beer, cancellationToken) is { } known
                 ? new ScanResult.NotOwned(
-                    known,
+                    known with { IsHidden = false },
                     code.Format,
                     collection,
                     await sentBeers.ReadSendersAsync(member, beer, cancellationToken))

@@ -1,4 +1,4 @@
-import type { AdditionAnswer, BeerSuggestion, OwnedBeer } from '@/shared/api/client'
+import type { AdditionAnswer, BeerSuggestion, OwnedBeer, OwnedExtra } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
 import { toGtin } from '@/shared/domain/gtin'
 import type { PhotoProblem } from '@/shared/domain/photoProblem'
@@ -12,8 +12,9 @@ import {
 } from '@/shared/simulation/simulation'
 import type { SimulatedAnswers, SimulatedReplies } from '@/shared/simulation/simulatedAnswers'
 import { daysFromNow } from './daysFromNow'
-import { catalogBeerOf, COLLECTION, NEVER_PHOTOGRAPHED } from './sampleBeers'
+import { catalogBeerOf, COLLECTION, NEARLY_EMPTY, NEVER_PHOTOGRAPHED } from './sampleBeers'
 import { CROWD_WITH_BEER } from './sampleFriends'
+import { EXTRAS, HUGE_EXTRAS, LONG_NAMED_CAN, OWNED_GULL } from './sampleExtras'
 import {
   DISCOVERY,
   FIRST_BEER,
@@ -95,6 +96,11 @@ const sendingUnknown = (
 const photographing = (photoProblem: PhotoProblem) =>
   sendingUnknown(OUTCOMES.unknownCode, [], { photoProblem })
 
+const scanningCan = (answer: AnswerTo<'notABeer'>, kept: SimulatedReplies<OwnedExtra[]>) =>
+  afterScan(answering(answer), {
+    'PUT /me/extras/{extra}': kept,
+  })
+
 type StepOnTheWay = 'notOwned' | 'otherFormatOwned' | 'formatNeeded'
 type OutcomeCases = Record<
   Exclude<AdditionAnswer['outcome'], StepOnTheWay>,
@@ -110,6 +116,7 @@ const outcomeCases = {
   alreadyOwned: afterScan(answering(OUTCOMES.alreadyOwned), owning(OUTCOMES.alreadyOwned.beer)),
   limitReached: tasting(NEW_BEER, [answering(LIMIT_REACHED), answering(NEW_BEER)]),
   pack: scanning(OUTCOMES.pack),
+  notABeer: scanningCan(OUTCOMES.notABeer, answering(EXTRAS)),
   unknownCode: sendingUnknown(OUTCOMES.unknownCode),
 } satisfies OutcomeCases
 
@@ -122,6 +129,7 @@ export const scanCases = {
   firstBeer: adding(FIRST_BEER),
   discovery: adding(DISCOVERY),
   addedWithoutPhoto: adding({ ...NEW_BEER, beer: NEVER_PHOTOGRAPHED }),
+  addedNearlyEmpty: adding({ ...NEW_BEER, beer: NEARLY_EMPTY }),
   levelGained: adding(LEVEL_GAINED),
   tierGained: adding(TIER_GAINED),
   sentByFriend: adding(SENT_BY_FRIEND),
@@ -136,6 +144,12 @@ export const scanCases = {
     'POST /me/scans': answering(OUTCOMES.newFormat),
     ...owning(MANY_FORMATS_OWNED.beer),
   }),
+  ownedCan: scanningCan({ ...OUTCOMES.notABeer, owned: OWNED_GULL }, answering(EXTRAS)),
+  longNamedCan: scanningCan(
+    { ...OUTCOMES.notABeer, extra: LONG_NAMED_CAN },
+    answering(HUGE_EXTRAS),
+  ),
+  failedCan: scanningCan(OUTCOMES.notABeer, [BROKEN, answering(EXTRAS)]),
   offlineAddition: afterScan(answeringLast(beforeAdding(NEW_BEER)), {
     'POST /me/scans': answering(NEW_BEER),
     ...owning(NEW_BEER.beer),

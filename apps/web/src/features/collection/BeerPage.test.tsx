@@ -95,7 +95,7 @@ describe('BeerPage', () => {
         ),
     })
     const { container } = open('/app/collection/postiche')
-    expect(await screen.findByRole('link', { name: /Il manque sa photo/ })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Sa photo' })).toHaveAttribute(
       'href',
       '/app/collection/postiche/formats/bottle33/photo',
     )
@@ -103,7 +103,40 @@ describe('BeerPage', () => {
     cleanup()
     open('/app/collection/pipeau')
     expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /Il manque sa photo/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Sa photo' })).not.toBeInTheDocument()
+  })
+
+  it('says what the page of the beer misses, and nothing on a complete page', async () => {
+    const incomplete = ownedBeer({
+      style: null,
+      color: null,
+      alcoholByVolume: null,
+      missingPhotos: ['bottle33'],
+      awaitedFields: ['style', 'color', 'alcoholByVolume'],
+    })
+    stubApi({
+      ...ANSWERS,
+      'GET /me/collection': () =>
+        Response.json(collectionOf(incomplete, ownedBeer({ id: 'pipeau' }))),
+    })
+    const { container } = open('/app/collection/postiche')
+    const missing = await screen.findByRole('list', { name: 'Il manque' })
+    expect(
+      within(missing)
+        .getAllByRole('button')
+        .map(({ textContent }) => textContent),
+    ).toEqual(['Son degré', 'Sa couleur', 'Son style'])
+    expect(within(missing).getByRole('link', { name: 'Sa photo' })).toHaveAttribute(
+      'href',
+      '/app/collection/postiche/formats/bottle33/photo',
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'En savoir plus : Il manque' }))
+    expect(screen.getByText(/tu gagnes des XP/)).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+    cleanup()
+    open('/app/collection/pipeau')
+    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Il manque' })).not.toBeInTheDocument()
   })
 
   it('offers to photograph the shown format only, once another one has its photo', async () => {
@@ -123,7 +156,7 @@ describe('BeerPage', () => {
     })
     const { container } = open('/app/collection/postiche')
     const shownPhoto = () => container.querySelector('image')?.getAttribute('href')
-    const link = { name: /Il manque la photo de ce format/ }
+    const link = { name: 'La photo de ce format' }
     await screen.findByRole('heading', { level: 1 })
     expect(shownPhoto()).toBe('/can50')
     expect(screen.queryByRole('link', link)).not.toBeInTheDocument()
@@ -632,6 +665,30 @@ describe('BeerPage', () => {
     const friends = within(screen.getByRole('list', { name: 'Chez tes amis' }))
     expect(friends.getAllByRole('link')).toHaveLength(2)
     expect(screen.queryByRole('slider')).not.toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('hides the name of a beer that nobody checked, and says why to the member who asks', async () => {
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/sornette': () =>
+        Response.json(
+          catalogBeerWith({
+            id: 'sornette',
+            name: null,
+            isChecked: false,
+            friends: [friendWithBeer({ username: 'Lucas', formats: ['bottle33'] })],
+          }),
+        ),
+    })
+    const { container } = open('/app/collection/sornette')
+    const title = await screen.findByRole('heading', { name: 'Bière en vérification', level: 1 })
+    expect(title).toHaveFocus()
+    expect(screen.queryByRole('button', { name: 'Plus d’actions' })).not.toBeInTheDocument()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'En savoir plus : bière en vérification' }),
+    )
+    expect(screen.getByText(/Tu verras son nom/)).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 

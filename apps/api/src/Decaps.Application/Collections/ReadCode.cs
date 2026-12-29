@@ -1,5 +1,6 @@
 using Decaps.Application.Additions;
 using Decaps.Application.Beers;
+using Decaps.Application.Extras;
 using Decaps.Application.Reviews;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
@@ -10,6 +11,7 @@ public sealed class ReadCode(
     IBeerCatalog catalog,
     ICorrections corrections,
     IAdditionStore additions,
+    IExtraStore extras,
     NewBeerLimit limit)
 {
     public async Task<CodeReading> ExecuteAsync(MemberId member, Gtin code, CancellationToken cancellationToken)
@@ -17,10 +19,7 @@ public sealed class ReadCode(
         var match = await catalog.FindByCodeAsync(code, cancellationToken);
         if (match is null)
         {
-            return new CodeReading.Refused(
-                await limit.ReadWaitAsync(member, cancellationToken) is { } wait
-                    ? new ScanResult.LimitReached(Scanned: null, wait)
-                    : await AskForBeerAsync(member, cancellationToken));
+            return new CodeReading.Refused(await ReadOutsideBeersAsync(member, code, cancellationToken));
         }
 
         if (match.Code.IsPack || match.Beer is null)
@@ -34,4 +33,16 @@ public sealed class ReadCode(
 
     public async Task<ScanResult> AskForBeerAsync(MemberId member, CancellationToken cancellationToken) =>
         new ScanResult.UnknownCode(IsFirstAddition: !await additions.HasAddedCodeAsync(member, cancellationToken));
+
+    private async Task<ScanResult> ReadOutsideBeersAsync(MemberId member, Gtin code, CancellationToken cancellationToken)
+    {
+        if (await extras.FindByCodeAsync(member, code, cancellationToken) is { } extra)
+        {
+            return new ScanResult.NotABeer(extra);
+        }
+
+        return await limit.ReadWaitAsync(member, cancellationToken) is { } wait
+            ? new ScanResult.LimitReached(Scanned: null, wait)
+            : await AskForBeerAsync(member, cancellationToken);
+    }
 }

@@ -1,6 +1,7 @@
 import { renderHook } from '@testing-library/react'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
+import { ownedExtra } from '@/features/extras/testExtras'
 import { keepLanguageChoice } from '@/shared/i18n/languages'
 import { loadPageTexts, type PageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -19,9 +20,9 @@ function sheetsOf(data: Partial<MemberData>) {
   const shared = renderHook(useTexts, {
     wrapper: ({ children }: { readonly children: ReactNode }) => withTexts(children),
   }).result.current
-  const whole = { profile: SAMPLE_PROFILE, collection: collectionOf(), ...data }
-  const [profile, collection, formats] = memberSheets(whole, MADE_AT, { shared, page })
-  return { profile, collection, formats }
+  const whole = { profile: SAMPLE_PROFILE, collection: collectionOf(), extras: [], ...data }
+  const [profile, collection, formats, extras] = memberSheets(whole, MADE_AT, { shared, page })
+  return { profile, collection, formats, extras }
 }
 
 const TASTED = ownedBeer({
@@ -132,5 +133,22 @@ describe('the sheets of a member', () => {
     const { collection, formats } = sheetsOf({})
     expect(collection?.rows).toHaveLength(1)
     expect(formats?.rows).toHaveLength(1)
+  })
+
+  it('gives the cans without beer a sheet of their own, once there is one', () => {
+    expect(sheetsOf({}).extras).toBeUndefined()
+    const { extras } = sheetsOf({ extras: [ownedExtra('Turbo Mouette', { rating: 4 })] })
+    expect(extras?.name).toBe('Hors-série')
+    expect(extras?.rows).toEqual([
+      ['Canette', 'Famille', 'Format', 'Ajout', 'Note sur 5', 'Cœur'],
+      [
+        'Turbo Mouette',
+        'Boisson énergisante',
+        'Canette fine 25 cl',
+        new Date('2026-12-12T20:00:00Z'),
+        4,
+        null,
+      ],
+    ])
   })
 })

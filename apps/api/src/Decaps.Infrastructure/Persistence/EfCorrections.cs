@@ -34,7 +34,7 @@ public sealed class EfCorrections(DecapsDbContext context, TimeProvider time) : 
                 var filled = await context.ReadFilledByAsync(code, member, cancellationToken);
                 if (disputed?.BeerId is not { } wrong
                     || (open is null && filled.Count == 0 && !await OwnsAsync(member, wrong, cancellationToken))
-                    || !await ExistsAsync(right, cancellationToken))
+                    || !await CanChooseAsync(member, right, cancellationToken))
                 {
                     return CatalogChange.NotFound;
                 }
@@ -127,9 +127,10 @@ public sealed class EfCorrections(DecapsDbContext context, TimeProvider time) : 
                 && collected.Formats.Any(format => format.RemovedAt == null),
             cancellationToken);
 
-    private async Task<bool> ExistsAsync(RightBeer right, CancellationToken cancellationToken) =>
+    private async Task<bool> CanChooseAsync(MemberId member, RightBeer right, CancellationToken cancellationToken) =>
         right is not RightBeer.Known { Beer: var beer }
-        || await context.Beers.AnyAsync(candidate => candidate.Id == beer, cancellationToken);
+        || (await context.Beers.AnyAsync(candidate => candidate.Id == beer, cancellationToken)
+            && !await context.BeersHiddenFrom(member).AnyAsync(hidden => hidden.Id == beer, cancellationToken));
 
     private void WriteClaim(CodeClaim? open, CodeClaim latest, bool isTakenBack)
     {

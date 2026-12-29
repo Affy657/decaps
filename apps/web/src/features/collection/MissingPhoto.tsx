@@ -8,10 +8,9 @@ import { PanelLink } from './PanelLink'
 type MissingPhotoProps = {
   readonly beer: Pick<CollectedBeer, 'id' | 'formats'>
   readonly format: BeerFormat
-  readonly replace?: boolean
 }
 
-export function MissingPhoto({ beer, format, replace = false }: MissingPhotoProps) {
+export function MissingPhoto({ beer, format }: MissingPhotoProps) {
   const { beerPage } = useTexts()
   return (
     <PanelLink
@@ -19,7 +18,7 @@ export function MissingPhoto({ beer, format, replace = false }: MissingPhotoProp
       icon={Camera}
       title={beer.formats.length > 1 ? beerPage.formatPhotoMissing : beerPage.photoMissing}
       detail={beerPage.takeItsPhoto}
-      replace={replace}
+      replace
     />
   )
 }

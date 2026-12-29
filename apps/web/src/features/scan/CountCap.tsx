@@ -9,7 +9,9 @@ export function CountCap({ count, noun }: CountCapProps) {
       <span className={styles.count} style={fittingInCap(String(count))}>
         {count}
       </span>{' '}
-      {noun}
+      <span className={styles.noun} style={fittingInCap(noun)}>
+        {noun}
+      </span>
     </span>
   )
 }

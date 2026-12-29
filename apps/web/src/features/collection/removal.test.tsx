@@ -51,8 +51,9 @@ function open(beer: string, answers: Parameters<typeof stubApi>[0], start = [PIP
   const server: Server = { beers: start, level: 5, held: null }
   const requests = stubApi({
     'GET /me/collection': () => {
-      const { beers, progress } = collectionOf(...server.beers)
-      return server.held ?? Response.json({ beers, progress: { ...progress, level: server.level } })
+      const collection = collectionOf(...server.beers)
+      const progress = { ...collection.progress, level: server.level }
+      return server.held ?? Response.json({ ...collection, progress })
     },
     ...answers,
   })
