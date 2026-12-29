@@ -1,6 +1,23 @@
 {
   "versions": [
     {
+      "version": "0.43.2",
+      "date": "2026-12-30",
+      "added": [],
+      "changed": [
+        {
+          "fr": "Tout est mieux rangé. Séries, brasseries et envies ont leur onglet en bas, l’actualité est chez tes amis et les outils sont dans les réglages.",
+          "en": "Everything has its place. Series, breweries and wishes have their tab at the bottom, the activity sits with your friends and the tools are in the settings."
+        }
+      ],
+      "fixed": [
+        {
+          "fr": "La lampe du scan s’allume sur plus de téléphones.",
+          "en": "The light of the scan turns on with more phones."
+        }
+      ]
+    },
+    {
       "version": "0.42.0",
       "date": "2026-12-29",
       "added": [

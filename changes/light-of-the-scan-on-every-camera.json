@@ -1,8 +1,0 @@
-{
-  "kind": "fixed",
-  "changelog": "**The light of the scan turns on with more cameras**: a camera that cannot focus continuously no longer refuses it.",
-  "news": {
-    "fr": "La lampe du scan s’allume sur plus de téléphones.",
-    "en": "The light of the scan turns on with more phones."
-  }
-}
