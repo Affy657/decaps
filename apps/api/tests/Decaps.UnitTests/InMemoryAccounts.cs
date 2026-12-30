@@ -22,16 +22,22 @@ internal sealed class InMemoryAccounts : ILoginCodeStore, IMemberStore, ISession
     public WelcomePerson WelcomePerson(SentAlerts alerts, DateTimeOffset now)
     {
         var time = new FixedTime(now);
-        return new WelcomePerson(this, this, this, Usage, new AlertAboutNewDevice(alerts, time), time);
+        return new WelcomePerson(this, this, this, this, Usage, new AlertAboutNewDevice(alerts, time), time);
     }
 
     public EmailHash Hash(EmailAddress email) => new($"hash of {email.Value}");
 
     public string Hash(EmailHash email, LoginDigits digits) => $"{digits.Value} for {email.Value}";
 
+    public VisitorHash HashVisitor(string address) => new($"hash of {address}");
+
     public Task<LoginCodeAnswer> AddUnlessTooManyAsync(LoginCode code, CancellationToken cancellationToken)
     {
         var history = new LoginCodeHistory(
+            [
+                .. Codes.Where(other => other.EmailHash == code.EmailHash && other.Visitor == code.Visitor)
+                    .Select(other => other.SentAt),
+            ],
             [.. Codes.Where(other => other.EmailHash == code.EmailHash).Select(other => other.SentAt)],
             [.. Codes.Where(other => other.IsEmailed).Select(other => other.SentAt)],
             [.. Codes.Where(other => other.IsInvited).Select(other => other.SentAt)]);
@@ -44,9 +50,15 @@ internal sealed class InMemoryAccounts : ILoginCodeStore, IMemberStore, ISession
         return Task.FromResult(answer);
     }
 
-    public Task<LoginAttempt?> TakeAttemptAsync(EmailHash email, DateTimeOffset now, CancellationToken cancellationToken)
+    public Task<LoginAttempt?> TakeAttemptAsync(
+        EmailHash email,
+        ScreenHash? screen,
+        DateTimeOffset now,
+        CancellationToken cancellationToken)
     {
-        var latest = Codes.Where(code => code.EmailHash == email).MaxBy(code => code.SentAt);
+        var latest = Codes
+            .Where(code => code.EmailHash == email && code.Screen == screen)
+            .MaxBy(code => code.SentAt);
         if (latest is null || latest.AttemptsLeft == 0 || latest.ExpiresAt <= now)
         {
             return Task.FromResult<LoginAttempt?>(null);
@@ -70,7 +82,11 @@ internal sealed class InMemoryAccounts : ILoginCodeStore, IMemberStore, ISession
     public Task<Member> ReadAsync(MemberId member, CancellationToken cancellationToken) =>
         Task.FromResult(Members.Single(candidate => candidate.Id == member));
 
-    public Task<bool> IsExcludedAsync(EmailHash email, DateTimeOffset now, CancellationToken cancellationToken) =>
+    public Task<bool> IsExcludedAsync(
+        EmailHash email,
+        EmailHash mailbox,
+        DateTimeOffset now,
+        CancellationToken cancellationToken) =>
         Task.FromResult(Exclusions.Exists(exclusion => exclusion.EmailHash == email && exclusion.EndsAt > now));
 
     public Task RemoveAsync(MemberId member, CancellationToken cancellationToken)

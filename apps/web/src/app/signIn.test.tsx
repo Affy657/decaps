@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { keepPendingCode } from '@/features/account/pendingCode'
+import { keepPendingCode, readPendingCode } from '@/features/account/pendingCode'
+import { hashScreenKey } from '@/features/account/screenKey'
 import { keepSignUp } from '@/features/account/signUp'
 import { readLanguageChoice } from '@/shared/i18n/languages'
 import { heldAnswer, refusal, SAMPLE_PROFILE, stubApi, visitor } from '@/shared/test/answers'
@@ -13,6 +14,7 @@ import { routes } from './routes'
 
 const NO_ACCOUNT = /^Pas encore de compte/
 const EMAIL = 'prenom@exemple.fr'
+const SCREEN_KEY = 'screen-key'
 const NOW = new Date('2026-12-24T20:00:00Z')
 
 const accepted = () => Response.json({ membersOnly: false }, { status: 202 })
@@ -283,7 +285,12 @@ describe('the address', () => {
     expect(screen.queryByText(NO_ACCOUNT)).not.toBeInTheDocument()
     expect(requests).toContainEqual({
       route: 'POST /auth/codes',
-      body: { email: EMAIL, language: 'french', invitation: 'secret' },
+      body: {
+        email: EMAIL,
+        language: 'french',
+        invitation: 'secret',
+        screen: await hashScreenKey(readPendingCode()?.screenKey ?? ''),
+      },
     })
   })
 
@@ -353,7 +360,7 @@ describe('the address', () => {
 
 describe('the code', () => {
   it('opens the collection of a member at the sixth digit', async () => {
-    keepPendingCode(EMAIL, false)
+    keepPendingCode(EMAIL, false, SCREEN_KEY)
     keepSignUp()
     let isSignedIn = false
     const requestsTo = stubVisitor({
@@ -369,13 +376,16 @@ describe('the code', () => {
     await user.type(field, '123 456')
     await waitFor(() => expect(address()).toBe('/app/collection'))
     expect(requestsTo('POST /auth/sessions')).toEqual([
-      { route: 'POST /auth/sessions', body: { email: EMAIL, code: '123456' } },
+      {
+        route: 'POST /auth/sessions',
+        body: { email: EMAIL, code: '123456', screenKey: SCREEN_KEY },
+      },
     ])
     expect(localStorage).toHaveLength(0)
   })
 
   it('leads someone new to their profile', async () => {
-    keepPendingCode(EMAIL, false)
+    keepPendingCode(EMAIL, false, SCREEN_KEY)
     stubVisitor({ 'POST /auth/sessions': () => Response.json({ profileNeeded: true }) })
     const { address } = openAt('/app/sign-in/code')
     await user.type(await screen.findByLabelText('Code à 6 chiffres'), '123456')
@@ -390,7 +400,7 @@ describe('the code', () => {
   })
 
   it('lets the person correct a wrong code', async () => {
-    keepPendingCode(EMAIL, false)
+    keepPendingCode(EMAIL, false, SCREEN_KEY)
     const requestsTo = stubVisitor({ 'POST /auth/sessions': refusal(400, 'wrongCode') })
     openAt('/app/sign-in/code')
     const field = await screen.findByLabelText('Code à 6 chiffres')
@@ -402,13 +412,18 @@ describe('the code', () => {
   })
 
   it('sends another code after half a minute', async () => {
-    keepPendingCode(EMAIL, false)
+    keepPendingCode(EMAIL, false, SCREEN_KEY)
     const requestsTo = stubVisitor({ 'POST /auth/codes': accepted })
     openAt('/app/sign-in/code')
     expect(await screen.findByRole('button', { name: /^Renvoyer dans \d+ s$/ })).toBeDisabled()
     await user.click(await resendButtonAfterThePause())
     expect(await screen.findByRole('button', { name: /^Renvoyer dans \d+ s$/ })).toBeDisabled()
-    expect(requestsTo('POST /auth/codes')).toHaveLength(1)
+    expect(requestsTo('POST /auth/codes')).toEqual([
+      expect.objectContaining({
+        body: expect.objectContaining({ screen: await hashScreenKey(SCREEN_KEY) }),
+      }),
+    ])
+    expect(readPendingCode()?.screenKey).toBe(SCREEN_KEY)
     expect(screen.getByLabelText('Code à 6 chiffres')).toHaveFocus()
     expect(screen.getByLabelText('Code à 6 chiffres')).toHaveAccessibleDescription(
       'Nouveau code envoyé',
@@ -416,7 +431,7 @@ describe('the code', () => {
   })
 
   it('does not send another code while one is being checked', async () => {
-    keepPendingCode(EMAIL, false)
+    keepPendingCode(EMAIL, false, SCREEN_KEY)
     stubVisitor({ 'POST /auth/sessions': aMinuteLater })
     openAt('/app/sign-in/code')
     await user.type(await screen.findByLabelText('Code à 6 chiffres'), '123456')
@@ -424,7 +439,7 @@ describe('the code', () => {
   })
 
   it('says why another code did not leave', async () => {
-    keepPendingCode(EMAIL, false)
+    keepPendingCode(EMAIL, false, SCREEN_KEY)
     stubVisitor({ 'POST /auth/codes': refusal(429, 'tooManyCodes') })
     openAt('/app/sign-in/code')
     await screen.findByLabelText('Code à 6 chiffres')
@@ -437,7 +452,7 @@ describe('the code', () => {
   })
 
   it('replaces an expired code', async () => {
-    keepPendingCode(EMAIL, false)
+    keepPendingCode(EMAIL, false, SCREEN_KEY)
     stubVisitor({
       'POST /auth/sessions': refusal(400, 'expiredCode'),
       'POST /auth/codes': accepted,
@@ -451,7 +466,7 @@ describe('the code', () => {
   })
 
   it('leaves an expired code for the home', async () => {
-    keepPendingCode(EMAIL, false)
+    keepPendingCode(EMAIL, false, SCREEN_KEY)
     stubVisitor({ 'POST /auth/sessions': refusal(400, 'expiredCode') })
     const { address } = openAt('/app/sign-in/code')
     await user.type(await screen.findByLabelText('Code à 6 chiffres'), '123456')
@@ -466,7 +481,7 @@ describe('the code', () => {
   })
 
   it.each(['Changer d’adresse', 'Retour'])('still takes the code after "%s"', async (name) => {
-    keepPendingCode(EMAIL, false)
+    keepPendingCode(EMAIL, false, SCREEN_KEY)
     const requestsTo = stubVisitor({ 'POST /auth/codes': accepted })
     const { address } = openAt('/app/sign-in/code')
     await user.click(await screen.findByRole('button', { name }))
@@ -478,7 +493,7 @@ describe('the code', () => {
   })
 
   it('sends a code to another address', async () => {
-    keepPendingCode(EMAIL, false)
+    keepPendingCode(EMAIL, false, SCREEN_KEY)
     const requestsTo = stubVisitor({ 'POST /auth/codes': accepted })
     openAt('/app/sign-in')
     await user.type(await screen.findByLabelText('Email'), 'autre@exemple.fr')

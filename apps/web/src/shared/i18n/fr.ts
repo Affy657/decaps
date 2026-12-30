@@ -128,7 +128,7 @@ const errors: Record<ApiErrorCode, string> = {
   signUpExpired: 'Reconnecte-toi pour créer ton profil.',
   notInvited: 'Pour t’inscrire, ouvre d’abord ton lien d’invitation.',
   addressExcluded:
-    'Le compte lié à cette adresse a été supprimé après une suspension. Tu ne peux pas te réinscrire avec elle pendant un an.',
+    'Le compte lié à cette adresse a été suspendu. Tu ne peux pas en créer un autre avec elle pendant un an.',
   accountSuspended: 'Ton compte est suspendu.',
   invalidPhoto: 'On ne peut pas utiliser cette photo. Essaie avec une autre.',
   invalidBeerName: 'Écris le nom de la bière, de 2 à 80 caractères.',
