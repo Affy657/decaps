@@ -1,8 +1,0 @@
-{
-  "kind": "changed",
-  "changelog": "**Texts that sound like a friend**: the explanations, the error messages and the welcome tour are rewritten in plainer words.",
-  "news": {
-    "fr": "On a relu tous les textes de l’appli, et réécrit ceux qui parlaient comme un robot.",
-    "en": "We read every text of the app again, and rewrote the ones that talked like a robot."
-  }
-}
