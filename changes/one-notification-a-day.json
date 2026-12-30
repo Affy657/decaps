@@ -1,8 +1,0 @@
-{
-  "kind": "fixed",
-  "changelog": "**One notification for one gesture**: following a member or raising a glass again within a day no longer notifies them twice.",
-  "news": {
-    "fr": "Si un ami te suit ou trinque plusieurs fois dans la journée, ton téléphone ne sonne plus qu’une fois.",
-    "en": "When a friend follows you or raises a glass several times in a day, your phone now rings only once."
-  }
-}
