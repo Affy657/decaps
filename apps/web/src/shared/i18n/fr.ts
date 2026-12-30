@@ -199,6 +199,7 @@ export const fr = {
     send: 'Envoyer',
   },
   beer: {
+    unknown: '?',
     colors: beerColors,
     styles: beerStyles,
     containerKinds,
@@ -1048,6 +1049,8 @@ export const fr = {
     removeRating: 'Retirer ma note',
     about: 'La bière',
     traits: 'Couleur, style et degré',
+    mystery: 'Encore un mystère',
+    photo: 'Photo',
     yourFormats: 'Tes formats',
     everyFormat: 'Tous les formats !',
     formatsFound: (count: number, total: number) =>

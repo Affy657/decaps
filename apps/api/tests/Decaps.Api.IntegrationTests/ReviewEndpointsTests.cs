@@ -96,7 +96,7 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
         await DecideAsync(free, "approval");
 
         (await AddAsync(name: "Baliverne Givrée", strength: "0")).LookAlikes
-            .Should().ContainSingle().Which.Should().Match<BeerSuggestionResponse>(
+            .Should().ContainSingle().Which.Should().Match<ReviewedBeerResponse>(
                 beer => beer.Id == free.Beer.Id && beer.AlcoholFree);
         (await AddAsync(name: "Baliverne Givrée 0,0 %")).LookAlikes
             .Should().ContainSingle().Which.Id.Should().Be(free.Beer.Id);

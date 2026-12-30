@@ -1232,6 +1232,7 @@ export const en: PageTexts = {
         ownedFromMemory: 'No connection, beer of my collection kept',
         unownedFromMemory: 'No connection, beer of a friend kept',
         unchecked: 'Beer being checked, at a friend’s',
+        toFind: 'Beer that nobody found yet',
         wished: 'Beer already on the wish list',
         wishes: 'Wish list',
         noWish: 'Empty wish list',
@@ -1248,6 +1249,7 @@ export const en: PageTexts = {
         seriesFromMemory: 'No connection, series kept',
         seriesFailure: 'Series down',
         seriesToFill: 'Series to complete',
+        seriesOfMysteries: 'Series with beers that nobody found yet',
         seriesNotStarted: 'Series not started',
         seriesFull: 'Complete series',
         seriesRemoved: 'Removed series',
@@ -1348,6 +1350,7 @@ export const en: PageTexts = {
         googleUnmanagedAddress: 'Google: unmanaged address',
         profileLink: 'Link to a profile',
         beerLink: 'Link to a beer',
+        beerLinkToFind: 'Link of a beer that nobody found yet',
       },
       tools: {
         withoutWeight: 'Level without a weight',

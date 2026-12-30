@@ -1,4 +1,5 @@
 using Decaps.Api.Photos;
+using Decaps.Application.Beers;
 using Decaps.Domain.Beers;
 
 namespace Decaps.Api.Beers;
@@ -9,14 +10,16 @@ public sealed record BeerSuggestionResponse(
     BeerColor? Color,
     decimal? AlcoholByVolume,
     bool AlcoholFree,
-    CatalogPhotoResponse? CatalogPhoto)
+    CatalogPhotoResponse? CatalogPhoto,
+    bool IsToFind)
 {
-    public static BeerSuggestionResponse From(Beer beer) =>
+    public static BeerSuggestionResponse From(SuggestedBeer suggested) =>
         new(
-            beer.Id.Value,
-            beer.Name,
-            beer.Color,
-            beer.AlcoholByVolume,
-            beer.IsAlcoholFree,
-            CatalogPhotoResponse.Of(beer));
+            suggested.Beer.Id.Value,
+            suggested.Beer.Name,
+            suggested.Facts.Color,
+            suggested.Facts.AlcoholByVolume,
+            suggested.Beer.IsAlcoholFree,
+            CatalogPhotoResponse.Of(suggested.Beer),
+            suggested.IsToFind);
 }

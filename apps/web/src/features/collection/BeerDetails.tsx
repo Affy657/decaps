@@ -81,6 +81,9 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
     >
       <Opinion rating={rating} onRate={rate} taste={taste} onDescribe={describe} />
       <MissingInfo beer={beer} shownFormat={format} />
+      {!query.isLoading && (
+        <AboutOwnedBeer beer={beer} known={known} format={format} places={places} />
+      )}
       {known !== undefined && (
         <OtherMembers
           {...(known.friends.length > 0 && {
@@ -90,9 +93,6 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
           cheers={known.cheers}
           totals={known.totals}
         />
-      )}
-      {!query.isLoading && (
-        <AboutOwnedBeer beer={beer} known={known} format={format} places={places} />
       )}
     </BeerPanel>
   )

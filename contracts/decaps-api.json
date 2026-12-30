@@ -7377,7 +7377,7 @@
           "lookAlikes": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/BeerSuggestionResponse"
+              "$ref": "#/components/schemas/ReviewedBeerResponse"
             }
           },
           "similarCode": {
@@ -7806,6 +7806,7 @@
           "friends",
           "totals",
           "isChecked",
+          "isToFind",
           "tasteProfile",
           "info",
           "cheers",
@@ -7892,6 +7893,9 @@
           "isChecked": {
             "type": "boolean"
           },
+          "isToFind": {
+            "type": "boolean"
+          },
           "tasteProfile": {
             "oneOf": [
               {
@@ -7957,7 +7961,8 @@
           "color",
           "alcoholByVolume",
           "alcoholFree",
-          "catalogPhoto"
+          "catalogPhoto",
+          "isToFind"
         ],
         "type": "object",
         "properties": {
@@ -7997,6 +8002,9 @@
                 "$ref": "#/components/schemas/CatalogPhotoResponse"
               }
             ]
+          },
+          "isToFind": {
+            "type": "boolean"
           }
         }
       },
@@ -8860,7 +8868,7 @@
             "type": "string"
           },
           "disputed": {
-            "$ref": "#/components/schemas/BeerSuggestionResponse"
+            "$ref": "#/components/schemas/ReviewedBeerResponse"
           },
           "right": {
             "oneOf": [
@@ -8868,7 +8876,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/BeerSuggestionResponse"
+                "$ref": "#/components/schemas/ReviewedBeerResponse"
               }
             ]
           },
@@ -10622,6 +10630,7 @@
         "required": [
           "id",
           "name",
+          "isToFind",
           "color",
           "format",
           "catalogPhoto"
@@ -10637,6 +10646,9 @@
               "null",
               "string"
             ]
+          },
+          "isToFind": {
+            "type": "boolean"
           },
           "color": {
             "oneOf": [
@@ -11535,6 +11547,7 @@
           "catalogPhotos",
           "formats",
           "totals",
+          "isToFind",
           "tasteProfile"
         ],
         "type": "object",
@@ -11593,6 +11606,9 @@
           },
           "totals": {
             "$ref": "#/components/schemas/BeerTotalsResponse"
+          },
+          "isToFind": {
+            "type": "boolean"
           },
           "tasteProfile": {
             "oneOf": [
@@ -11877,6 +11893,56 @@
           "approved",
           "rejected"
         ]
+      },
+      "ReviewedBeerResponse": {
+        "required": [
+          "id",
+          "name",
+          "color",
+          "alcoholByVolume",
+          "alcoholFree",
+          "catalogPhoto"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerColor"
+              }
+            ]
+          },
+          "alcoholByVolume": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "alcoholFree": {
+            "type": "boolean"
+          },
+          "catalogPhoto": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CatalogPhotoResponse"
+              }
+            ]
+          }
+        }
       },
       "ReviewsResponse": {
         "required": [
@@ -12723,7 +12789,8 @@
           "name",
           "color",
           "format",
-          "catalogPhoto"
+          "catalogPhoto",
+          "isToFind"
         ],
         "type": "object",
         "properties": {
@@ -12763,6 +12830,9 @@
                 "$ref": "#/components/schemas/CatalogPhotoResponse"
               }
             ]
+          },
+          "isToFind": {
+            "type": "boolean"
           }
         }
       },
@@ -12782,7 +12852,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/BeerSuggestionResponse"
+                "$ref": "#/components/schemas/ReviewedBeerResponse"
               }
             ]
           }
@@ -13199,7 +13269,8 @@
           "name",
           "color",
           "format",
-          "catalogPhoto"
+          "catalogPhoto",
+          "isToFind"
         ],
         "type": "object",
         "properties": {
@@ -13242,6 +13313,9 @@
                 "$ref": "#/components/schemas/CatalogPhotoResponse"
               }
             ]
+          },
+          "isToFind": {
+            "type": "boolean"
           }
         }
       },

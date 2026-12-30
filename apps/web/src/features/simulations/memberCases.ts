@@ -31,6 +31,7 @@ import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
 import { answering, BROKEN, DONE, refusing, SILENT } from '@/shared/simulation/simulation'
 import { STRIKES_KNOWN } from '@/shared/strikesKnown'
 import {
+  BEER_TO_FIND,
   CATALOG_BEER,
   catalogBeerOf,
   COLLECTION,
@@ -48,6 +49,7 @@ import {
   NEVER_PHOTOGRAPHED,
   PHOTOGRAPHED_IN_ONE_FORMAT,
   SERIES,
+  SERIES_OF_MYSTERIES,
   SERIES_TO_FILL,
   UNCHECKED_BEER,
   WISHES,
@@ -182,6 +184,9 @@ export const collectionCases = {
   unchecked: caseAt(beerPath(UNCHECKED_BEER.id), {
     'GET /beers/{beer}': answering(UNCHECKED_BEER),
   }),
+  toFind: caseAt(beerPath(BEER_TO_FIND.id), {
+    'GET /beers/{beer}': answering(BEER_TO_FIND),
+  }),
   wished: caseAt(beerPath(CATALOG_BEER.id), {
     'GET /beers/{beer}': answering({ ...CATALOG_BEER, isWished: true }),
   }),
@@ -224,6 +229,9 @@ export const collectionCases = {
   seriesToFill: caseAt(seriesPath(SERIES_TO_FILL.id)),
   seriesNotStarted: caseAt(seriesPath(SERIES_TO_FILL.id), {
     'GET /me/collection': answering(EMPTY_COLLECTION),
+  }),
+  seriesOfMysteries: caseAt(seriesPath(SERIES_OF_MYSTERIES.id), {
+    'GET /series': answering([SERIES_OF_MYSTERIES]),
   }),
   seriesFull: caseAt(seriesPath(FULL_SERIES.id)),
   seriesRemoved: caseAt(seriesPath('gone')),

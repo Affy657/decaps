@@ -4,6 +4,7 @@ const LUCAS = { username: 'Lucas', badgeColor: 'green', tier: 'emerald', photo: 
 const PIPEAU = {
   id: 'pipeau',
   name: 'Pipeau',
+  isToFind: false,
   color: 'amber',
   format: 'bottle33',
   catalogPhoto: null,

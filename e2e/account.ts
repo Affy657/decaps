@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Page, type Route } from '@playwright/test'
 import { SAMPLE_COLLECTION } from './sampleCollection'
 
 const API_REQUEST = /^https?:\/\/[^/]+\/api\//
@@ -154,6 +154,7 @@ export const CATALOG_BEER = {
   ],
   totals: { memberCount: 48, ratingCount: 41, averageRating: 4.1, likeCount: 23 },
   isChecked: true,
+  isToFind: false,
   tasteProfile: { members: 12, bitter: 1.4, sweet: 3.6, sour: 4.2, fruity: 4.8, roasted: null },
   info: {
     brewery: { id: BREWERY.id, name: BREWERY.name, country: BREWERY.country },
@@ -169,6 +170,25 @@ export const CATALOG_BEER = {
   completedBy: ['Lucas', 'Manon'],
 }
 
+export const BEER_TO_FIND = {
+  ...CATALOG_BEER,
+  id: 'calembour',
+  name: 'Calembour',
+  brand: 'Calembour',
+  variant: '',
+  style: null,
+  color: null,
+  alcoholByVolume: null,
+  friends: [],
+  totals: { memberCount: 0, ratingCount: 0, averageRating: null, likeCount: 0 },
+  isToFind: true,
+  tasteProfile: null,
+  info: { ...CATALOG_BEER.info, story: null },
+  cheers: [],
+  sentBy: [],
+  completedBy: [],
+}
+
 const SENT_BEER = {
   id: CATALOG_BEER.id,
   name: CATALOG_BEER.name,
@@ -176,13 +196,21 @@ const SENT_BEER = {
   format: 'bottle33',
   catalogPhoto: null,
 }
+const WISHED_BEER = { ...SENT_BEER, isToFind: false }
 const WISHES = [
-  SENT_BEER,
-  { ...SENT_BEER, id: 'galejade', name: 'Galéjade', color: 'white', format: 'can50' },
-  { ...SENT_BEER, id: 'calembour', name: 'Calembour', color: null, format: null },
+  WISHED_BEER,
+  { ...WISHED_BEER, id: 'galejade', name: 'Galéjade', color: 'white', format: 'can50' },
+  {
+    ...WISHED_BEER,
+    id: BEER_TO_FIND.id,
+    name: BEER_TO_FIND.name,
+    color: null,
+    format: null,
+    isToFind: true,
+  },
 ]
 const shownBeer = ({ id, name, color, formats }: (typeof SAMPLE_COLLECTION.beers)[number]) => ({
-  ...SENT_BEER,
+  ...WISHED_BEER,
   id,
   name,
   color,
@@ -299,8 +327,21 @@ const PUBLIC_BEER = {
   catalogPhotos: [],
   formats: ['bottle33', 'can50'],
   totals: CATALOG_BEER.totals,
+  isToFind: false,
   tasteProfile: CATALOG_BEER.tasteProfile,
 }
+const PUBLIC_BEER_TO_FIND = {
+  ...PUBLIC_BEER,
+  name: BEER_TO_FIND.name,
+  style: null,
+  color: null,
+  alcoholByVolume: null,
+  formats: [],
+  totals: BEER_TO_FIND.totals,
+  isToFind: true,
+  tasteProfile: null,
+}
+const isToFind = (route: Route) => route.request().url().includes(BEER_TO_FIND.id)
 
 const STRIKE = {
   id: 'fake-beer',
@@ -420,7 +461,9 @@ export async function answerMember(page: Page): Promise<void> {
   await page.route(MEMBER_EXTRAS_REQUEST, (route) =>
     route.fulfill({ json: seenByOthers(EXTRAS.slice(0, LUCAS.extraCount)) }),
   )
-  await page.route(BEER_REQUEST, (route) => route.fulfill({ json: CATALOG_BEER }))
+  await page.route(BEER_REQUEST, (route) =>
+    route.fulfill({ json: isToFind(route) ? BEER_TO_FIND : CATALOG_BEER }),
+  )
   await page.route(BREWERIES_REQUEST, (route) => route.fulfill({ json: MAPPED_BREWERIES }))
   await page.route(BREWERY_REQUEST, (route) => route.fulfill({ json: BREWERY }))
   await page.route(LEADERBOARD_REQUEST, (route) => route.fulfill({ json: PILES }))
@@ -582,7 +625,9 @@ export async function openFavoriteFormats(page: Page, address: string): Promise<
 export async function openAsVisitor(page: Page, address: string): Promise<void> {
   await page.route(API_REQUEST, (route) => route.fulfill({ status: 401, json: {} }))
   await page.route(PUBLIC_PROFILE_REQUEST, (route) => route.fulfill({ json: PUBLIC_PROFILE }))
-  await page.route(PUBLIC_BEER_REQUEST, (route) => route.fulfill({ json: PUBLIC_BEER }))
+  await page.route(PUBLIC_BEER_REQUEST, (route) =>
+    route.fulfill({ json: isToFind(route) ? PUBLIC_BEER_TO_FIND : PUBLIC_BEER }),
+  )
   await page.goto(address)
 }
 

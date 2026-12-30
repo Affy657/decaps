@@ -12,6 +12,7 @@ import { BeerOutage, MissingBeer } from './BeerMessages'
 import { BeerPanel } from './BeerPanel'
 import { BeerStage } from './BeerStage'
 import { LoadingBeer } from './LoadingBeer'
+import { Mystery } from './Mystery'
 import { OtherMembers } from './OtherMembers'
 import styles from './PublicBeerPage.module.css'
 import { useFormatsOnStage } from './shownFormats'
@@ -40,13 +41,14 @@ function VisitedBeer({ beer }: { readonly beer: PublicBeer }) {
         />
       }
     >
-      <OtherMembers friends={[]} totals={beer.totals} />
+      {beer.isToFind && <Mystery />}
       <AboutBeer
         beer={beer}
         reader="visitor"
         format={onStage.shown?.format}
         tasteProfile={beer.tasteProfile}
       />
+      <OtherMembers friends={[]} totals={beer.totals} />
       <div className={styles.open}>
         <ButtonLink to={PATHS.home}>{beerPage.openApp}</ButtonLink>
       </div>

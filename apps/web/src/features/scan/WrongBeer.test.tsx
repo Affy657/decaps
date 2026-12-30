@@ -21,6 +21,7 @@ const CERISE = {
   alcoholByVolume: null,
   alcoholFree: false,
   catalogPhoto: null,
+  isToFind: false,
 } as const
 const noContent = () => new Response(null, { status: 204 })
 

@@ -13,7 +13,7 @@ import type {
   WorldPlace,
 } from '@/shared/api/client'
 import { daysFromNow } from './daysFromNow'
-import { CATALOG_BEER, COLLECTION, INES, LONG_USERNAME } from './sampleBeers'
+import { BEER_TO_FIND, CATALOG_BEER, COLLECTION, INES, LONG_USERNAME } from './sampleBeers'
 
 const CROWD = 24
 const BADGE_COLORS = ['green', 'amber', 'red', 'brown', 'blonde', 'black'] as const
@@ -322,5 +322,18 @@ export const PUBLIC_BEER: PublicBeer = {
   catalogPhotos: [],
   formats: ['bottle33', 'can50'],
   totals: CATALOG_BEER.totals,
+  isToFind: false,
   tasteProfile: CATALOG_BEER.tasteProfile,
+}
+
+export const PUBLIC_BEER_TO_FIND: PublicBeer = {
+  ...PUBLIC_BEER,
+  name: BEER_TO_FIND.name,
+  style: null,
+  color: null,
+  alcoholByVolume: null,
+  formats: [],
+  totals: BEER_TO_FIND.totals,
+  isToFind: true,
+  tasteProfile: null,
 }

@@ -521,19 +521,22 @@ describe('BeerPage', () => {
     expect(router.state.location.pathname).toBe('/app/collection')
   })
 
-  it.each([null, 4])('puts my rating before the friends, when it is %s', async (rating) => {
-    stubApi({
-      ...ANSWERS,
-      'GET /me/collection': () =>
-        Response.json(collectionOf(ownedBeer({ id: 'pipeau', name: 'Pipeau', rating }))),
-      'GET /beers/pipeau': () =>
-        Response.json(catalogBeerWith({ friends: [friendWithBeer({ username: 'Lucas' })] })),
-    })
-    open('/app/collection/pipeau')
-    await screen.findByRole('heading', { name: 'Lucas l’a aussi' })
-    const titles = screen.getAllByRole('heading', { level: 2 }).map((title) => title.textContent)
-    expect(titles).toEqual(['Ta note', 'Lucas l’a aussi', 'La bière'])
-  })
+  it.each([null, 4])(
+    'puts my rating, then the beer, before the friends, when it is %s',
+    async (rating) => {
+      stubApi({
+        ...ANSWERS,
+        'GET /me/collection': () =>
+          Response.json(collectionOf(ownedBeer({ id: 'pipeau', name: 'Pipeau', rating }))),
+        'GET /beers/pipeau': () =>
+          Response.json(catalogBeerWith({ friends: [friendWithBeer({ username: 'Lucas' })] })),
+      })
+      open('/app/collection/pipeau')
+      await screen.findByRole('heading', { name: 'Lucas l’a aussi' })
+      const titles = screen.getAllByRole('heading', { level: 2 }).map((title) => title.textContent)
+      expect(titles).toEqual(['Ta note', 'La bière', 'Lucas l’a aussi'])
+    },
+  )
 
   it.each([
     [['Inès'], 'Inès a trinqué à ta découverte'],
@@ -840,6 +843,58 @@ describe('BeerPage', () => {
     expect(friends.getAllByRole('link')).toHaveLength(2)
     expect(screen.queryByRole('slider')).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('tells what a beer that I do not have is before who has it', async () => {
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/dubbel': () =>
+        Response.json(catalogBeerWith({ friends: [friendWithBeer({ username: 'Lucas' })] })),
+    })
+    open('/app/collection/dubbel')
+    await screen.findByRole('heading', { name: 'Chez tes amis' })
+    const titles = screen.getAllByRole('heading', { level: 2 }).map((title) => title.textContent)
+    expect(titles).toEqual(['La bière', 'Chez tes amis'])
+  })
+
+  it('says what is still to learn about a beer that nobody found yet', async () => {
+    const brewery = { id: 'fable', name: 'Brasserie de la Fable', country: 'be' as const }
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/sornette': () =>
+        Response.json(
+          catalogBeerWith({
+            id: 'sornette',
+            name: 'Sornette',
+            color: null,
+            alcoholByVolume: null,
+            isToFind: true,
+            info: { brewery, story: null },
+          }),
+        ),
+    })
+    const { container } = open('/app/collection/sornette')
+    const mystery = within(await screen.findByRole('region', { name: 'Encore un mystère' }))
+    expect(mystery.getAllByRole('listitem').map((fact) => fact.textContent)).toEqual([
+      'Photo?',
+      'Couleur?',
+      'Style?',
+      'Degré?',
+    ])
+    expect(screen.getByRole('heading', { name: 'Sornette', level: 1 })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /^Brasserie de la Fable/ })).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('keeps the mystery for the beers that nobody found', async () => {
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/sornette': () =>
+        Response.json(catalogBeerWith({ id: 'sornette', name: 'Sornette' })),
+    })
+    open('/app/collection/sornette')
+    expect(await screen.findByRole('heading', { name: 'Sornette', level: 1 })).toBeInTheDocument()
+    expect(screen.queryByText('Encore un mystère')).not.toBeInTheDocument()
   })
 
   it('hides the name of a beer that nobody checked, and says why to the member who asks', async () => {

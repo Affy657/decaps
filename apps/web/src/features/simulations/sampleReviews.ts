@@ -1,6 +1,6 @@
 import { photoOf } from '@/features/beers/beerPhotos'
 import type {
-  BeerSuggestion,
+  ReviewedBeer,
   BreweryEntry,
   CatalogEntry,
   MemberAdditions,
@@ -32,7 +32,7 @@ const BEER: ScannedBeer = {
   catalogPhoto: null,
 }
 
-const KNOWN_BEER: BeerSuggestion = {
+const KNOWN_BEER: ReviewedBeer = {
   id: 'canular',
   name: 'Canular',
   color: 'red',
@@ -40,7 +40,7 @@ const KNOWN_BEER: BeerSuggestion = {
   alcoholFree: false,
   catalogPhoto: null,
 }
-const LONG_BEER: BeerSuggestion = { ...KNOWN_BEER, id: 'long-name', name: LONG_NAME }
+const LONG_BEER: ReviewedBeer = { ...KNOWN_BEER, id: 'long-name', name: LONG_NAME }
 
 export const NEW_BEER = 'simulated-addition'
 export const NEW_CAN = 'simulated-can'
@@ -293,7 +293,7 @@ const entryOf = ({
   alcoholByVolume,
   alcoholFree,
   catalogPhoto,
-}: BeerSuggestion): CatalogEntry => ({
+}: ReviewedBeer): CatalogEntry => ({
   id,
   name,
   color,

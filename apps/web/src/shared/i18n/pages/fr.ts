@@ -1243,6 +1243,7 @@ export const fr = {
         ownedFromMemory: 'Sans réseau, bière de ma collection gardée',
         unownedFromMemory: 'Sans réseau, bière d’un ami gardée',
         unchecked: 'Bière en vérification, chez un ami',
+        toFind: 'Bière pas encore trouvée',
         wished: 'Bière déjà dans la liste d’envies',
         wishes: 'Liste d’envies',
         noWish: 'Liste d’envies vide',
@@ -1259,6 +1260,7 @@ export const fr = {
         seriesFromMemory: 'Sans réseau, séries gardées',
         seriesFailure: 'Séries en panne',
         seriesToFill: 'Série à compléter',
+        seriesOfMysteries: 'Série avec des bières pas encore trouvées',
         seriesNotStarted: 'Série pas commencée',
         seriesFull: 'Série complète',
         seriesRemoved: 'Série retirée',
@@ -1359,6 +1361,7 @@ export const fr = {
         googleUnmanagedAddress: 'Google : adresse non gérée',
         profileLink: 'Lien d’un profil',
         beerLink: 'Lien d’une bière',
+        beerLinkToFind: 'Lien d’une bière pas encore trouvée',
       },
       tools: {
         withoutWeight: 'Taux sans le poids',

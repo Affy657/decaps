@@ -9,12 +9,14 @@ public sealed record WishedBeerResponse(
     string? Name,
     BeerColor? Color,
     BeerFormat? Format,
-    CatalogPhotoResponse? CatalogPhoto)
+    CatalogPhotoResponse? CatalogPhoto,
+    bool IsToFind)
 {
     public static WishedBeerResponse From(WishedBeer wished) => new(
         wished.Beer.Id.Value,
         wished.Beer.Described?.Name,
-        wished.Beer.Color,
+        wished.Color,
         wished.Format,
-        CatalogPhotoResponse.Of(wished.Beer.Described, wished.Format));
+        CatalogPhotoResponse.Of(wished.Beer.Described, wished.Format),
+        wished.IsToFind);
 }

@@ -221,6 +221,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             friends.ConvertAll(friend => friend.Shown with { Tier = statistics[friend.Id].Progress.Tier }),
             await ReadTotalsAsync(beer, cancellationToken),
             await context.CheckedBeers().AnyAsync(known => known.Id == beer, cancellationToken),
+            await context.BeersToFind().AnyAsync(known => known.Id == beer, cancellationToken),
             await context.BeersHiddenFrom(member).AnyAsync(known => known.Id == beer, cancellationToken),
             await context.ReadTasteProfileAsync(beer, cancellationToken),
             await context.ReadInfoAsync(beer, cancellationToken),
@@ -248,6 +249,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             .ToListAsync(cancellationToken);
         return new PublicBeer(
             described,
+            await context.BeersToFind().AnyAsync(known => known.Id == beer, cancellationToken),
             formats,
             await ReadTotalsAsync(beer, cancellationToken),
             await context.ReadTasteProfileAsync(beer, cancellationToken));

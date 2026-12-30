@@ -8,6 +8,7 @@ export const shownBeerOf = (id: string): ShownBeer => ({
   color: 'blonde',
   format: 'can50',
   catalogPhoto: null,
+  isToFind: false,
 })
 
 export const seriesOf = (id: string, beers: readonly string[]): Series => ({

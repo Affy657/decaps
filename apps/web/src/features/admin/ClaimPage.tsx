@@ -4,7 +4,7 @@ import { Problem } from '@/features/account/Problem'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
-import type { BeerSuggestion, ClaimToCheck } from '@/shared/api/client'
+import type { ReviewedBeer, ClaimToCheck } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
 import { PATHS } from '@/shared/paths'
@@ -40,7 +40,7 @@ function ClaimSource({ review, readAt }: Omit<ClaimProps, 'onHandled'>) {
   return <Source member={member} sentAt={claimedAt} readAt={readAt} gtin={gtin} />
 }
 
-function CompareBeers({ right, ...claim }: ClaimProps & { readonly right: BeerSuggestion }) {
+function CompareBeers({ right, ...claim }: ClaimProps & { readonly right: ReviewedBeer }) {
   const admin = useAdminTexts()
   const { review, onHandled } = claim
   const { disputed } = review

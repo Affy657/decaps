@@ -1,0 +1,25 @@
+.outline {
+  position: absolute;
+  inset: 13% 0;
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
+}
+
+.strongGhost {
+  --outline-stroke: color-mix(
+    in srgb,
+    currentcolor calc(var(--opacity-format-to-find) * 100%),
+    transparent
+  );
+}
+
+.mark {
+  position: absolute;
+  inset: 24% 0 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-family-title);
+  font-size: 28cqw;
+  line-height: 1;
+}

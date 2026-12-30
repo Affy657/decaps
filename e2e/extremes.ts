@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 import { BEER_FORMATS } from '../apps/web/src/shared/domain/format'
 import {
   answerMember,
+  BEER_TO_FIND,
   CATALOG_BEER,
   NOTIFICATION_KINDS,
   PROFILE,
@@ -242,6 +243,7 @@ const ANSWERS: Record<string, unknown> = {
   '/api/me/wishes': many(BEERS, (place) => ({
     ...sentBeer(place),
     format: place % 4 === 0 ? null : 'can50',
+    isToFind: place % 3 === 0,
   })),
   '/api/series': many(60, (place) => ({
     id: `series-${place}`,
@@ -254,6 +256,7 @@ const ANSWERS: Record<string, unknown> = {
     beers: many(place === 2 ? 2 : MOST_BEERS_IN_SERIES, (beer) => ({
       ...sentBeer(beer * (place + 1)),
       format: beer % 4 === 0 ? null : 'can50',
+      isToFind: beer % 3 === 0,
     })),
   })),
   '/api/me/sent-beers': {
@@ -275,6 +278,7 @@ const ANSWERS: Record<string, unknown> = {
     isNew: true,
   })),
   '/api/beers/extreme': catalogBeer,
+  '/api/beers/mystery': { ...BEER_TO_FIND, id: 'mystery', name: LONG_NAME },
   '/api/breweries': many(300, (place) => ({
     id: `brewery-${place}`,
     name: nameAt(place),
@@ -473,6 +477,7 @@ export const EXTREME_SCREENS = [
     '/app/collection/beer-1',
     '/app/collection/beer-2',
     '/app/collection/extreme',
+    '/app/collection/mystery',
     '/app/breweries',
     '/app/breweries?country=cd',
     '/app/breweries/extreme',

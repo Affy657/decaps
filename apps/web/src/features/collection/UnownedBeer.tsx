@@ -10,6 +10,7 @@ import { BeerPanel } from './BeerPanel'
 import { BeerStage } from './BeerStage'
 import { CompletedBy } from './CompletedBy'
 import { FormatsGuide } from './FormatsGuide'
+import { Mystery } from './Mystery'
 import { OtherMembers } from './OtherMembers'
 import { PanelLink } from './PanelLink'
 import { SentByFriends } from './SentByFriends'
@@ -70,7 +71,7 @@ export function UnownedBeer({ beer: known, notice }: UnownedBeerProps) {
           detail={beerPage.scanToRate}
         />
       </div>
-      <OtherMembers friends={friends} totals={beer.totals} />
+      {beer.isToFind && <Mystery />}
       <AboutBeer
         beer={beer}
         reader="member"
@@ -79,6 +80,7 @@ export function UnownedBeer({ beer: known, notice }: UnownedBeerProps) {
         info={beer.info}
       />
       <CompletedBy members={beer.completedBy} />
+      <OtherMembers friends={friends} totals={beer.totals} />
     </BeerPanel>
   )
 }

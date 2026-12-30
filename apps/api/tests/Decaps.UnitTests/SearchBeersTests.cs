@@ -43,7 +43,7 @@ public sealed class SearchBeersTests
         Add("La Factice 0,0 %", 0);
         Add("La Factice Mystère");
 
-        (await SearchAsync(typed, alcoholFree)).Select(beer => beer.Name).Should().Equal(names);
+        (await SearchAsync(typed, alcoholFree)).Select(suggested => suggested.Beer.Name).Should().Equal(names);
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public sealed class SearchBeersTests
 
         Add("La Factice Zéro", 0);
 
-        (await SearchAsync("La Factice", alcoholFree: true)).Should().ContainSingle().Which.Name.Should().Be("La Factice Zéro");
+        (await SearchAsync("La Factice", alcoholFree: true)).Should().ContainSingle().Which.Beer.Name.Should().Be("La Factice Zéro");
     }
 
     [Theory]
@@ -83,7 +83,7 @@ public sealed class SearchBeersTests
             _catalog.WrittenAhead.Add(blonde);
         }
 
-        (await SearchAsync("La Factice", code: code)).Select(beer => beer.Name).Should().Equal(names);
+        (await SearchAsync("La Factice", code: code)).Select(suggested => suggested.Beer.Name).Should().Equal(names);
     }
 
     private BeerId Add(string name, decimal? strength = null)
@@ -93,7 +93,7 @@ public sealed class SearchBeersTests
         return beer.Id;
     }
 
-    private Task<IReadOnlyList<Beer>> SearchAsync(string? typed, bool? alcoholFree = null, Gtin? code = null) =>
+    private Task<IReadOnlyList<SuggestedBeer>> SearchAsync(string? typed, bool? alcoholFree = null, Gtin? code = null) =>
         new SearchBeers(_catalog).ExecuteAsync(
             SampleMembers.Lucas.Id,
             typed,
