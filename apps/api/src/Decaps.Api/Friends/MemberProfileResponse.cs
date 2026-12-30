@@ -30,10 +30,10 @@ public sealed record MemberProfileResponse(
         profile.Member.AdultConfirmedAt,
         profile.IsFollowed,
         [.. profile.Favorites.Select(FavoriteBeerResponse.From)],
-        profile.Statistics.Beers.Count,
+        profile.Statistics.BeerCount,
         [.. profile.Statistics.Colors.Select(ColorCountResponse.From)],
         profile.Statistics.FormatCount,
-        profile.Statistics.AverageRating,
+        profile.AverageRating,
         profile.Statistics.Progress.Level,
         profile.CommonBeerCount);
 }

@@ -120,6 +120,10 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
                     .Select(format => format.Format)
                     .First()))
             .ToListAsync(cancellationToken);
+        var ratings = await Collected
+            .Where(collected => collected.MemberId == member.Id && collected.Rating != null)
+            .Select(collected => collected.Rating)
+            .ToListAsync(cancellationToken);
         var commonBeerCount = await Collected.CountAsync(
             collected => collected.MemberId == member.Id
                 && Collected.Any(own => own.MemberId == reader && own.BeerId == collected.BeerId),
@@ -129,6 +133,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             isFollowed,
             favorites,
             (await context.ReadStatisticsAsync([member.Id], cancellationToken))[member.Id],
+            ratings,
             commonBeerCount);
     }
 
@@ -145,7 +150,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             member.BadgeColor,
             statistics.Progress.Tier,
             member.Language,
-            statistics.Beers.Count,
+            statistics.BeerCount,
             statistics.FormatCount);
     }
 
@@ -346,7 +351,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             member.BadgeColor,
             statistics[member.Id].Progress.Tier,
             member.Photo,
-            statistics[member.Id].Beers.Count,
+            statistics[member.Id].BeerCount,
             member.IsFollowed));
     }
 }
