@@ -43,7 +43,8 @@ public sealed class EfWishStore(DecapsDbContext context) : IWishStore
                         .OrderByDescending(owned => owned.Count())
                         .ThenBy(owned => owned.Key)
                         .Select(owned => (BeerFormat?)owned.Key)
-                        .FirstOrDefault()))
+                        .FirstOrDefault(),
+                    context.BeersToFind().Any(known => known.Id == beer.Id)))
             .AsNoTracking()
             .ToListAsync(cancellationToken);
 }

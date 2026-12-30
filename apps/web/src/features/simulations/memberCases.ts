@@ -29,6 +29,7 @@ import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
 import { answering, BROKEN, DONE, refusing, SILENT } from '@/shared/simulation/simulation'
 import { STRIKES_KNOWN } from '@/shared/strikesKnown'
 import {
+  BEER_TO_FIND,
   CATALOG_BEER,
   catalogBeerOf,
   COLLECTION,
@@ -46,6 +47,7 @@ import {
   NEVER_PHOTOGRAPHED,
   PHOTOGRAPHED_IN_ONE_FORMAT,
   SERIES,
+  SERIES_OF_MYSTERIES,
   SERIES_TO_FILL,
   UNCHECKED_BEER,
   WISHES,
@@ -180,6 +182,9 @@ export const collectionCases = {
   unchecked: caseAt(beerPath(UNCHECKED_BEER.id), {
     'GET /beers/{beer}': answering(UNCHECKED_BEER),
   }),
+  toFind: caseAt(beerPath(BEER_TO_FIND.id), {
+    'GET /beers/{beer}': answering(BEER_TO_FIND),
+  }),
   wished: caseAt(beerPath(CATALOG_BEER.id), {
     'GET /beers/{beer}': answering({ ...CATALOG_BEER, isWished: true }),
   }),
@@ -222,6 +227,9 @@ export const collectionCases = {
   seriesToFill: caseAt(seriesPath(SERIES_TO_FILL.id)),
   seriesNotStarted: caseAt(seriesPath(SERIES_TO_FILL.id), {
     'GET /me/collection': answering(EMPTY_COLLECTION),
+  }),
+  seriesOfMysteries: caseAt(seriesPath(SERIES_OF_MYSTERIES.id), {
+    'GET /series': answering([SERIES_OF_MYSTERIES]),
   }),
   seriesFull: caseAt(seriesPath(FULL_SERIES.id)),
   seriesRemoved: caseAt(seriesPath('gone')),
@@ -322,12 +330,12 @@ export const friendsCases = {
   podium: caseAt(PATHS.friends, ({ username }) => ({
     'GET /me/leaderboard': answering([...PODIUM_FRIENDS, myPile(username)]),
   })),
-  firstInTheWorld: caseAt(PATHS.friends, ({ username }) => ({
+  firstInTheWorld: caseAt(PATHS.worldLeaderboard, ({ username }) => ({
     'GET /me/leaderboard/world': answering(worldAround(username, 1)),
   })),
-  outOfTheWorld: caseAt(PATHS.friends, { 'GET /me/leaderboard/world': answering(WORLD) }),
-  emptyWorld: caseAt(PATHS.friends, { 'GET /me/leaderboard/world': answering([]) }),
-  worldFailure: caseAt(PATHS.friends, { 'GET /me/leaderboard/world': BROKEN }),
+  outOfTheWorld: caseAt(PATHS.worldLeaderboard, { 'GET /me/leaderboard/world': answering(WORLD) }),
+  emptyWorld: caseAt(PATHS.worldLeaderboard, { 'GET /me/leaderboard/world': answering([]) }),
+  worldFailure: caseAt(PATHS.worldLeaderboard, { 'GET /me/leaderboard/world': BROKEN }),
   crowd: caseAt(PATHS.friends, ({ username }) => ({
     'GET /me/leaderboard': answering([...CROWD_OF_FRIENDS, myPile(username)]),
     'GET /me/following': answering(CROWD_FOLLOWED),

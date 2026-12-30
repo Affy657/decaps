@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
-import { BeerTile } from '@/features/beers/BeerTile'
 import { FillingFrames } from '@/features/beers/FrameGrid'
 import { withShownName } from '@/features/beers/shownName'
+import { WishTile } from '@/features/beers/WishTile'
 import cardStyles from '@/features/collection/BeerCard.module.css'
 import { useWishes } from '@/features/collection/useWishes'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
@@ -32,7 +32,7 @@ function WishList({ wishes }: { readonly wishes: readonly NamedWish[] }) {
         {shown.map((beer) => (
           <li key={beer.id}>
             <Link className={cardStyles.card} to={beerPath(beer.id)} aria-label={beer.name}>
-              <BeerTile beer={beer} format={beer.format} rating={null} opens={beer.id} />
+              <WishTile beer={beer} />
             </Link>
           </li>
         ))}

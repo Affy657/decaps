@@ -264,11 +264,11 @@ test('a whole ranking opens where I am on the page', async ({ page }) => {
   expect(Math.abs((await heightOnScreen()) - before)).toBeLessThan(2)
 })
 
-test('my place in the world opens on the world', async ({ page }) => {
+test('my place in the world opens the page of the world', async ({ page }) => {
   await openAsMember(page, '/app/activity')
   await page.getByRole('link', { name: '128e au monde' }).click()
-  await expect(page).toHaveURL('/app/friends#world')
-  await expect(page.getByRole('heading', { name: 'Le monde' })).toBeInViewport({ ratio: 1 })
+  await expect(page).toHaveURL('/app/friends/world')
+  await expect(page.getByRole('heading', { name: 'Classement mondial' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Monde0, 400 bières, 1re place' })).toBeInViewport()
   await page.getByRole('button', { name: 'Retour' }).click()
   await expect(page).toHaveURL('/app/activity')

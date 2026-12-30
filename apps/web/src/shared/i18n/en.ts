@@ -202,6 +202,7 @@ export const en: Texts = {
     send: 'Send',
   },
   beer: {
+    unknown: '?',
     colors: beerColors,
     styles: beerStyles,
     containerKinds,
@@ -468,6 +469,8 @@ export const en: Texts = {
     followed: 'One of your friends',
     unfollowFriend: (name) => `One of your friends, unfollow ${name}`,
     leaderboard: 'Leaderboard',
+    friendsLeaderboard: 'Friends leaderboard',
+    worldLeaderboard: 'World leaderboard',
     yourFriends: 'Your friends',
     world: 'The world',
     amongFriends: 'among friends',
@@ -482,8 +485,9 @@ export const en: Texts = {
     seeAll: 'See all',
     seeAllOf: (title) => `See all: ${title}`,
     ranked: (name, count, rank) => `${name}, ${beersCount(count)}, ${rank} place`,
-    leaderboardRule:
-      'Each beer counts only once, even if you scan it again. In the world, every member sees your username: you can leave the leaderboard in the settings.',
+    leaderboardRule: 'Each beer counts only once, even if you scan it again.',
+    worldLeaderboardRule:
+      'Each beer counts only once, even if you scan it again. Here, every member sees your username: you can leave the leaderboard in the settings.',
     you: 'You',
     following: () => 'following',
     followers: (count) => (count === 1 ? 'follower' : 'followers'),
@@ -1034,6 +1038,8 @@ export const en: Texts = {
     removeRating: 'Remove my rating',
     about: 'The beer',
     traits: 'Color, style and strength',
+    mystery: 'Still a mystery',
+    photo: 'Photo',
     yourFormats: 'Your formats',
     everyFormat: 'Every format!',
     formatsFound: (count, total) => `${count} of ${countOf(total, 'format', 'formats')}`,
@@ -1069,7 +1075,6 @@ export const en: Texts = {
   },
   series: {
     title: 'Series',
-    count: (count) => countOf(count, 'series', 'series').replace(/ (?=s)/, '\u00a0'),
     one: 'Series',
     info: 'A series gathers beers that belong together: every version of one beer, a brewery, a theme. A beer counts as soon as it is in your collection, whatever its format.',
     formatsInfo:
@@ -1077,6 +1082,7 @@ export const en: Texts = {
     outOf: (count: number, total: number) => `${count} of ${total}`,
     name: (title: string, count: string) => `${title}, ${count}`,
     complete: 'complete',
+    completed: (count: number) => countOf(count, 'complete', 'complete'),
     everyFormat: 'every format',
     full: 'Full crate!',
     remaining: (count: number) => (count > 1 ? `Only ${count} to go` : 'Just one to go'),
@@ -1116,6 +1122,7 @@ export const en: Texts = {
     outOf: (count: number, total: number) => `${count} of ${total}`,
     found: (count: number, total: number) =>
       `${count} of ${countOf(total, 'brewery', 'breweries')}`,
+    discovered: (count: number) => countOf(count, 'found', 'found'),
     around: (city: string) => `Around ${city}`,
     countries: (count: number) => `${count} countries`,
     group: (name: string, count: string) => `${name}, ${count}`,

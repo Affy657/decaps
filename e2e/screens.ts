@@ -39,6 +39,7 @@ import {
   scanOwnedCan,
   sendCan,
   sendFirstBeer,
+  suggestBeers,
 } from './scan'
 import { SECOND_CHECK_SCREENS } from './secondCheck'
 
@@ -54,6 +55,7 @@ export const SCREENS = [
     '/app/new-profile',
     '/lucas',
     '/beers/beer-of-a-friend',
+    '/beers/calembour',
     '/nowhere/else',
   ].map((address) => ({ address, name: address, open: openAsVisitor })),
   ...[
@@ -64,6 +66,7 @@ export const SCREENS = [
     '/app/collection/la-factice-ambree',
     '/app/collection/la-factice-blonde',
     '/app/collection/beer-of-a-friend',
+    '/app/collection/calembour',
     '/app/breweries/factice',
     '/app/wishes',
     '/app/series',
@@ -79,6 +82,7 @@ export const SCREENS = [
     '/app/extras',
     '/app/extras?layout=list',
     '/app/friends',
+    '/app/friends/world',
     '/app/friends/search',
     '/app/profile',
     '/app/profile/edit',
@@ -164,9 +168,9 @@ export const SCREENS = [
     open: openThen('En savoir plus : Les formats'),
   },
   {
-    address: '/app/friends',
+    address: '/app/friends/world',
     name: 'what the leaderboard counts',
-    open: openThen('En savoir plus : Classement'),
+    open: openThen('En savoir plus : Classement mondial'),
   },
   {
     address: '/app/collection/beer-of-a-friend',
@@ -246,6 +250,7 @@ export const SCREENS = [
     open: sendFirstBeer,
   },
   { address: '/app/scan', name: 'the entry of a new beer', open: openEntry },
+  { address: '/app/scan', name: 'the beers suggested under a name', open: suggestBeers },
   { address: '/app/scan', name: 'the entry of a beer of the catalog', open: chooseSuggestion },
   { address: '/app/scan', name: 'a beer that looks like the new one', open: openLookAlike },
   { address: '/app/collection', name: 'a strike', open: openWithStrike },

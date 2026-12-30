@@ -15,6 +15,7 @@ const KINDS: readonly NotificationKind[] = [
   'changeApproved',
 ]
 const NEW_ONES = 3
+const TO_FIND_EVERY = 5
 
 const senderOf = (kind: NotificationKind, place: number): ReceivedNotification['sender'] => {
   if (kind.endsWith('Approved')) return null
@@ -36,6 +37,7 @@ const received = (
       : {
           id: CATALOG_BEER.id,
           name: CATALOG_BEER.name,
+          isToFind: false,
           color: CATALOG_BEER.color,
           format: 'bottle33',
           catalogPhoto: null,
@@ -60,7 +62,11 @@ const written = (kind: NotificationKind, place: number): ReceivedNotification =>
   return {
     ...notification,
     sender: sender && { ...sender, username: LONG_USERNAME },
-    beer: beer && { ...beer, name: LONG_NAME },
+    beer: beer && {
+      ...beer,
+      name: LONG_NAME,
+      ...(place % TO_FIND_EVERY === 1 && { color: null, isToFind: true }),
+    },
   }
 }
 

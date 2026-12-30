@@ -5,8 +5,8 @@ import type { ApiErrorCode } from '@/shared/api/errors'
 import { beerLinkPath, PATHS, profileLinkPath } from '@/shared/paths'
 import { answering, onceSent, refusing } from '@/shared/simulation/simulation'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
-import { CATALOG_BEER, EMPTY_COLLECTION } from './sampleBeers'
-import { LUCAS, myPile, PUBLIC_BEER, WORLD } from './sampleFriends'
+import { BEER_TO_FIND, CATALOG_BEER, EMPTY_COLLECTION } from './sampleBeers'
+import { LUCAS, myPile, PUBLIC_BEER, PUBLIC_BEER_TO_FIND, WORLD } from './sampleFriends'
 import { caseAt, type SimulatedCase } from './simulatedCase'
 
 type Kept = Readonly<Record<string, string | null>>
@@ -107,4 +107,9 @@ export const arrivalCases = {
   googleUnmanagedAddress: googleCases.unmanagedAddress,
   profileLink: arrivingAt(profileLinkPath(LUCAS.username), {}, nobody),
   beerLink: arrivingAt(beerLinkPath(CATALOG_BEER.id), {}, nobody),
+  beerLinkToFind: arrivingAt(
+    beerLinkPath(BEER_TO_FIND.id),
+    { 'GET /beers/{beer}/public': answering(PUBLIC_BEER_TO_FIND) },
+    nobody,
+  ),
 }

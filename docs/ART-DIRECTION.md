@@ -71,6 +71,7 @@ The camera picture itself is never tinted.
 
 - **Crimped frame**: the same for every beer. A cut-out photo sits on the color of the beer. A member's photo that is not retouched yet fills the frame. Since 2026-12-23, we cut out all the catalog photos ourselves.
 - **Beer without a photo**: the silhouette of its format in brown glass or in metal, with a white outline like a sticker, and a plain label in the color of the beer with one or two initials. It says which beer, which color and which format, and never imitates the label of a brand. Chosen by Adrien on 2026-12-30 over a cap with initials and over the whole name.
+- **Beer that nobody found yet**: the dashed outline of a bottle with a big question mark, in a frame that is only a veil. Its page keeps the name and the brewery, and lists what is still a mystery: photo, color, style and strength, each in a dashed box with its question mark. Chosen by Adrien on 2026-12-30, see [decision 0074](adr/0074-a-beer-written-ahead-is-found-by-its-first-scan.md).
 - **Beer in several formats**: frames of the same color stacked behind the photo, straight, one for a second format and two beyond. The number of formats is on a yellow badge at the top left in the grid, and beside an icon, a bottle and a can, in the list. A beer in a single format shows neither. Chosen by Adrien on 2026-12-28 over the outlines of the other formats behind the photo and over a badge alone.
 - **Cap**: round, with 21 softly pointed teeth like a real one. It carries a figure, a letter or an icon, never the photo of the beer.
 - **Logo**: the same cap, large in its frame, with a lighter disc and a big "D'" tilted by 8 degrees. Chosen by Adrien on 2026-12-28 over a cap in place of the apostrophe, over a "D" drawn as a mug, and over the previous small cap with thin teeth, which blurred at the size of a phone icon. The same day, Adrien chose the brown of a beer bottle, `#74300F`, for the logo, the caps and the buttons, over a bottle green and over the near black brown, which stays for the text.
@@ -278,8 +279,8 @@ The pages were put back in order on 2026-12-29, with the same look, see [0068](a
 
 | Page | What it holds |
 |---|---|
-| "Amis" | Two white tiles above the activity: your rank among your friends, and in the world. Each one opens its ranking |
-| "Classement" | Both ranks on one card, then two cards of rows, "Tes amis" and "Le monde". A row holds the rank, the badge, the name, a bar in the colors of the beers and their number. Yours is on yellow. A long ranking shows the first five, or the first three then you between your neighbors, and a white pill unfolds it. Without a friend, the first card invites them |
+| "Amis" | Two white tiles above the activity: your rank among your friends, and in the world. Each one opens its own page |
+| "Classement entre amis" and "Classement mondial" | Two pages, since Adrien asked on 2026-12-30 for one behind each tile. Your badge and your rank on one card, then one card of rows. A row holds the rank, the badge, the name, a bar in the colors of the beers and their number. Yours is on yellow. A long ranking shows the first five, or the first three then you between your neighbors, and a white pill unfolds it. Without a friend, the first page only invites them |
 | "Tes potes" | Opened by the two counts of the profile, "abonnements" and "abonnés", which stay at the top of the page to go from one to the other. The members stand in rows on a white card, and "Suivre" only shows next to someone you do not follow. "Ne plus suivre" is on their profile |
 
 The activity was drawn again on 2026-12-30, and Adrien chose among three drawings.
@@ -296,7 +297,7 @@ The series were drawn on 2026-12-29 in three directions. On 2026-12-30, Adrien c
 
 | Screen | What it does |
 |---|---|
-| Series | One shelf for each category, that slides sideways, eight crates at most, those already started first. The name of a shelf opens the whole category. Below, one shelf for the wish list and one for the map of the breweries. Two buttons next to the title lead there at once |
+| Series | One shelf for each category, that slides sideways, eight crates at most, those already started first. The name of a shelf opens the whole category. Next to it, a green check and the number of crates that the member completed, and nothing before the first one. No total is shown anywhere, because the catalog keeps growing. Below, one shelf for the wish list and one for the map of the breweries. Two buttons next to the title lead there at once |
 | A crate | The beers of a series stand behind a plank that gives the title and the count. A missing beer is the pale dashed outline of its format, never a photo. Eight beers at most stand in a crate, in the same share as the whole series. The plank is white as long as nothing is found, brown once started, and yellow with a green check when it is complete |
 | A category | All its crates, with the search, which looks in every category, and the order |
 | A series | The count and its bar on a white card, then the beers in the frames of the collection, in the order of the series. A missing one is a pale frame with the dashed outline, and a bookmark when it is on the wish list. The foam below says why these beers go together |

@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -50,7 +50,7 @@ const positionsMarked = (ranking: HTMLElement, style: string | undefined) =>
   )
 const barIn = (row: HTMLElement) => row.querySelector<HTMLElement>(`.${rowStyles['bar']}`)
 
-describe('FriendsPage', () => {
+describe('LeaderboardPage', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('ranks my friends, and leads to each member and to my own profile', async () => {
@@ -103,16 +103,43 @@ describe('FriendsPage', () => {
     expect(lo).toBeNull()
   })
 
-  it('says both of my ranks at the top', async () => {
+  it('says my rank among my friends at the top, and nothing of the world', async () => {
     answerWith(PILES, worldOf(128))
     openFriends('/app/friends')
-    expect(await screen.findByText(/entre amis/)).toHaveTextContent('2e entre amis')
-    expect(await screen.findByText(/au monde/)).toHaveTextContent('128e au monde')
+    expect(
+      await screen.findByRole('heading', { name: 'Classement entre\u00a0amis', level: 1 }),
+    ).toBeInTheDocument()
+    expect(await screen.findByText(/entre amis$/, { selector: 'span' })).toHaveTextContent(
+      '2e entre amis',
+    )
+    expect(screen.queryByText(/au monde/)).not.toBeInTheDocument()
+    expect(screen.getAllByRole('list')).toHaveLength(1)
   })
+
+  it('says my rank in the world at the top of its own page, and nothing of my friends', async () => {
+    answerWith(PILES, worldOf(128))
+    openFriends('/app/friends/world')
+    expect(
+      await screen.findByRole('heading', { name: 'Classement mondial', level: 1 }),
+    ).toBeInTheDocument()
+    expect(await screen.findByText(/au monde/)).toHaveTextContent('128e au monde')
+    expect(screen.queryByText(/entre amis/)).not.toBeInTheDocument()
+    expect(screen.getAllByRole('list')).toHaveLength(1)
+  })
+
+  it.each(['/app/friends', '/app/friends/world'])(
+    'goes back to the activity from %s opened directly',
+    async (address) => {
+      answerWith(PILES, worldOf(4))
+      const { router } = openFriends(address)
+      await userEvent.click(await screen.findByRole('button', { name: 'Retour' }))
+      expect(router.state.location.pathname).toBe('/app/activity')
+    },
+  )
 
   it('shows the first of the world, then me between my neighbors', async () => {
     answerWith(PILES, worldOf(128))
-    const { container } = openFriends('/app/friends')
+    const { container } = openFriends('/app/friends/world')
     const world = await findRanking('Le monde')
     expect(namesOf(world)).toEqual([
       'Pile 0, 1\u202f000 bières, 1re place',
@@ -128,16 +155,13 @@ describe('FriendsPage', () => {
   })
 
   it('unfolds the first hundred of the world, and keeps the gap before me', async () => {
-    answerWith(rankingOf(12, 0), worldOf(128))
-    openFriends('/app/friends')
+    answerWith(PILES, worldOf(128))
+    openFriends('/app/friends/world')
     await userEvent.click(await screen.findByRole('button', { name: 'Voir les 100 premiers' }))
     const world = await findRanking('Le monde')
     expect(rowsOf(world)).toHaveLength(103)
     expect(positionsMarked(world, styles['afterGap'])).toEqual([100])
     expect(within(world).getByRole('link', { name: /^Pile 3,/ })).toHaveFocus()
-    await userEvent.click(screen.getByRole('button', { name: 'Voir les 12' }))
-    expect(rowsOf(world)).toHaveLength(103)
-    expect(rowsOf(await findRanking('Tes amis'))).toHaveLength(12)
     expect(screen.queryByRole('button', { name: /^Voir les/ })).not.toBeInTheDocument()
   })
 
@@ -154,23 +178,21 @@ describe('FriendsPage', () => {
     expect(router.state.location.pathname).toBe('/app/friends/search')
   })
 
-  it('invites to find a friend when I follow nobody, and still shows the world', async () => {
-    answerWith([MINE], worldOf(4))
+  it('invites to find a friend when I follow nobody', async () => {
+    answerWith([MINE])
     const { container } = openFriends('/app/friends')
     expect(await screen.findByRole('heading', { name: 'Invite tes amis' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Chercher' })).toHaveAttribute(
       'href',
       '/app/friends/search',
     )
-    expect(await findRanking('Le monde')).toBeInTheDocument()
-    expect(screen.getByText(/au monde/)).toHaveTextContent('4e au monde')
-    expect(screen.queryByText(/entre amis/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/\de entre amis/)).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
   it('keeps silent about my rank when I left the world', async () => {
     answerWith([MINE], worldOf(400))
-    openFriends('/app/friends')
+    openFriends('/app/friends/world')
     const world = await findRanking('Le monde')
     expect(rowsOf(world)).toHaveLength(5)
     expect(screen.queryByText(/au monde/)).not.toBeInTheDocument()
@@ -178,53 +200,42 @@ describe('FriendsPage', () => {
 
   it('says so when the world is still empty', async () => {
     answerWith(PILES)
-    openFriends('/app/friends')
+    openFriends('/app/friends/world')
     expect(await screen.findByText('Le podium est encore libre.')).toBeInTheDocument()
   })
 
-  it('says that the beers are being counted', async () => {
-    const piles = heldAnswer()
-    stubApi({ 'GET /me/leaderboard': () => piles.promise })
-    openFriends('/app/friends')
+  it.each([
+    ['/app/friends', 'GET /me/leaderboard'],
+    ['/app/friends/world', 'GET /me/leaderboard/world'],
+  ])('says that the beers are being counted on %s', async (address, request) => {
+    stubApi({ [request]: () => heldAnswer().promise })
+    openFriends(address)
     expect(await screen.findByRole('status')).toHaveTextContent('On compte les bières')
   })
 
-  it('keeps my friends when only the world does not come', async () => {
-    stubApi({
-      'GET /me': () => Response.json(SAMPLE_PROFILE),
-      'GET /me/leaderboard': () => Response.json(PILES),
-      'GET /me/leaderboard/world': refusal(400, 'unexpected'),
-    })
-    openFriends('/app/friends')
-    expect(await findRanking('Tes amis')).toBeInTheDocument()
+  it('offers to try again when the world does not come', async () => {
+    stubApi({ 'GET /me/leaderboard/world': refusal(400, 'unexpected') })
+    openFriends('/app/friends/world')
     expect(await screen.findByRole('button', { name: 'Réessayer' })).toBeInTheDocument()
   })
 
-  it('reads both rankings again when one retry follows an outage', async () => {
-    let isDown = false
-    const whenUp = (body: unknown) => () =>
-      isDown ? refusal(400, 'unexpected')() : Response.json(body)
-    stubApi({
-      'GET /me': () => Response.json(SAMPLE_PROFILE),
-      'GET /me/leaderboard': whenUp(PILES),
-      'GET /me/leaderboard/world': whenUp(worldOf(128)),
-    })
-    const { client } = openFriends('/app/friends')
-    await findRanking('Le monde')
-    isDown = true
-    await act(() => client.invalidateQueries())
-    expect(await screen.findAllByText(/De mémoire/)).toHaveLength(1)
-    isDown = false
-    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
-    await waitFor(() => expect(screen.queryByText(/De mémoire/)).not.toBeInTheDocument())
-  })
-
-  it('explains the rule, and that every member sees my username', async () => {
+  it('explains what counts among friends, without the world', async () => {
     answerWith(PILES)
     openFriends('/app/friends')
     await userEvent.click(
-      await screen.findByRole('button', { name: 'En savoir plus : Classement' }),
+      await screen.findByRole('button', { name: 'En savoir plus : Classement entre\u00a0amis' }),
     )
+    expect(screen.getByText(/Chaque bière compte une seule fois/)).toBeInTheDocument()
+    expect(screen.queryByText(/tous les membres voient ton pseudo/)).not.toBeInTheDocument()
+  })
+
+  it('explains on the page of the world that every member sees my username', async () => {
+    answerWith(PILES, worldOf(4))
+    openFriends('/app/friends/world')
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'En savoir plus : Classement mondial' }),
+    )
+    expect(screen.getByText(/Chaque bière compte une seule fois/)).toBeInTheDocument()
     expect(screen.getByText(/tous les membres voient ton pseudo/)).toBeInTheDocument()
   })
 })

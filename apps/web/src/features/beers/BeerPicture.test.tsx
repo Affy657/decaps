@@ -34,6 +34,13 @@ describe('the photo of a beer', () => {
     expect(screen.queryByText('P')).not.toBeInTheDocument()
   })
 
+  it('gives way to a question mark while nobody found the beer', () => {
+    const toFind = { ...PIPEAU, color: null, catalogPhoto: null, isToFind: true }
+    const { container } = render(withTexts(<BeerPicture beer={toFind} format="can50" />))
+    expect(container).toHaveTextContent('?')
+    expect(screen.queryByText('P')).not.toBeInTheDocument()
+  })
+
   it('gives way to the silhouette in a frame too', () => {
     const { container } = render(withTexts(<BeerFrame beer={PIPEAU} format="can50" />))
     const photo = container.querySelector('image')

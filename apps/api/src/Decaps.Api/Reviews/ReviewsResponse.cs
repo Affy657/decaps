@@ -12,11 +12,11 @@ using Decaps.Domain.Reviews;
 
 namespace Decaps.Api.Reviews;
 
-public sealed record SimilarCodeResponse(string Gtin, BeerSuggestionResponse? Beer)
+public sealed record SimilarCodeResponse(string Gtin, ReviewedBeerResponse? Beer)
 {
     public static SimilarCodeResponse From(CatalogMatch match) => new(
         match.Code.Gtin.Value,
-        match.Beer is null ? null : BeerSuggestionResponse.From(match.Beer));
+        match.Beer is null ? null : ReviewedBeerResponse.From(match.Beer));
 }
 
 public sealed record AdditionToCheckResponse(
@@ -29,7 +29,7 @@ public sealed record AdditionToCheckResponse(
     string? Member,
     DateTimeOffset AddedAt,
     string Photo,
-    IReadOnlyList<BeerSuggestionResponse> LookAlikes,
+    IReadOnlyList<ReviewedBeerResponse> LookAlikes,
     SimilarCodeResponse? SimilarCode)
 {
     public static AdditionToCheckResponse From(ExaminedAddition examined)
@@ -49,7 +49,7 @@ public sealed record AdditionToCheckResponse(
             toCheck.Member?.Username.Value,
             addition.AddedAt,
             PhotoOf(addition.Id),
-            [.. examined.LookAlikes.Select(BeerSuggestionResponse.From)],
+            [.. examined.LookAlikes.Select(ReviewedBeerResponse.From)],
             examined.SimilarCode is null ? null : SimilarCodeResponse.From(examined.SimilarCode));
     }
 
@@ -59,8 +59,8 @@ public sealed record AdditionToCheckResponse(
 public sealed record ClaimToCheckResponse(
     Guid Id,
     string Gtin,
-    BeerSuggestionResponse Disputed,
-    BeerSuggestionResponse? Right,
+    ReviewedBeerResponse Disputed,
+    ReviewedBeerResponse? Right,
     string? Name,
     string? Member,
     DateTimeOffset ClaimedAt)
@@ -68,8 +68,8 @@ public sealed record ClaimToCheckResponse(
     public static ClaimToCheckResponse From(ClaimToCheck toCheck) => new(
         toCheck.Claim.Id.Value,
         toCheck.Claim.Gtin.Value,
-        BeerSuggestionResponse.From(toCheck.Disputed),
-        toCheck.Right is null ? null : BeerSuggestionResponse.From(toCheck.Right),
+        ReviewedBeerResponse.From(toCheck.Disputed),
+        toCheck.Right is null ? null : ReviewedBeerResponse.From(toCheck.Right),
         toCheck.Claim.Name?.Value,
         toCheck.Member?.Username.Value,
         toCheck.Claim.ClaimedAt);

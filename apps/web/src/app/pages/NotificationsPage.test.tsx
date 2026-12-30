@@ -74,6 +74,14 @@ describe('NotificationsPage', () => {
     expect(row).toHaveAttribute('href', address)
   })
 
+  it('shows with a question mark a beer that is to find again', async () => {
+    const { beer } = received('beerReceived')
+    open(
+      listing(received('beerReceived', { beer: beer && { ...beer, color: null, isToFind: true } })),
+    )
+    expect(await screen.findByRole('link')).toHaveTextContent('?')
+  })
+
   it('gathers them by moment and tells which ones are new', async () => {
     const { container } = open(
       listing(

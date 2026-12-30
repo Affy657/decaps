@@ -34,6 +34,7 @@ public sealed record NotificationSenderResponse(string Username, BadgeColor Badg
 public sealed record NotificationBeerResponse(
     Guid Id,
     string? Name,
+    bool IsToFind,
     BeerColor? Color,
     BeerFormat? Format,
     CatalogPhotoResponse? CatalogPhoto)
@@ -41,7 +42,8 @@ public sealed record NotificationBeerResponse(
     public static NotificationBeerResponse From(NotifiedBeer shown) => new(
         shown.Beer.Id.Value,
         shown.Beer.Described?.Name,
-        shown.Beer.Color,
+        shown.IsToFind,
+        shown.IsToFind ? null : shown.Beer.Color,
         shown.Format,
         CatalogPhotoResponse.Of(shown.Beer.Described, shown.Format));
 }

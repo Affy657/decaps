@@ -100,9 +100,7 @@ describe('AllSeriesPage', () => {
       ]),
       ['a', 'c'],
     )
-    expect(
-      await screen.findByRole('heading', { name: '4\u00a0séries', level: 1 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('list', { name: 'Marques' })).toBeInTheDocument()
     expect(cratesIn('Marques')).toEqual([['Série eights, 1 sur 2', '/app/series/eights']])
     expect(cratesIn('Thèmes')).toEqual([
       ['Les 8,6, 2 sur 3', '/app/series/trio'],
@@ -113,13 +111,37 @@ describe('AllSeriesPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('counts what I completed on each shelf, and never how much there is', async () => {
+    openAt(
+      PATHS.series,
+      answering([
+        { ...seriesOf('one', ['a']), category: 'brand' },
+        { ...seriesOf('two', ['a', 'c']), category: 'brand' },
+        { ...seriesOf('started', ['a', 'x']), category: 'brand' },
+        TRIO,
+      ]),
+      ['a', 'c', 'fable blonde'],
+    )
+    expect(await screen.findByRole('link', { name: 'Marques, 2 complètes' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Brasseries, 1 trouvée' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Envies 1' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Séries', level: 1 })).toBeInTheDocument()
+    const shelves = screen.getAllByRole('heading', { level: 2 })
+    expect(shelves.map((shelf) => shelf.textContent)).toEqual([
+      'Marques 2',
+      'Thèmes',
+      'Envies 1',
+      'Brasseries 1',
+    ])
+  })
+
   it('shows the first series of a long shelf, whose name leads to them all', async () => {
     openAt(PATHS.series, answering(MANY), [])
-    await userEvent.click(await screen.findByRole('link', { name: 'Thèmes 10' }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Thèmes' }))
     expect(await screen.findByRole('heading', { name: 'Thèmes', level: 1 })).toBeInTheDocument()
     expect(titlesShown()).toHaveLength(10)
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
-    expect(await screen.findByRole('heading', { name: '13\u00a0séries' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Séries', level: 1 })).toBeInTheDocument()
     expect(cratesIn('Thèmes')).toHaveLength(8)
   })
 
@@ -134,7 +156,7 @@ describe('AllSeriesPage', () => {
 
   it('ends with the breweries of the map', async () => {
     openAt(PATHS.series, answering([TRIO]), [])
-    expect(await screen.findByRole('link', { name: 'Brasseries 2' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Brasseries' })).toHaveAttribute(
       'href',
       '/app/breweries',
     )
@@ -166,7 +188,7 @@ describe('AllSeriesPage', () => {
 
   it('shows every shelf for an address that means nothing', async () => {
     openAt(`${PATHS.series}?category=nowhere&order=sideways`, answering(MANY), [])
-    expect(await screen.findByRole('heading', { name: '13\u00a0séries' })).toBeInTheDocument()
+    expect(await screen.findByRole('list', { name: 'Marques' })).toBeInTheDocument()
   })
 
   it('searches in every category, and goes back to the chosen one', async () => {
@@ -200,7 +222,7 @@ describe('AllSeriesPage', () => {
 
   it('shows my beers that exist in several formats, and what is left to find', async () => {
     openAt(PATHS.series, answering(MANY), IN_SEVERAL_FORMATS)
-    await userEvent.click(await screen.findByRole('link', { name: 'Formats 3' }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Formats, 1 complète' }))
     await screen.findByRole('heading', { name: 'Formats', level: 1 })
     expect(cratesIn('Séries')).toEqual([
       ['Bière c, 1 sur 2', '/app/collection/c'],
@@ -239,6 +261,13 @@ describe('AllSeriesPage', () => {
 
 describe('SeriesPage', () => {
   afterEach(() => vi.unstubAllGlobals())
+
+  it('puts a question mark on the beers that nobody found yet, and on no other', async () => {
+    const beers = [shownBeerOf('a'), shownBeerOf('b'), { ...shownBeerOf('c'), isToFind: true }]
+    openAt(seriesPath('trio'), answering([{ ...TRIO, beers }]), ['a'])
+    expect(await screen.findByRole('link', { name: 'Bière c, à trouver' })).toHaveTextContent('?')
+    expect(screen.getAllByText('?')).toHaveLength(1)
+  })
 
   it('shows the beers found and those to find in the order of the series', async () => {
     const { container } = openAt(seriesPath('trio'), answering([TRIO]), ['a'])

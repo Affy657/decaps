@@ -9,6 +9,8 @@ type ManifestIcon = { src: string; sizes: string; purpose?: string }
 const HEAVIEST_FIRST_LOAD = 200_000
 const AFTER_RETRIES_MS = 15_000
 const MOST_KEPT_FILES = 150
+const ICON_OF_THE_COLLECTION = 'sliders-horizontal'
+const ICON_OF_THE_TASTES = 'candy'
 const PUBLIC_ADDRESS: string = JSON.parse(
   readFileSync('apps/api/src/Decaps.Api/appsettings.json', 'utf8'),
 ).App.PublicUrl
@@ -225,7 +227,7 @@ test('the game opens without a network, even for the first time', async ({
 test('a version that arrives while a member uses the app shows once they leave it, at the top of a page', async ({
   page,
 }) => {
-  await openAsMember(page, '/app/friends')
+  await openAsMember(page, '/app/collection')
   await page.getByRole('heading', { level: 1 }).click()
   await page.evaluate(() => {
     document.documentElement.dataset.version = 'old'
@@ -396,6 +398,18 @@ test.describe('without the service worker, which would bring the app back', () =
       expect(total).toBeLessThanOrEqual(HEAVIEST_FIRST_LOAD)
     })
   }
+
+  test('the icons of the other screens wait for them', async ({ page }) => {
+    const scripts: Response[] = []
+    page.on('response', (response) => {
+      if (response.request().resourceType() === 'script') scripts.push(response)
+    })
+    await openAsMember(page, '/app/collection')
+    await page.waitForLoadState('networkidle')
+    const code = (await Promise.all(scripts.map((script) => script.text()))).join('')
+    expect(code.includes(ICON_OF_THE_COLLECTION)).toBe(true)
+    expect(code.includes(ICON_OF_THE_TASTES)).toBe(false)
+  })
 
   test('what only the other screens use waits for them', async ({ page }) => {
     const later: string[] = []

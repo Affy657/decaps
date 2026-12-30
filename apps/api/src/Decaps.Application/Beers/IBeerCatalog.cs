@@ -17,6 +17,10 @@ public interface IBeerCatalog
 
     Task<bool> IsToFindAsync(BeerId beer, CancellationToken cancellationToken);
 
+    Task<IReadOnlySet<BeerId>> ReadToFindAsync(
+        IReadOnlyCollection<BeerId> among,
+        CancellationToken cancellationToken);
+
     Task<IReadOnlyList<Beer>> ReadAllAsync(CancellationToken cancellationToken);
 
     Task<IReadOnlySet<BeerId>> ReadHiddenFromAsync(MemberId reader, CancellationToken cancellationToken);

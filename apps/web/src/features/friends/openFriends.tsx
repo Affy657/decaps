@@ -10,12 +10,13 @@ import { BlockedMembersPage } from './BlockedMembersPage'
 import { CommonBeersPage } from './CommonBeersPage'
 import { FindFriendPage } from './FindFriendPage'
 import { FollowersPage, FollowingPage } from './MembersPage'
-import { FriendsPage } from './FriendsPage'
+import { FriendsLeaderboardPage, WorldLeaderboardPage } from './LeaderboardPage'
 import { MemberCollectionPage } from './MemberCollectionPage'
 import { MemberPage } from './MemberPage'
 
 const PAGES = [
-  { path: PATHS.friends, Component: FriendsPage },
+  { path: PATHS.friends, Component: FriendsLeaderboardPage },
+  { path: PATHS.worldLeaderboard, Component: WorldLeaderboardPage },
   { path: PATHS.findFriend, Component: FindFriendPage },
   { path: PATHS.following, Component: FollowingPage },
   { path: PATHS.followers, Component: FollowersPage },

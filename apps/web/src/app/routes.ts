@@ -453,9 +453,16 @@ const memberRoutes: RouteObject[] = [
       },
       {
         path: PATHS.friends,
-        ...named(({ friends }) => friends.leaderboard),
+        ...named(({ friends }) => friends.friendsLeaderboard),
         lazy: async () => ({
-          Component: (await import('@/features/friends/friendsPages')).FriendsPage,
+          Component: (await import('@/features/friends/friendsPages')).FriendsLeaderboardPage,
+        }),
+      },
+      {
+        path: PATHS.worldLeaderboard,
+        ...named(({ friends }) => friends.worldLeaderboard),
+        lazy: async () => ({
+          Component: (await import('@/features/friends/friendsPages')).WorldLeaderboardPage,
         }),
       },
       {

@@ -5,6 +5,7 @@ import { BrandCap } from '@/features/beers/BrandCap'
 import type { BeerFrameProps } from '@/features/beers/BeerFrame'
 import { BeerPicture } from '@/features/beers/BeerPicture'
 import { OpenedBeer } from '@/features/beers/OpenedBeer'
+import { OutlinedFrame } from '@/features/beers/OutlinedFrame'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { FoamEdge } from '@/shared/components/Foam/FoamEdge'
 import type { Explanation } from '@/shared/components/WithInfo/explanation'
@@ -28,9 +29,13 @@ type StagedBeer = BeerFrameProps['beer'] & TitledBeer & { readonly id?: string }
 function BeerWithoutFormat({ beer }: { readonly beer: StagedBeer }) {
   return (
     <div className={styles.alone}>
-      <CrimpedFrame shape="portrait" photo={beer.catalogPhoto?.large} cutOut>
-        {beer.catalogPhoto === null && <BrandCap />}
-      </CrimpedFrame>
+      {beer.isToFind === true ? (
+        <OutlinedFrame format={null} isToFind look="strongGhost" />
+      ) : (
+        <CrimpedFrame shape="portrait" photo={beer.catalogPhoto?.large} cutOut>
+          {beer.catalogPhoto === null && <BrandCap />}
+        </CrimpedFrame>
+      )}
     </div>
   )
 }

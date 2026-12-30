@@ -65,7 +65,14 @@ describe('the simulated cases', () => {
       'seriesFromMemory',
       'seriesFailure',
     ],
-    ['/app/series/la-factice', 'seriesToFill', 'seriesNotStarted', 'seriesFull', 'seriesRemoved'],
+    [
+      '/app/series/la-factice',
+      'seriesToFill',
+      'seriesNotStarted',
+      'seriesOfMysteries',
+      'seriesFull',
+      'seriesRemoved',
+    ],
     [
       '/app/breweries',
       'breweries',

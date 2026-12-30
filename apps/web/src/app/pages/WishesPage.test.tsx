@@ -14,6 +14,7 @@ const POSTICHE: WishedBeer = {
   color: 'blonde',
   format: 'bottle33',
   catalogPhoto: null,
+  isToFind: false,
 }
 const PIPEAU: WishedBeer = { ...POSTICHE, id: 'pipeau', name: 'Pipeau', color: null, format: null }
 
@@ -50,6 +51,12 @@ describe('WishesPage', () => {
     ])
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('puts a question mark on the beers that nobody found yet, and on no other', async () => {
+    openWith(POSTICHE, { ...PIPEAU, isToFind: true })
+    expect(await screen.findByRole('link', { name: 'Pipeau' })).toHaveTextContent('?')
+    expect(screen.getAllByText('?')).toHaveLength(1)
   })
 
   it('shows without its name a beer that nobody checked yet', async () => {

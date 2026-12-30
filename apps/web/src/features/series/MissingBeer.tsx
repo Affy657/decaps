@@ -1,12 +1,11 @@
 import { clsx } from 'clsx'
 import { Bookmark } from 'lucide-react'
 import { Link } from 'react-router'
-import tileStyles from '@/features/beers/BeerTile.module.css'
-import { FormatOutline } from '@/features/beers/FormatOutline'
+import tileStyles from '@/features/beers/NamedPicture.module.css'
 import { OpenedBeer } from '@/features/beers/OpenedBeer'
+import { OutlinedFrame } from '@/features/beers/OutlinedFrame'
 import cardStyles from '@/features/collection/BeerCard.module.css'
 import type { ShownBeer } from '@/shared/api/client'
-import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { beerPath } from '@/shared/paths'
 import styles from './MissingBeer.module.css'
@@ -27,11 +26,7 @@ export function MissingBeer({ beer, isWished }: MissingBeerProps) {
       <span aria-hidden="true">
         <OpenedBeer beer={beer.id}>
           <span className={styles.frame}>
-            <CrimpedFrame shape="portrait" look="ghost">
-              <span className={styles.outline}>
-                <FormatOutline format={beer.format} />
-              </span>
-            </CrimpedFrame>
+            <OutlinedFrame format={beer.format} isToFind={beer.isToFind} />
             {isWished && (
               <span className={styles.wish}>
                 <Bookmark fill="currentColor" />
