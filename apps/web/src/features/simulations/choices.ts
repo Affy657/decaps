@@ -52,7 +52,7 @@ const PAGES: readonly Page[] = [
   { name: 'settings', paths: [PATHS.settings] },
   { name: 'unitPrice', paths: [PATHS.unitPrice], openedFrom: 'tools' },
   { name: 'bloodAlcohol', paths: [PATHS.bloodAlcohol], openedFrom: 'tools' },
-  { name: 'tools', paths: [PATHS.tools] },
+  { name: 'tools', paths: [PATHS.alcoholFacts] },
   { name: 'usage', paths: [PATHS.usage] },
   { name: 'secondCheck', paths: [PATHS.secondCheck] },
   { name: 'assistant', paths: [under(PATHS.assistant)] },

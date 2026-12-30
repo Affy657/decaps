@@ -28,7 +28,7 @@ export const PATHS = {
   notifications: '/app/notifications',
   feedback: '/app/feedback',
   news: '/app/news',
-  tools: '/app/tools',
+  alcoholFacts: '/app/tools',
   unitPrice: '/app/tools/unit-price',
   bloodAlcohol: '/app/tools/blood-alcohol',
   game: '/app/game',
@@ -65,6 +65,10 @@ export const worldLeaderboardPath = `${PATHS.friends}#${WORLD_SECTION}`
 export const LEVEL_KEY = 'level'
 
 export const myLevelPath = `${PATHS.profile}?${LEVEL_KEY}=open`
+
+export const FACT_KEY = 'fact'
+
+export const unwellFriendPath = `${PATHS.alcoholFacts}?${FACT_KEY}=unwellFriend`
 
 export const beerPath = (beer: string) => `${PATHS.collection}/${beer}`
 

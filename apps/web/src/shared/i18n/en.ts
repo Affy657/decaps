@@ -612,8 +612,14 @@ export const en: Texts = {
   },
   tools: {
     title: 'Tools',
+    facts: 'Facts',
     unitPrice: 'Price of a unit of alcohol',
     bloodAlcohol: 'Blood alcohol level',
+    tiles: {
+      bloodAlcohol: 'Alcohol level',
+      unitPrice: 'Price of a unit',
+      unwellFriend: 'A friend is unwell',
+    },
   },
   news: {
     title: 'What’s new',

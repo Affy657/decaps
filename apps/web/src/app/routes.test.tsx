@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -335,22 +335,28 @@ describe('routes', () => {
     expect(address()).toBe('/app/news')
   })
 
-  it('leads a member from the settings to the tools and back', async () => {
-    const address = renderAt('/app/settings')
-    await userEvent.click(await screen.findByRole('link', { name: 'Outils' }))
-    expect(await screen.findByRole('heading', { name: 'Outils', level: 1 })).toBeInTheDocument()
-    expect(address()).toBe('/app/tools')
-    await userEvent.click(screen.getByRole('link', { name: 'Prix d’une unité d’alcool' }))
+  it('leads a member from the profile to each tool and back', async () => {
+    const address = renderAt('/app/profile')
+    await userEvent.click(await screen.findByRole('link', { name: 'Prix de l’unité' }))
     expect(await screen.findByLabelText('Prix (€)')).toBeInTheDocument()
     expect(address()).toBe('/app/tools/unit-price')
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
-    await userEvent.click(await screen.findByRole('link', { name: 'Taux d’alcoolémie' }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Taux d’alcool' }))
     expect(await screen.findByLabelText('Ton poids (kg)')).toBeInTheDocument()
     expect(address()).toBe('/app/tools/blood-alcohol')
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
-    expect(await screen.findByRole('heading', { name: 'Outils', level: 1 })).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('link', { name: 'Repères' }))
+    expect(await screen.findByRole('heading', { name: 'Repères', level: 1 })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
-    await waitFor(() => expect(address()).toBe('/app/settings'))
+    await waitFor(() => expect(address()).toBe('/app/profile'))
+  })
+
+  it('gives the number to call for a friend who is unwell in one touch', async () => {
+    renderAt('/app/profile')
+    await userEvent.click(await screen.findByRole('link', { name: 'Un ami va mal' }))
+    const sheet = within(await screen.findByRole('dialog', { name: 'Un ami va mal' }))
+    expect(sheet.getByRole('link', { name: 'Appeler le 15' })).toHaveAttribute('href', 'tel:15')
   })
 
   it('hides the admin pages from the other members', async () => {

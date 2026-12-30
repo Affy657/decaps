@@ -5,7 +5,7 @@ import { axe } from 'vitest-axe'
 import { alcoholUnitsIn } from '@/shared/domain/alcohol'
 import type { Language } from '@/shared/i18n/languages'
 import { openTool } from './openTool'
-import { ToolsPage } from './ToolsPage'
+import { AlcoholFactsPage } from './AlcoholFactsPage'
 
 const OFFICIAL_SITES = new Set([
   'www.service-public.gouv.fr',
@@ -14,7 +14,7 @@ const OFFICIAL_SITES = new Set([
   'www.ameli.fr',
 ])
 
-const renderTools = (language?: Language) => openTool(ToolsPage, language)
+const renderTools = (language?: Language) => openTool(AlcoholFactsPage, language)
 
 const factButtons = () => screen.getAllByRole('button', { name: /\S/ }).slice(1)
 
@@ -29,7 +29,7 @@ const figuresOf = async (name: string) => {
   return card.getAllByRole('term').map(({ textContent }, index) => [textContent, values[index]])
 }
 
-describe('ToolsPage', () => {
+describe('AlcoholFactsPage', () => {
   it('gives the legal limits, the one of a new license included', async () => {
     await renderTools()
     expect(await figuresOf('Conduire en France')).toEqual([

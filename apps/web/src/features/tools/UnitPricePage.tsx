@@ -52,7 +52,7 @@ function UnitPrice({ price, drink }: UnitPriceProps) {
 export function UnitPricePage() {
   const { beer, common, tools } = useTexts()
   const { calculators } = usePageTexts()
-  const goBack = useGoBack(PATHS.tools)
+  const goBack = useGoBack(PATHS.profile)
   const choices = useBeerChoices()
   const [draft, setDraft] = useState(EMPTY_CALCULATION)
   const [isPicking, setIsPicking] = useState(false)
