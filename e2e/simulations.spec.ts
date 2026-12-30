@@ -37,7 +37,7 @@ const CASE_MS = 8000
 const FORMAT_TO_CHOOSE = 'Format à choisir'
 const FOUND_BEERS = [
   'Nouvelle bière',
-  'Nouvelle bière, des séries avancent',
+  'Nouvelle bière, des albums avancent',
   'Nouvelle bière, fiche presque vide',
   'Nouvelle bière, sans photo',
   'Bière que personne n’avait',

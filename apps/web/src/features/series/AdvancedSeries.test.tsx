@@ -48,8 +48,8 @@ describe('AdvancedSeries', () => {
       seriesOf('long', ['x', 'y', 'new']),
       seriesOf('full', ['new', 'owned']),
     ])
-    expect(advances('Tes séries avancent')).toEqual([
-      ['Série full Caisse pleine !', '/app/series/full'],
+    expect(advances('Tes albums avancent')).toEqual([
+      ['Série full Album complet !', '/app/series/full'],
       ['Série long 1 sur 3', '/app/series/long'],
     ])
     expect(await axe(document.body)).toHaveNoViolations()
@@ -62,7 +62,7 @@ describe('AdvancedSeries', () => {
       seriesOf('third', ['new', 'a', 'b']),
       seriesOf('second', ['new', 'a']),
     ])
-    expect(advances('Tes séries avancent').map(([, address]) => address)).toEqual([
+    expect(advances('Tes albums avancent').map(([, address]) => address)).toEqual([
       '/app/series/second',
       '/app/series/third',
       '/app/series/fourth',
@@ -71,7 +71,7 @@ describe('AdvancedSeries', () => {
 
   it('speaks of a single series', () => {
     renderAfterAdding([seriesOf('second', ['new', 'a'])])
-    expect(advances('Ta série avance')).toHaveLength(1)
+    expect(advances('Ton album avance')).toHaveLength(1)
   })
 
   it('says nothing when no series holds the beer', () => {
