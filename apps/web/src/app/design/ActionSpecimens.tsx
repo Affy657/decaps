@@ -1,4 +1,4 @@
-import { FlaskConical, Funnel, Heart, Trash2 } from 'lucide-react'
+import { FlaskConical, SlidersHorizontal, Heart, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
@@ -59,16 +59,7 @@ function ChipSpecimen() {
         ))}
       </Row>
       <Row>
-        <Chip filled selected>
-          {texts.collection.filter}
-        </Chip>
-        {BEER_COLORS.map((beerColor) => (
-          <Chip key={beerColor} filled beerColor={beerColor}>
-            {texts.collection.colorGroups[beerColor]}
-          </Chip>
-        ))}
-      </Row>
-      <Row>
+        <Chip selected>{texts.collection.all}</Chip>
         <Chip>{design.emptyTitle}</Chip>
       </Row>
     </Specimen>
@@ -114,9 +105,23 @@ function IconButtonSpecimen() {
   return (
     <Specimen name="IconButton">
       <Row>
-        <IconButton icon={Funnel} ariaLabel={texts.collection.filter} variant="raised" />
+        <IconButton
+          icon={SlidersHorizontal}
+          ariaLabel={texts.collection.arrange}
+          variant="raised"
+        />
+        <IconButton
+          icon={SlidersHorizontal}
+          ariaLabel={texts.collection.arrangeAndFilter(2)}
+          variant="raised"
+          count={2}
+        />
         <IconButton icon={Heart} ariaLabel={texts.collection.liked} variant="raised" pressed />
-        <IconButton icon={Funnel} ariaLabel={texts.collection.filter} variant="highlighted" />
+        <IconButton
+          icon={SlidersHorizontal}
+          ariaLabel={texts.collection.arrange}
+          variant="highlighted"
+        />
         <IconButton icon={FlaskConical} ariaLabel={texts.simulation.open} variant="test" />
       </Row>
       <Card>

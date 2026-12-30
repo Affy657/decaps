@@ -59,7 +59,7 @@ describe('ExtrasPage', () => {
     expect(await screen.findByRole('heading', { name: '2 hors-\u2060série' })).toBeInTheDocument()
     expect(names()).toEqual(['Citron', 'Original'])
     expect(screen.queryByRole('group', { name: 'Couleurs' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Filtrer' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /filtrer/i })).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -74,9 +74,9 @@ describe('ExtrasPage', () => {
   it('sorts them, with the orders that mean something for a can', async () => {
     open({ [READ]: holding(CITRON, ORIGINAL) })
     await press('Affichage et tri')
-    const orders = screen.getByRole('group', { name: 'Trier par' })
-    expect(within(orders).getAllByRole('radio')).toHaveLength(4)
-    await userEvent.click(within(orders).getByRole('radio', { name: 'Mieux notées' }))
+    const orders = screen.getByRole('combobox', { name: 'Trier par' })
+    expect(within(orders).getAllByRole('option')).toHaveLength(4)
+    await userEvent.selectOptions(orders, 'Mieux notées')
     expect(names()).toEqual(['Original', 'Citron'])
   })
 

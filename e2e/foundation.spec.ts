@@ -51,7 +51,7 @@ test('only a change of screen moves, each in its own way', async ({ page }) => {
   await openAsMember(page, '/app/collection')
   const moves = page.locator('html')
   await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()
-  await page.getByRole('button', { name: 'Affichage et tri' }).click()
+  await page.getByRole('button', { name: 'Trier et filtrer' }).click()
   await page.getByText('Liste', { exact: true }).click()
   await expect(page).toHaveURL(/layout=list/)
   await page.getByRole('button', { name: 'Fermer' }).click()
@@ -224,9 +224,9 @@ test('a sheet slides away on Escape, still above the page', async ({ page }) => 
 test('the collection keeps its view and its place after a beer page', async ({ page }) => {
   await openAsMember(page, '/app/collection')
   await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()
-  await page.getByRole('button', { name: 'Affichage et tri' }).click()
+  await page.getByRole('button', { name: 'Trier et filtrer' }).click()
   await page.getByText('Liste', { exact: true }).click()
-  await page.getByText('Nom, de A à Z').click()
+  await page.getByRole('combobox', { name: 'Trier par' }).selectOption('Nom, de A à Z')
   await page.getByRole('button', { name: 'Fermer' }).click()
   await expect(page.locator('dialog[open]')).toHaveCount(0)
   await page
@@ -247,7 +247,7 @@ test('the header of the collection leaves with the page, and comes back on the w
 }) => {
   await openAsMember(page, '/app/collection')
   const count = page.getByRole('heading', { name: '19 bières' })
-  const filter = page.getByRole('button', { name: 'Filtrer' })
+  const filter = page.getByRole('button', { name: 'Trier et filtrer' })
   await expect(count).toBeInViewport()
   await page.evaluate(() => window.scrollTo(0, 500))
   await expect(count).not.toBeInViewport()
@@ -344,7 +344,7 @@ test('a filter narrows the collection, and a rating given on the page shows on t
   page,
 }) => {
   await openAsMember(page, '/app/collection')
-  await page.getByRole('button', { name: 'Filtrer' }).click()
+  await page.getByRole('button', { name: 'Trier et filtrer' }).click()
   await page.getByRole('button', { name: 'Pas notées' }).click()
   await page.getByRole('button', { name: 'Voir 1 bière' }).click()
   await page.getByRole('link', { name: /^Pipeau/ }).click()
