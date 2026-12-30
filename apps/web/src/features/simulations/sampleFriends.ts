@@ -7,10 +7,12 @@ import type {
   Pile,
   PublicBeer,
   Recipient,
+  Scores,
   SentBeers,
   SentBy,
   Tier,
   WorldPlace,
+  WorldRanks,
 } from '@/shared/api/client'
 import { daysFromNow } from './daysFromNow'
 import { BEER_TO_FIND, CATALOG_BEER, COLLECTION, INES, LONG_USERNAME } from './sampleBeers'
@@ -25,12 +27,24 @@ const lookOf = (place: number) => ({
   photo: null,
 })
 
+const scoresOf = (beers: number, place: number): Scores => ({
+  beers,
+  formats: beers + ((place * 7) % 23),
+  level: Math.ceil(beers / 6),
+  series: place % 4,
+  breweries: Math.ceil(beers / 2),
+  countries: Math.ceil(beers / 9),
+  styles: Math.ceil(beers / 5),
+  discoveries: (place * 5) % 9,
+})
+
 const pileOf = (username: string, place: number, beerCount: number): Pile => ({
   username,
   ...lookOf(place),
   isYou: false,
   beerCount,
   colors: [{ color: 'blonde', beerCount }],
+  scores: scoresOf(beerCount, place),
 })
 
 export const myPile = (username: string): Pile => ({ ...pileOf(username, 5, 7), isYou: true })
@@ -48,6 +62,28 @@ export const CROWD_OF_FRIENDS: Pile[] = Array.from({ length: CROWD }, (_, place)
 const FIRST_OF_THE_WORLD = 100
 const MOST_BEERS = 412
 
+const sameInEveryStatistic = (score: number): Scores => ({
+  beers: score,
+  formats: score,
+  level: score,
+  series: score,
+  breweries: score,
+  countries: score,
+  styles: score,
+  discoveries: score,
+})
+
+export const MY_WORLD_RANKS: WorldRanks = {
+  beers: 128,
+  formats: 117,
+  level: 121,
+  series: null,
+  breweries: 96,
+  countries: 12_345,
+  styles: 101,
+  discoveries: 1,
+}
+
 const worldPlaceOf = (place: number): WorldPlace => {
   const beerCount = Math.max(1, MOST_BEERS - place * 3)
   return {
@@ -60,6 +96,7 @@ const worldPlaceOf = (place: number): WorldPlace => {
       { color: 'blonde', beerCount: Math.ceil(beerCount / 2) },
       { color: 'amber', beerCount: Math.floor(beerCount / 2) },
     ],
+    scores: sameInEveryStatistic(beerCount),
     place,
     rank: place,
   }
@@ -81,7 +118,12 @@ export const worldAround = (username: string, mine: number): WorldPlace[] => [
   ...WORLD.filter(({ place }) => place > mine + 1),
 ]
 
-const summaryOf = ({ isYou: _isYou, colors: _colors, ...member }: Pile): MemberSummary => ({
+const summaryOf = ({
+  isYou: _isYou,
+  colors: _colors,
+  scores: _scores,
+  ...member
+}: Pile): MemberSummary => ({
   ...member,
   followed: true,
 })

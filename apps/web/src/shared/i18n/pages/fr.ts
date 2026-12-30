@@ -17,6 +17,45 @@ const weekFormat = new Intl.DateTimeFormat('fr-FR', {
 const timeFormat = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short' })
 
 export const fr = {
+  leaderboard: {
+    sortBy: 'Classer par',
+    sortedBy: (statistic: string) => `Classer par : ${statistic}`,
+    statistics: {
+      beers: 'Bières',
+      formats: 'Formats',
+      level: 'Niveau',
+      series: 'Albums',
+      breweries: 'Brasseries',
+      countries: 'Pays',
+      styles: 'Styles',
+      discoveries: 'Du jamais vu',
+    },
+    scores: {
+      beers: (count: number) => countOf(count, 'bière', 'bières'),
+      formats: (count: number) => countOf(count, 'format', 'formats'),
+      level: (level: number) => `niveau ${level}`,
+      series: (count: number) => countOf(count, 'album complet', 'albums complets'),
+      breweries: (count: number) => countOf(count, 'brasserie', 'brasseries'),
+      countries: (count: number) => countOf(count, 'pays', 'pays'),
+      styles: (count: number) => countOf(count, 'style', 'styles'),
+      discoveries: (count: number) => countOf(count, 'bière jamais vue', 'bières jamais vues'),
+    },
+    ranked: (name: string, score: string, rank: string) => `${name}, ${score}, ${rank} place`,
+    rules: {
+      beers: 'Chaque bière compte une seule fois, même si tu la rescannes.',
+      formats:
+        'La canette et la bouteille d’une même bière comptent pour deux formats. Rescanner le même format n’ajoute rien.',
+      level:
+        'Ton niveau monte quand tu trouves une nouvelle bière ou un nouveau format, et quand tu complètes le catalogue.',
+      series: 'Un album compte quand tu as trouvé toutes ses bières.',
+      breweries: 'Une brasserie compte dès que tu as une de ses bières.',
+      countries: 'Un pays compte dès que tu as la bière d’une de ses brasseries.',
+      styles: 'Un style compte dès que tu as une bière de ce style.',
+      discoveries: 'Ce sont les bières que tu as scannées avant tous les autres membres.',
+    },
+    worldRule: (rule: string) =>
+      `${rule} Ici, tous les membres voient ton pseudo : tu peux sortir du classement dans les réglages.`,
+  },
   welcomeTour: {
     skip: 'Passer',
     next: 'Suivant',
@@ -1373,6 +1412,7 @@ export const fr = {
       friends: {
         alone: 'Aucun ami',
         podium: 'Trois au classement',
+        byStatistic: 'Classement par formats',
         risingRank: 'Tu montes au classement',
         firstInTheWorld: 'N°\u202f1 au monde',
         outOfTheWorld: 'Sorti du classement mondial',

@@ -1,9 +1,11 @@
-import type { UseQueryResult } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import type { WorldPlace } from '@/shared/api/client'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Card } from '@/shared/components/Card/Card'
 import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
+import type { Statistic } from '@/shared/domain/statistic'
+import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
@@ -13,11 +15,13 @@ import { GhostRanking } from './GhostRanking'
 import styles from './LeaderboardPage.module.css'
 import { Loaded } from './Loaded'
 import { MyPlace } from './MyPlace'
-import { rankPiles } from './ranking'
+import { myRankAmong, rankPiles } from './ranking'
 import { Ranking } from './Ranking'
 import { Screen } from './Screen'
 import { ShareMyLink } from './ShareMyLink'
-import { useLeaderboard, useWorldLeaderboard } from './useFriends'
+import { StatisticPicker } from './StatisticPicker'
+import { useLeaderboard, useWorldLeaderboard, useWorldRanks } from './useFriends'
+import { useStatistic } from './useStatistic'
 
 const FIRST_OF_THE_WORLD = 100
 
@@ -33,20 +37,28 @@ function LoadingLeaderboard() {
   )
 }
 
-type LeaderboardProps<Data> = {
-  readonly title: string
-  readonly rule: string
-  readonly query: UseQueryResult<Data>
-  readonly children: (data: Data) => ReactNode
+function LoadingRanking() {
+  const { friends } = useTexts()
+  return (
+    <Ghosts text={friends.counting}>
+      <div className={styles.underTop}>
+        <GhostRanking />
+      </div>
+    </Ghosts>
+  )
 }
 
-function Leaderboard<Data>({ title, rule, query, children }: LeaderboardProps<Data>) {
+type LeaderboardProps = {
+  readonly title: string
+  readonly rule: string
+  readonly children: ReactNode
+}
+
+function Leaderboard({ title, rule, children }: LeaderboardProps) {
   const goBack = useGoBack(PATHS.activity)
   return (
     <Screen title={title} onBack={goBack} aboveBar info={{ title, text: rule }}>
-      <Loaded query={query} loading={<LoadingLeaderboard />}>
-        {(data) => <div className={styles.page}>{children(data)}</div>}
-      </Loaded>
+      {children}
     </Screen>
   )
 }
@@ -70,60 +82,112 @@ function LookForFriends() {
 
 export function FriendsLeaderboardPage() {
   const { friends } = useTexts()
+  const { leaderboard } = usePageTexts()
+  const { statistic, choose } = useStatistic()
   return (
-    <Leaderboard
-      title={friends.friendsLeaderboard}
-      rule={friends.leaderboardRule}
-      query={useLeaderboard()}
-    >
-      {(piles) => {
-        if (piles.length <= 1) return <LookForFriends />
-        const places = rankPiles(piles)
-        return (
-          <>
-            <MyPlace places={places} among={friends.amongFriends} risesAs="friendsRank" />
-            <Ranking
-              title={friends.yourFriends}
-              risesAs="friendsBeers"
-              places={places}
-              seeWhole={friends.seeAllPlaces(places.length)}
-            />
-          </>
-        )
-      }}
+    <Leaderboard title={friends.friendsLeaderboard} rule={leaderboard.rules[statistic]}>
+      <Loaded query={useLeaderboard()} loading={<LoadingLeaderboard />}>
+        {(piles) => {
+          if (piles.length <= 1) {
+            return (
+              <div className={styles.page}>
+                <LookForFriends />
+              </div>
+            )
+          }
+          const places = rankPiles(piles, statistic)
+          return (
+            <div className={styles.page}>
+              <MyPlace
+                places={places}
+                among={friends.amongFriends}
+                risesAs={`friendsRank-${statistic}`}
+              >
+                <StatisticPicker
+                  statistic={statistic}
+                  rankIn={(other) => myRankAmong(piles, other)}
+                  onChoose={choose}
+                />
+              </MyPlace>
+              <Ranking
+                key={statistic}
+                title={friends.yourFriends}
+                scope="friends"
+                statistic={statistic}
+                places={places}
+                seeWhole={friends.seeAllPlaces(places.length)}
+              />
+            </div>
+          )
+        }}
+      </Loaded>
     </Leaderboard>
+  )
+}
+
+type WorldProps = {
+  readonly places: readonly WorldPlace[]
+  readonly statistic: Statistic
+}
+
+function World({ places, statistic }: WorldProps) {
+  const { friends } = useTexts()
+  if (places.length === 0) {
+    return (
+      <Card>
+        <p className={styles.nobody}>{friends.nobodyInTheWorld}</p>
+      </Card>
+    )
+  }
+  return (
+    <Ranking
+      key={statistic}
+      title={friends.world}
+      scope="world"
+      statistic={statistic}
+      places={places}
+      seeWhole={
+        places.length < FIRST_OF_THE_WORLD
+          ? friends.seeAllPlaces(places.length)
+          : friends.seeFirstPlaces(FIRST_OF_THE_WORLD)
+      }
+    />
   )
 }
 
 export function WorldLeaderboardPage() {
   const { friends } = useTexts()
+  const { leaderboard } = usePageTexts()
+  const { statistic, choose } = useStatistic()
+  const [areRanksAsked, setAreRanksAsked] = useState(false)
+  const { data: ranks } = useWorldRanks(areRanksAsked)
+  const query = useWorldLeaderboard(statistic)
   return (
     <Leaderboard
       title={friends.worldLeaderboard}
-      rule={friends.worldLeaderboardRule}
-      query={useWorldLeaderboard()}
+      rule={leaderboard.worldRule(leaderboard.rules[statistic])}
     >
-      {(places) =>
-        places.length === 0 ? (
-          <Card>
-            <p className={styles.nobody}>{friends.nobodyInTheWorld}</p>
-          </Card>
-        ) : (
-          <>
-            <MyPlace places={places} among={friends.inTheWorld} risesAs="worldRank" />
-            <Ranking
-              title={friends.world}
-              risesAs="worldBeers"
-              places={places}
-              seeWhole={
-                places.length < FIRST_OF_THE_WORLD
-                  ? friends.seeAllPlaces(places.length)
-                  : friends.seeFirstPlaces(FIRST_OF_THE_WORLD)
-              }
-            />
-          </>
-        )
-      }
+      <div className={styles.top}>
+        <MyPlace
+          places={query.isLoading ? undefined : (query.data ?? [])}
+          among={friends.inTheWorld}
+          risesAs={`worldRank-${statistic}`}
+        >
+          <StatisticPicker
+            statistic={statistic}
+            rankIn={(other) => ranks?.[other] ?? null}
+            onChoose={choose}
+            onOpen={() => setAreRanksAsked(true)}
+          />
+        </MyPlace>
+      </div>
+      <Loaded query={query} loading={<LoadingRanking />}>
+        {(places) => (
+          <div className={styles.underTop}>
+            <World places={places} statistic={statistic} />
+          </div>
+        )}
+      </Loaded>
     </Leaderboard>
   )
 }

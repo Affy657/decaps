@@ -1,15 +1,18 @@
 import type { Pile, WorldPlace } from '@/shared/api/client'
+import type { Statistic } from '@/shared/domain/statistic'
 
 const FIRST_PLACES = 3
 export const ROWS = 5
 const LONGEST_WHOLE_RANKING = 7
 
-export function rankPiles(piles: readonly Pile[]): readonly WorldPlace[] {
-  return piles.map((pile, position) => ({
-    ...pile,
-    place: position + 1,
-    rank: 1 + piles.filter(({ beerCount }) => beerCount > pile.beerCount).length,
-  }))
+export function rankPiles(piles: readonly Pile[], statistic: Statistic): readonly WorldPlace[] {
+  return piles
+    .toSorted((one, other) => other.scores[statistic] - one.scores[statistic])
+    .map((pile, position) => ({
+      ...pile,
+      place: position + 1,
+      rank: 1 + piles.filter(({ scores }) => scores[statistic] > pile.scores[statistic]).length,
+    }))
 }
 
 export function foldRanking(places: readonly WorldPlace[]): readonly WorldPlace[] {
@@ -31,3 +34,6 @@ export const isAfterGap = (places: readonly WorldPlace[], position: number): boo
 
 export const myPlaceIn = (places: readonly WorldPlace[]): WorldPlace | undefined =>
   places.find(({ isYou }) => isYou)
+
+export const myRankAmong = (piles: readonly Pile[], statistic: Statistic): number | null =>
+  myPlaceIn(rankPiles(piles, statistic))?.rank ?? null

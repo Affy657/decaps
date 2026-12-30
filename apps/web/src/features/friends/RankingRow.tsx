@@ -3,26 +3,33 @@ import type { WorldPlace } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { RisingNumber } from '@/shared/components/CountingNumber/RisingNumber'
 import { BEER_COLORS } from '@/shared/domain/beer'
+import type { Statistic } from '@/shared/domain/statistic'
+import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { memberPath, PATHS } from '@/shared/paths'
 import type { NumberName } from '@/shared/shownNumbers'
 import styles from './RankingRow.module.css'
 
 const FROM_LEFT_TO_RIGHT = [...BEER_COLORS, null]
+const SINGLE_PART = [{ color: 'amber', beerCount: 1 }] as const
 
-type RankingRowProps = {
+type BarProps = {
   readonly place: WorldPlace
+  readonly statistic: Statistic
   readonly longest: number
 }
 
-function BarOfColors({ place: { colors, beerCount }, longest }: RankingRowProps) {
-  if (beerCount === 0) return null
-  const parts = FROM_LEFT_TO_RIGHT.flatMap((color) =>
-    colors.filter((counted) => counted.color === color),
-  )
+const partsOf = ({ colors }: WorldPlace, statistic: Statistic) =>
+  statistic === 'beers'
+    ? FROM_LEFT_TO_RIGHT.flatMap((color) => colors.filter((counted) => counted.color === color))
+    : SINGLE_PART
+
+function Bar({ place, statistic, longest }: BarProps) {
+  const score = place.scores[statistic]
+  if (score === 0) return null
   return (
-    <span className={styles.bar} style={{ '--bar-length': beerCount / longest }}>
-      {parts.map((part) => (
+    <span className={styles.bar} style={{ '--bar-length': score / longest }}>
+      {partsOf(place, statistic).map((part) => (
         <span
           key={part.color}
           className={styles.part}
@@ -36,31 +43,30 @@ function BarOfColors({ place: { colors, beerCount }, longest }: RankingRowProps)
   )
 }
 
-export function RankingRow({
-  place,
-  longest,
-  risesAs,
-}: RankingRowProps & { readonly risesAs: NumberName }) {
+export function RankingRow({ risesAs, ...bar }: BarProps & { readonly risesAs: NumberName }) {
   const { beer, common, friends } = useTexts()
-  const { username, beerCount, isYou, rank } = place
+  const { leaderboard } = usePageTexts()
+  const { place, statistic } = bar
+  const { username, isYou, rank } = place
+  const score = place.scores[statistic]
   const name = isYou ? friends.you : username
   return (
     <Link
       className={styles.link}
       to={isYou ? PATHS.profile : memberPath(username)}
-      aria-label={friends.ranked(name, beerCount, beer.rank(rank))}
+      aria-label={leaderboard.ranked(name, leaderboard.scores[statistic](score), beer.rank(rank))}
     >
       <span className={styles.rank}>{rank}</span>
       <MemberBadge member={place} />
       <span className={styles.words}>
         <span className={styles.name}>{name}</span>
-        <BarOfColors place={place} longest={longest} />
+        <Bar {...bar} />
       </span>
       <strong className={styles.count}>
         {isYou ? (
-          <RisingNumber name={risesAs} value={beerCount} write={common.number} />
+          <RisingNumber name={risesAs} value={score} write={common.number} />
         ) : (
-          common.number(beerCount)
+          common.number(score)
         )}
       </strong>
     </Link>

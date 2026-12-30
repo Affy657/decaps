@@ -1,8 +1,9 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import type { Pile, WorldPlace } from '@/shared/api/client'
+import type { Pile, WorldPlace, WorldRanks } from '@/shared/api/client'
+import { keepLanguageChoice } from '@/shared/i18n/languages'
 import { countsIn } from '@/shared/test/counting'
 import { keepShownNumber } from '@/shared/shownNumbers'
 import { heldAnswer, refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
@@ -29,7 +30,7 @@ const rankingOf = (length: number, mine: number) =>
   )
 
 const worldOf = (mine: number): readonly WorldPlace[] =>
-  rankPiles(rankingOf(300, mine - 1)).filter(
+  rankPiles(rankingOf(300, mine - 1), 'beers').filter(
     ({ place }) => place <= 100 || Math.abs(place - mine) <= 1,
   )
 
@@ -39,6 +40,35 @@ const answerWith = (piles: readonly Pile[], world: readonly WorldPlace[] = []) =
     'GET /me/leaderboard': () => Response.json(piles),
     'GET /me/leaderboard/world': () => Response.json(world),
   })
+
+const NO_RANKS: WorldRanks = {
+  beers: null,
+  formats: null,
+  level: null,
+  series: null,
+  breweries: null,
+  countries: null,
+  styles: null,
+  discoveries: null,
+}
+
+const statisticOf = ({ url }: Request) => new URL(url).searchParams.get('by')
+
+const answerWithWorlds = (
+  worlds: Readonly<Record<string, readonly WorldPlace[]>>,
+  ranks: Partial<WorldRanks> = {},
+) =>
+  stubApi({
+    'GET /me': () => Response.json(SAMPLE_PROFILE),
+    'GET /me/leaderboard/world': (request) =>
+      Response.json(worlds[statisticOf(request) ?? ''] ?? []),
+    'GET /me/leaderboard/world/ranks': () => Response.json({ ...NO_RANKS, ...ranks }),
+  })
+
+const pickStatistic = async (shown: string, next: RegExp) => {
+  await userEvent.click(await screen.findByRole('button', { name: `Classer par : ${shown}` }))
+  await userEvent.click(await screen.findByRole('button', { name: next }))
+}
 
 const findRanking = (name: string) => screen.findByRole('list', { name })
 const rowsOf = (ranking: HTMLElement) => within(ranking).getAllByRole('listitem')
@@ -53,6 +83,8 @@ const positionsMarked = (ranking: HTMLElement, style: string | undefined) =>
 const barIn = (row: HTMLElement) => row.querySelector<HTMLElement>(`.${rowStyles['bar']}`)
 
 describe('LeaderboardPage', () => {
+  beforeEach(() => keepLanguageChoice('fr'))
+
   afterEach(() => {
     localStorage.clear()
     vi.unstubAllGlobals()
@@ -77,8 +109,8 @@ describe('LeaderboardPage', () => {
   })
 
   it('counts my rank and my beers when I climbed, and those of nobody else', async () => {
-    keepShownNumber('friendsRank', 3)
-    keepShownNumber('friendsBeers', 46)
+    keepShownNumber('friendsRank-beers', 3)
+    keepShownNumber('friendsScore-beers', 46)
     answerWith(PILES)
     const { container } = openFriends('/app/friends')
     const ranking = await findRanking('Tes amis')
@@ -191,6 +223,100 @@ describe('LeaderboardPage', () => {
     expect(rowsOf(await findRanking('Tes amis'))).toHaveLength(43)
     await router.navigate(-1)
     expect(router.state.location.pathname).toBe('/app/friends/search')
+  })
+
+  it('ranks my friends by another statistic, and keeps it in the address', async () => {
+    answerWith([
+      pileWith({ username: 'Inès', beerCount: 63, scores: { formats: 63 } }),
+      pileWith({ username: 'Adrien', isYou: true, beerCount: 47, scores: { formats: 88 } }),
+      pileWith({ username: 'Théo', beerCount: 1, scores: { formats: 0 } }),
+    ])
+    const { router, container } = openFriends('/app/friends')
+    await pickStatistic('Bières', /^Formats/)
+    const ranking = await findRanking('Tes amis')
+    expect(namesOf(ranking)).toEqual([
+      'Toi, 88 formats, 1re place',
+      'Inès, 63 formats, 2e place',
+      'Théo, 0 format, 3e place',
+    ])
+    expect(screen.getByText(/entre amis$/, { selector: 'span' })).toHaveTextContent(
+      'N° 1 entre amis',
+    )
+    expect(router.state.location.search).toBe('?by=formats')
+    const [mine, ines, theo] = rowsOf(ranking).map(barIn)
+    expect([...(mine?.children ?? [])].map((part) => part.getAttribute('style'))).toEqual([
+      '--side-color: var(--beer-amber); flex-grow: 1;',
+    ])
+    expect(ines?.style.getPropertyValue('--bar-length')).toBe(String(63 / 88))
+    expect(theo).toBeNull()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('lists every statistic with my rank among my friends', async () => {
+    answerWith([
+      pileWith({ username: 'Inès', beerCount: 63, scores: { formats: 63, countries: 2 } }),
+      pileWith({
+        username: 'Adrien',
+        isYou: true,
+        beerCount: 47,
+        scores: { formats: 88, countries: 2 },
+      }),
+    ])
+    openFriends('/app/friends')
+    await userEvent.click(await screen.findByRole('button', { name: 'Classer par : Bières' }))
+    const list = screen.getByRole('list', { name: 'Classer par' })
+    expect(rowsOf(list).map((row) => row.textContent)).toEqual([
+      'Bières 2e',
+      'Formats N°\u202f1',
+      'Niveau N°\u202f1',
+      'Albums N°\u202f1',
+      'Brasseries N°\u202f1',
+      'Pays N°\u202f1',
+      'Styles N°\u202f1',
+      'Du jamais vu N°\u202f1',
+    ])
+    expect(within(list).getByRole('button', { current: true })).toHaveTextContent('Bières')
+  })
+
+  it('opens on the statistic of the address, and on the beers when it is unknown', async () => {
+    answerWith(PILES)
+    const { router } = openFriends('/app/friends?by=styles')
+    expect(await screen.findByRole('button', { name: 'Classer par : Styles' })).toBeInTheDocument()
+    await router.navigate('/app/friends?by=liters')
+    expect(await screen.findByRole('button', { name: 'Classer par : Bières' })).toBeInTheDocument()
+  })
+
+  it('asks the server for the world ranked by another statistic', async () => {
+    answerWithWorlds(
+      {
+        beers: rankPiles([pileWith({ username: 'Inès' })], 'beers'),
+        level: rankPiles([pileWith({ username: 'Karim', scores: { level: 14 } })], 'level'),
+      },
+      { beers: 128, level: 12 },
+    )
+    openFriends('/app/friends/world')
+    await findRanking('Le monde')
+    await userEvent.click(screen.getByRole('button', { name: 'Classer par : Bières' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Niveau 12e' }))
+    expect(await screen.findByRole('link', { name: 'Karim, niveau 14, 1re place' })).toBeVisible()
+    expect(screen.queryByRole('link', { name: /^Inès/ })).not.toBeInTheDocument()
+  })
+
+  it('still offers the other statistics when nobody has any in the chosen one', async () => {
+    answerWithWorlds({})
+    openFriends('/app/friends/world?by=series')
+    expect(await screen.findByText('Le podium est encore libre.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Classer par : Albums' })).toBeInTheDocument()
+  })
+
+  it('explains what counts in the chosen statistic', async () => {
+    answerWith(PILES)
+    openFriends('/app/friends?by=series')
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'En savoir plus : Classement entre\u00a0amis' }),
+    )
+    expect(screen.getByText(/Un album compte/)).toBeInTheDocument()
+    expect(screen.queryByText(/Chaque bière compte/)).not.toBeInTheDocument()
   })
 
   it('invites to find a friend when I follow nobody', async () => {

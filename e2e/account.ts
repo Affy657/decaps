@@ -1,5 +1,6 @@
 import { expect, type Page, type Route } from '@playwright/test'
 import { SAMPLE_COLLECTION } from './sampleCollection'
+import { scoresOf } from './scores'
 
 const API_REQUEST = /^https?:\/\/[^/]+\/api\//
 const PROFILE_REQUEST = /\/api\/me$/
@@ -12,7 +13,8 @@ const OWN_ADDITIONS_REQUEST = /\/api\/me\/additions$/
 const PUBLIC_PROFILE_REQUEST = /\/api\/profiles\/lucas$/i
 const COLLECTION_REQUEST = /\/api\/me\/collection$/
 const LEADERBOARD_REQUEST = /\/api\/me\/leaderboard$/
-const WORLD_REQUEST = /\/api\/me\/leaderboard\/world$/
+const WORLD_REQUEST = /\/api\/me\/leaderboard\/world\?by=\w+$/
+const WORLD_RANKS_REQUEST = /\/api\/me\/leaderboard\/world\/ranks$/
 const PEOPLE_REQUEST = /\/api\/me\/(following|followers)$/
 const BLOCKED_REQUEST = /\/api\/me\/blocked-members$/
 const FEED_REQUEST = /\/api\/me\/feed$/
@@ -376,6 +378,7 @@ const PILES = Array.from({ length: 16 }, (_, place) => ({
   isYou: place === MY_PLACE,
   beerCount: 160 - place * 10,
   colors: [{ color: 'blonde', beerCount: 160 - place * 10 }],
+  scores: scoresOf(160 - place * 10),
 }))
 
 const worldPlaceAt = (place: number) => ({
@@ -383,6 +386,7 @@ const worldPlaceAt = (place: number) => ({
   username: place === 127 ? 'Adrien' : `Monde${place}`,
   isYou: place === 127,
   beerCount: 400 - place * 3,
+  scores: scoresOf(400 - place * 3),
   place: place + 1,
   rank: place + 1,
 })
@@ -495,6 +499,7 @@ export async function answerMember(page: Page): Promise<void> {
   await page.route(LEADERBOARD_REQUEST, (route) => route.fulfill({ json: PILES }))
   await page.route(FEED_REQUEST, (route) => route.fulfill({ json: FEED }))
   await page.route(WORLD_REQUEST, (route) => route.fulfill({ json: WORLD }))
+  await page.route(WORLD_RANKS_REQUEST, (route) => route.fulfill({ json: scoresOf(128) }))
   await page.route(PEOPLE_REQUEST, (route) => route.fulfill({ json: FOLLOWERS }))
   await page.route(BLOCKED_REQUEST, (route) => route.fulfill({ json: FOLLOWERS }))
   await page.route(OWN_SESSIONS_REQUEST, (route) => route.fulfill({ json: OWN_SESSIONS }))

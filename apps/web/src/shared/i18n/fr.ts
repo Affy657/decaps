@@ -476,11 +476,6 @@ export const fr = {
     nobodyInTheWorld: 'Le podium est encore libre.',
     seeAll: 'Tout voir',
     seeAllOf: (title: string) => `Tout voir : ${title}`,
-    ranked: (name: string, count: number, rank: string) =>
-      `${name}, ${beersCount(count)}, ${rank} place`,
-    leaderboardRule: 'Chaque bière compte une seule fois, même si tu la rescannes.',
-    worldLeaderboardRule:
-      'Chaque bière compte une seule fois, même si tu la rescannes. Ici, tous les membres voient ton pseudo : tu peux sortir du classement dans les réglages.',
     you: 'Toi',
     following: (count: number): string => (count > 1 ? 'abonnements' : 'abonnement'),
     followers: (count: number): string => (count > 1 ? 'abonnés' : 'abonné'),

@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { openAsMember, PROFILE } from './account'
 import { SAMPLE_COLLECTION } from './sampleCollection'
+import { scoresOf } from './scores'
 import { answerCode, CODE } from './scan'
 
 const LONG_NAME = 'La Très Véritable et Très Ancienne Bière Inventée du Canular '
@@ -51,6 +52,7 @@ const PILES = Array.from({ length: 12 }, (_, place) => ({
   isYou: place === 9,
   beerCount: 1244 - place,
   colors: [{ color: 'blonde', beerCount: 1244 - place }],
+  scores: scoresOf(1244 - place),
 }))
 
 const WORLD = PILES.map((pile, place) => ({ ...pile, place: place + 1, rank: place + 1 }))
@@ -103,7 +105,9 @@ async function openLongTexts(page: Page, address: string) {
   await page.route(/\/api\/me\/(following|followers)$/, (route) => route.fulfill({ json: MEMBERS }))
   await page.route(/\/api\/me\/additions$/, (route) => route.fulfill({ json: ADDED_BEERS }))
   await page.route(/\/api\/me\/leaderboard$/, (route) => route.fulfill({ json: PILES }))
-  await page.route(/\/api\/me\/leaderboard\/world$/, (route) => route.fulfill({ json: WORLD }))
+  await page.route(/\/api\/me\/leaderboard\/world\?by=\w+$/, (route) =>
+    route.fulfill({ json: WORLD }),
+  )
   await page.route(/\/api\/members\/Lucas$/, (route) =>
     route.fulfill({
       json: {
