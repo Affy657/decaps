@@ -37,7 +37,7 @@ Never pink or blue as a background. Blue has one meaning: the flask of the admin
 
 ### Dark theme
 
-The beer becomes a stout and the foam turns beige. Bottles, white cards, stickers and beer type colors stay the same.
+The beer becomes a stout and the foam turns beige. White cards, tiles and buttons turn cream, so that nothing dazzles in a dark bar. Adrien chose the cream on 2026-12-30, over brown cards and over the white. Bottles, outlines, stickers and beer type colors stay the same, and so does the Google button, whose white belongs to the brand.
 
 | Role | Light | Dark |
 |---|---|---|
@@ -45,6 +45,7 @@ The beer becomes a stout and the foam turns beige. Bottles, white cards, sticker
 | Foam | `#FFF7E3` | `#EBCF9C` |
 | Foam shading | `#F6DDA6`, `#FFE3A1` | `#D3AE72`, `#D6B277` |
 | Line under the foam | `#E98F00` | `#160703` |
+| Cards, tiles, fields, white buttons | `#FFFFFF` | `#FFE9C2` |
 | Text laid on the beer | `#2E1207` | `#FFE9C2` |
 | Text on foam, on a card or on yellow | `#2E1207` | `#2E1207` |
 | Destructive link laid on the beer | `#7E130C` | `#FFA595` |

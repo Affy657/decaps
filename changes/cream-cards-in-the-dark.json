@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**The cards turn cream in the dark theme**, instead of a bright white.",
+  "news": {
+    "fr": "En mode sombre, les cartes passent du blanc au crème. Tes yeux te remercient, surtout au fond du bar.",
+    "en": "In the dark theme, the cards go from white to cream. Your eyes say thanks, above all at the back of the bar."
+  }
+}
