@@ -1,4 +1,4 @@
-import { FlaskConical, SlidersHorizontal, Heart, Trash2 } from 'lucide-react'
+import { FlaskConical, Gauge, Heart, LifeBuoy, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Heart as StickerHeart } from '@/features/collection/Heart'
 import { Button } from '@/shared/components/Button/Button'
@@ -8,6 +8,7 @@ import { Chip } from '@/shared/components/Chip/Chip'
 import { ChipLink } from '@/shared/components/Chip/ChipLink'
 import { GhostChip } from '@/shared/components/Chip/GhostChip'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
+import { IconDisc } from '@/shared/components/IconDisc/IconDisc'
 import { WithInfo } from '@/shared/components/WithInfo/WithInfo'
 import { BEER_COLORS, type BeerColor } from '@/shared/domain/beer'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
@@ -141,6 +142,19 @@ function IconButtonSpecimen() {
   )
 }
 
+function IconDiscSpecimen() {
+  return (
+    <Specimen name="IconDisc">
+      <Card>
+        <Row>
+          <IconDisc icon={Gauge} />
+          <IconDisc icon={LifeBuoy} isUrgent />
+        </Row>
+      </Card>
+    </Specimen>
+  )
+}
+
 function WithInfoSpecimen() {
   const { design } = usePageTexts()
   return (
@@ -175,6 +189,7 @@ export function ActionSpecimens() {
       <ChipLinkSpecimen />
       <GhostChipSpecimen />
       <IconButtonSpecimen />
+      <IconDiscSpecimen />
       <WithInfoSpecimen />
     </>
   )

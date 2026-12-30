@@ -34,6 +34,10 @@ public static class FriendEndpoints
             .ProducesApiProblem(StatusCodes.Status401Unauthorized);
         routes.MapGet("/me/leaderboard/world", ReadWorldLeaderboardAsync)
             .WithName("ReadWorldLeaderboard")
+            .ProducesApiProblem(StatusCodes.Status400BadRequest)
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized);
+        routes.MapGet("/me/leaderboard/world/ranks", ReadWorldRanksAsync)
+            .WithName("ReadWorldRanks")
             .ProducesApiProblem(StatusCodes.Status401Unauthorized);
         routes.MapGet("/me/feed", ReadFeedAsync)
             .WithName("ReadFeed")
@@ -105,13 +109,29 @@ public static class FriendEndpoints
         return TypedResults.Ok(piles.Select(PileResponse.From).ToArray());
     }
 
-    private static async Task<Ok<WorldPlaceResponse[]>> ReadWorldLeaderboardAsync(
+    private static async Task<Results<Ok<WorldPlaceResponse[]>, ProblemHttpResult>> ReadWorldLeaderboardAsync(
+        string? by,
+        ClaimsPrincipal user,
+        ReadWorldLeaderboard readWorldLeaderboard,
+        CancellationToken cancellationToken)
+    {
+        var statistic = LeaderboardStatistic.Beers;
+        if (by is not null && !EnumNames.TryRead(by, out statistic))
+        {
+            return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.Unexpected);
+        }
+
+        var places = await readWorldLeaderboard.ExecuteAsync(user.GetMemberId(), statistic, cancellationToken);
+        return TypedResults.Ok(places.Select(WorldPlaceResponse.From).ToArray());
+    }
+
+    private static async Task<Ok<WorldRanksResponse>> ReadWorldRanksAsync(
         ClaimsPrincipal user,
         IWorldLeaderboard world,
         CancellationToken cancellationToken)
     {
-        var places = await world.ReadAsync(user.GetMemberId(), cancellationToken);
-        return TypedResults.Ok(places.Select(WorldPlaceResponse.From).ToArray());
+        var member = user.GetMemberId();
+        return TypedResults.Ok(WorldRanksResponse.Of(member, await world.ReadRankingAsync(member, cancellationToken)));
     }
 
     private static async Task<Ok<FriendBeerResponse[]>> ReadFeedAsync(

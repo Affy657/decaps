@@ -12,7 +12,8 @@ public sealed record PileResponse(
     string? Photo,
     bool IsYou,
     int BeerCount,
-    IReadOnlyList<ColorCountResponse> Colors)
+    IReadOnlyList<ColorCountResponse> Colors,
+    ScoresResponse Scores)
 {
     public static PileResponse From(Pile pile) => new(
         pile.Username.Value,
@@ -20,6 +21,7 @@ public sealed record PileResponse(
         pile.Tier,
         ProfilePhotoEndpoints.AddressOf(pile.Photo),
         pile.IsYou,
-        pile.BeerCount,
-        [.. pile.Colors.Select(ColorCountResponse.From)]);
+        pile.Scores.Beers,
+        [.. pile.Colors.Select(ColorCountResponse.From)],
+        ScoresResponse.From(pile.Scores));
 }

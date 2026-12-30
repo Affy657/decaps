@@ -97,6 +97,7 @@ builder.Services.AddScoped<OpenSession>();
 builder.Services.AddScoped<PrivateBeta>();
 builder.Services.AddScoped<RaiseCheer>();
 builder.Services.AddScoped<ReadLeaderboard>();
+builder.Services.AddScoped<ReadWorldLeaderboard>();
 builder.Services.AddScoped<ReadMemberBeers>();
 builder.Services.AddScoped<ExamineAdditions>();
 builder.Services.AddScoped<ReadAdditionPhoto>();

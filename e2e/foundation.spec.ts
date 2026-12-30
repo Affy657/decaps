@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { answerCollection, openAsMember, openAsVisitor, withoutNetwork, PROFILE } from './account'
 import { collectConsoleErrors } from './console'
+import { scoresOf } from './scores'
 
 const pile = (username: string, isYou: boolean, beerCount: number) => ({
   username,
@@ -8,6 +9,7 @@ const pile = (username: string, isYou: boolean, beerCount: number) => ({
   isYou,
   beerCount,
   colors: [{ color: 'blonde', beerCount }],
+  scores: scoresOf(beerCount),
 })
 
 test('the home greets a visitor', async ({ page }) => {
@@ -356,7 +358,7 @@ test('a member finds a friend, follows them, and sees them in the leaderboard', 
     followed,
   })
   await page.route(/\/api\/me$/, (route) => route.fulfill({ json: PROFILE }))
-  await page.route(/\/api\/me\/(followers|leaderboard\/world)$/, (route) =>
+  await page.route(/\/api\/me\/(followers|leaderboard\/world\?by=\w+)$/, (route) =>
     route.fulfill({ json: [] }),
   )
   await page.route(/\/api\/members\?username=luc$/, (route) => route.fulfill({ json: [lucas()] }))

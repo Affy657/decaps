@@ -25,7 +25,7 @@ import {
   LEADERBOARD_KEY,
   memberCollectionKey,
   profileKey,
-  WORLD_KEY,
+  worldKey,
 } from '@/shared/api/friendKeys'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
 import { answering, BROKEN, DONE, refusing, SILENT } from '@/shared/simulation/simulation'
@@ -354,12 +354,15 @@ export const friendsCases = {
   podium: caseAt(PATHS.friends, ({ username }) => ({
     'GET /me/leaderboard': answering([...PODIUM_FRIENDS, myPile(username)]),
   })),
+  byStatistic: caseAt(`${PATHS.friends}?by=formats`, ({ username }) => ({
+    'GET /me/leaderboard': answering([...PODIUM_FRIENDS, myPile(username)]),
+  })),
   risingRank: caseAt(
     PATHS.friends,
     ({ username }) => ({
       'GET /me/leaderboard': answering([...PODIUM_FRIENDS, myPile(username)]),
     }),
-    { kept: writtenNumbers({ friendsRank: 12, friendsBeers: 1 }) },
+    { kept: writtenNumbers({ 'friendsRank-beers': 12, 'friendsScore-beers': 1 }) },
   ),
   firstInTheWorld: caseAt(PATHS.worldLeaderboard, ({ username }) => ({
     'GET /me/leaderboard/world': answering(worldAround(username, 1)),
@@ -377,7 +380,10 @@ export const friendsCases = {
     {},
     {
       isOffline: true,
-      remembered: [fromLastNight(LEADERBOARD_KEY, PODIUM_FRIENDS), fromLastNight(WORLD_KEY, WORLD)],
+      remembered: [
+        fromLastNight(LEADERBOARD_KEY, PODIUM_FRIENDS),
+        fromLastNight(worldKey('beers'), WORLD),
+      ],
     },
   ),
   collectionFromMemory: caseAt(

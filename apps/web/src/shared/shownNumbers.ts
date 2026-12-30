@@ -1,7 +1,10 @@
+import type { Statistic } from './domain/statistic'
 import { isNumber } from './guards'
 import { forget, keep, readKeptData } from './storage'
 
 const SHOWN_NUMBERS = 'shown-numbers'
+
+export type RankingScope = 'friends' | 'world'
 
 export type NumberName =
   | 'beers'
@@ -11,10 +14,7 @@ export type NumberName =
   | 'profileExtras'
   | 'level'
   | 'experience'
-  | 'friendsBeers'
-  | 'worldBeers'
-  | 'friendsRank'
-  | 'worldRank'
+  | `${RankingScope}${'Rank' | 'Score'}-${Statistic}`
   | 'friendsTileRank'
   | 'worldTileRank'
 

@@ -2,7 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { createQueryClient } from '@/shared/api/queryClient'
-import { loadPageTexts } from '@/shared/i18n/pageTexts'
+import { loadPageTexts, textsReadOnce } from '@/shared/i18n/pageTexts'
 import { PATHS } from '@/shared/paths'
 import { withTexts } from '@/shared/test/withTexts'
 import { ActivityPage } from './ActivityPage'
@@ -16,8 +16,8 @@ import { MemberExtrasPage } from './MemberExtrasPage'
 import { MemberPage } from './MemberPage'
 
 const PAGES = [
-  { path: PATHS.friends, Component: FriendsLeaderboardPage },
-  { path: PATHS.worldLeaderboard, Component: WorldLeaderboardPage },
+  { path: PATHS.friends, ...textsReadOnce, Component: FriendsLeaderboardPage },
+  { path: PATHS.worldLeaderboard, ...textsReadOnce, Component: WorldLeaderboardPage },
   { path: PATHS.findFriend, Component: FindFriendPage },
   { path: PATHS.following, Component: FollowingPage },
   { path: PATHS.followers, Component: FollowersPage },

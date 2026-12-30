@@ -13,4 +13,6 @@ export function loadPageTexts(): Promise<PageTexts> {
   return LOADERS[languageOf(readLanguageChoice())]()
 }
 
+export const textsReadOnce = { loader: loadPageTexts, shouldRevalidate: () => false }
+
 export const usePageTexts = () => useLoaderData<PageTexts>()

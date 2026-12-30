@@ -1,0 +1,20 @@
+.disc {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.urgent {
+  background: var(--color-alert);
+  color: var(--color-on-alert);
+}
+
+.icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
