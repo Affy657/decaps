@@ -1,0 +1,13 @@
+.words {
+  --burst-at: var(--reveal-details);
+
+  position: relative;
+  animation: swell var(--duration-burst) var(--ease-standard)
+    calc(var(--reveal-details-at) + var(--reveal-details)) both;
+}
+
+@keyframes swell {
+  50% {
+    transform: scale(1.15);
+  }
+}

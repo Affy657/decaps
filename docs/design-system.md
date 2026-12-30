@@ -39,11 +39,15 @@ The title of a big moment, tilted, with its white outline. Sizes `lg` and `md`. 
 
 ### Rays
 
-This drawing and the four below are hidden from screen readers. The rays and the bubbles fill the parent, behind a big moment or a message. `moving` turns them, except when the phone asks for less motion.
+This drawing and the five below are hidden from screen readers. The rays and the bubbles fill the parent, behind a big moment or a message. `moving` turns them, except when the phone asks for less motion.
 
 ### Bubbles
 
 The bubbles alone, on a beer without rays, as on the beer page. `behindPage` keeps them in place while the page scrolls. A bubble in sight bursts when it is touched, on every screen that shows them.
+
+### CapBurst
+
+Caps that burst out of a precise spot, then fall off the screen, for an album completed or a level gained. It starts from the middle of its parent, which needs `position: relative`, and leaves the page once it is over. `--burst-at` delays it, and `onAnimationStart` tells when to play its sound. Never on the profile, and nothing moves when the phone asks for less motion.
 
 ### FoamCollar
 
