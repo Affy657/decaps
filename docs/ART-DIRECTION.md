@@ -224,16 +224,15 @@ Eight more were built without a drawing, from the blocks of the other screens.
 
 The admin is the only part laid out for a computer too, asked by Adrien on 2026-12-28. From 1024 px, a menu on the left names each kind of work with its count, the lists use the width, and a page keeps the photo beside the form. A phone keeps one column, without the menu.
 
-"Mon profil" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup. The sign-up date closes the page, so that the top stays light.
+"Mon profil" was drawn again on 2026-12-30. Adrien chose it among three drawings, because the figures come first. It replaces the one of 2026-12-25. The sign-up date closes the page, so that the top stays light.
 
 | From top to bottom | What it does |
 |---|---|
 | The badge or the photo, half on the foam | Opens the changes of the profile. The sharing and the settings are on each side |
-| The level, across the whole width | Shows the XP, what remains before the next level and the next ring, and opens its details: the member's cap with the XP, the path of the six rings in two rows, those earned, the next one and the others, then what gives how much, then the first times, with the XP of each and the colors and the styles still to find |
-| "Hors-série", on a card | The count and the last three cans, for the cans that are not beers. It does not show while there are none. "Séries" and "Envies" stood next to it until they joined the bottom bar, see [0068](adr/0068-pages-by-section.md) |
+| The level, on a single line | Shows the level and its bar, and opens its details: the member's cap with the XP, the path of the six rings in two rows, those earned, the next one and the others, then what gives how much, then the first times, with the XP of each and the colors and the styles still to find |
+| The figures, on one card | Beers, formats, average rating and Hors-série. Each one opens what it counts: the collection, the sheet of the formats, the beers from the best rated, the cans. "Séries" and "Envies" left the profile for the bottom bar, see [0068](adr/0068-pages-by-section.md) |
 | The favorites | The first one in large, the three others in a column, with their names beside them |
 | The beers, in piles of caps | One pile for each color, the tallest first, 10 caps at most. A pile opens the collection on its color, and a color still missing is a ghost. The piles stand still: Adrien took their fall away on 2026-12-25 |
-| The average rating and the formats, on the foam | The formats as icons in a row, the most frequent first, that scrolls sideways. One is cut at the edge to show that others follow. Beyond three, "Tout voir" shows them all at once in a sheet |
 
 The profile of another member was drawn again on 2026-12-28. Adrien chose it among three drawings, because it opens on both members. It replaces the one of the mockup, and the sign-up date closes it too.
 
@@ -254,12 +253,12 @@ The beer page was drawn again on 2026-12-30. Adrien chose it among three drawing
 
 | From top to bottom | What it does |
 |---|---|
-| The beer in large, tilted, with its name, its color, its style, its strength and its date beside it | Shows one format at a time. Below, one chip for each format changes the one that is shown, in a row that scrolls sideways. A single format is written there |
+| The beer in large, tilted, with its name, its color, its style, its strength and its date beside it | Shows one format at a time. Below, one chip for each format changes the one that is shown, in a row that scrolls sideways. A single format is written there. The information button beside them opens one sheet for all the formats. Adrien chose the sheet over a page on 2026-12-30 |
 | The heart, the sending and the menu | The menu holds the actions that are rare: share, suggest a change, remove the rating, remove the beer |
 | "Ta note" | The stars and the taste. The cap with the figure only shows under a finger that slides |
 | "Il manque son degré et sa photo" | One line. It asks at once when a single thing is missing, else it opens the list. Left out on a complete page |
 | "2 amis l'ont aussi" | One card: a cap for each friend with their rating as a medal, who raised a glass, then the average rating, the hearts and the owners of all the members. The hearts are left out while fewer than three members have the beer, since they would tell who gave them. The title is "Tous les membres" when no friend has the beer |
-| "La bière" | One card: the average taste once three members noted the beer, the units of alcohol, the formats found, the links to your beers of that color and to the guide of the style, the story, then the brewery, in three lines at most, and its country. What nobody knows is left out |
+| "La bière" | One card: the average taste once three members noted the beer, the units of alcohol, the formats found, the color, the style and the strength, the story, then the brewery, in three lines at most, and its country. A taste, the color, the style and the strength each open a sheet that tells what it is and where it comes from. What nobody knows is left out |
 
 **A white pill is always something to touch.** What only informs is plain text.
 
@@ -267,12 +266,7 @@ A beer that you do not have opens the same page without the heart, the rating an
 
 A link opens the same page without an account. It only keeps the beer, the totals and the average taste of all the members, with a button that opens the app.
 
-The pages were put back in order on 2026-12-29, with the same look, see [0068](adr/0068-pages-by-section.md). Two tabs of the bottom bar hold several pages, that a row of names joins under the title:
-
-| Tab of the bottom bar | Its pages, the first one opens |
-|---|---|
-| Séries | "Séries", "Brasseries" with the map, "Envies" |
-| Amis | "Actualité", "Classement" |
+The pages were put back in order on 2026-12-29, with the same look, see [0068](adr/0068-pages-by-section.md). "Amis" holds two pages, "Actualité" then "Classement", that a row of names joins under the title. "Séries" had such a row until 2026-12-30, when Adrien took it away: its shelves lead to its pages.
 
 "Amis" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup.
 
@@ -284,13 +278,23 @@ The pages were put back in order on 2026-12-29, with the same look, see [0068](a
 | All the piles, in the other view | Every member in a row that scrolls sideways, opened on your pile |
 | Who follows you | Two members that you do not follow yet, with the button to follow them. "Tout voir" leads to all of them. In every list, "Suivre" becomes a square button with a check once the member is followed, which leaves the room to the username |
 
-The wish list was built on 2026-12-29 without a drawing. It shows its beers in the same frames as the collection, three in a row on a phone, and is the last tab of the series. Adrien wants nothing more above the beers of the collection, which already gives a lot of its screen to its buttons.
+The activity was drawn again on 2026-12-30, and Adrien chose among three drawings.
 
-The series were drawn on 2026-12-29 in three directions, and Adrien chose this one the same day.
+| On a card of the activity | What it does |
+|---|---|
+| The first line | The badge of the friend, what they did, and the day. It opens their profile |
+| One line for each beer | Its small photo, its name, "Du jamais vu" for a discovery, the cap of the rating, and the button to raise a glass, with the number of people who did. Four beers at most, then "Voir les 3 autres" |
+| A beer sent or tasted | The same card, with one beer: the word of the friend, or both ratings side by side, yours on the white cap |
+
+The wish list was built on 2026-12-29 without a drawing. It shows its beers in the same frames as the collection, three in a row on a phone. Adrien wants nothing more above the beers of the collection, which already gives a lot of its screen to its buttons.
+
+The series were drawn on 2026-12-29 in three directions. On 2026-12-30, Adrien chose among three drawings to put them on shelves, larger than in the drawing.
 
 | Screen | What it does |
 |---|---|
-| Series | One crate for each series: its beers stand behind a brown plank that gives the title and the count. A missing beer is the pale dashed outline of its format, never a photo. Eight beers at most stand in a crate, in the same share as the whole series. A complete crate turns yellow with a green check. Those already started come first |
+| Series | One shelf for each category, that slides sideways, eight crates at most, those already started first. The name of a shelf opens the whole category. Below, one shelf for the wish list and one for the map of the breweries. Two buttons next to the title lead there at once |
+| A crate | The beers of a series stand behind a plank that gives the title and the count. A missing beer is the pale dashed outline of its format, never a photo. Eight beers at most stand in a crate, in the same share as the whole series. The plank is white as long as nothing is found, brown once started, and yellow with a green check when it is complete |
+| A category | All its crates, with the search, which looks in every category, and the order |
 | A series | The count and its bar on a white card, then the beers in the frames of the collection, in the order of the series. A missing one is a pale frame with the dashed outline, and a bookmark when it is on the wish list. The foam below says why these beers go together |
 | A new beer, after a scan | In the card of the XP, one row for each series that moves on, three at most |
 

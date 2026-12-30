@@ -9,7 +9,7 @@
   --cap-size: var(--new-count-cap-size);
 
   position: absolute;
-  top: calc(-1 * var(--space-1));
+  top: 0;
   right: calc(-1 * var(--space-1-5));
   pointer-events: none;
 }

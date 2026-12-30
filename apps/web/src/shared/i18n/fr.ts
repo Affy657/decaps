@@ -181,6 +181,7 @@ const monthFormat = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: 'nu
 export const fr = {
   memberLanguage: MEMBER_LANGUAGES.fr,
   common: {
+    number: (value: number) => decimalFormat.format(value),
     about: (subject: string) => `En savoir plus : ${subject}`,
     more: (count: number) => (count > 1 ? `Voir les ${count} autres` : 'Voir l’autre'),
     results: (count: number) => countOf(count, 'résultat', 'résultats'),
@@ -255,6 +256,8 @@ export const fr = {
     promise: 'Scanne tes bières et compare ta collection à celle de tes amis.',
     signInWithGoogle: 'Continuer avec Google',
     signInByEmail: 'Recevoir un code par email',
+    usePasskey: 'Utiliser ma passkey',
+    havePasskey: 'J’ai déjà une passkey',
     betaTitle: 'Bêta privée',
     betaText: 'Pour t’inscrire, ouvre ton lien d’invitation.',
     problems: {
@@ -266,6 +269,21 @@ export const fr = {
     },
     legal:
       'Réservé aux 18 ans et plus. L’abus d’alcool est dangereux pour la santé, à consommer avec modération.',
+  },
+  passkeys: {
+    create: 'Créer une passkey',
+    offer: 'La prochaine fois, sans code ?',
+    offerText:
+      'Avec une passkey, tu te connectes avec ton empreinte, ton visage ou le code de ton téléphone.',
+    later: 'Plus tard',
+    created: 'C’est fait',
+    createdText: 'Tu retrouveras ta passkey dans les réglages, avec tes appareils.',
+    understood: 'OK',
+    problems: {
+      notCreated: 'La passkey n’a pas été créée. Réessaie.',
+      alreadyHere: 'Ton téléphone a déjà une passkey pour ce compte.',
+      notUsed: errors.passkeyRefused,
+    },
   },
   signIn: {
     emailTitle: 'Ton adresse email',
@@ -364,9 +382,12 @@ export const fr = {
   },
   profile: {
     memberSince: (date: Date) => `Membre depuis ${monthFormat.format(date)}`,
-    averageRating: 'Note moyenne',
+    figures: {
+      beers: (count: number): string => (count > 1 ? 'bières' : 'bière'),
+      formats: (count: number): string => (count > 1 ? 'formats' : 'format'),
+      average: 'moyenne',
+    },
     otherColor: 'Autre',
-    allFormats: 'Tout voir',
     missing: 'Ce membre n’existe pas',
     missingText: 'Ce profil n’existe plus, ou le lien est incomplet.',
     seeFriends: 'Voir mes amis',
@@ -519,7 +540,7 @@ export const fr = {
     title: 'Réglages',
     account: 'Compte',
     signedInAs: (username: string) => `Tu utilises le compte ${username}`,
-    devices: 'Appareils connectés',
+    devices: 'Connexion et appareils',
     blockedMembers: 'Membres bloqués',
     myData: 'Télécharger mes données',
     signOut: 'Se déconnecter',
@@ -1005,7 +1026,7 @@ export const fr = {
       'Glisse ton doigt sur les étoiles pour mettre une demi-étoile. Pour enlever ta note, glisse tout à gauche.',
     removeRating: 'Retirer ma note',
     about: 'La bière',
-    colorAndStyle: 'Couleur et style',
+    traits: 'Couleur, style et degré',
     yourFormats: 'Tes formats',
     everyFormat: 'Tous les formats !',
     formatsFound: (count: number, total: number) =>
@@ -1043,6 +1064,7 @@ export const fr = {
   },
   series: {
     title: 'Séries',
+    count: (count: number) => countOf(count, 'série', 'séries').replace(/ (?=s)/, '\u00a0'),
     one: 'Série',
     info: 'Une série réunit des bières qui vont ensemble : toutes les versions d’une même bière, une brasserie, un thème. Une bière compte dès qu’elle est dans ta collection, quel que soit son format.',
     formatsInfo:
@@ -1068,8 +1090,6 @@ export const fr = {
       name: 'Nom, de A à Z',
       shortest: 'Plus courtes',
     },
-    all: (count: number) => `Toutes ${count}`,
-    categories: 'Catégories',
     categoryNames: {
       brand: 'Marques',
       style: 'Styles',

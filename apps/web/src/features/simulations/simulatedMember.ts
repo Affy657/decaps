@@ -18,6 +18,7 @@ import {
 } from './sampleFriends'
 import { NOTHING_TO_COMPLETE } from './sampleGaps'
 import { EVERY_NOTIFICATION } from './sampleNotifications'
+import { TWO_PASSKEYS } from './samplePasskeys'
 import { BREWERIES, ENTRIES, ENTRY, NOTHING_TO_CHECK, SUSPENDED_MEMBER } from './sampleReviews'
 import { NEW_BEER } from './sampleScans'
 import { SECOND_CHECK_PASSED } from './sampleSecondCheck'
@@ -32,6 +33,7 @@ export const memberAnswers = (profile: Profile): SimulatedAnswers => ({
   'GET /me/extras': answering(EXTRAS),
   'GET /me/strikes': answering([]),
   'GET /me/sessions': answering(TWO_SESSIONS),
+  'GET /me/passkeys': answering(TWO_PASSKEYS),
   'GET /me/additions': answering([]),
   'GET /me/leaderboard': answering([...PODIUM_FRIENDS, myPile(profile.username)]),
   'GET /me/feed': answering(FEED),

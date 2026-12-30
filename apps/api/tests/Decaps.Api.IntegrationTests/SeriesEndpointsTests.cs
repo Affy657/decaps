@@ -97,7 +97,8 @@ public sealed class SeriesEndpointsTests(PostgresApiFixture api) : IClassFixture
             SeriesCategory.Region,
             SeriesTitle.Name($"Les pas pressées {id.Value.ToString("N")[^12..]}", "In no hurry")!,
             Story.Tell("Elles prennent leur temps.", "They take their time."),
-            beers)!;
+            beers,
+            DateTimeOffset.UtcNow)!;
         await api.InDatabaseAsync(context =>
         {
             context.Add(series);

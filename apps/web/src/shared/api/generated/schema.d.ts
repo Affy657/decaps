@@ -2504,6 +2504,7 @@ export interface components {
         PasskeyResponse: {
             /** Format: uuid */
             id: string;
+            credential: string;
             manager: null | components["schemas"]["PasskeyManager"];
             system: null | components["schemas"]["DeviceSystem"];
             browser: null | components["schemas"]["Browser"];

@@ -6,6 +6,7 @@ import { forget, keep, readKept } from '@/shared/storage'
 import { openGoogleSession } from './accountApi'
 import { readInvitation } from './invitation'
 import { arrivalPath } from './inviter'
+import { expectPasskeyOffer } from './passkeyOffer'
 import { createScreenKey, hashScreenKey } from './screenKey'
 import { forgetSignUp, keepSignUp } from './signUp'
 
@@ -43,6 +44,7 @@ async function openSessionWith(code: string, screenKey: string) {
       return replace(PATHS.newProfile)
     }
     forgetSignUp()
+    expectPasskeyOffer()
     return replace(arrivalPath())
   } catch (error) {
     return backHome(toGoogleProblem(error instanceof ApiError ? error.code : null))

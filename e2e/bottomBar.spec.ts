@@ -8,14 +8,31 @@ const topOf = (part: Locator) => part.evaluate((element) => element.getBoundingC
 for (const { address, first } of [
   { address: '/app/friends', first: 'Trouver un ami' },
   { address: '/app/profile', first: 'Partager mon profil' },
+  { address: '/app/settings', first: 'Retour' },
+  { address: '/app/collection/sornette', first: 'Retour' },
+  { address: '/app/members/Lucas', first: 'Retour' },
 ]) {
-  test(`the top of ${address} is as close to its edge as the bottom bar`, async ({ page }) => {
+  test(`the buttons of ${address} leave no room above them`, async ({ page }) => {
     await openAsMember(page, address)
-    const button = page.getByRole('button', { name: first })
+    const button = page.getByRole('button', { name: first }).first()
     await expect(button).toBeVisible()
-    const bar = page.getByRole('navigation', { name: 'Navigation' })
-    const room = (await topOf(bar.getByRole('link').first())) - (await topOf(bar))
-    expect(await topOf(button)).toBeCloseTo(room, 0)
+    expect(await topOf(button)).toBeCloseTo(0, 0)
+  })
+}
+
+for (const address of ['/app/series', '/app/friends', '/app/profile']) {
+  test(`the count on the bell of ${address} stays whole`, async ({ page }) => {
+    await openAsMember(page, address)
+    const bell = page.getByRole('button', { name: /^Notifications/ })
+    await expect(bell).toBeVisible()
+    const highest = await bell.evaluate((button) =>
+      Math.min(
+        ...[...(button.parentElement?.querySelectorAll('path') ?? [])].map(
+          (part) => part.getBoundingClientRect().top,
+        ),
+      ),
+    )
+    expect(highest).toBeGreaterThan(-0.5)
   })
 }
 

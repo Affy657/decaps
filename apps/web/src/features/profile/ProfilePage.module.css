@@ -13,3 +13,8 @@
   max-width: var(--page-max-width);
   margin-inline: auto;
 }
+
+.end {
+  display: grid;
+  padding: 0 var(--page-gutter) var(--space-10);
+}

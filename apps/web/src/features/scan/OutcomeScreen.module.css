@@ -42,7 +42,7 @@
 
 .title {
   position: absolute;
-  top: calc(var(--safe-top) + var(--space-3));
+  top: calc(var(--safe-top) + var(--space-1));
   right: var(--space-3);
   left: calc(var(--space-3) * 2 + var(--round-button-size));
   display: grid;
@@ -79,7 +79,7 @@
 
 .corner {
   position: absolute;
-  top: calc(var(--safe-top) + var(--space-3));
+  top: calc(var(--safe-top) + var(--space-1));
   left: var(--space-3);
   z-index: var(--layer-content);
 }

@@ -6,7 +6,6 @@ import { readPendingCode } from '@/features/account/pendingCode'
 import { receiveVisitor } from '@/features/account/receiveVisitor'
 import { isSigningUp } from '@/features/account/signUp'
 import { CollectionPage } from '@/features/collection/CollectionPage'
-import { openStyle } from '@/features/styles/openStyle'
 import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import {
   beerChangePath,
@@ -17,7 +16,6 @@ import {
   PATHS,
   rightFormatPath,
   seriesPath,
-  stylePath,
 } from '@/shared/paths'
 import { AdminRoute } from './AdminRoute'
 import { BeerLinkRoute } from './BeerLinkRoute'
@@ -238,12 +236,6 @@ const memberRoutes: RouteObject[] = [
     }),
   },
   {
-    path: stylePath(':style'),
-    ...named(({ collection }) => collection.filterGroups.style),
-    loader: openStyle,
-    lazy: async () => ({ Component: (await import('@/features/styles/StylePage')).StylePage }),
-  },
-  {
     path: rightFormatPath(':beerId', ':format'),
     ...named(({ whichFormat }) => whichFormat.title),
     lazy: async () => ({
@@ -420,6 +412,7 @@ const memberRoutes: RouteObject[] = [
       {
         path: `${PATHS.collection}/:beerId`,
         ...named(({ beerPage }) => beerPage.title),
+        loader: loadPageTexts,
         lazy: async () => ({
           Component: (await import('@/features/collection/BeerPage')).BeerPage,
         }),

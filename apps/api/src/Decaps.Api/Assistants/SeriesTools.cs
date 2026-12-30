@@ -8,7 +8,7 @@ using ModelContextProtocol.Server;
 namespace Decaps.Api.Assistants;
 
 [McpServerToolType]
-public sealed class SeriesTools(ISeriesStore store)
+public sealed class SeriesTools(ISeriesStore store, TimeProvider time)
 {
     private const string Category = "Where members find it: brand for the beers of one brand or brewery, style for a color, a style or a taste, region for a country or a place, theme for everything else";
     private const string FrenchTitle = "The title in French, 40 characters at most, such as Les 8.6";
@@ -79,7 +79,7 @@ public sealed class SeriesTools(ISeriesStore store)
         return "Done.";
     }
 
-    private static BeerSeries Compose(
+    private BeerSeries Compose(
         SeriesId id,
         SeriesCategory category,
         SeriesWords words,
@@ -93,7 +93,7 @@ public sealed class SeriesTools(ISeriesStore store)
             throw new McpException("Give the story in French and in English, 600 characters at most each, on one line.");
         }
 
-        return BeerSeries.Compose(id, category, title, story, [.. beers.Select(beer => new BeerId(beer))])
+        return BeerSeries.Compose(id, category, title, story, [.. beers.Select(beer => new BeerId(beer))], time.GetUtcNow())
             ?? throw new McpException("A series has 2 to 24 beers, each of them once.");
     }
 

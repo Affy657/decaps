@@ -1,4 +1,4 @@
-import type { Browser, DeviceSystem } from '../api/client'
+import type { Browser, DeviceSystem, PasskeyManager } from '../api/client'
 
 export const systemNames = {
   iphone: 'iPhone',
@@ -9,6 +9,16 @@ export const systemNames = {
   chromeOs: 'ChromeOS',
   linux: 'Linux',
 } satisfies Record<Exclude<DeviceSystem, 'macOrIpad'>, string>
+
+export const passkeyManagerNames = {
+  windowsHello: 'Windows Hello',
+  onePassword: '1Password',
+  bitwarden: 'Bitwarden',
+  dashlane: 'Dashlane',
+  samsungPass: 'Samsung Pass',
+  protonPass: 'Proton Pass',
+  keePassXc: 'KeePassXC',
+} satisfies Partial<Record<PasskeyManager, string>>
 
 export const browserNames: Readonly<Record<Browser, string>> = {
   safari: 'Safari',

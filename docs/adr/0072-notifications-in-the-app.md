@@ -14,7 +14,7 @@ A notification only lived on the phone. Once swept away, or when the member neve
 3. **30 days, and the page shows the latest 100.** The night erases what is older than 30 days. A row also goes with either member or with the beer.
 4. **What the reader may no longer see stays hidden**: a suspended or blocked sender, a follower who left, a beer sent by someone whom the reader no longer follows.
 5. **Opening the page marks as seen** everything up to the latest one that it shows, never what arrives afterwards. The red mark stays while the page is open.
-6. **The bell is on Series, Friends and Profile**, with the number of new ones. The collection goes without, because Adrien wants its title on a single line.
+6. **The bell is on Series, Friends and Profile**, with the number of new ones. The collection goes without, because Adrien wants its title on a single line. As the app opens there, **a red dot on the Profile tab** of the bottom bar tells that something is new, on every page: Adrien chose it over the number and over nothing.
 
 ## Alternatives ruled out
 
@@ -26,4 +26,4 @@ A notification only lived on the phone. Once swept away, or when the member neve
 
 - Nothing received before this version shows.
 - A trial from the blue flask reaches the phone and leaves nothing in the list.
-- The three pages ask for one more number when they open. It is a count on an index.
+- The bottom bar and the three pages share one more number, asked when the app opens or comes back. It is a count on an index.

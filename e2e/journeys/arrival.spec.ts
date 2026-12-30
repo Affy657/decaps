@@ -21,8 +21,9 @@ test('an invited person creates a profile with an email code, then erases the ac
 
   await page.goto('/app/settings')
   await expect(page.getByText(`Tu utilises le compte ${username}`)).toBeVisible()
-  await page.getByRole('link', { name: 'Appareils connectés' }).click()
-  await expect(page.getByRole('listitem')).toHaveCount(1)
+  await page.getByRole('link', { name: 'Connexion et appareils' }).click()
+  const devices = page.getByRole('list', { name: 'Appareils connectés' })
+  await expect(devices.getByRole('listitem')).toHaveCount(1)
   await expect(page.getByText('Cet appareil', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Retour' }).click()
   await page.getByRole('button', { name: 'Supprimer mon compte' }).click()

@@ -8,7 +8,7 @@ namespace Decaps.Api.IntegrationTests;
 
 public sealed class BeersWrittenAheadMigrationTests(PostgresApiFixture database) : IClassFixture<PostgresApiFixture>
 {
-    private const string BeforeTheMark = "ReceivedNotifications";
+    private const string BeforeTheMark = "SeriesBeerDates";
 
     private static readonly Guid FromAList = Guid.Parse("2b137e8a-17fd-8ba7-99c0-d09975881681");
     private static readonly Guid FromAChat = Guid.Parse("01a2c2c1-6c18-72dc-b0b3-2600d396ac03");

@@ -415,7 +415,7 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
     {
         using var scope = database.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
-        return await CatalogSeeder.SyncAsync(context, folder, target, TestContext.Current.CancellationToken);
+        return await CatalogSeeder.SyncAsync(context, folder, target, DateTimeOffset.UtcNow, TestContext.Current.CancellationToken);
     }
 
     private async Task ClearAsync()
