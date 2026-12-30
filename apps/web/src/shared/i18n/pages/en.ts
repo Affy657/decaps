@@ -1092,6 +1092,7 @@ export const en: PageTexts = {
     place: 'Topic',
     everyPage: 'See the other pages',
     thisPage: 'Back to this page',
+    brownBar: 'Brown bottom bar',
     places: {
       scan: 'Beer found',
       unknownCode: 'Unknown code',

@@ -11,6 +11,7 @@ import type { PageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import type { Simulation } from '@/shared/simulation/simulation'
+import { BottomBarTrial } from './BottomBarTrial'
 import type { CaseNames, Place } from './cases'
 import { choicesOn, EVERY_CHOICE, type Choice } from './choices'
 import { NotificationTrials } from './NotificationTrials'
@@ -131,6 +132,7 @@ export function SimulationSheet({ open, onStop, onClose, ...choice }: Simulation
         )
       }
     >
+      {onStop === undefined && <BottomBarTrial label={choice.texts.brownBar} />}
       <CaseChoice
         key={pathname}
         isSimulating={onStop !== undefined}
