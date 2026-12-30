@@ -464,14 +464,8 @@ export const en: PageTexts = {
     },
   },
   guide: {
-    what: 'What it is',
     origin: 'Where it comes from',
-    yourBeers: 'Your beers',
-    none: 'You have none in your collection.',
     seeInCollection: 'See in my collection',
-  },
-  colorGuide: {
-    otherColors: 'The other colors',
     colors: {
       blonde: {
         what: 'A beer made with grain that was dried gently, so it keeps the color of straw or gold. It is the most common color, but it does not tell you everything about the taste: a pilsner and a tripel are both blond, and they are nothing alike.',
@@ -504,9 +498,6 @@ export const en: PageTexts = {
           'From England, Ireland and Germany, mostly. In 1817, Daniel Wheeler found how to roast grain in a drum, like coffee, and the London brewers soon used it for their porter. Germany has its own black lager, the schwarzbier.',
       },
     } satisfies Record<BeerColor, { what: string; origin: string }>,
-  },
-  styleGuide: {
-    otherStyles: 'The other styles',
     styles: {
       lager: {
         what: 'A beer that ferments in the cold, then rests in a cool place. It is the most common family in the world, and pilsner is part of it. It usually tastes clean, with few fruit aromas.',
@@ -563,6 +554,16 @@ export const en: PageTexts = {
         origin:
           'People in Bavaria were already drinking it around 1900, under the name Radler, which means “cyclist”. The story goes that an innkeeper invented it for cyclists near Munich in 1922, but older texts mention it.',
       },
+    },
+    formats: {
+      title: 'Formats',
+      light:
+        'What holds the beer changes its taste, because of light. It spoils the hops and makes the beer smell like a skunk. A can or a keg lets nothing through. Brown glass protects well, green or clear glass hardly at all.',
+      quantity: 'How much',
+      units:
+        'At the same strength, a bigger format holds more alcohol. At 5%, 33\u00a0cl counts for 1.3 units, 50\u00a0cl for 2 and 75\u00a0cl for 3. A 75\u00a0cl bottle fills three 25\u00a0cl glasses, so it is a good one to share.',
+      origin:
+        'The can came long after the bottle. An American brewery, Krueger, sold the first canned beers in 1935.',
     },
   },
   calculators: {
@@ -1172,9 +1173,6 @@ export const en: PageTexts = {
         tooManyCorrections: 'Too many changes suggested',
         correctionsBlocked: 'Changes blocked',
         beerRemoved: 'Beer removed from the catalog',
-        styleWithoutBeer: 'Style without a beer',
-        styleFull: 'Style with many beers',
-        styleFailure: 'Style, collection down',
       },
       activity: {
         empty: 'No activity',

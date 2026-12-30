@@ -9,6 +9,7 @@ import { BeerStage } from './BeerStage'
 import type { CollectedBeer } from './collectedBeer'
 import { CompletedBy } from './CompletedBy'
 import { formatPlacesOf, type FormatPlace } from './formatPlaces'
+import { FormatsGuide } from './FormatsGuide'
 import { MemoryNotice } from './MemoryNotice'
 import { MissingInfo } from './MissingInfo'
 import { Opinion } from './Opinion'
@@ -59,6 +60,7 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
           beer={beer}
           onStage={onStage}
           formatsTitle={texts.beerPage.yourFormats}
+          formatsGuide={<FormatsGuide />}
           places={places}
         >
           <IconButton

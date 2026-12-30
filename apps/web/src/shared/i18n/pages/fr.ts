@@ -470,14 +470,8 @@ export const fr = {
     },
   },
   guide: {
-    what: 'Ce que c’est',
     origin: 'D’où ça vient',
-    yourBeers: 'Tes bières',
-    none: 'Tu n’en as pas dans ta collection.',
     seeInCollection: 'Voir dans ma collection',
-  },
-  colorGuide: {
-    otherColors: 'Les autres couleurs',
     colors: {
       blonde: {
         what: 'Une bière faite avec des céréales séchées doucement, qui gardent une couleur de paille ou d’or. C’est la couleur la plus courante, mais elle ne dit pas tout du goût\u00a0: une pils et une triple sont blondes toutes les deux, et elles ne se ressemblent pas.',
@@ -510,9 +504,6 @@ export const fr = {
           'D’Angleterre, d’Irlande et d’Allemagne, surtout. En 1817, Daniel Wheeler a trouvé comment griller les céréales dans un tambour, comme le café, et les brasseurs de Londres s’en sont vite servis pour leur porter. L’Allemagne a sa lager noire, la schwarzbier.',
       },
     } satisfies Record<BeerColor, { what: string; origin: string }>,
-  },
-  styleGuide: {
-    otherStyles: 'Les autres styles',
     styles: {
       lager: {
         what: 'Une bière qui fermente au froid, puis qui repose au frais. C’est la famille la plus répandue dans le monde, et la pils en fait partie. Elle a en général un goût net, avec peu d’arômes de fruits.',
@@ -570,6 +561,16 @@ export const fr = {
           'On en buvait déjà en Bavière vers 1900, sous le nom de Radler, qui veut dire «\u00a0cycliste\u00a0». On raconte qu’un aubergiste l’a inventé pour des cyclistes près de Munich en 1922, mais des textes en parlent avant.',
       },
     } satisfies Record<BeerStyle, { what: string; origin: string }>,
+    formats: {
+      title: 'Les formats',
+      light:
+        'Le contenant joue sur le goût, à cause de la lumière. Elle abîme le houblon et donne à la bière une odeur de putois. La canette et le fût ne laissent rien passer. Le verre brun protège bien, le verre vert ou transparent presque pas.',
+      quantity: 'La quantité',
+      units:
+        'À degré égal, un plus grand format contient plus d’alcool. À 5\u00a0%, une 33\u00a0cl compte pour 1,3 unité, une 50\u00a0cl pour 2 et une 75\u00a0cl pour 3. Une 75\u00a0cl remplit trois verres de 25\u00a0cl, donc elle se partage bien.',
+      origin:
+        'La canette est arrivée bien après la bouteille. Une brasserie américaine, Krueger, a vendu les premières bières en canette en 1935.',
+    },
   },
   calculators: {
     title: 'Calculateurs',
@@ -1183,9 +1184,6 @@ export const fr = {
         tooManyCorrections: 'Trop de changements proposés',
         correctionsBlocked: 'Changements bloqués',
         beerRemoved: 'Bière retirée du catalogue',
-        styleWithoutBeer: 'Style sans bière',
-        styleFull: 'Style très rempli',
-        styleFailure: 'Style, collection en panne',
       },
       activity: {
         empty: 'Aucune actualité',

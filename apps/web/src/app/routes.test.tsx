@@ -261,7 +261,6 @@ describe('routes', () => {
     ['/app/breweries', 'Séries'],
     ['/app/wishes', 'Séries'],
     ['/app/breweries/factice', 'Brasserie de la Factice'],
-    ['/app/styles/ipa', 'IPA'],
   ])('opens %s', async (path, title) => {
     stubApi({
       'GET /me': () => Response.json(SAMPLE_PROFILE),

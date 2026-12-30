@@ -351,7 +351,6 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `account` | Arrival, sign-in, settings, language, theme, notifications, installation, account deletion | `beers` |
 | `strikes` | The strikes that a member received | `account` |
 | `feedback` | Sending an idea, a problem or a question | `account`, `friends` |
-| `styles` | The guide of the styles: what each one is, where it comes from, and my beers of that style | `collection`, `friends` |
 | `tools` | The facts about alcohol and the calculators | `account`, `beers`, `collection`, `friends` |
 | `game` | The caps to stack, on a canvas. `round.ts` and `surprises.ts` hold the rules without drawing anything | `collection` |
 | `admin` | To check, to complete, create, correct, merge, split, the breweries, a member's additions, reports, the feedback of the members, the access of Claude and what it wrote | `beers`, `account`, `friends`, `identify` |

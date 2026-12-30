@@ -43,7 +43,6 @@ describe('the simulated cases', () => {
       'tooManyCorrections',
       'correctionsBlocked',
     ],
-    ['/app/styles/ipa', 'styleWithoutBeer', 'styleFull', 'styleFailure'],
     [
       '/app/series',
       'series',

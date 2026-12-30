@@ -5,6 +5,7 @@ import { createMemoryRouter, Link, Outlet, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { OwnedBeer } from '@/shared/api/client'
+import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import { heldAnswer, refusal, stubApi } from '@/shared/test/answers'
 import { removeVibrator, stubVibrator } from '@/shared/test/vibrator'
 import { withApp } from '@/shared/test/withApp'
@@ -59,7 +60,7 @@ function open(beer: string, answers: Parameters<typeof stubApi>[0], start = [PIP
   })
   const children = [
     { path: '/app/collection', Component: CollectionPage },
-    { path: '/app/collection/:beerId', Component: BeerPage },
+    { path: '/app/collection/:beerId', loader: loadPageTexts, Component: BeerPage },
   ]
   const scan = { path: '/app/scan', element: 'The scan' }
   const router = createMemoryRouter([{ Component: Layout, children }, scan], {
@@ -273,6 +274,7 @@ describe('removing from the collection', () => {
     })
     await rate(2)
     await userEvent.click(await screen.findByRole('link', { name: 'Go to the amber beer' }))
+    await screen.findByRole('heading', { name: 'La Factice Ambrée' })
     await askToRemove('Supprimer')
     await press('Supprimer toute la bière')
     expect(await screen.findByRole('heading', { name: '2 bières' })).toBeInTheDocument()
@@ -311,6 +313,7 @@ describe('removing from the collection', () => {
     await waitFor(() => expect(page.reads()).toBe(2))
     page.server.held = null
     await userEvent.click(await screen.findByRole('link', { name: 'Go to the amber beer' }))
+    await screen.findByRole('heading', { name: 'La Factice Ambrée' })
     await askToRemove('Supprimer')
     await press('Supprimer toute la bière')
     await waitFor(() => expect(page.sent()).toHaveLength(2))

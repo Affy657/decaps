@@ -16,7 +16,6 @@ export const PATHS = {
   followers: '/app/friends/followers',
   members: '/app/members',
   breweries: '/app/breweries',
-  styles: '/app/styles',
   profile: '/app/profile',
   editProfile: '/app/profile/edit',
   favorites: '/app/profile/favorites',
@@ -78,8 +77,6 @@ export const beerInFormatPath = (beer: string, format: string) =>
 export const beerChangePath = (beer: string) => `${beerPath(beer)}/change`
 
 export const breweryPath = (brewery: string) => `${PATHS.breweries}/${brewery}`
-
-export const stylePath = (style: string) => `${PATHS.styles}/${style}`
 
 export const seriesPath = (series: string) => `${PATHS.series}/${series}`
 

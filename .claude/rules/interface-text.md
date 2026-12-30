@@ -9,7 +9,7 @@ paths:
 
 - **No text in a component.** Every string comes from `apps/web/src/shared/i18n`, labels for screen readers included. `check:architecture` refuses a literal.
 - A component reads its texts with `useTexts()`, never from `fr.ts` or `en.ts`. A new text is written in both files at the same time.
-- **What few visits read** goes in `i18n/pages`, out of the first load, which has a weight limit: the pages of the admin, the privacy page, the legal notice, the page of the components, the facts about alcohol, the guide of the styles. The route loads it with `loadPageTexts`, and the page reads it with `usePageTexts()`, or `useAdminTexts()` for the admin.
+- **What few visits read** goes in `i18n/pages`, out of the first load, which has a weight limit: the pages of the admin, the privacy page, the legal notice, the page of the components, the facts about alcohol, what the sheets of the beer page tell about the colors, the styles and the formats. The route loads it with `loadPageTexts`, and the page reads it with `usePageTexts()`, or `useAdminTexts()` for the admin.
 - **The database and the API store codes, never sentences.** Only the front speaks a language, see `docs/adr/0009-*`. The emails, the previews of a profile link and of a beer link, the preview of the home in `index.html`, the page of the phones that are too old in `old-phone.html` and the notifications are the exceptions: they show without the app.
 - Numbers, dates, plurals and country names go through `Intl`.
 - Routes are in English and do not change with the language.
