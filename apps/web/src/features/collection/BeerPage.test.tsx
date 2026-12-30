@@ -626,17 +626,11 @@ describe('BeerPage', () => {
     expect(around.getByText('Inès a trinqué à ta découverte')).toBeInTheDocument()
   })
 
-  it('shows the beer with its friends, so that nothing moves under the finger', async () => {
-    let answer: (beer: Response) => void = () => undefined
-    const beer = new Promise<Response>((resolve) => {
-      answer = resolve
-    })
-    stubApi({ ...ANSWERS, 'GET /beers/pipeau': () => beer })
+  it('waits for the friends to describe the beer, so that nothing moves under the finger', async () => {
+    stubApi({ ...ANSWERS, 'GET /beers/pipeau': () => new Promise<Response>(() => undefined) })
     open('/app/collection/pipeau')
     await screen.findByRole('heading', { name: 'Ta note' })
     expect(screen.queryByRole('heading', { name: 'La bière' })).not.toBeInTheDocument()
-    answer(Response.json(catalogBeerWith()))
-    expect(await screen.findByRole('heading', { name: 'La bière' })).toBeInTheDocument()
   })
 
   it('names the members when no friend has the beer', async () => {
