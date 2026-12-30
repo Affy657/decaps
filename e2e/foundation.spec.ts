@@ -1,12 +1,5 @@
 import { expect, test } from '@playwright/test'
-import {
-  answerCollection,
-  answerMember,
-  openAsMember,
-  openAsVisitor,
-  withoutNetwork,
-  PROFILE,
-} from './account'
+import { answerCollection, openAsMember, openAsVisitor, withoutNetwork, PROFILE } from './account'
 import { collectConsoleErrors } from './console'
 
 const pile = (username: string, isYou: boolean, beerCount: number) => ({
@@ -258,58 +251,27 @@ test('the header of the collection leaves with the page, and comes back on the w
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
 })
 
-test('all the piles show your own one, however far it is', async ({ page }) => {
-  await answerMember(page)
-  await page.goto('/app/friends')
-  const mine = page.getByRole('link', { name: 'Toi, 30 bières' })
-  await expect(mine).toBeVisible()
-  await page.getByRole('button', { name: 'Voir toutes les piles' }).click()
-  await expect(mine).toBeInViewport({ ratio: 1 })
-  expect(await page.evaluate(() => window.scrollY)).toBe(0)
-})
-
-test('a falling cap leaves the taps to the buttons that it crosses', async ({ page }) => {
-  await answerMember(page)
-  await page.goto('/app/friends')
-  const button = page.getByRole('button', { name: 'Voir toutes les piles' })
-  await expect(button).toBeVisible()
-  const hiddenAt = await button.evaluate((target) => {
-    const falls = document.getAnimations().filter(({ effect }) => effect?.getTiming().delay)
-    const { x, y, width, height } = target.getBoundingClientRect()
-    falls.forEach((fall) => fall.pause())
-    const moments = Array.from({ length: 100 }, (_, step) => step * 20)
-    const hidden = moments.filter((moment) => {
-      falls.forEach((fall) => (fall.currentTime = moment))
-      return !target.contains(document.elementFromPoint(x + width / 2, y + height / 2))
-    })
-    return { falls: falls.length, hidden }
-  })
-  expect(hiddenAt.falls).toBeGreaterThan(0)
-  expect(hiddenAt.hidden).toEqual([])
-})
-
-test('the podium puts the first one between the two others', async ({ page }) => {
+test('a whole ranking opens where I am on the page', async ({ page }) => {
   await openAsMember(page, '/app/friends')
-  const places = page.getByRole('list', { name: 'Podium' }).getByRole('listitem')
-  await expect(places).toHaveCount(3)
-  const [first, second, third] = await places.evaluateAll((all) =>
-    all.map((place) => place.getBoundingClientRect().left),
-  )
-  expect(second).toBeLessThan(first ?? 0)
-  expect(first).toBeLessThan(third ?? 0)
-})
-
-test('the whole leaderboard opens where I am on the page', async ({ page }) => {
-  await openAsMember(page, '/app/friends')
-  const wholeLeaderboard = page.getByRole('button', { name: 'Voir tout le classement' })
-  await wholeLeaderboard.evaluate((button) => button.scrollIntoView({ block: 'center' }))
-  const lastBeforeTheGap = page.getByRole('link', { name: 'Membre6' })
+  const wholeRanking = page.getByRole('button', { name: 'Voir les 16' })
+  await wholeRanking.evaluate((button) => button.scrollIntoView({ block: 'center' }))
+  const lastBeforeTheGap = page.getByRole('link', { name: 'Membre2,' })
   const heightOnScreen = () =>
     lastBeforeTheGap.evaluate((place) => place.getBoundingClientRect().top)
   const before = await heightOnScreen()
-  await wholeLeaderboard.click()
-  await expect(page.getByRole('link', { name: 'Membre7' })).toBeFocused()
+  await wholeRanking.click()
+  await expect(page.getByRole('link', { name: 'Membre3,' })).toBeFocused()
   expect(Math.abs((await heightOnScreen()) - before)).toBeLessThan(2)
+})
+
+test('my place in the world opens on the world', async ({ page }) => {
+  await openAsMember(page, '/app/activity')
+  await page.getByRole('link', { name: '128e au monde' }).click()
+  await expect(page).toHaveURL('/app/friends#world')
+  await expect(page.getByRole('heading', { name: 'Le monde' })).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('link', { name: 'Monde0, 400 bières, 1re place' })).toBeInViewport()
+  await page.getByRole('button', { name: 'Retour' }).click()
+  await expect(page).toHaveURL('/app/activity')
 })
 
 test('an explanation opens over a sheet and leaves it open', async ({ page }) => {
@@ -365,7 +327,9 @@ test('a member finds a friend, follows them, and sees them in the leaderboard', 
     followed,
   })
   await page.route(/\/api\/me$/, (route) => route.fulfill({ json: PROFILE }))
-  await page.route(/\/api\/me\/followers$/, (route) => route.fulfill({ json: [] }))
+  await page.route(/\/api\/me\/(followers|leaderboard\/world)$/, (route) =>
+    route.fulfill({ json: [] }),
+  )
   await page.route(/\/api\/members\?username=luc$/, (route) => route.fulfill({ json: [lucas()] }))
   await page.route(/\/api\/me\/leaderboard$/, (route) =>
     route.fulfill({

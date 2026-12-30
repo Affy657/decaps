@@ -17,6 +17,7 @@ export const isProfile = objectOf<Profile>({
   description: isText,
   language: codeOf<MemberLanguage>({ french: true, english: true }),
   memberSince: isText,
+  inWorldLeaderboard: isFlag,
   additionsBlocked: isFlag,
   additionsBlockedUntil: orNull(isText),
   deletionAt: orNull(isText),

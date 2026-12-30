@@ -1,6 +1,10 @@
-import { SERIES_PAGES, TAB_PAGES } from '@/shared/paths'
+import { FRIENDS_PAGES, SERIES_PAGES, TAB_PAGES } from '@/shared/paths'
 
-const RESTING_PAGES: ReadonlySet<string> = new Set([...TAB_PAGES, ...SERIES_PAGES])
+const RESTING_PAGES: ReadonlySet<string> = new Set([
+  ...TAB_PAGES,
+  ...SERIES_PAGES,
+  ...FRIENDS_PAGES,
+])
 
 type OpenPage = {
   readonly location: Pick<Location, 'pathname'>

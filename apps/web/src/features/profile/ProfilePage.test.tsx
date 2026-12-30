@@ -170,7 +170,6 @@ describe('ProfilePage', () => {
     openProfile()
     const piles = await screen.findByRole('list', { name: '2 bières' })
     expect(piles.querySelectorAll(`.${pileStyles['pile']}[aria-hidden="true"]`)).toHaveLength(6)
-    expect(piles.querySelectorAll(`.${pileStyles['falling']}`)).toHaveLength(0)
   })
 
   it('leads from a pile to the beers of its color', async () => {

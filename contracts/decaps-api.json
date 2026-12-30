@@ -2668,6 +2668,39 @@
         }
       }
     },
+    "/me/leaderboard/world": {
+      "get": {
+        "tags": [
+          "FriendEndpoints"
+        ],
+        "operationId": "ReadWorldLeaderboard",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorldPlaceResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/feed": {
       "get": {
         "tags": [
@@ -11181,6 +11214,12 @@
               "null",
               "string"
             ]
+          },
+          "inWorldLeaderboard": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         }
       },
@@ -11192,6 +11231,7 @@
           "description",
           "language",
           "memberSince",
+          "inWorldLeaderboard",
           "additionsBlocked",
           "additionsBlockedUntil",
           "deletionAt",
@@ -11220,6 +11260,9 @@
           "memberSince": {
             "type": "string",
             "format": "date-time"
+          },
+          "inWorldLeaderboard": {
+            "type": "boolean"
           },
           "additionsBlocked": {
             "type": "boolean"
@@ -13014,6 +13057,65 @@
                 "$ref": "#/components/schemas/CatalogPhotoResponse"
               }
             ]
+          }
+        }
+      },
+      "WorldPlaceResponse": {
+        "required": [
+          "place",
+          "rank",
+          "username",
+          "badgeColor",
+          "tier",
+          "photo",
+          "isYou",
+          "beerCount",
+          "colors"
+        ],
+        "type": "object",
+        "properties": {
+          "place": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rank": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "username": {
+            "type": "string"
+          },
+          "badgeColor": {
+            "$ref": "#/components/schemas/BadgeColor"
+          },
+          "tier": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Tier"
+              }
+            ]
+          },
+          "photo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isYou": {
+            "type": "boolean"
+          },
+          "beerCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "colors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ColorCountResponse"
+            }
           }
         }
       }

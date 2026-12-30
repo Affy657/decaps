@@ -156,21 +156,12 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
 
     public async Task<IReadOnlyList<Pile>> ReadPilesByNameAsync(MemberId member, CancellationToken cancellationToken)
     {
-        var owners = await context.ShownMembersFor(member).AsNoTracking()
+        var owners = context.ShownMembersFor(member)
             .Where(candidate => candidate.Id == member
                 || context.Follows.Any(follow => follow.FollowerId == member && follow.FollowedId == candidate.Id))
-            .OrderBy(candidate => EF.Property<string>(candidate, MemberConfiguration.UsernameKey))
-            .Select(candidate => new { candidate.Id, candidate.Username, candidate.BadgeColor, Photo = candidate.Photo == null ? (PhotoName?)null : candidate.Photo.Name })
-            .ToListAsync(cancellationToken);
-        var statistics = await context.ReadStatisticsAsync(owners.ConvertAll(owner => owner.Id), cancellationToken);
-
-        return owners.ConvertAll(owner => new Pile(
-            owner.Username,
-            owner.BadgeColor,
-            statistics[owner.Id].Progress.Tier,
-            owner.Photo,
-            owner.Id == member,
-            statistics[owner.Id].Colors));
+            .OrderBy(candidate => EF.Property<string>(candidate, MemberConfiguration.UsernameKey));
+        var piles = await context.ReadPilesAsync(owners, member, cancellationToken);
+        return [.. piles.Select(owned => owned.Pile)];
     }
 
     public async Task<BeerAmongFriends?> ReadBeerAsync(

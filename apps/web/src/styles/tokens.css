@@ -131,6 +131,7 @@
   --color-dark-notice: var(--p-ink);
   --color-darkest: var(--p-ink);
   --color-highlight: var(--p-yellow-500);
+  --color-own-row: var(--p-yellow-250);
   --color-untouched: light-dark(var(--p-foam-50), var(--p-ink-600));
   --color-on-untouched: light-dark(var(--p-ink), var(--p-cream));
   --color-bar: light-dark(var(--p-white), var(--p-stout-800));
@@ -176,6 +177,7 @@
   --font-family-title: 'Titan One', 'Arial Black', sans-serif;
   --font-size-detail-least: calc(0.875 * var(--phone-rem));
   --font-size-least: calc(1 * var(--phone-rem));
+  --font-size-suffix: 0.6em;
   --font-size-sm: 0.875rem;
   --font-size-cap-xs: clamp(calc(0.6875 * var(--phone-rem)), 3.4vw, calc(0.875 * var(--phone-rem)));
   --font-size-cap-sm: calc(0.875 * var(--phone-rem));
@@ -191,7 +193,6 @@
   --font-size-xl: min(1.4375rem, 7.6vw);
   --font-size-row: min(1.25rem, 5.6vw);
   --font-size-answer: min(1rem, 5vw);
-  --font-size-podium: min(0.9375rem, 20cqi);
   --font-size-section: min(1.3125rem, 7.2vw);
   --font-size-title-sm: min(1.6875rem, 8.8vw);
   --font-size-2xl: min(2rem, 10.4vw);
@@ -267,8 +268,6 @@
   --duration-overflow: 1.1s;
   --duration-drain: 900ms;
   --overflow-step: 90ms;
-  --duration-sway: 1.3s;
-  --duration-sway-before-opening: 700ms;
   --duration-coin: 760ms;
   --duration-shake: 620ms;
   --spray-step: 10ms;
@@ -306,7 +305,6 @@
   --reveal-level: 600ms;
   --reveal-level-at: 0ms;
   --reveal-falling-cap: 560ms;
-  --reveal-next-cap: 45ms;
   --reveal-level-cap: 700ms;
   --reveal-common: 420ms;
   --reveal-common-at: 480ms;
@@ -366,12 +364,7 @@
   --row-cap-size: calc(3.25 * var(--phone-rem));
   --pile-width: calc(4.125 * var(--phone-rem));
   --pile-badge-size: calc(3.5 * var(--phone-rem));
-  --narrow-pile-width: calc(3.375 * var(--phone-rem));
-  --narrow-pile-column: max(4rem, min(calc(4.125 * var(--phone-rem)), 20vw));
-  --narrow-pile-badge-size: calc(3.125 * var(--phone-rem));
-  --podium-pile-width: min(calc(5 * var(--phone-rem)), 22vw);
   --podium-badge-size: calc(4.25 * var(--phone-rem));
-  --winner-badge-size: calc(5.5 * var(--phone-rem));
   --rank-cap-size: calc(1.875 * var(--phone-rem));
   --rank-width: calc(1.75 * var(--phone-rem));
   --rank-badge-size: calc(2.75 * var(--phone-rem));
@@ -462,7 +455,6 @@
   --detail-share: 0.5625;
   --cap-words-share: 0.8;
   --name-lines: 3;
-  --two-name-lines: 2.4em;
   --beer-columns: repeat(auto-fill, minmax(max(28%, 5rem), 1fr));
   --page-gutter: calc(1.125 * var(--phone-rem));
   --page-max-width: 30rem;

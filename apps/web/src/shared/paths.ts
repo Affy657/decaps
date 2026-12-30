@@ -56,7 +56,11 @@ export const SERIES_PAGES = [PATHS.series, PATHS.breweries, PATHS.wishes] as con
 
 export const FRIENDS_PAGES = [PATHS.activity, PATHS.friends] as const
 
-export const TAB_PAGES = [PATHS.collection, PATHS.series, ...FRIENDS_PAGES, PATHS.profile] as const
+export const TAB_PAGES = [PATHS.collection, PATHS.series, PATHS.activity, PATHS.profile] as const
+
+export const WORLD_SECTION = 'world'
+
+export const worldLeaderboardPath = `${PATHS.friends}#${WORLD_SECTION}`
 
 export const LEVEL_KEY = 'level'
 

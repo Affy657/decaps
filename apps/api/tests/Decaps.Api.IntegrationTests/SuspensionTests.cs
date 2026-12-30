@@ -242,6 +242,7 @@ public sealed class SuspensionTests(PostgresApiFixture api) : IClassFixture<Post
             "/me/following",
             "/me/followers",
             "/me/leaderboard",
+            "/me/leaderboard/world",
             "/me/feed",
             $"/api/beers/{PostgresApiFixture.Blonde.Value}",
         ];

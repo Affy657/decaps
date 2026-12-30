@@ -10,7 +10,7 @@ const BROWN = 'rgb(58, 26, 12)'
 const topOf = (part: Locator) => part.evaluate((element) => element.getBoundingClientRect().top)
 
 for (const { address, first } of [
-  { address: '/app/friends', first: 'Trouver un ami' },
+  { address: '/app/activity', first: 'Trouver un ami' },
   { address: '/app/profile', first: 'Partager mon profil' },
   { address: '/app/settings', first: 'Retour' },
   { address: '/app/collection/sornette', first: 'Retour' },
@@ -24,7 +24,7 @@ for (const { address, first } of [
   })
 }
 
-for (const address of ['/app/series', '/app/friends', '/app/profile']) {
+for (const address of ['/app/series', '/app/activity', '/app/profile']) {
   test(`the count on the bell of ${address} stays whole`, async ({ page }) => {
     await openAsMember(page, address)
     const bell = page.getByRole('button', { name: /^Notifications/ })

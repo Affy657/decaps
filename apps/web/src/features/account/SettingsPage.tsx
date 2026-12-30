@@ -35,6 +35,7 @@ import styles from './SettingsPage.module.css'
 import { SettingsLink } from './SettingsRow'
 import { ThemeSetting } from './ThemeSetting'
 import { useProfile, useSignOut } from './useProfile'
+import { WorldLeaderboardSetting } from './WorldLeaderboardSetting'
 
 const TOUCHES_TO_PLAY = 3
 
@@ -95,6 +96,7 @@ export function SettingsPage({ children }: { readonly children?: ReactNode }) {
             <ThemeSetting />
             <NotificationSetting />
             <FeedbackSettings />
+            <WorldLeaderboardSetting />
             <InstallApp />
             <SettingsLink icon={Toolbox} label={texts.tools.title} to={PATHS.tools} />
             {children}

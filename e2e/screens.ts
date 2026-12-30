@@ -1,7 +1,6 @@
 import type { Page } from '@playwright/test'
 import {
   openAbuseWarning,
-  openAllPiles,
   openAsMember,
   openAsVisitor,
   openDisconnection,
@@ -99,7 +98,6 @@ export const SCREENS = [
     '/app/scan',
     '/app/game',
   ].map((address) => ({ address, name: address, open: openAsMember })),
-  { address: '/app/friends', name: 'all the piles', open: openAllPiles },
   { address: '/app/profile', name: 'my level', open: openMyLevel },
   { address: '/app/profile', name: 'my formats', open: openThen(/formats$/) },
   {

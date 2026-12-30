@@ -103,8 +103,6 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 - **After an addition**, about 2 seconds: the cap shakes, pops, foam sprays and swells, the beer sticks on, the cap falls back and becomes "47e bière".
 - **A level gained**: the big cap falls from the top of the screen, turning, with four small caps that stay around it. When the level gives a new ring, the badge of the member falls in its place, with the ring on.
 - **A beer that you already have, a new format**: the round cap and the format tag fall from the top of the screen, turning.
-- **The piles of caps**, on the podium, in the view of all the piles, and without a friend: every cap falls from the top of the screen, the bottom one first, all the piles at the same time.
-- **A pile that is touched**, on the podium and in the view of all the piles: it sways like a real one, its top cap goes askew by 8 degrees, then the page of the member opens. The badge and the name open it at once.
 - **A bubble that is touched** bursts into six drops, and rises again from the bottom later. The finger may land next to it, since the bubbles are small. A bubble hidden by the page, or under a button, is left alone.
 - **The cap "en commun"**, between the two badges, spins twice like a coin, and its back is blank. The beers in common open when it lands.
 - **The envelope** of the sign-in code shakes, and its seal rattles.
@@ -124,7 +122,7 @@ Both live in `shared/feedback`. The settings turn off each one on its own, on th
 | The cap shakes, pops, then falls back | "pschitt", then a clink | three small ones, a strong one, then a medium one |
 | A new format, or the rating of a beer already there | clink when the cap lands | medium |
 | A level gained | "pschitt" | two, the second stronger |
-| A pile of caps, or the cap "en commun", that is touched | clink | medium |
+| The cap "en commun" that is touched | clink | medium |
 | A bubble that bursts | none | one tiny |
 | The envelope that shakes | none | small |
 | A code read by the camera | none | one long |
@@ -152,7 +150,7 @@ Cute little drawings, blue or pink background, except the test flask of the admi
 - **Rating**: the finger slides along the stars by halves, and the cap with the figure follows above it. A tap is worth a whole star, tapping it again a half less. Sliding before the first star clears it, like "Retirer ma note". Chosen by Adrien on 2026-12-25 over buttons for more and less.
 - **Taste**: one row under the stars opens a sheet, with five caps per flavor. Touching the same cap again clears the flavor. The average of the members is five bars with their figure, on the page of the beer.
 - **Deletion**: a sheet lists the formats, with "Supprimer toute la bière" at the bottom.
-- **Leaderboard**: stacks of caps in the colors of the beers. Drawn again on 2026-12-25, see below.
+- **Leaderboard**: one row for each member, with a bar in the colors of their beers. Drawn again on 2026-12-30, see below.
 - **"Taper le code"** replaces "Saisir le code". It accepts 8 or 13 digits.
 - **After a scan**, one screen and one step, asked by Adrien on 2026-12-29: the stars, the heart, the taste and the XP to earn are already there, and "Je l'ajoute" saves them with the beer. Nothing is added before that button. It stays at the bottom of a small phone, over what scrolls.
 - **The celebration plays on that same screen**: the beer and its opinion stay where they are, the cap lands and pops, the foam rises, the title turns into "Ajoutée !", the level fills, and "Voir la bière" takes the place of the button. A limit or a lost network also answers there, keeps the opinion, and the beer shakes its head.
@@ -229,6 +227,7 @@ The admin is the only part laid out for a computer too, asked by Adrien on 2026-
 | From top to bottom | What it does |
 |---|---|
 | The badge or the photo, half on the foam | Opens the changes of the profile. The sharing and the settings are on each side |
+| Who you follow and who follows you | Two white pills with their count. Each one opens its list |
 | The level, on a single line | Shows the level and its bar, and opens its details: the member's cap with the XP, the path of the six rings in two rows, those earned, the next one and the others, then what gives how much, then the first times, with the XP of each and the colors and the styles still to find |
 | The figures, on one card | Beers, formats, average rating and Hors-série. Each one opens what it counts: the collection, the sheet of the formats, the beers from the best rated, the cans. "Séries" and "Envies" left the profile for the bottom bar, see [0068](adr/0068-pages-by-section.md) |
 | The favorites | The first one in large, the three others in a column, with their names beside them |
@@ -266,17 +265,15 @@ A beer that you do not have opens the same page without the heart, the rating an
 
 A link opens the same page without an account. It only keeps the beer, the totals and the average taste of all the members, with a button that opens the app.
 
-The pages were put back in order on 2026-12-29, with the same look, see [0068](adr/0068-pages-by-section.md). "Amis" holds two pages, "Actualité" then "Classement", that a row of names joins under the title. "Séries" had such a row until 2026-12-30, when Adrien took it away: its shelves lead to its pages.
+The pages were put back in order on 2026-12-29, with the same look, see [0068](adr/0068-pages-by-section.md). "Amis" and "Séries" had a row of names under their title until 2026-12-30, when Adrien took both away: what a page shows leads to the next one.
 
-"Amis" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup.
+"Amis" was drawn again on 2026-12-30. Adrien asked for a ranking of the whole world and for one clear place to find who follows whom, and chose each page among several drawings.
 
-| From top to bottom | What it does |
+| Page | What it holds |
 |---|---|
-| The buttons next to the title | See all the piles or go back to the podium, find a friend, share your link. The phone remembers the view. With three members or fewer, the podium holds everyone and there is no other view |
-| The podium | The first three in piles of caps, 13 caps at most, the first one in the middle. Each badge wears its rank, and equal piles share it. A free place leads to the search |
-| The other places, on the foam | One row each, with a bar in the colors of the beers. A long ranking stops after seven rows and always shows yours, between its neighbors when it is further down. "Voir tout le classement" opens the rest |
-| All the piles, in the other view | Every member in a row that scrolls sideways, opened on your pile |
-| Who follows you | Two members that you do not follow yet, with the button to follow them. "Tout voir" leads to all of them. In every list, "Suivre" becomes a square button with a check once the member is followed, which leaves the room to the username |
+| "Amis" | Two white tiles above the activity: your rank among your friends, and in the world. Each one opens its ranking |
+| "Classement" | Both ranks on one card, then two cards of rows, "Tes amis" and "Le monde". A row holds the rank, the badge, the name, a bar in the colors of the beers and their number. Yours is on yellow. A long ranking shows the first five, or the first three then you between your neighbors, and a white pill unfolds it. Without a friend, the first card invites them |
+| "Tes potes" | Opened by the two counts of the profile, "abonnements" and "abonnés", which stay at the top of the page to go from one to the other. The members stand in rows on a white card, and "Suivre" only shows next to someone you do not follow. "Ne plus suivre" is on their profile |
 
 The activity was drawn again on 2026-12-30, and Adrien chose among three drawings.
 

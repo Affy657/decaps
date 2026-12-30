@@ -1,15 +1,13 @@
 import { clsx } from 'clsx'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { pileCaps } from '@/features/beers/pileCaps'
 import { PileOfCaps } from '@/features/beers/PileOfCaps'
 import type { BeerColor } from '@/shared/domain/beer'
 import { useTexts } from '@/shared/i18n/useTexts'
 import type { ColorCount } from './collectionStatistics'
 import styles from './ColorPiles.module.css'
+import { pileHeight } from './pileHeight'
 import { SectionHeading } from './SectionHeading'
-
-const TALLEST_PILE = 10
 
 type PathOfColor = (color: BeerColor) => string
 
@@ -18,11 +16,10 @@ type ColorPileProps = ColorCount & { readonly tallest: number; readonly pathOf: 
 function ColorPile({ color, beerCount, tallest, pathOf }: ColorPileProps) {
   const { beer, profile } = useTexts()
   const isEmpty = beerCount === 0
-  const caps = isEmpty ? [color] : pileCaps([{ color, beerCount }], tallest, TALLEST_PILE)
   const pile = (
     <>
       <strong className={clsx(styles.count, isEmpty && styles.unseen)}>{beerCount}</strong>{' '}
-      <PileOfCaps ghost={isEmpty} caps={caps} />
+      <PileOfCaps ghost={isEmpty} color={color} capCount={pileHeight(beerCount, tallest)} />
       <span className={styles.color}>
         {color === null ? profile.otherColor : beer.colors[color]}
       </span>

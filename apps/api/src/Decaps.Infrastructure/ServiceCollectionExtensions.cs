@@ -57,6 +57,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<IFavoriteStore, EfFavoriteStore>()
             .AddScoped<IAdditionStore, EfAdditionStore>()
             .AddScoped<IFriendStore, EfFriendStore>()
+            .AddScoped<IWorldLeaderboard, EfWorldLeaderboard>()
             .AddScoped<IBlockStore, EfBlockStore>()
             .AddScoped<ICheerStore, EfCheerStore>()
             .AddScoped<IReceivedNotificationStore, EfReceivedNotificationStore>()

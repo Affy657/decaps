@@ -10,6 +10,7 @@ import { FriendsScreen } from './FriendsScreen'
 import { GhostDay } from './GhostDay'
 import { groupFeed } from './groupFeed'
 import { Loaded } from './Loaded'
+import { PlaceTiles } from './PlaceTiles'
 import { SentBeerCards } from './SentBeerCards'
 import { useFeed, useSentBeers } from './useFriends'
 
@@ -49,6 +50,7 @@ export function ActivityPage() {
   const today = new Date(useCurrentTime(feed.dataUpdatedAt))
   return (
     <FriendsScreen>
+      <PlaceTiles />
       {sent.isLoading && sent.failureCount === 0 ? (
         <LoadingFeed />
       ) : (

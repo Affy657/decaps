@@ -15,6 +15,7 @@ import {
   NOTHING_SENT,
   PODIUM_FRIENDS,
   RECIPIENTS,
+  worldAround,
 } from './sampleFriends'
 import { NOTHING_TO_COMPLETE } from './sampleGaps'
 import { EVERY_NOTIFICATION } from './sampleNotifications'
@@ -36,6 +37,7 @@ export const memberAnswers = (profile: Profile): SimulatedAnswers => ({
   'GET /me/passkeys': answering(TWO_PASSKEYS),
   'GET /me/additions': answering([]),
   'GET /me/leaderboard': answering([...PODIUM_FRIENDS, myPile(profile.username)]),
+  'GET /me/leaderboard/world': answering(worldAround(profile.username, 128)),
   'GET /me/feed': answering(FEED),
   'GET /me/sent-beers': answering(NOTHING_SENT),
   'GET /me/notifications': answering(EVERY_NOTIFICATION),
