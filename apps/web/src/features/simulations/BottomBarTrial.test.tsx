@@ -14,19 +14,22 @@ const toggle = () => screen.queryByRole('switch', { name: LABEL })
 describe('the brown bar of the test button', () => {
   afterEach(() => paintBottomBar(false))
 
-  it.each(['/app/collection', '/app/collection/postiche', '/app/friends', '/app/profile'])(
-    'can be tried on %s',
-    async (address) => {
-      open(address)
-      expect(toggle()).not.toBeChecked()
-      await userEvent.click(screen.getByRole('switch', { name: LABEL }))
-      expect(toggle()).toBeChecked()
-      expect(document.documentElement).toHaveAttribute('data-bottom-bar', 'brown')
-      await userEvent.click(screen.getByRole('switch', { name: LABEL }))
-      expect(toggle()).not.toBeChecked()
-      expect(document.documentElement).not.toHaveAttribute('data-bottom-bar')
-    },
-  )
+  it.each([
+    '/app/collection',
+    '/app/collection/postiche',
+    '/app/breweries',
+    '/app/friends',
+    '/app/profile',
+  ])('can be tried on %s', async (address) => {
+    open(address)
+    expect(toggle()).not.toBeChecked()
+    await userEvent.click(screen.getByRole('switch', { name: LABEL }))
+    expect(toggle()).toBeChecked()
+    expect(document.documentElement).toHaveAttribute('data-bottom-bar', 'brown')
+    await userEvent.click(screen.getByRole('switch', { name: LABEL }))
+    expect(toggle()).not.toBeChecked()
+    expect(document.documentElement).not.toHaveAttribute('data-bottom-bar')
+  })
 
   it('still shows as on when the flask opens again', () => {
     paintBottomBar(true)

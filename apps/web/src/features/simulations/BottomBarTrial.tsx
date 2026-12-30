@@ -3,9 +3,9 @@ import { useState } from 'react'
 import { matchPath, useLocation } from 'react-router'
 import { SettingsToggle } from '@/features/account/SettingsRow'
 import { isBottomBarBrown, paintBottomBar } from '@/shared/bottomBarColor'
-import { beerPath, TAB_PAGES } from '@/shared/paths'
+import { beerPath, SERIES_PAGES, TAB_PAGES } from '@/shared/paths'
 
-const PAGES_WITH_BAR = [...TAB_PAGES, beerPath(':beer')]
+const PAGES_WITH_BAR = [...TAB_PAGES, ...SERIES_PAGES, beerPath(':beer')]
 
 export function BottomBarTrial({ label }: { readonly label: string }) {
   const { pathname } = useLocation()
