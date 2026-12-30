@@ -2,6 +2,32 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.45.0] - 2026-12-30
+
+### Added
+
+- **Notifications in the app**: a bell on the series, the friends and the profile shows how many are new, and opens the ones of the last 30 days. A red dot on the profile tab tells it from every page.
+- **Sign in with a passkey**, with the fingerprint, the face or the code of the phone, in place of a code by email. The app offers one after a sign-in, and the settings list them.
+- **Touching a taste or the strength of a beer tells where it comes from**, in the same sheet as its color and its style: which beers have that taste, what makes a beer strong, and what alcohol-free means.
+
+### Changed
+
+- **The activity of your friends reads card by card**: one card for each friend and day, one line for each beer, and the number of people who raised their glass.
+- **The collection is easier to sort**: one row of colors, one button to sort and filter that counts the active filters, and the beers and formats on one line.
+- **More room for the content**: the titles and the buttons at the top of every page move up, right under the bar of the phone.
+- **Photos of beers lose what the camera wrote in them**, such as the place, on the server too.
+- **The profile opens on its figures**: beers, formats, average and oddities on one card, right under a level that takes a single line.
+- **A clearer screen after a scan**: a bigger can on a real head of foam, then your rating, the XP on one card, and your friends below. The two buttons stay on one row.
+- **The series stand on shelves**, one for each category, with the wish list and the map of the breweries right below.
+- **A beer without a photo wears a label** in its own color, with its initials, instead of a black shape.
+- **The names that would pass for the app**, such as Support or Decaps, can no longer be chosen as a username.
+- **Touching the color, the style or the formats of a beer tells what they are**, in a sheet over its page. The sheet of a color or of a style leads to your beers that share it, and the pages of the styles are gone.
+
+### Fixed
+
+- **A notification opens what it tells**: a friend who tried your beer now leads to that beer, and a page already open shows what just happened.
+- **A scan closed while it restarts stays closed**: it no longer comes back, nor shows a camera problem, behind the code you are typing.
+
 ## [0.44.0] - 2026-12-30
 
 ### Added

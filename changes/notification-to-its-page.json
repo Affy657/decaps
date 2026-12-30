@@ -1,8 +1,0 @@
-{
-  "kind": "fixed",
-  "changelog": "**A notification opens what it tells**: a friend who tried your beer now leads to that beer, and a page already open shows what just happened.",
-  "news": {
-    "fr": "Quand tu touches une notification, tu arrives sur la bonne page, et elle est à jour même si elle était déjà ouverte.",
-    "en": "Tapping a notification takes you to the right page, up to date even when it was already open."
-  }
-}
