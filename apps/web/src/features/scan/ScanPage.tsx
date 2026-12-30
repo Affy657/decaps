@@ -2,7 +2,8 @@ import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { SeriesAhead } from '@/features/series/SeriesAhead'
 import { BackStep } from '@/shared/BackStep'
-import { memberPath } from '@/shared/paths'
+import { vibrate } from '@/shared/feedback/vibrations'
+import { beerPath, memberPath } from '@/shared/paths'
 import { CameraProblem } from './CameraProblem'
 import { CameraRequest } from './CameraRequest'
 import { CloseScan } from './CloseScan'
@@ -74,9 +75,16 @@ function Corner({ scan, isAiming }: CornerProps) {
 }
 
 export function ScanPage() {
-  const scan = useScan()
-  const { record } = scan
   const navigate = useNavigate()
+  const openAddedBeer = useCallback(
+    (beerId: string) => {
+      vibrate('success')
+      void navigate(beerPath(beerId), { replace: true })
+    },
+    [navigate],
+  )
+  const scan = useScan(openAddedBeer)
+  const { record } = scan
   const open = useCallback(
     (code: ScannedCode) => {
       if (code.kind === 'beer') record(code.gtin)

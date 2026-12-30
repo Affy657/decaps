@@ -17,22 +17,21 @@ import {
   unknownCode,
 } from './scan'
 
-const LOOKED_UP = [
+const NEXT_LEVEL = { ...progress, level: progress.level + 1 }
+
+const SCREENS = [
   { heading: 'Nouvelle bière', answer: notOwned },
+  { heading: 'Du jamais vu', answer: { ...notOwned, discovered: true } },
+  {
+    heading: 'Capsule Argent',
+    answer: { ...notOwned, gainedTier: 'silver', nextProgress: NEXT_LEVEL },
+  },
   { heading: 'Tu l’as déjà', answer: { ...gained, outcome: 'alreadyOwned' } },
   { heading: 'Nouveau format', answer: otherFormatOwned },
   { heading: 'Quel format ?', answer: { ...notOwned, format: null } },
   { heading: 'Bien tenté !', answer: { outcome: 'pack' } },
   { heading: 'Nouveau code', answer: unknownCode },
-]
-
-const ADDED = [
-  {
-    heading: 'Ajoutée !',
-    answer: { ...gained, outcome: 'newBeer', beerCount: 19, progress },
-  },
-  { heading: 'Format ajouté !', answer: { ...gained, outcome: 'newFormat', progress } },
-  { heading: 'Tout doux !', answer: limitReached },
+  { heading: 'Tout doux !', open: addScanned, answer: limitReached },
 ]
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
@@ -41,19 +40,14 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(`in the ${colorScheme} theme`, () => {
     test.use({ colorScheme })
 
-    for (const [open, screens] of [
-      [scan, LOOKED_UP],
-      [addScanned, ADDED],
-    ] as const) {
-      for (const { heading, answer } of screens) {
-        test(`every text of "${heading}" stands out from its background`, async ({ page }) => {
-          await open(page, answer)
-          await expect(page.getByText(heading, { exact: true }).first()).toBeVisible()
-          await page.waitForLoadState('networkidle')
-          await showWholePage(page)
-          expect(await findWeakTexts(page)).toEqual([])
-        })
-      }
+    for (const { heading, answer, open = scan } of SCREENS) {
+      test(`every text of "${heading}" stands out from its background`, async ({ page }) => {
+        await open(page, answer)
+        await expect(page.getByText(heading, { exact: true }).first()).toBeVisible()
+        await page.waitForLoadState('networkidle')
+        await showWholePage(page)
+        expect(await findWeakTexts(page)).toEqual([])
+      })
     }
 
     test('every text of the entry of an unknown beer stands out', async ({ page }) => {

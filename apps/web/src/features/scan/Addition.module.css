@@ -1,5 +1,4 @@
-.format,
-.install:not(:empty) {
+.format {
   margin-top: var(--space-3);
 }
 

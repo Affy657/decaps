@@ -2,9 +2,8 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import { wantsLessMotion } from '@/shared/lessMotion'
 
 const RESIZE_MS = 420
-const CAP_POPS_AT_MS = 1500
 
-export function useStageResize(step: string, waitsForCap: boolean) {
+export function useStageResize(step: string) {
   const stageRef = useRef<HTMLDivElement>(null)
   const shownHeight = useRef<number | null>(null)
 
@@ -27,13 +26,11 @@ export function useStageResize(step: string, waitsForCap: boolean) {
       {
         id: step,
         duration: RESIZE_MS,
-        delay: waitsForCap ? CAP_POPS_AT_MS : 0,
         easing: 'ease-in-out',
-        fill: 'backwards',
       },
     )
     return () => resizing.cancel()
-  }, [step, waitsForCap])
+  }, [step])
 
   return stageRef
 }

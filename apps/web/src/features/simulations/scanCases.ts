@@ -142,6 +142,8 @@ type OutcomeCases = Record<
   ReturnType<typeof scanning>
 >
 
+const KNOWN_BY_A_CROWD = { ...catalogBeerOf(NEW_BEER.beer), friends: CROWD_WITH_BEER }
+
 const outcomeCases = {
   newBeer: adding(NEW_BEER),
   newFormat: afterScan(answering(OUTCOMES.otherFormatOwned), {
@@ -171,12 +173,10 @@ export const scanCases = {
     'GET /series': answering([SERIES_TO_FILL, LAST_BEER_SERIES]),
   }),
   longName: adding(LONG_NAMED),
-  atFriends: afterScan(
-    answering({
-      ...OUTCOMES.notOwned,
-      catalogBeer: { ...OUTCOMES.notOwned.catalogBeer, friends: CROWD_WITH_BEER },
-    }),
-  ),
+  atFriends: adding(NEW_BEER, {
+    'GET /codes/{gtin}': answering(toAdd(NEW_BEER, KNOWN_BY_A_CROWD, 'bottle33')),
+    'GET /beers/{beer}': answering(KNOWN_BY_A_CROWD),
+  }),
   manyFormats: afterScan(answering(MANY_FORMATS_OWNED), {
     'POST /me/scans': answering(OUTCOMES.newFormat),
     ...owning(MANY_FORMATS_OWNED.beer),

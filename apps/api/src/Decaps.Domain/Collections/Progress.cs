@@ -33,8 +33,12 @@ public sealed record Progress
     public Tier? TierGainedWith(int experience) =>
         new Progress(Experience - experience).Tier == Tier ? null : Tier;
 
-    public static int ExperienceOf(BeerTraits newTraits) =>
-        NewBeerExperience + FirstTimes.Of([newTraits]).Experience;
+    public Progress After(int experience) => new(Experience + experience);
+
+    public static int ExperienceOf(BeerTraits newTraits, bool isDiscovery) =>
+        NewBeerExperience
+        + FirstTimes.Of([newTraits]).Experience
+        + (isDiscovery ? CatalogHelp.NewBeerExperience : 0);
 
     public static Progress From(int beers, int formats, FirstTimes firstTimes, CatalogHelp help) =>
         new((beers * NewBeerExperience) + ((formats - beers) * NewFormatExperience) + firstTimes.Experience + help.Experience);

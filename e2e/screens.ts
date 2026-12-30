@@ -26,7 +26,6 @@ import {
 import { BEER_PHOTO_SCREENS } from './beerPhoto'
 import { MISSING_INFO_SCREENS } from './missingInfo'
 import {
-  addCan,
   advanceSeries,
   limitReached,
   limitReachedOnNewCode,
@@ -155,7 +154,6 @@ export const SCREENS = [
   },
   { address: '/app/scan', name: 'a can without beer', open: scanCan },
   { address: '/app/scan', name: 'a shampoo', open: scanShampoo },
-  { address: '/app/scan', name: 'a can just added', open: addCan },
   { address: '/app/scan', name: 'the entry of a can', open: openCanEntry },
   { address: '/app/scan', name: 'a can never seen before', open: sendCan },
   { address: '/app/scan', name: 'a can already owned', open: scanOwnedCan },

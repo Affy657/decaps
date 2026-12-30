@@ -5,6 +5,9 @@ export type Setback =
   | { readonly kind: 'problem'; readonly problem: Problem }
   | { readonly kind: 'limit'; readonly nextAdditionAt: number }
 
+export const waitsForNetwork = (setback: Setback | null) =>
+  setback?.kind === 'problem' && setback.problem === 'offline'
+
 export type ShownAnswer = Exclude<ScanAnswer, AnswerTo<'formatNeeded'>>
 type Shown = { readonly answer: ShownAnswer; readonly setback: Setback | null }
 

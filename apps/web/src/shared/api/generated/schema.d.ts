@@ -2858,12 +2858,17 @@ export interface components {
             /** @enum {string} */
             outcome: "notOwned";
             catalogBeer: components["schemas"]["BeerResponse"];
+            discovered: boolean;
             format: null | components["schemas"]["BeerFormat"];
+            /** Format: int32 */
+            beerCount: number;
             /** Format: int32 */
             earnedExperience: number;
             newTraits: components["schemas"]["NewTraitsResponse"];
             experienceGains: components["schemas"]["ExperienceGainsResponse"];
+            gainedTier: null | components["schemas"]["Tier"];
             progress: components["schemas"]["ProgressResponse"];
+            nextProgress: components["schemas"]["ProgressResponse"];
         };
         ScanResponseOtherFormatOwned: {
             /** @enum {string} */
@@ -2872,7 +2877,9 @@ export interface components {
             format: null | components["schemas"]["BeerFormat"];
             /** Format: int32 */
             earnedExperience: number;
+            gainedTier: null | components["schemas"]["Tier"];
             progress: components["schemas"]["ProgressResponse"];
+            nextProgress: components["schemas"]["ProgressResponse"];
         };
         ScanResponsePack: {
             /** @enum {string} */

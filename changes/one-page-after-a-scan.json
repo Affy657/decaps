@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**One page after a scan**: the celebration plays as soon as a new beer or a new format is read, with its level and its XP. One button adds it and opens the page of the beer.",
+  "news": {
+    "fr": "La fête commence dès le scan : note ta nouvelle bière, ajoute-la, et sa page s’ouvre.",
+    "en": "The party starts with the scan: rate your new beer, add it, and its page opens."
+  }
+}

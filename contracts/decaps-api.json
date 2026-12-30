@@ -12501,11 +12501,15 @@
       "ScanResponseNotOwned": {
         "required": [
           "catalogBeer",
+          "discovered",
           "format",
+          "beerCount",
           "earnedExperience",
           "newTraits",
           "experienceGains",
+          "gainedTier",
           "progress",
+          "nextProgress",
           "outcome"
         ],
         "properties": {
@@ -12518,6 +12522,9 @@
           "catalogBeer": {
             "$ref": "#/components/schemas/BeerResponse"
           },
+          "discovered": {
+            "type": "boolean"
+          },
           "format": {
             "oneOf": [
               {
@@ -12527,6 +12534,10 @@
                 "$ref": "#/components/schemas/BeerFormat"
               }
             ]
+          },
+          "beerCount": {
+            "type": "integer",
+            "format": "int32"
           },
           "earnedExperience": {
             "type": "integer",
@@ -12538,7 +12549,20 @@
           "experienceGains": {
             "$ref": "#/components/schemas/ExperienceGainsResponse"
           },
+          "gainedTier": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Tier"
+              }
+            ]
+          },
           "progress": {
+            "$ref": "#/components/schemas/ProgressResponse"
+          },
+          "nextProgress": {
             "$ref": "#/components/schemas/ProgressResponse"
           }
         }
@@ -12548,7 +12572,9 @@
           "beer",
           "format",
           "earnedExperience",
+          "gainedTier",
           "progress",
+          "nextProgress",
           "outcome"
         ],
         "properties": {
@@ -12575,7 +12601,20 @@
             "type": "integer",
             "format": "int32"
           },
+          "gainedTier": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Tier"
+              }
+            ]
+          },
           "progress": {
+            "$ref": "#/components/schemas/ProgressResponse"
+          },
+          "nextProgress": {
             "$ref": "#/components/schemas/ProgressResponse"
           }
         }

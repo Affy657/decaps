@@ -6,11 +6,12 @@ import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import type { BeerFormat } from '@/shared/domain/format'
 import type { Texts } from '@/shared/i18n/texts'
 import { additionProblemTitle } from './additionProblemTitle'
-import type { BeerAnswer } from './beerAnswer'
+import { bringsNothing, type BeerAnswer } from './beerAnswer'
 import { CountCap } from './CountCap'
 import { GivenRating } from './GivenRating'
 import { Rank } from './Rank'
 import type { Setback } from './setback'
+import type { AnswerTo } from './useScan'
 
 type Scene = {
   readonly title: string
@@ -18,11 +19,15 @@ type Scene = {
   readonly otherFormat?: BeerFormat | undefined
   readonly cap?: ReactNode
   readonly foamy?: boolean
+  readonly uncapping?: boolean
   readonly short?: boolean
 }
 
 const otherFormatOf = ({ formats }: CollectedBeer, format: BeerFormat | null) =>
   formats.find((owned) => owned.format !== format)?.format
+
+const countWith = (answer: AnswerTo<'otherFormatOwned'>, format: BeerFormat | null) =>
+  answer.beer.formats.length + (bringsNothing(answer, format) ? 0 : 1)
 
 const ratingCapOf = ({ rating }: CollectedBeer) =>
   rating === null ? {} : { cap: <GivenRating rating={rating} /> }
@@ -36,24 +41,37 @@ function titleOf(title: string, setback: Setback | null, texts: Texts): string {
 
 type ScannedStep = {
   readonly answer: BeerAnswer
+  readonly chosenFormat: BeerFormat | null
   readonly setback: Setback | null
   readonly isNeverSeen: boolean
 }
 
-export function sceneOf({ answer, setback, isNeverSeen }: ScannedStep, texts: Texts): Scene {
+const NEW_BEER = { foamy: true, short: true, uncapping: true }
+
+export function sceneOf(
+  { answer, chosenFormat, setback, isNeverSeen }: ScannedStep,
+  texts: Texts,
+): Scene {
   const { format } = answer
   switch (answer.outcome) {
     case 'notOwned':
       return {
-        title: titleOf(texts.newBeer.title, setback, texts),
+        title: titleOf(
+          answer.discovered ? texts.identify.neverSeen : texts.newBeer.title,
+          setback,
+          texts,
+        ),
         beer: withShownName(answer.catalogBeer, texts),
-        short: true,
+        cap: <Rank position={answer.beerCount} />,
+        ...NEW_BEER,
       }
     case 'otherFormatOwned':
       return {
         title: titleOf(texts.newFormat.title, setback, texts),
         beer: answer.beer,
         otherFormat: otherFormatOf(answer.beer, format),
+        cap: <CountCap count={countWith(answer, chosenFormat)} noun={texts.newFormat.noun} />,
+        foamy: true,
         short: true,
       }
     case 'alreadyOwned':
@@ -76,8 +94,7 @@ export function sceneOf({ answer, setback, isNeverSeen }: ScannedStep, texts: Te
         title: isNeverSeen || answer.discovered ? texts.identify.neverSeen : texts.newBeer.added,
         beer: answer.beer,
         cap: <Rank position={answer.beerCount} />,
-        foamy: true,
-        short: true,
+        ...NEW_BEER,
       }
   }
 }

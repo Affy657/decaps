@@ -19,6 +19,6 @@ it('lets the cap and the format fall on a beer already known', () => {
 })
 
 it('keeps the format tag for the end when the cap of a new beer opens', () => {
-  render(withApp(<StagedBeer beer={BEER} format="can50" cap="19e" uncapping opensUncapping />))
+  render(withApp(<StagedBeer beer={BEER} format="can50" cap="19e" uncapping />))
   expect(landingOf('50 cl')).toBe('sticks on')
 })

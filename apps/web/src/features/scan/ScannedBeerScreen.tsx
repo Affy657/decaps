@@ -1,58 +1,42 @@
 import { Activity, useState } from 'react'
+import { withShownName } from '@/features/beers/shownName'
 import { useOpinion } from '@/features/collection/useOpinion'
 import type { BeerFormat } from '@/shared/domain/format'
 import type { Gtin } from '@/shared/domain/gtin'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { Addition } from './Addition'
 import { AlreadyOwned } from './AlreadyOwned'
-import { isOwned, type BeerAnswer, type OwnedAnswer } from './beerAnswer'
+import { isOwned, type BeerAnswer } from './beerAnswer'
 import { BeerWords } from './BeerWords'
-import { LevelUp } from './LevelUp'
 import { OutcomeScreen } from './OutcomeScreen'
 import { sceneOf } from './scene'
-import { ScannedBeerMenu } from './ScannedBeerMenu'
-import type { Setback } from './setback'
+import { ScannedBeerMenu, type Correction } from './ScannedBeerMenu'
+import { waitsForNetwork, type Setback } from './setback'
 import { Spray } from './Spray'
 import { StagedBeer } from './StagedBeer'
-import type { Addition as AdditionToSend, BeerToAdd } from './useScan'
+import type { Addition as AdditionToSend } from './useScan'
 import { WrongBeer } from './WrongBeer'
 import { WrongFormat } from './WrongFormat'
 
-type Panel = 'wrongBeer' | 'wrongFormat' | 'level'
+type Panel = { readonly correction: Correction; readonly addition: AdditionToSend }
 
 type BesideProps = {
   readonly panel: Panel
   readonly gtin: Gtin
-  readonly answer: OwnedAnswer
+  readonly answer: BeerAnswer
   readonly onBack: () => void
   readonly onScanAgain: () => void
 }
 
 function Beside({ panel, gtin, answer, onBack, onScanAgain }: BesideProps) {
-  const { beer, format } = answer
-  if (panel === 'wrongBeer') {
-    return <WrongBeer gtin={gtin} beer={beer} onBack={onBack} onScanAgain={onScanAgain} />
+  const texts = useTexts()
+  const beer = 'beer' in answer ? answer.beer : withShownName(answer.catalogBeer, texts)
+  const back = { gtin, onBack, onScanAgain }
+  if (panel.correction === 'wrongFormat' && isOwned(answer)) {
+    return <WrongFormat {...back} beerName={beer.name} format={answer.format} />
   }
-  if (panel === 'wrongFormat') {
-    return (
-      <WrongFormat
-        gtin={gtin}
-        beerName={beer.name}
-        format={format}
-        onBack={onBack}
-        onScanAgain={onScanAgain}
-      />
-    )
-  }
-  if (answer.outcome === 'alreadyOwned') return null
-  return (
-    <LevelUp
-      beerId={beer.id}
-      progress={answer.progress}
-      gainedTier={answer.gainedTier}
-      onScanAgain={onScanAgain}
-    />
-  )
+  const toAdd = answer.outcome === 'notOwned' ? panel.addition : null
+  return <WrongBeer {...back} beer={beer} toAdd={toAdd} />
 }
 
 function moodOf(isSending: boolean, isRefused: boolean) {
@@ -65,7 +49,6 @@ const stepOf = (outcome: string, setback: Setback | null) =>
 
 type StepProps = {
   readonly answer: BeerAnswer
-  readonly beerToAdd: BeerToAdd | null
   readonly setback: Setback | null
   readonly isNeverSeen: boolean
   readonly isSending: boolean
@@ -75,27 +58,22 @@ type StepProps = {
 }
 
 function Step({ answer, setback, isNeverSeen, onAdd, onOpen, ...step }: StepProps) {
-  const { beerToAdd, isSending, onScanAgain } = step
+  const { isSending, onScanAgain } = step
   const texts = useTexts()
   const [chosenFormat, setChosenFormat] = useState<BeerFormat | null>(null)
   const opinion = useOpinion('beer' in answer ? answer.beer : null, !isOwned(answer))
-  const { title, beer, cap, otherFormat, ...effects } = sceneOf(
-    { answer, setback, isNeverSeen },
+  const { title, beer, cap, otherFormat, uncapping, ...effects } = sceneOf(
+    { answer, chosenFormat, setback, isNeverSeen },
     texts,
   )
   const { outcome } = answer
   const format = answer.format ?? chosenFormat
-  const uncapping = outcome === 'newBeer'
-  const opensUncapping = uncapping && beerToAdd === null
-  const add = (chosen: BeerFormat) => {
-    const { rating, liked, taste, isChanged } = opinion
-    onAdd({ format: chosen, opinion: isChanged ? { rating, liked, taste } : null })
-  }
+  const { rating, liked, taste, isChanged } = opinion
+  const addition = { format, opinion: isChanged ? { rating, liked, taste } : null }
   return (
     <OutcomeScreen
       {...effects}
       uncapping={uncapping}
-      opensUncapping={opensUncapping}
       step={stepOf(outcome, setback)}
       sheet={outcome === 'alreadyOwned' ? 'owned' : 'addition'}
       title={title}
@@ -105,17 +83,25 @@ function Step({ answer, setback, isNeverSeen, onAdd, onOpen, ...step }: StepProp
           <StagedBeer
             beer={beer}
             format={format}
+            isFormatChosen={answer.format === null}
             otherFormat={otherFormat}
             cap={cap}
             capKey={outcome}
             uncapping={uncapping}
-            opensUncapping={opensUncapping}
             mood={moodOf(isSending, setback !== null)}
           />
         </>
       }
       menu={
-        <ScannedBeerMenu beer={beer} answer={answer} isNeverSeen={isNeverSeen} onCorrect={onOpen} />
+        <div inert={isSending || waitsForNetwork(setback)}>
+          <ScannedBeerMenu
+            beer={beer}
+            answer={answer}
+            format={format}
+            isNeverSeen={isNeverSeen}
+            onCorrect={(correction) => onOpen({ correction, addition })}
+          />
+        </div>
       }
       words={<BeerWords beer={beer} />}
     >
@@ -124,15 +110,13 @@ function Step({ answer, setback, isNeverSeen, onAdd, onOpen, ...step }: StepProp
       ) : (
         <Addition
           answer={answer}
-          beerToAdd={beerToAdd}
           setback={setback}
           opinion={opinion}
           format={format}
           isNeverSeen={isNeverSeen}
           isSending={isSending}
           onChooseFormat={setChosenFormat}
-          onAdd={add}
-          onSeeLevel={() => onOpen('level')}
+          onAdd={() => onAdd(addition)}
           onScanAgain={onScanAgain}
         />
       )}
@@ -150,7 +134,7 @@ export function ScannedBeerScreen({ gtin, ...step }: ScannedBeerScreenProps) {
       <Activity mode={panel === null ? 'visible' : 'hidden'}>
         <Step {...step} onOpen={setPanel} />
       </Activity>
-      {panel !== null && isOwned(answer) && (
+      {panel !== null && (
         <Beside
           panel={panel}
           gtin={gtin}

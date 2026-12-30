@@ -60,7 +60,6 @@ function renderNewBeer(
         <main>
           <ScannedBeerScreen
             gtin={toGtin('2000000000015', 'ean_13') as Gtin}
-            beerToAdd={null}
             setback={null}
             isNeverSeen={isNeverSeen}
             isSending={false}
@@ -89,6 +88,9 @@ function renderNewBeer(
   return onScanAgain
 }
 
+const writesOf = (requests: ReturnType<typeof stubApi>) =>
+  requests.filter(({ route }) => !route.startsWith('GET '))
+
 describe('Addition', () => {
   afterEach(() => vi.unstubAllGlobals())
 
@@ -98,14 +100,6 @@ describe('Addition', () => {
     expect(screen.getByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
     expect(screen.getByText('Blonde, lager, 5,5 %')).toBeInTheDocument()
     expect(screen.getByText('50 cl')).toBeInTheDocument()
-  })
-
-  it.each([
-    [1, 1],
-    [2, 0],
-  ])('suggests to install the app on the first beer only, beer %i', (beerCount, suggestions) => {
-    renderNewBeer(blonde, { beerCount })
-    expect(screen.queryAllByRole('button', { name: 'Installer l’appli' })).toHaveLength(suggestions)
   })
 
   it('speaks English and keeps the name of the beer', () => {
@@ -205,7 +199,7 @@ describe('Addition', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Envoyer' }))
     await userEvent.click(screen.getByRole('button', { name: 'J’ai vérifié, j’envoie' }))
     expect(await screen.findByText('Merci, on vérifie ça.')).toBeInTheDocument()
-    expect(requests).toEqual([
+    expect(writesOf(requests)).toEqual([
       {
         route: 'POST /beers/pipeau/change-requests',
         body: { corrections: [{ field: 'color', value: 'amber' }] },
@@ -254,7 +248,7 @@ describe('Addition', () => {
       'aria-valuetext',
       '3 sur 5',
     )
-    expect(requests).toHaveLength(2)
+    expect(writesOf(requests)).toHaveLength(2)
   })
 
   it('says when the taste is not saved', async () => {
@@ -300,23 +294,17 @@ describe('Addition', () => {
     }
   })
 
-  it('leaves the page of the beer to the three dots when a level is gained', async () => {
+  it('keeps the page of the beer one touch away when a level is gained', async () => {
     renderNewBeer(blonde, { earned: 35 })
-    expect(screen.getByRole('button', { name: 'Voir mon niveau' })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Voir la bière' })).not.toBeInTheDocument()
+    expect(screen.getByText('Tu passes au niveau 5')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voir la bière' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Plus d’actions' }))
-    expect(screen.getByRole('link', { name: 'Voir la bière' })).toHaveAttribute(
-      'href',
-      '/app/collection/la-factice-blonde',
-    )
     expect(screen.getByRole('button', { name: 'Pas la bonne ?' })).toBeInTheDocument()
   })
 
-  it('keeps the page of a beer just written in the three dots, without any correction', async () => {
+  it('has no correction for a beer just written', () => {
     renderNewBeer(blonde, { earned: 35, isNeverSeen: true })
-    await userEvent.click(screen.getByRole('button', { name: 'Plus d’actions' }))
-    expect(screen.getByRole('link', { name: 'Voir la bière' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Pas la bonne ?' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Plus d’actions' })).not.toBeInTheDocument()
   })
 
   it('lets the first finder of a beer written ahead say that it is another one', async () => {

@@ -1,19 +1,42 @@
-.caps {
-  --level-cap-size: min(66cqw, 58cqh);
-  --landing-at: var(--reveal-beer-at);
-  --landed-at: calc(var(--landing-at) + 0.7 * var(--reveal-level-cap));
-  --burst-at: var(--landed-at);
-
-  position: absolute;
-  bottom: 12cqh;
-  left: 50%;
-  width: var(--level-cap-size);
-  height: var(--level-cap-size);
-  translate: -50%;
+.gained {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  padding-block: 0;
 }
 
-.ringed {
-  --level-cap-size: min(58cqw, 50cqh);
+.stage {
+  flex: none;
+  width: var(--level-stage-size);
+  height: var(--level-stage-size);
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+.caps {
+  --level-cap-size: 62cqw;
+  --landing-at: var(--reveal-details);
+  --landed-at: calc(var(--landing-at) + 0.55 * var(--reveal-level-cap));
+  --burst-at: var(--landed-at);
+
+  position: relative;
+  isolation: isolate;
+  width: var(--level-cap-size);
+  height: var(--level-cap-size);
+}
+
+.text {
+  display: grid;
+  min-width: 0;
+  font: var(--font-label);
+  font-size: var(--font-size-lg);
+  text-wrap: balance;
+}
+
+.text > span + strong {
+  font: var(--font-weight-bold) var(--font-size-md) / var(--line-height-tight) var(--font-family);
 }
 
 .levelCap {
@@ -26,7 +49,7 @@
 }
 
 .smallCap {
-  --cap-size: calc(var(--level-cap-size) * var(--size) / 100);
+  --cap-size: calc(var(--level-cap-size) * var(--size) / 72);
   --aside: calc(var(--level-cap-size) * var(--across) / 100);
   --below: calc(var(--level-cap-size) * var(--down) / 100);
 
@@ -38,7 +61,7 @@
 }
 
 .words {
-  font-size: var(--font-size-2xl);
+  font-size: 10cqw;
   transform: rotate(-8deg);
 }
 
@@ -46,15 +69,6 @@
   display: block;
   font-size: var(--font-size-level);
   line-height: 1;
-}
-
-.next {
-  padding: var(--space-1) 0 var(--space-3);
-  font-size: var(--font-size-cap-lg);
-}
-
-.path {
-  margin-top: var(--space-4);
 }
 
 @keyframes emerge {
