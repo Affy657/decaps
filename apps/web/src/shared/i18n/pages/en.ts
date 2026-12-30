@@ -402,6 +402,7 @@ export const en: PageTexts = {
       [`Same ending as the code ${code}`, beer === null ? null : `of ${beer}`]
         .filter(Boolean)
         .join(', '),
+    typedName: (name: string) => `Name read on the beer: ${name}`,
     origin: (origin: string) => `Brewery or country: ${origin}`,
     lookAlikes: 'Already in the catalog?',
     mergeWithBeer: (beer: string) => `Merge with ${beer}`,
@@ -1175,6 +1176,7 @@ export const en: PageTexts = {
         firstAddition: 'First addition to the catalog',
         lookAlike: 'Unknown beer, one looks like it',
         manyLookAlikes: 'Unknown beer, three look like it',
+        firstToFind: 'Beer written ahead, first scan',
         alcoholFree: 'Unknown beer, with and without alcohol',
         photoTooDark: 'Photo too dark',
         photoTinted: 'Photo under a colored light',

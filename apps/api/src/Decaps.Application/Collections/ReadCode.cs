@@ -28,11 +28,18 @@ public sealed class ReadCode(
         }
 
         var claimed = await corrections.FindClaimedBeerAsync(member, code, cancellationToken);
-        return new CodeReading.Known(match.Code, claimed ?? match.Beer);
+        return claimed is null && await catalog.IsToFindAsync(match.Beer.Id, cancellationToken)
+            ? new CodeReading.Refused(await AskWithinLimitAsync(member, match.Beer, cancellationToken))
+            : new CodeReading.Known(match.Code, claimed ?? match.Beer);
     }
 
-    public async Task<ScanResult> AskForBeerAsync(MemberId member, CancellationToken cancellationToken) =>
-        new ScanResult.UnknownCode(IsFirstAddition: !await additions.HasAddedCodeAsync(member, cancellationToken));
+    public async Task<ScanResult> AskForBeerAsync(
+        MemberId member,
+        Beer? writtenAhead,
+        CancellationToken cancellationToken) =>
+        new ScanResult.UnknownCode(
+            IsFirstAddition: !await additions.HasAddedCodeAsync(member, cancellationToken),
+            writtenAhead);
 
     private async Task<ScanResult> ReadOutsideBeersAsync(MemberId member, Gtin code, CancellationToken cancellationToken)
     {
@@ -41,8 +48,14 @@ public sealed class ReadCode(
             return new ScanResult.NotABeer(extra);
         }
 
-        return await limit.ReadWaitAsync(member, cancellationToken) is { } wait
-            ? new ScanResult.LimitReached(Scanned: null, wait)
-            : await AskForBeerAsync(member, cancellationToken);
+        return await AskWithinLimitAsync(member, writtenAhead: null, cancellationToken);
     }
+
+    private async Task<ScanResult> AskWithinLimitAsync(
+        MemberId member,
+        Beer? writtenAhead,
+        CancellationToken cancellationToken) =>
+        await limit.ReadWaitAsync(member, cancellationToken) is { } wait
+            ? new ScanResult.LimitReached(Scanned: null, wait)
+            : await AskForBeerAsync(member, writtenAhead, cancellationToken);
 }

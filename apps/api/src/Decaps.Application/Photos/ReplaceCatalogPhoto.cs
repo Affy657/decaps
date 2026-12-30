@@ -11,7 +11,7 @@ public sealed class ReplaceCatalogPhoto(IBeerCatalog catalog, ICatalogEditor edi
         BeerFormat format,
         CatalogPhoto photo,
         CancellationToken cancellationToken) =>
-        await catalog.HasAsync(beer, cancellationToken)
+        await catalog.FindAsync(beer, cancellationToken) is not null
             ? await editor.PhotographAsync(
                 beer,
                 format,

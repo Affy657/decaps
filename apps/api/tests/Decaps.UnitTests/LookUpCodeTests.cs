@@ -43,6 +43,23 @@ public sealed class LookUpCodeTests
     }
 
     [Fact]
+    public async Task Asks_for_a_beer_written_ahead_as_if_the_catalog_did_not_know_it()
+    {
+        _catalog.WrittenAhead.Add(SampleBeers.Blonde.Id);
+
+        (await LookUpAsync(CanCode)).Should().Be(
+            new ScanResult.UnknownCode(IsFirstAddition: true, WrittenAhead: SampleBeers.Blonde));
+    }
+
+    [Fact]
+    public async Task Still_refuses_the_pack_of_a_beer_written_ahead()
+    {
+        _catalog.WrittenAhead.Add(SampleBeers.Blonde.Id);
+
+        (await LookUpAsync(PackCode)).Should().Be(new ScanResult.Pack());
+    }
+
+    [Fact]
     public async Task Shows_the_whole_beer_even_when_it_is_hidden_elsewhere()
     {
         _friends.Beers = [Blonde with { IsHidden = true }];

@@ -32,22 +32,25 @@ export function formOf(fields: Readonly<Record<string, string | Blob | null>>): 
   return form
 }
 
-const queryOf = (search: string, alcoholFree: boolean | null) =>
-  alcoholFree === null ? { search } : { search, alcoholFree }
+const queryOf = (search: string, alcoholFree: boolean | null, code: Gtin) =>
+  alcoholFree === null ? { search, code } : { search, alcoholFree, code }
 
 export async function searchBeers(
   search: string,
   alcoholFree: boolean | null,
+  code: Gtin,
 ): Promise<readonly BeerSuggestion[]> {
-  return dataOf(await apiClient.GET('/beers', { params: { query: queryOf(search, alcoholFree) } }))
+  const query = queryOf(search, alcoholFree, code)
+  return dataOf(await apiClient.GET('/beers', { params: { query } }))
 }
 
 export async function findLookAlikes(
   name: string,
   alcoholFree: boolean | null,
+  code: Gtin,
 ): Promise<readonly BeerSuggestion[]> {
   try {
-    const query = queryOf(name, alcoholFree)
+    const query = queryOf(name, alcoholFree, code)
     const wait = fetchWithin(LOOK_ALIKES_WAIT_MS)
     return dataOf(await apiClient.GET('/beers', { params: { query }, fetch: wait }))
   } catch {

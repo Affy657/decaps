@@ -130,6 +130,7 @@ export function CheckEntry({
       {isBeer ? (
         <>
           <BeerNameField
+            gtin={gtin}
             beer={draft}
             alcoholFree={readAlcoholFree(draft)}
             knownHint={identify.knownBeer}

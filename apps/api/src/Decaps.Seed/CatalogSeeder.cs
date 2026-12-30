@@ -30,7 +30,10 @@ public static class CatalogSeeder
         RequireKnownBreweries(breweryLines, beerLines);
         var breweries = breweryLines.Select(CatalogMapper.ToBrewery).ToList();
         var infos = beerLines.Select(CatalogMapper.ToInfo).Where(info => !info.IsEmpty).ToList();
-        var beers = beerLines.Select(CatalogMapper.ToBeer).ToList();
+        var beers = beerLines
+            .Select(CatalogMapper.ToBeer)
+            .Select(beer => beer with { IsWrittenAhead = target == CatalogTarget.Production })
+            .ToList();
         var codes = codeLines.Select(CatalogMapper.ToBeerCode).ToList();
         var extras = extraLines.Select(CatalogMapper.ToExtra).ToList();
         var extraCodes = extraLines.SelectMany(CatalogMapper.ToExtraCodes).ToList();

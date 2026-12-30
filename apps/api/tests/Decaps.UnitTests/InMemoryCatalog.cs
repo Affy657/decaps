@@ -19,6 +19,8 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
 
     public HashSet<BeerId> Hidden { get; } = [];
 
+    public HashSet<BeerId> WrittenAhead { get; } = [];
+
     public int ReadsLeft { get; set; } = int.MaxValue;
 
     public MemberId? Blocked { get; set; }
@@ -50,8 +52,11 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
         return Task.CompletedTask;
     }
 
-    public Task<bool> HasAsync(BeerId beer, CancellationToken cancellationToken) =>
-        Task.FromResult(_beers.Exists(known => known.Id == beer));
+    public Task<Beer?> FindAsync(BeerId beer, CancellationToken cancellationToken) =>
+        Task.FromResult(_beers.Find(known => known.Id == beer));
+
+    public Task<bool> IsToFindAsync(BeerId beer, CancellationToken cancellationToken) =>
+        Task.FromResult(WrittenAhead.Contains(beer) && !_additions.Exists(addition => addition.BeerId == beer));
 
     public Task<IReadOnlyList<Beer>> ReadAllAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Beer>>([.. _beers.OrderBy(beer => beer.Name, StringComparer.Ordinal)]);
@@ -82,7 +87,7 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
         Task.FromResult(member == Blocked);
 
     public Task<bool> HasAddedCodeAsync(MemberId member, CancellationToken cancellationToken) =>
-        Task.FromResult(_additions.Exists(addition => addition.MemberId == member && !addition.IsPhoto));
+        Task.FromResult(_additions.Exists(addition => addition.MemberId == member && addition.BringsCode));
 
     public Task<int> CountSinceAsync(MemberId member, DateTimeOffset since, CancellationToken cancellationToken) =>
         Task.FromResult(_additions.Count(addition => addition.MemberId == member && addition.AddedAt > since));
@@ -124,6 +129,23 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
         }
 
         return Task.FromResult(AdditionOutcome.Added);
+    }
+
+    public async Task<AdditionOutcome> AddFoundAsync(
+        Addition found,
+        AdditionLimit limit,
+        CancellationToken cancellationToken)
+    {
+        BeforeAdding?.Invoke();
+        if (!await IsToFindAsync(found.BeerId!.Value, cancellationToken))
+        {
+            return AdditionOutcome.CodeTaken;
+        }
+
+        var (code, beer) = _matches[found.Gtin];
+        _matches[found.Gtin] = new CatalogMatch(code.WithFormatPickedBy(found.MemberId!.Value, found.Format), beer);
+        _additions.Add(found);
+        return AdditionOutcome.Added;
     }
 
     public Task<PhotoName?> FindPhotoAsync(

@@ -69,6 +69,23 @@ public sealed class SearchBeersTests
         (await SearchAsync("La Factice", alcoholFree)).Should().BeEmpty();
     }
 
+    [Theory]
+    [InlineData(true, "La Factice Brune")]
+    [InlineData(false, "La Factice Blonde", "La Factice Brune")]
+    public async Task Leaves_out_the_beer_that_the_scanned_code_is_waiting_for(bool isWrittenAhead, params string[] names)
+    {
+        var blonde = Add("La Factice Blonde");
+        Add("La Factice Brune");
+        var code = SampleCodes.Next();
+        _catalog.Add(BeerCode.Of(code, blonde, BeerFormat.Can33, 33));
+        if (isWrittenAhead)
+        {
+            _catalog.WrittenAhead.Add(blonde);
+        }
+
+        (await SearchAsync("La Factice", code: code)).Select(beer => beer.Name).Should().Equal(names);
+    }
+
     private BeerId Add(string name, decimal? strength = null)
     {
         var beer = new Beer { Id = new BeerId(Guid.CreateVersion7()), Name = name, AlcoholByVolume = strength };
@@ -76,10 +93,11 @@ public sealed class SearchBeersTests
         return beer.Id;
     }
 
-    private Task<IReadOnlyList<Beer>> SearchAsync(string? typed, bool? alcoholFree = null) =>
+    private Task<IReadOnlyList<Beer>> SearchAsync(string? typed, bool? alcoholFree = null, Gtin? code = null) =>
         new SearchBeers(_catalog).ExecuteAsync(
             SampleMembers.Lucas.Id,
             typed,
             alcoholFree,
+            code,
             TestContext.Current.CancellationToken);
 }

@@ -26,7 +26,7 @@ public sealed class AddBeer(IFilledEntries entries, TimeProvider time)
         }
 
         var entry = new EntryId.OfBeer(id);
-        var beer = new Beer { Id = id, Name = valid.Value };
+        var beer = new Beer { Id = id, Name = valid.Value, IsWrittenAhead = true };
         var filled = new FilledEntry(
             entry,
             new BeerContent(beer, new BeerInfo { BeerId = id }, IsUsed: false),

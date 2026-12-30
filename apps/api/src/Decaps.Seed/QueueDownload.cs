@@ -53,7 +53,7 @@ public sealed class QueueDownload(
             addition.Kind,
             toCheck.Beer.Id.Value,
             addition.Gtin.Value,
-            addition.Name?.Value,
+            addition.Name?.Value ?? addition.TypedName?.Value,
             addition.Origin?.Value,
             toCheck.Code?.Format ?? addition.Format,
             file);

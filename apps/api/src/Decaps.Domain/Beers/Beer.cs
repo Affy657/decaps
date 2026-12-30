@@ -21,6 +21,8 @@ public sealed record Beer
 
     public decimal? AlcoholByVolume { get; init; }
 
+    public bool IsWrittenAhead { get; init; }
+
     public bool IsAlcoholFree => AlcoholByVolume is { } strength
         ? AlcoholContent.IsAlcoholFree(strength)
         : AlcoholFree.IsSaidBy($"{Name} {Variant}");

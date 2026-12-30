@@ -293,6 +293,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
 
         var stored = await ReadBeerAsync(new BeerId(beer));
         (stored.Name, stored.Brand, stored.Variant, stored.Color).Should().Be((name, null, null, null));
+        stored.IsWrittenAhead.Should().BeTrue();
     }
 
     [Theory]

@@ -292,6 +292,11 @@ describe('ReviewPage', () => {
     ).toBeInTheDocument()
   })
 
+  it('shows the name that the member read, when we wrote the beer ahead', async () => {
+    review(additionWith({ kind: 'photo', beer: COMPLETE, typedName: 'Canular Mirabelle' }))
+    expect(await screen.findByText('Nom lu sur la bière : Canular Mirabelle')).toBeInTheDocument()
+  })
+
   it('shows what the beer is beside a new code, to compare it with the photo', async () => {
     review(
       additionWith({

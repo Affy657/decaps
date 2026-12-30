@@ -41,7 +41,7 @@ public sealed class LookUpCode(
                     code.Format,
                     collection,
                     await sentBeers.ReadSendersAsync(member, beer, cancellationToken))
-                : await readCode.AskForBeerAsync(member, cancellationToken);
+                : await readCode.AskForBeerAsync(member, writtenAhead: null, cancellationToken);
         }
 
         return code.Format is { } format && owned.Formats.Any(kept => kept.Format == format)
