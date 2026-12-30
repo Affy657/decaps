@@ -1,9 +1,8 @@
-import { NotificationKinds } from '@/features/account/NotificationKinds'
+import { GhostNotificationKinds, NotificationKinds } from '@/features/account/NotificationKinds'
 import { NotificationSetting } from '@/features/account/NotificationSetting'
 import { useMutedNotifications } from '@/features/account/useMutedNotifications'
 import { useNotifications } from '@/features/account/useNotifications'
 import { Loaded } from '@/features/friends/Loaded'
-import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
@@ -19,7 +18,7 @@ export function NotificationSettingsPage() {
     <Screen title={notifications.title} onBack={goBack}>
       <div className={styles.page}>
         <NotificationSetting />
-        <Loaded query={muted} loading={<LoadingMembers />}>
+        <Loaded query={muted} loading={<GhostNotificationKinds />}>
           {(kinds) => <NotificationKinds muted={kinds} disabled={isOn === false} />}
         </Loaded>
       </div>

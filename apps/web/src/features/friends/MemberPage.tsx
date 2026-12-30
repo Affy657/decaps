@@ -1,8 +1,10 @@
 import { ChevronLeft } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { BadgeHeader } from '@/features/profile/BadgeHeader'
 import { MemberWords } from '@/features/profile/MemberWords'
 import { TiltedBadge } from '@/features/profile/TiltedBadge'
 import type { MemberProfile } from '@/shared/api/client'
+import { GhostBadge } from '@/shared/components/Ghosts/GhostBadge'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { focusOnMount } from '@/shared/focusOnMount'
@@ -10,11 +12,10 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { FollowButton } from './FollowButton'
-import { GhostBadge } from './GhostBadge'
+import { GhostMember, GhostMemberWords } from './GhostMember'
 import { Loaded } from './Loaded'
 import { MemberDetails } from './MemberDetails'
 import { MemberGate } from './MemberGate'
-import { LoadingMembers } from './MemberList'
 import { MemberMenu } from './MemberMenu'
 import styles from './MemberPage.module.css'
 
@@ -34,7 +35,9 @@ function MemberHeader({ member }: { readonly member: MemberProfile | undefined }
       badge={member === undefined ? <GhostBadge /> : <TiltedBadge member={member} />}
       end={member !== undefined && <MemberMenu member={member} />}
     >
-      {member !== undefined && (
+      {member === undefined ? (
+        <GhostMemberWords />
+      ) : (
         <>
           <MemberWords
             username={member.username}
@@ -48,7 +51,7 @@ function MemberHeader({ member }: { readonly member: MemberProfile | undefined }
   )
 }
 
-export function MemberPage() {
+export function MemberPage({ seriesFigure }: { readonly seriesFigure: ReactNode }) {
   return (
     <MemberGate>
       {(member) => (
@@ -56,8 +59,8 @@ export function MemberPage() {
           <Bubbles moving behindPage />
           <MemberHeader member={member.data} />
           <div className={styles.content}>
-            <Loaded query={member} loading={<LoadingMembers />}>
-              {(profile) => <MemberDetails member={profile} />}
+            <Loaded query={member} loading={<GhostMember />}>
+              {(profile) => <MemberDetails member={profile} seriesFigure={seriesFigure} />}
             </Loaded>
           </div>
         </main>

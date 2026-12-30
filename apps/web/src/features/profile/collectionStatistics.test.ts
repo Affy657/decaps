@@ -1,20 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { beerWith, formatWith } from '@/features/collection/testBeers'
-import { toRating } from '@/shared/domain/rating'
-import { averageRatingOf, countColors, countFormats, rankColors } from './collectionStatistics'
-
-describe('averageRatingOf', () => {
-  it('leaves out the beers without a rating, and keeps one decimal', () => {
-    const beers = [toRating(4), toRating(3.5), toRating(3.5), null].map((rating) =>
-      beerWith({ rating }),
-    )
-    expect(averageRatingOf(beers)).toBeCloseTo(3.7, 5)
-  })
-
-  it('is unknown until a beer is rated', () => {
-    expect(averageRatingOf([beerWith({ rating: null })])).toBeNull()
-  })
-})
+import { countColors, countFormats, rankColors } from './collectionStatistics'
 
 describe('countColors', () => {
   it('counts the beers of each color, and the ones whose color is not known', () => {

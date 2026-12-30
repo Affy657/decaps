@@ -9,8 +9,9 @@ import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { EmptyPanel } from './EmptyPanel'
 import { FindFriendButton } from './FriendsScreen'
+import { GhostMembers } from './GhostMembers'
 import { Loaded } from './Loaded'
-import { LoadingMembers, MemberList } from './MemberList'
+import { MemberList } from './MemberList'
 import styles from './MembersPage.module.css'
 import { PeopleCounts } from './PeopleCounts'
 import { Screen } from './Screen'
@@ -40,7 +41,7 @@ function MembersPage({ query, empty }: MembersPageProps) {
       <div className={styles.counts}>
         <PeopleCounts place="page" />
       </div>
-      <Loaded query={query} loading={<LoadingMembers />}>
+      <Loaded query={query} loading={<GhostMembers />}>
         {(members) =>
           members.length === 0 ? (
             empty

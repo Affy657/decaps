@@ -9,7 +9,8 @@ public sealed record MemberProfile(
     IReadOnlyList<FavoriteBeer> Favorites,
     CollectionStatistics Statistics,
     IReadOnlyList<Rating?> Ratings,
-    int CommonBeerCount)
+    int CommonBeerCount,
+    int ExtraCount)
 {
     public decimal? AverageRating => Friends.AverageRating.Of(Ratings);
 }

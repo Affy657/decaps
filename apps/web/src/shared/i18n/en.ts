@@ -10,6 +10,8 @@ import type { Texts } from './texts'
 import { someNames } from './someNames'
 import { waitIn } from './wait'
 
+const FIRST_SHORTENED = 10_000
+
 const decimalFormat = new Intl.NumberFormat('en-US')
 const shortFormat = new Intl.NumberFormat('en-US', { notation: 'compact' })
 const averageFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1 })
@@ -108,6 +110,9 @@ const colorGroups: Record<BeerColor, string> = {
   brown: 'Brown',
   black: 'Black',
 }
+
+const shortNumber = (count: number) =>
+  (count < FIRST_SHORTENED ? decimalFormat : shortFormat).format(count)
 
 const beersCount = (count: number) => countOf(count, 'beer', 'beers')
 const formatsCount = (count: number) => countOf(count, 'format', 'formats')
@@ -387,8 +392,6 @@ export const en: Texts = {
     figures: {
       beers: (count) => (count === 1 ? 'beer' : 'beers'),
       formats: (count) => (count === 1 ? 'format' : 'formats'),
-      average: 'average',
-      level: 'level',
     },
     otherColor: 'Other',
     missing: 'This member does not exist',
@@ -803,7 +806,7 @@ export const en: Texts = {
     add: 'Add it',
     added: 'Added!',
     level: (level) => `Level ${level}`,
-    remaining: (experience) => `${decimalFormat.format(experience)} XP to go`,
+    remaining: (experience) => `${shortNumber(experience)} XP to go`,
     earned: (experience) => `+${experience} XP`,
     firstColors,
     firstStyles,
@@ -1071,6 +1074,7 @@ export const en: Texts = {
   },
   series: {
     title: 'Albums',
+    noun: (count) => (count === 1 ? 'album' : 'albums'),
     one: 'Album',
     info: 'An album gathers beers that belong together: every version of one beer, a brewery, a theme. A beer counts as soon as it is in your collection, whatever its format.',
     formatsInfo:

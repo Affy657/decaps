@@ -1,17 +1,22 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { fittingWords } from '@/shared/fittingWords'
+import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './FigureTile.module.css'
 
+const UNKNOWN = '\u00a0'
+
 type FigureTileProps = {
-  readonly value: string
+  readonly count: number | undefined
   readonly noun: string
   readonly picture: ReactNode
   readonly to?: string
-  readonly onOpen?: () => void
+  readonly onOpen?: (() => void) | undefined
 }
 
-export function FigureTile({ value, noun, picture, to, onOpen }: FigureTileProps) {
+export function FigureTile({ count, noun, picture, to, onOpen }: FigureTileProps) {
+  const { common } = useTexts()
+  const value = count === undefined ? UNKNOWN : common.number(count)
   const figure = (
     <>
       <span className={styles.picture} aria-hidden="true">
@@ -20,7 +25,9 @@ export function FigureTile({ value, noun, picture, to, onOpen }: FigureTileProps
       <strong className={styles.value} style={fittingWords(value)}>
         {value}
       </strong>{' '}
-      <span>{noun}</span>
+      <span className={styles.noun} style={fittingWords(noun)}>
+        {noun}
+      </span>
     </>
   )
   if (to !== undefined) {

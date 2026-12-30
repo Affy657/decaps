@@ -7,9 +7,11 @@ import { useCanUsePasskeys } from '@/features/account/useCanUsePasskeys'
 import { useCreatePasskey } from '@/features/account/useCreatePasskey'
 import { StatusTag } from '@/features/admin/StatusTag'
 import { Loaded } from '@/features/friends/Loaded'
-import { LoadingMembers } from '@/features/friends/MemberList'
 import type { Passkey } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
+import { GhostButton } from '@/shared/components/Ghosts/GhostButton'
+import { GhostLine } from '@/shared/components/Ghosts/GhostLine'
+import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { usePageTexts, type PageTexts } from '@/shared/i18n/pageTexts'
@@ -17,7 +19,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { deviceName, pastDay } from './deviceFacts'
 import styles from './DevicesPage.module.css'
 import { ExplainedSection } from './ExplainedSection'
-import { IconRow, IconRows } from './IconRows'
+import { GhostIconRow, IconRow, IconRows } from './IconRows'
 import { useDeletePasskey } from './usePasskeys'
 
 const MOST_PASSKEYS = 10
@@ -115,6 +117,20 @@ function PasskeyRows({ passkeys, now, onDelete }: PasskeyRowsProps) {
   )
 }
 
+function GhostPasskeys() {
+  const { passkeys } = usePageTexts()
+  return (
+    <Ghosts>
+      <IconRows ariaLabel={passkeys.title} button={<GhostButton />}>
+        <GhostIconRow>
+          <GhostLine />
+          <GhostLine />
+        </GhostIconRow>
+      </IconRows>
+    </Ghosts>
+  )
+}
+
 export function PasskeySection({ passkeys }: { readonly passkeys: UseQueryResult<Passkey[]> }) {
   const { common } = useTexts()
   const texts = usePageTexts()
@@ -129,7 +145,7 @@ export function PasskeySection({ passkeys }: { readonly passkeys: UseQueryResult
 
   return (
     <ExplainedSection title={texts.passkeys.title} info={texts.passkeys.info}>
-      <Loaded query={passkeys} loading={<LoadingMembers />}>
+      <Loaded query={passkeys} loading={<GhostPasskeys />}>
         {(latest) => (
           <PasskeyRows
             passkeys={latest}

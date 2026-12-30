@@ -59,7 +59,7 @@
 
 .chip {
   width: var(--ghost-chip-width);
-  height: var(--tap-target-min);
+  height: var(--ghost-chip-height, var(--tap-target-min));
 }
 
 @keyframes shine {

@@ -1,10 +1,11 @@
 import { pourOf } from '@/features/beers/pour'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { GhostLine } from '@/shared/components/Ghosts/GhostLine'
+import { placesOf } from '@/shared/placesOf'
 import styles from './BeerLine.module.css'
 
 export function FillingRows({ count }: { readonly count: number }) {
-  return Array.from({ length: count }, (_, place) => (
+  return placesOf(count).map((place) => (
     <div key={place} className={styles.line}>
       <span className={styles.picture} style={pourOf(place)}>
         <CrimpedFrame shape="portrait" look="filling" />

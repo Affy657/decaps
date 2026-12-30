@@ -2,8 +2,6 @@ import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import { BEER_COLORS, type BeerColor } from '@/shared/domain/beer'
 import type { BeerFormat } from '@/shared/domain/format'
 
-const TENTHS = 10
-
 export type ColorCount = { readonly color: BeerColor | null; readonly beerCount: number }
 export type FormatCount = { readonly format: BeerFormat; readonly count: number }
 
@@ -11,13 +9,6 @@ function countEach<Value>(values: readonly Value[]): readonly (readonly [Value, 
   const counts = new Map<Value, number>()
   for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1)
   return [...counts]
-}
-
-export function averageRatingOf(beers: readonly CollectedBeer[]): number | null {
-  const ratings = beers.map(({ rating }) => rating).filter((rating) => rating !== null)
-  if (ratings.length === 0) return null
-  const total = ratings.reduce((sum, rating) => sum + rating, 0)
-  return Math.round((total / ratings.length) * TENTHS) / TENTHS
 }
 
 export function countColors(beers: readonly CollectedBeer[]): readonly ColorCount[] {

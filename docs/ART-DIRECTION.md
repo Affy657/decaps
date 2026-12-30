@@ -233,9 +233,9 @@ The admin is the only part laid out for a computer too, asked by Adrien on 2026-
 | From top to bottom | What it does |
 |---|---|
 | The badge or the photo, half on the foam | Opens the changes of the profile. The sharing and the settings are on each side |
-| Who you follow and who follows you | Two white pills with their count. Each one opens its list |
-| The level, on a single line | Shows the level and its bar, and opens its details: the member's cap with the XP, the path of the six rings in two rows, those earned, the next one and the others, then what gives how much, then the first times, with the XP of each and the colors and the styles still to find |
-| The figures, on one card | Beers, formats, average rating and Hors-série. Each one opens what it counts: the collection, the sheet of the formats, the beers from the best rated, the cans. "Séries" and "Envies" left the profile for the bottom bar, see [0068](adr/0068-pages-by-section.md) |
+| Who you follow and who follows you | Two white pills with their count. The count and its word stay on one line, and the text shrinks when they would not. Each one opens its list |
+| The level, on one card | The level on the left, the XP left before the next one on the right, and under them a bar as wide as the card. Adrien asked on 2026-12-30 for a bar that shows at first sight, and chose this one among three. The card opens its details: the member's cap with the XP, the path of the six rings in two rows, those earned, the next one and the others, then what gives how much, then the first times, with the XP of each and the colors and the styles still to find |
+| The figures, on one card | Beers, formats, albums and Hors-série, in one row, each with its picture above its count. Each one opens what it counts: the collection, the sheet of the formats, the albums, the cans. The albums are the completed ones, never out of a total, since the total keeps moving. The average rating left the row on 2026-12-30: it opened nothing to collect. "Envies" is in the bottom bar, see [0068](adr/0068-pages-by-section.md) |
 | The tools, on one card | Four buttons: the blood alcohol level, the price of a unit, the facts about alcohol, and a friend who is unwell, in red. They stay there without a beer and without the network, because prevention must not be searched for. Adrien took them out of the settings on 2026-12-30 and chose this place among three |
 | The favorites | The first one in large, the three others in a column, with their names beside them |
 | The beers, in piles of caps | One pile for each color, the tallest first, 10 caps at most. A pile opens the collection on its color, and a color still missing is a ghost. The piles stand still: Adrien took their fall away on 2026-12-25 |
@@ -246,7 +246,7 @@ The profile of another member was drawn again on 2026-12-30. Adrien chose it amo
 |---|---|
 | The badge or the photo, half on the foam | The way back and the three dots are on each side. The dots hold what is rare: report and block |
 | "Suivre", or "Dans tes amis" once followed | The big button becomes a small white pill, and a tap on it stops following |
-| The figures, on one card | Beers, formats, average rating and level. The beers open their collection, the others only inform. The average is left out while they rated nothing |
+| The figures, on one card | The same row as on your profile, and each one opens theirs: their collection, the sheet of their formats, their albums and their cans, see [0078](adr/0078-every-collection-of-a-member-is-open.md). Their level only shows on the ring of their badge |
 | "95 % d'accord", on its own card | How much your ratings agree. Its button says how it is counted |
 | Their favorites | The first one in large, as on your profile. A single favorite has its name beside it |
 | "En commun", on the foam | The beer that divides you the most, then three others with both ratings. "Tout voir" opens the whole list when there are more |

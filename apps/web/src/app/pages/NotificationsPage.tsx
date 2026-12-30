@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { CounterBell } from '@/features/friends/EmptyPictures'
 import { Loaded } from '@/features/friends/Loaded'
-import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
 import { byPeriod } from '@/features/notifications/byPeriod'
 import { NotificationRow } from '@/features/notifications/NotificationRow'
@@ -21,6 +20,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useCurrentTime } from '@/shared/useCurrentTime'
 import { useGoBack } from '@/shared/useGoBack'
+import { GhostNotifications } from './GhostNotifications'
 import styles from './NotificationsPage.module.css'
 
 function NoNotification() {
@@ -103,7 +103,7 @@ export function NotificationsPage() {
         />
       }
     >
-      <Loaded query={query} loading={<LoadingMembers />}>
+      <Loaded query={query} loading={<GhostNotifications />}>
         {(received) => <ReceivedNotifications received={received} now={now} />}
       </Loaded>
     </Screen>

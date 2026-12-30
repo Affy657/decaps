@@ -1,0 +1,50 @@
+.crate {
+  --crate-mark-size: calc(1.125 * var(--phone-rem));
+
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: calc(3 * var(--phone-rem));
+  height: calc(2.625 * var(--phone-rem));
+}
+
+.bottles {
+  display: flex;
+}
+
+.bottles svg {
+  width: auto;
+  height: calc(2.25 * var(--phone-rem));
+}
+
+.bottles svg:nth-child(2) {
+  height: calc(1.75 * var(--phone-rem));
+  align-self: flex-end;
+}
+
+.plank,
+.filledPlank {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  place-items: center;
+  height: calc(1.5 * var(--phone-rem));
+  border: var(--badge-outline) solid var(--color-text);
+  border-bottom-width: calc(0.25 * var(--phone-rem));
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+}
+
+.filledPlank {
+  background: var(--color-highlight);
+}
+
+.filledPlank > span {
+  border: 0;
+  box-shadow: none;
+}
+
+.filledPlank > span svg {
+  width: var(--space-3);
+  height: var(--space-3);
+}

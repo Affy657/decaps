@@ -36,6 +36,18 @@ describe('the link of a profile', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('already names who invites while the profile loads', async () => {
+    stubApi({
+      'GET /me': visitor,
+      'GET /profiles/Lucas': async () => new Promise<Response>(() => undefined),
+    })
+    const { container } = openAt('/Lucas')
+    expect(await screen.findByRole('heading', { name: 'Lucas t’invite' })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Chargement')
+    expect(localStorage.getItem('inviter')).toBeNull()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
   it('tells a visitor without an invitation how to join the beta', async () => {
     stubLink(() => Response.json({ ...LUCAS, beerCount: 0 }))
     openAt('/lucas')

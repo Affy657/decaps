@@ -4,21 +4,25 @@ import { GhostFrames } from '@/features/beers/FrameGrid'
 import { useCollectionQuery } from '@/features/collection/useCollection'
 import type { MemberProfile, Profile } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
+import { GhostBadge } from '@/shared/components/Ghosts/GhostBadge'
+import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { memberPath } from '@/shared/paths'
+import { placesOf } from '@/shared/placesOf'
 import { useGoBack } from '@/shared/useGoBack'
 import { CommonBeerRow } from './CommonBeerRow'
 import { commonBeersOf, type CommonBeer } from './commonBeers'
 import styles from './CommonBeersPage.module.css'
 import { EmptyPanel } from './EmptyPanel'
+import { GhostCommonBeer } from './GhostCommonBeer'
 import { Loaded } from './Loaded'
 import { MemberGate } from './MemberGate'
-import { LoadingMembers } from './MemberList'
 import { Screen } from './Screen'
-import { SearchedList } from './SearchedList'
+import { GhostSearch, SearchedList } from './SearchedList'
 import { useMemberCollection } from './useFriends'
 
 const FRAMES = 6
+const GHOST_BEERS = 8
 
 type CommonBeerListProps = {
   readonly title: string
@@ -59,6 +63,23 @@ function CommonBeerList({ title, beers, me, member }: CommonBeerListProps) {
   )
 }
 
+function GhostCommonBeerList({ count }: { readonly count: number }) {
+  return (
+    <Ghosts>
+      <GhostSearch count={count} />
+      <div className={styles.list}>
+        <div className={styles.sides}>
+          <GhostBadge />
+          <GhostBadge />
+        </div>
+        {placesOf(GHOST_BEERS).map((place) => (
+          <GhostCommonBeer key={place} place={place} />
+        ))}
+      </div>
+    </Ghosts>
+  )
+}
+
 export function CommonBeersPage() {
   const { comparison } = useTexts()
   const { username = '' } = useParams()
@@ -77,30 +98,33 @@ export function CommonBeersPage() {
       : comparison.beersInCommon(beers.length)
   return (
     <MemberGate>
-      {(member) => (
-        <Screen title={title} onBack={goBack}>
-          <Loaded query={member} loading={<LoadingMembers />}>
-            {(profile) => (
-              <Loaded query={mine} loading={<LoadingMembers />}>
-                {() => (
-                  <Loaded query={theirs} loading={<LoadingMembers />}>
-                    {() =>
-                      beers === null || beers.length === 0 ? (
-                        <EmptyPanel
-                          picture={<GhostFrames count={FRAMES} />}
-                          title={comparison.noCommonBeer}
-                        />
-                      ) : (
-                        <CommonBeerList title={title} beers={beers} me={me} member={profile} />
-                      )
-                    }
-                  </Loaded>
-                )}
-              </Loaded>
-            )}
-          </Loaded>
-        </Screen>
-      )}
+      {(member) => {
+        const loading = <GhostCommonBeerList count={member.data?.commonBeerCount ?? 0} />
+        return (
+          <Screen title={title} onBack={goBack}>
+            <Loaded query={member} loading={loading}>
+              {(profile) => (
+                <Loaded query={mine} loading={loading}>
+                  {() => (
+                    <Loaded query={theirs} loading={loading}>
+                      {() =>
+                        beers === null || beers.length === 0 ? (
+                          <EmptyPanel
+                            picture={<GhostFrames count={FRAMES} />}
+                            title={comparison.noCommonBeer}
+                          />
+                        ) : (
+                          <CommonBeerList title={title} beers={beers} me={me} member={profile} />
+                        )
+                      }
+                    </Loaded>
+                  )}
+                </Loaded>
+              )}
+            </Loaded>
+          </Screen>
+        )
+      }}
     </MemberGate>
   )
 }
