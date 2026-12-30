@@ -52,7 +52,7 @@ export function WhichFormat({
       />
       <div className={styles.content}>
         {beerName !== undefined && <p>{beerName}</p>}
-        <FormatPicker staged format={chosen} readOnly={isSending} onChange={setChosen} />
+        <FormatPicker format={chosen} readOnly={isSending} onChange={setChosen} />
       </div>
       {chosen !== null && (
         <div className={styles.confirm}>

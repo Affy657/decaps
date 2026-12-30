@@ -930,7 +930,7 @@ export const fr = {
     done: 'Dans ta collection',
   },
   whichFormat: {
-    title: 'Quel format ?',
+    title: 'Quel format\u00a0?',
     container: 'Contenant',
     volume: 'Volume',
     shape: 'Forme',
