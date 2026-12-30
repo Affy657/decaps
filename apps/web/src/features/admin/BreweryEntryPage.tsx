@@ -13,7 +13,7 @@ import styles from './AdminPages.module.css'
 import { NEW_BREWERY } from './adminPaths'
 import { draftOfBrewery, EMPTY_BREWERY } from './brewery'
 import { BreweryForm } from './BreweryForm'
-import { GhostSheet } from './GhostSheet'
+import { GhostKnownBrewery } from './GhostKnownBrewery'
 import { ShownLogo } from './ShownLogo'
 import { useBreweries } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
@@ -36,7 +36,7 @@ function NewBrewery({ onSaved }: SavedProps) {
 function KnownBrewery({ id, onSaved }: SavedProps & { readonly id: string }) {
   const admin = useAdminTexts()
   return (
-    <Loaded query={useBreweries()} loading={<GhostSheet />}>
+    <Loaded query={useBreweries()} loading={<GhostKnownBrewery />}>
       {(breweries) => {
         const brewery = breweries.find((known) => known.id === id)
         return brewery === undefined ? (
