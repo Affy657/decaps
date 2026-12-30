@@ -8,6 +8,7 @@ public sealed class NotifyMember(
     IDeviceStore devices,
     IMemberStore members,
     IMutedNotificationStore muted,
+    IReceivedNotificationStore received,
     IPushSender push,
     TimeProvider time)
 {
@@ -19,14 +20,19 @@ public sealed class NotifyMember(
         Notification notification,
         CancellationToken cancellationToken)
     {
-        var reached = new List<(Device Device, MemberLanguage Language)>();
+        var reached = new List<Target>();
         foreach (var member in recipients)
         {
             reached.AddRange(await ReadDevicesAsync(member, notification.Kind, cancellationToken));
         }
 
         var outcomes = await Task.WhenAll(
-            reached.Select(target => push.SendAsync(target.Device, notification, target.Language, cancellationToken)));
+            reached.Select(target => push.SendAsync(
+                target.Device,
+                notification,
+                target.Language,
+                target.NewCount,
+                cancellationToken)));
         var gone = reached
             .Zip(outcomes)
             .Where(sent => sent.Second == PushOutcome.DeviceGone)
@@ -40,7 +46,7 @@ public sealed class NotifyMember(
         return outcomes.Count(outcome => outcome == PushOutcome.Sent);
     }
 
-    private async Task<IEnumerable<(Device Device, MemberLanguage Language)>> ReadDevicesAsync(
+    private async Task<IEnumerable<Target>> ReadDevicesAsync(
         MemberId member,
         NotificationKind kind,
         CancellationToken cancellationToken)
@@ -52,6 +58,10 @@ public sealed class NotifyMember(
         }
 
         var language = (await members.ReadAsync(member, cancellationToken)).Language;
-        return reached.Select(device => (device, language));
+        var newCount = Math.Max(1, await received.CountNewAsync(member, cancellationToken));
+        return reached.Select(known =>
+            new Target(known.Device, language, known.ShowsCount ? newCount : null));
     }
+
+    private sealed record Target(Device Device, MemberLanguage Language, int? NewCount);
 }

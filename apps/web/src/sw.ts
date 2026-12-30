@@ -4,7 +4,7 @@ import { cleanupOutdatedCaches, PrecacheController, PrecacheRoute } from 'workbo
 import { NavigationRoute, registerRoute } from 'workbox-routing'
 import { CacheFirst } from 'workbox-strategies'
 import { downloadTogether } from './app/downloadTogether'
-import { openNotification, showNotification } from './app/notifications'
+import { countNew, openNotification, showCountOnIcon, showNotification } from './app/notifications'
 import { CATALOG_PHOTOS, MEMBER_PHOTOS, photoCacheOf } from './shared/api/phoneCaches'
 
 const WEEK_SECONDS = 7 * 24 * 60 * 60
@@ -33,7 +33,13 @@ self.addEventListener('activate', (event) => event.waitUntil(precache.activate(e
 
 self.addEventListener('push', (event) => {
   if (event.data !== null) {
-    event.waitUntil(showNotification(self.registration, event.data.json()))
+    const message: unknown = event.data.json()
+    event.waitUntil(
+      Promise.all([
+        showNotification(self.registration, message),
+        showCountOnIcon(self.navigator, countNew(message)),
+      ]),
+    )
   }
 })
 self.addEventListener('notificationclick', (event) => {

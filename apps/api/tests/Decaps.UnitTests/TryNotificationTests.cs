@@ -21,6 +21,7 @@ public sealed class TryNotificationTests
     private readonly InMemoryCollectionStore _collection = new(Blonde);
     private readonly InMemoryDevices _devices = new();
     private readonly InMemoryMutedNotifications _muted = new();
+    private readonly InMemoryReceivedNotifications _received = new();
     private readonly List<int> _pushedWhenWaiting = [];
     private readonly HurriedTime _time;
 
@@ -127,6 +128,6 @@ public sealed class TryNotificationTests
             _collection,
             _catalog,
             _muted,
-            new NotifyMember(_devices, _accounts, _muted, _devices, _time),
+            new NotifyMember(_devices, _accounts, _muted, _received, _devices, _time),
             _time).ExecuteAsync(Adrien.Id, kind);
 }

@@ -43,6 +43,22 @@ export async function showNotification(
   })
 }
 
+export function countNew(message: unknown): number | null {
+  const count = fieldOf(message, 'app_badge')
+  return typeof count === 'number' ? count : null
+}
+
+export type AppIcon = { readonly setAppBadge?: (count: number) => Promise<void> }
+
+export async function showCountOnIcon(icon: AppIcon, count: number | null): Promise<void> {
+  if (count === null) return
+  try {
+    await icon.setAppBadge?.(count)
+  } catch {
+    return
+  }
+}
+
 export async function openNotification(phone: Phone, path: string): Promise<void> {
   const [app] = await phone.matchAll({ type: 'window' })
   if (app === undefined) {

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { drawQrCode } from '@/shared/components/QrCode/qrDrawing'
 import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
+import { removeScreenLock, stubScreenLock } from '@/shared/test/screen'
 import { removeVibrator, stubVibrator } from '@/shared/test/vibrator'
 import { openProfile } from './testProfile'
 
@@ -35,6 +36,7 @@ describe('ShareProfile', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
     removeVibrator()
+    removeScreenLock()
     vi.restoreAllMocks()
     offerSharing(undefined)
   })
@@ -70,6 +72,16 @@ describe('ShareProfile', () => {
     expect(sheet.getByRole('img', { name: 'QR code de ton profil' }).innerHTML).toContain(
       drawQrCode(LINK).modules,
     )
+  })
+
+  it('keeps the screen on while the code is shown, and no longer', async () => {
+    const { request, locks } = stubScreenLock()
+    const { sheet, user } = await openSheet()
+    expect(request).toHaveBeenCalledOnce()
+    await user.click(sheet.getByRole('button', { name: 'Inviter un ami' }))
+    expect(request).toHaveBeenCalledOnce()
+    await user.click(sheet.getByRole('button', { name: 'Fermer' }))
+    await waitFor(() => expect(locks[0]?.release).toHaveBeenCalledOnce())
   })
 
   it('shows a QR code that also lets a friend sign up', async () => {
