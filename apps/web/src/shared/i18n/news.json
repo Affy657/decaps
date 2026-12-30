@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "0.54.0",
+      "date": "2026-12-30",
+      "added": [
+        {
+          "fr": "Classe tes amis et le monde par formats, niveau, albums, pays, et plus encore.",
+          "en": "Rank your friends and the world by formats, level, albums, countries and more."
+        }
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
       "version": "0.53.2",
       "date": "2026-12-30",
       "added": [],

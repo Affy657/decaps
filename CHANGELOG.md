@@ -2,6 +2,12 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.54.0] - 2026-12-30
+
+### Added
+
+- **Leaderboards by statistic**: a button ranks your friends or the world by beers, formats, level, complete albums, breweries, countries, styles or beers that nobody had before.
+
 ## [0.53.2] - 2026-12-30
 
 ### Changed
