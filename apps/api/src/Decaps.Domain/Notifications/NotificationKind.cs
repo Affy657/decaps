@@ -1,4 +1,4 @@
-namespace Decaps.Application.Notifications;
+namespace Decaps.Domain.Notifications;
 
 public enum NotificationKind
 {

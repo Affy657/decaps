@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { forgetReadBeers } from '@/features/collection/useBeer'
 import { forgetRecipients } from '@/features/collection/useSending'
+import { forgetNotifications } from '@/features/notifications/useReceivedNotifications'
 import type { MemberSummary } from '@/shared/api/client'
 import { FRIENDS_KEY } from '@/shared/api/friendKeys'
 import { vibrate } from '@/shared/feedback/vibrations'
@@ -13,6 +14,7 @@ async function forgetFriends(queryClient: QueryClient): Promise<void> {
   queryClient.removeQueries({ queryKey: FRIENDS_KEY, type: 'inactive' })
   forgetReadBeers(queryClient)
   forgetRecipients(queryClient)
+  forgetNotifications(queryClient)
 }
 
 export function useBlockedMembers() {

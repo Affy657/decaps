@@ -372,6 +372,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/notifications/new": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CountNewNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/notifications/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SeeNotifications"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/photos/{photo}/{size}": {
         parameters: {
             query?: never;
@@ -2299,6 +2347,10 @@ export interface components {
             /** Format: double */
             volumeCentiliters: null | number;
         };
+        NewNotificationsResponse: {
+            /** Format: int32 */
+            count: number;
+        };
         NewPasskeyResponse: {
             challenge: string;
             memberHandle: string;
@@ -2316,8 +2368,32 @@ export interface components {
             style: null | components["schemas"]["BeerStyle"];
             brand: null | string;
         };
+        NotificationBeerResponse: {
+            /** Format: uuid */
+            id: string;
+            name: null | string;
+            color: null | components["schemas"]["BeerColor"];
+            format: null | components["schemas"]["BeerFormat"];
+            catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+        };
         /** @enum {unknown} */
         NotificationKind: "newFollower" | "cheerReceived" | "beerReceived" | "beerTasted" | "additionApproved" | "photoApproved" | "changeApproved";
+        NotificationResponse: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["NotificationKind"];
+            sender: null | components["schemas"]["NotificationSenderResponse"];
+            beer: null | components["schemas"]["NotificationBeerResponse"];
+            /** Format: date-time */
+            receivedAt: string;
+            isNew: boolean;
+        };
+        NotificationSenderResponse: {
+            username: string;
+            badgeColor: components["schemas"]["BadgeColor"];
+            tier: null | components["schemas"]["Tier"];
+            photo: null | string;
+        };
         NotificationTrialBody: {
             kind: components["schemas"]["NotificationKind"];
         };
@@ -2696,6 +2772,10 @@ export interface components {
             isOpen: boolean;
             /** Format: int32 */
             recoveryCodesLeft: number;
+        };
+        SeenNotificationsBody: {
+            /** Format: date-time */
+            until: string;
         };
         SendingBody: {
             recipients: string[];
@@ -3928,6 +4008,104 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    CountNewNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewNotificationsResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    SeeNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeenNotificationsBody"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
             };
             /** @description Unauthorized */
             401: {

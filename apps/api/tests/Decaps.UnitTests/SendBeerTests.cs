@@ -4,6 +4,7 @@ using Decaps.Application.Notifications;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Notifications;
 using static Decaps.UnitTests.SampleMembers;
 
 namespace Decaps.UnitTests;
@@ -44,7 +45,7 @@ public sealed class SendBeerTests
         await SendAsync("Lucas");
         await SendAsync("Lucas", "Manon");
 
-        var received = new Notification.BeerReceived(Adrien.Username, SampleBeers.Blonde.Id, SampleBeers.Blonde.Name);
+        var received = new Notification.BeerReceived(NotificationSender.Of(Adrien), SampleBeers.Blonde.Id, SampleBeers.Blonde.Name);
         _devices.Pushed.Should().Equal(
             new Pushed(PhoneOfLucas, received, MemberLanguage.French),
             new Pushed(PhoneOfManon, received, MemberLanguage.French));
@@ -60,7 +61,7 @@ public sealed class SendBeerTests
         await SendAsync("Lucas");
 
         _devices.Pushed.Should().ContainSingle().Which.Notification
-            .Should().Be(new Notification.BeerReceived(Adrien.Username, SampleBeers.Blonde.Id, CheckedName: null));
+            .Should().Be(new Notification.BeerReceived(NotificationSender.Of(Adrien), SampleBeers.Blonde.Id, CheckedName: null));
     }
 
     [Fact]
@@ -128,7 +129,7 @@ public sealed class SendBeerTests
     private Task<SendResult> SendAsync(params string[] recipients)
     {
         var time = new FixedTime(Now);
-        return new SendBeer(_sentBeers, _accounts, new NotifyMember(_devices, _accounts, _devices, time), time)
+        return new SendBeer(_sentBeers, _accounts, _sentBeers.Received.Deliver(_devices, _accounts, time), time)
             .ExecuteAsync(Adrien.Id, SampleBeers.Blonde.Id, recipients, SentWord.Loved, TestContext.Current.CancellationToken);
     }
 }

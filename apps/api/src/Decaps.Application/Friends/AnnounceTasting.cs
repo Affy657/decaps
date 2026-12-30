@@ -2,13 +2,14 @@ using Decaps.Application.Members;
 using Decaps.Application.Notifications;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
+using Decaps.Domain.Notifications;
 
 namespace Decaps.Application.Friends;
 
 public sealed class AnnounceTasting(
     ISentBeerStore sentBeers,
     IMemberStore members,
-    NotifyMember notifyMember,
+    DeliverNotification deliverNotification,
     TimeProvider time)
 {
     public async Task<IReadOnlyList<SentBy>> ExecuteAsync(MemberId member, Beer beer)
@@ -17,9 +18,9 @@ public sealed class AnnounceTasting(
         if (senders.Count > 0)
         {
             var friend = await members.ReadAsync(member, CancellationToken.None);
-            await notifyMember.ExecuteAsync(
+            await deliverNotification.ExecuteAsync(
                 senders,
-                new Notification.BeerTasted(friend.Username, beer.Id, beer.Name),
+                new Notification.BeerTasted(NotificationSender.Of(friend), beer.Id, beer.Name),
                 CancellationToken.None);
         }
 

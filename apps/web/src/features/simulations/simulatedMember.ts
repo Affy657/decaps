@@ -1,5 +1,5 @@
 import type { Profile } from '@/shared/api/client'
-import { answering } from '@/shared/simulation/simulation'
+import { answering, DONE } from '@/shared/simulation/simulation'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
 import { CATALOG_BEER, COLLECTION, SERIES, WISHES } from './sampleBeers'
 import { MAPPED_BREWERIES } from './sampleBreweries'
@@ -17,6 +17,7 @@ import {
   RECIPIENTS,
 } from './sampleFriends'
 import { NOTHING_TO_COMPLETE } from './sampleGaps'
+import { EVERY_NOTIFICATION } from './sampleNotifications'
 import { BREWERIES, ENTRIES, ENTRY, NOTHING_TO_CHECK, SUSPENDED_MEMBER } from './sampleReviews'
 import { NEW_BEER } from './sampleScans'
 import { SECOND_CHECK_PASSED } from './sampleSecondCheck'
@@ -35,6 +36,9 @@ export const memberAnswers = (profile: Profile): SimulatedAnswers => ({
   'GET /me/leaderboard': answering([...PODIUM_FRIENDS, myPile(profile.username)]),
   'GET /me/feed': answering(FEED),
   'GET /me/sent-beers': answering(NOTHING_SENT),
+  'GET /me/notifications': answering(EVERY_NOTIFICATION),
+  'GET /me/notifications/new': answering({ count: 0 }),
+  'PUT /me/notifications/seen': DONE,
   'GET /me/following': answering(FOLLOWED),
   'GET /me/followers': answering(FOLLOWERS),
   'GET /me/blocked-members': answering(BLOCKED),

@@ -37,6 +37,7 @@ var services = new ServiceCollection()
     .RequireWebPageOnStart()
     .AddScoped<AnnounceApprovals>()
     .AddScoped<BatchPublication>()
+    .AddScoped<DeliverNotification>()
     .AddScoped<NotifyMember>()
     .AddScoped<QueueDownload>();
 

@@ -96,6 +96,21 @@ public sealed class ExpiredDataTests(PostgresApiFixture database) : IClassFixtur
     }
 
     [Fact]
+    public async Task Leaves_the_notifications_received_in_the_last_thirty_days()
+    {
+        var beer = new Notification.AdditionApproved(PostgresApiFixture.Blonde, "La Factice Blonde");
+        var longAgo = Yesterday.AddDays(1) - ReceivedNotification.Memory;
+        var kept = ReceivedNotification.Of(beer, _adrien.Id, longAgo.AddHours(1));
+        await AddAsync(ReceivedNotification.Of(beer, _adrien.Id, longAgo), kept);
+
+        await EraseAsync();
+
+        var left = await database.InDatabaseAsync(
+            context => context.ReceivedNotifications.ToListAsync(TestContext.Current.CancellationToken));
+        left.Should().ContainSingle().Which.Id.Should().Be(kept.Id);
+    }
+
+    [Fact]
     public async Task Leaves_the_login_codes_that_still_count_in_the_limit_of_the_day()
     {
         var counted = LoginCode.Send(Email, "counted", Yesterday.AddHours(1), isEmailed: true);

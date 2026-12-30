@@ -1,7 +1,7 @@
 using AwesomeAssertions;
-using Decaps.Application.Notifications;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
+using Decaps.Domain.Notifications;
 using Decaps.Infrastructure.Notifications;
 
 namespace Decaps.Api.IntegrationTests;
@@ -11,7 +11,7 @@ public sealed class NotificationTextTests
     private const string BeerName = "La Factice Blonde";
 
     private static readonly Uri App = new("https://decaps.example");
-    private static readonly Username Friend = SampleUsername("Léa");
+    private static readonly NotificationSender Friend = SenderNamed("Léa");
     private static readonly BeerId Beer = PostgresApiFixture.Blonde;
 
     public static TheoryData<Notification, string> PagesOfNotifications => new()
@@ -27,10 +27,10 @@ public sealed class NotificationTextTests
 
     private static string PageOfBeer => $"/app/collection/{Beer.Value}";
 
-    private static Username SampleUsername(string name)
+    private static NotificationSender SenderNamed(string name)
     {
         Username.TryCreate(name, out var username).Should().BeTrue();
-        return username;
+        return new NotificationSender(new MemberId(Guid.CreateVersion7()), username);
     }
 
     [Theory]

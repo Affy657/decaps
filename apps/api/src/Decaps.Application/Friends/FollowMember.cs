@@ -28,7 +28,7 @@ public sealed class FollowMember(
             var follower = await members.ReadAsync(member, CancellationToken.None);
             await notifyOnceADay.ExecuteAsync(
                 SentNotification.OfFollow(member, followed, follow.Since),
-                new Notification.NewFollower(follower.Username),
+                new Notification.NewFollower(NotificationSender.Of(follower)),
                 CancellationToken.None);
         }
 

@@ -1,6 +1,7 @@
 import { Pencil, Settings2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { NotificationBell } from '@/features/notifications/NotificationBell'
 import type { Profile, Tier } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { FoamBand } from '@/shared/components/Foam/FoamBand'
@@ -36,12 +37,15 @@ export function ProfileHeader({ profile, tier, children }: ProfileHeaderProps) {
               <Pencil className={styles.pencil} aria-hidden="true" />
             </span>
           </Link>
-          <IconButton
-            icon={Settings2}
-            ariaLabel={texts.settings.title}
-            variant="highlighted"
-            onClick={() => void navigate(PATHS.settings)}
-          />
+          <div className={styles.side}>
+            <NotificationBell />
+            <IconButton
+              icon={Settings2}
+              ariaLabel={texts.settings.title}
+              variant="highlighted"
+              onClick={() => void navigate(PATHS.settings)}
+            />
+          </div>
         </div>
         <div className={styles.words}>
           <MemberWords username={username} description={description} />
