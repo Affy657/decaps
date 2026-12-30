@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react'
 import { Link } from 'react-router'
-import { BeerFrame } from '@/features/beers/BeerFrame'
+import { CatalogFrame } from '@/features/beers/CatalogFrame'
 import { withShownName } from '@/features/beers/shownName'
 import type { ReceivedNotification } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
@@ -43,7 +43,7 @@ export function NotificationRow({ notification, now }: NotificationRowProps) {
         </span>
         {beer !== null && (
           <span className={styles.photo} aria-hidden="true">
-            <BeerFrame beer={beer} format={beer.format} />
+            <CatalogFrame beer={beer} format={beer.format} />
           </span>
         )}
         {isNew && <NewMark label={notifications.isNew} />}

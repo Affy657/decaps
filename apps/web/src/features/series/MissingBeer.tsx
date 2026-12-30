@@ -1,7 +1,7 @@
 import { clsx } from 'clsx'
 import { Bookmark } from 'lucide-react'
 import { Link } from 'react-router'
-import tileStyles from '@/features/beers/BeerTile.module.css'
+import tileStyles from '@/features/beers/NamedPicture.module.css'
 import { OpenedBeer } from '@/features/beers/OpenedBeer'
 import { OutlinedFrame } from '@/features/beers/OutlinedFrame'
 import cardStyles from '@/features/collection/BeerCard.module.css'
