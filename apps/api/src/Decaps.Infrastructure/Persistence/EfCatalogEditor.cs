@@ -2,6 +2,7 @@ using Decaps.Application.Beers;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Assistants;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
 using Decaps.Domain.Reviews;
 using Microsoft.EntityFrameworkCore;
@@ -163,10 +164,12 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
                     return CatalogChange.OnlyOneAlcoholFree;
                 }
 
+                var finder = await FindFinderAsync(kept, duplicate, cancellationToken);
                 await MovePhotosAsync(kept, duplicate, cancellationToken);
                 await MoveInfoAsync(kept, duplicate, cancellationToken);
                 await MoveCodesAsync(kept, duplicate, cancellationToken);
                 await MoveCollectedAsync(kept, duplicate, cancellationToken);
+                DiscoverFor(finder, kept);
                 await MoveAdditionsAsync(kept, duplicate, cancellationToken);
                 await MoveCorrectionsAsync(kept, duplicate, cancellationToken);
                 await MoveSentAsync(kept, duplicate, cancellationToken);
@@ -189,6 +192,20 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
             .ToListAsync(cancellationToken);
         return both.DistinctBy(beer => beer.IsAlcoholFree).Count() > 1;
     }
+
+    private async Task<MemberId?> FindFinderAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)
+    {
+        var finder = await context.NewBeersToCheck()
+            .Where(addition => addition.BeerId == duplicate)
+            .Select(addition => addition.MemberId)
+            .SingleOrDefaultAsync(cancellationToken);
+        return finder is { } member && await context.IsNeverSeenAsync(kept, member, cancellationToken) ? finder : null;
+    }
+
+    private void DiscoverFor(MemberId? finder, BeerId beer) =>
+        context.CollectedBeers.Local
+            .SingleOrDefault(collected => collected.BeerId == beer && collected.MemberId == finder)
+            ?.Discover();
 
     private Task<bool> ExistsAsync(BeerId beer, CancellationToken cancellationToken) =>
         context.Beers.AnyAsync(candidate => candidate.Id == beer, cancellationToken);
