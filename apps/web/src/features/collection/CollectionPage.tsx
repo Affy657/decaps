@@ -18,12 +18,10 @@ function CollectionScreen() {
   }
   if (collection === undefined) {
     return (
-      <>
-        <CollectionHeader title={texts.collection.loadingTitle} />
-        <div className={styles.content}>
-          <LoadingCollection text={texts.collection.loadingText} />
-        </div>
-      </>
+      <LoadingCollection
+        header={{ title: texts.collection.loadingTitle }}
+        text={texts.collection.loadingText}
+      />
     )
   }
   const notice = problem && <FromMemory problem={problem} readAt={readAt} onRetry={retry} />

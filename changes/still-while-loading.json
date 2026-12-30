@@ -1,0 +1,8 @@
+{
+  "kind": "fixed",
+  "changelog": "**A page keeps its shape when its beers arrive**: the collection, the extras, the favorites and the activity wait with their own buttons, rows and cards, crossed by a light, so nothing moves.",
+  "news": {
+    "fr": "Pendant un chargement, ta collection garde sa forme, en grille comme en liste. Un reflet passe, et plus rien ne saute sous ton doigt.",
+    "en": "While it loads, your collection keeps its shape, as a grid or as a list. A light goes by, and nothing jumps under your finger any more."
+  }
+}
