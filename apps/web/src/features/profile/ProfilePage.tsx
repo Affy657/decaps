@@ -76,7 +76,12 @@ function ProfileScreen({
   )
 }
 
-export function ProfilePage({ children }: { readonly children?: ReactNode }) {
+type ProfilePageProps = {
+  readonly people: ReactNode
+  readonly seriesFigure: ReactNode
+}
+
+export function ProfilePage({ people, seriesFigure }: ProfilePageProps) {
   const { data: profile } = useProfile()
   const { collection, problem, retry } = useCollection()
   if (!profile) return null
@@ -86,10 +91,10 @@ export function ProfilePage({ children }: { readonly children?: ReactNode }) {
     return (
       <ProfileScreen
         profile={profile}
-        people={children}
+        people={people}
         tier={collection.progress.tier}
         level={<MyLevel {...collection} profile={profile} />}
-        figures={<MyFigures beers={collection.beers} />}
+        figures={<MyFigures beers={collection.beers} seriesFigure={seriesFigure} />}
       >
         {collection.beers.length === 0 ? (
           <EmptyProfile memberSince={memberSince} />
@@ -101,7 +106,7 @@ export function ProfilePage({ children }: { readonly children?: ReactNode }) {
   }
   if (problem !== null) {
     return (
-      <ProfileScreen profile={profile} people={children}>
+      <ProfileScreen profile={profile} people={people}>
         <OutageScreen problem={problem} onRetry={retry} />
       </ProfileScreen>
     )
@@ -109,7 +114,7 @@ export function ProfilePage({ children }: { readonly children?: ReactNode }) {
   return (
     <ProfileScreen
       profile={profile}
-      people={children}
+      people={people}
       level={<LoadingLevel />}
       figures={<LoadingFigures />}
     >

@@ -15,6 +15,8 @@ import { categoryPath } from './useArrangement'
 import { WishedBeers } from './WishedBeers'
 
 const MOST_CRATES = 8
+const NO_WISH: readonly WishedBeer[] = []
+const NO_BREWERY: readonly FoundBrewery[] = []
 
 const BreweriesInSight = lazy(async () => ({
   default: (await import('@/features/map/BreweriesInSight')).BreweriesInSight,
@@ -35,16 +37,24 @@ function SmallMap({ breweries }: BreweriesProps) {
   )
 }
 
-type SeriesShelvesProps = BreweriesProps & {
+type SeriesShelvesProps = {
+  readonly username?: string
   readonly crates: readonly ShownCrate[]
-  readonly wishes: readonly WishedBeer[]
+  readonly wishes?: readonly WishedBeer[]
+  readonly breweries?: readonly FoundBrewery[]
 }
 
-export function SeriesShelves({ crates, wishes, breweries }: SeriesShelvesProps) {
+export function SeriesShelves({
+  username,
+  crates,
+  wishes = NO_WISH,
+  breweries = NO_BREWERY,
+}: SeriesShelvesProps) {
   const texts = useTexts()
   const shelves = countByCategory(crates)
   const found = countFound(breweries)
   const infoOf = (category: CrateCategory, place: number) => {
+    if (username !== undefined) return undefined
     if (category === 'formats') return texts.series.formatsInfo
     return place === 0 ? texts.series.info : undefined
   }
@@ -56,7 +66,7 @@ export function SeriesShelves({ crates, wishes, breweries }: SeriesShelvesProps)
             title={texts.series.categoryNames[category]}
             count={complete}
             achievement={texts.series.completed(complete)}
-            to={categoryPath(category)}
+            to={categoryPath(category, username)}
             info={infoOf(category, place)}
           >
             <ul className={styles.crates} aria-label={texts.series.categoryNames[category]}>

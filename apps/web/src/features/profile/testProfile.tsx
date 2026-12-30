@@ -6,10 +6,17 @@ import { EditProfilePage } from './EditProfilePage'
 import { FavoritesPage } from './FavoritesPage'
 import { ProfilePage } from './ProfilePage'
 
+export const SERIES_FIGURE = 'My series'
+
 export function openProfile(path: string = PATHS.profile) {
   const router = createMemoryRouter(
     [
-      { path: PATHS.profile, Component: ProfilePage },
+      {
+        path: PATHS.profile,
+        element: (
+          <ProfilePage people={null} seriesFigure={<a href={PATHS.series}>{SERIES_FIGURE}</a>} />
+        ),
+      },
       { path: PATHS.editProfile, Component: EditProfilePage },
       { path: PATHS.favorites, Component: FavoritesPage },
       { path: '*', element: null },

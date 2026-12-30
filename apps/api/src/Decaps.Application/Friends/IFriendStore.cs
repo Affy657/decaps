@@ -24,6 +24,11 @@ public interface IFriendStore
 
     Task<MemberProfile?> ReadProfileAsync(MemberId reader, Username username, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<MemberExtra>?> ReadExtrasAsync(
+        MemberId reader,
+        Username username,
+        CancellationToken cancellationToken);
+
     Task<PublicProfile?> ReadPublicProfileAsync(Username username, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Pile>> ReadPilesByNameAsync(MemberId member, CancellationToken cancellationToken);

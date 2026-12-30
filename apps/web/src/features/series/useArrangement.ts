@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router'
-import { PATHS } from '@/shared/paths'
+import { memberSeriesPath, PATHS } from '@/shared/paths'
 import {
   CRATE_CATEGORIES,
   SERIES_ORDERS,
@@ -12,7 +12,11 @@ type Arrangement = {
   readonly order: SeriesOrder
 }
 
-export const categoryPath = (category: CrateCategory) => `${PATHS.series}?category=${category}`
+export const shelvesPath = (username: string | undefined) =>
+  username === undefined ? PATHS.series : memberSeriesPath(username)
+
+export const categoryPath = (category: CrateCategory, username: string | undefined) =>
+  `${shelvesPath(username)}?category=${category}`
 
 export function useArrangement() {
   const [address, setAddress] = useSearchParams()

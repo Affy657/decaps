@@ -1,5 +1,6 @@
 import { clsx } from 'clsx'
 import { NavLink } from 'react-router'
+import { fittingOnOneLine } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import styles from './PeopleCounts.module.css'
@@ -16,12 +17,13 @@ type PeopleCountProps = {
 
 function PeopleCount({ to, count, noun, replace }: PeopleCountProps) {
   const { common } = useTexts()
+  const value = count === undefined ? UNKNOWN : common.number(count)
   return (
     <NavLink className={() => styles.count} to={to} replace={replace}>
-      <strong className={styles.number}>
-        {count === undefined ? UNKNOWN : common.number(count)}
-      </strong>{' '}
-      {noun}
+      <span className={styles.words} style={fittingOnOneLine(value, noun)}>
+        <strong className={styles.number}>{value}</strong>{' '}
+        <span className={styles.noun}>{noun}</span>
+      </span>
     </NavLink>
   )
 }

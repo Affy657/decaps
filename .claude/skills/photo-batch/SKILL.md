@@ -100,7 +100,7 @@ Write `publication.json` in the same folder. Every list is required, even empty:
 - `breweries`, `beers`, `infos` and `codes` replace the whole line, so only list the ones that change, each with everything it says. What is not known is `null`.
 - A new brewery takes an `id` of your own, a new UUID, which `infos` can use at once. `country` is the two letters of ISO 3166, in lower case.
 - `photos` shows a photo on its format only: the other formats of the beer keep theirs, or none.
-- `logos` gives a brewery its logo and erases the former one: a WebP of 400 px on each side, the logo inside a white square with 9% left empty around it, from the site of the brewery, see `docs/adr/0078-*`. Note the address it came from.
+- `logos` gives a brewery its logo and erases the former one: a WebP of 400 px on each side, the logo inside a white square with 9% left empty around it, from the site of the brewery, see `docs/adr/0079-*`. Note the address it came from.
 - `duplicates` moves everything to the beer in `kept`, and approves the addition behind it. Do not list that addition in `approved`.
 - `approved` and `rejected` hold the `id` of an addition.
 

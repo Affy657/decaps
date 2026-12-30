@@ -2598,6 +2598,59 @@
         }
       }
     },
+    "/members/{username}/extras": {
+      "get": {
+        "tags": [
+          "MemberEndpoints"
+        ],
+        "operationId": "ReadMemberExtras",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MemberExtraResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/following/{username}": {
       "put": {
         "tags": [
@@ -10323,6 +10376,30 @@
           }
         }
       },
+      "MemberExtraResponse": {
+        "required": [
+          "extra",
+          "addedAt",
+          "rating"
+        ],
+        "type": "object",
+        "properties": {
+          "extra": {
+            "$ref": "#/components/schemas/ExtraResponse"
+          },
+          "addedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rating": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "MemberFormatResponse": {
         "required": [
           "format",
@@ -10368,7 +10445,8 @@
           "formatCount",
           "averageRating",
           "level",
-          "commonBeerCount"
+          "commonBeerCount",
+          "extraCount"
         ],
         "type": "object",
         "properties": {
@@ -10436,6 +10514,10 @@
             "format": "int32"
           },
           "commonBeerCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "extraCount": {
             "type": "integer",
             "format": "int32"
           }

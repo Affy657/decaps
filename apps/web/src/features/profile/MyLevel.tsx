@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
+import { fittingOnOneLine } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { LEVEL_KEY } from '@/shared/paths'
 import { LevelDetails, type LevelDetailsProps } from './LevelDetails'
@@ -37,12 +38,14 @@ export function MyLevel(props: LevelDetailsProps) {
         aria-label={label}
         onClick={() => setOpen(true)}
       >
-        <strong className={styles.number}>{words}</strong>
-        <span className={styles.progress}>
-          <ProgressBar ratio={levelProgress} ariaLabel={words} />
+        <span className={styles.line}>
+          <span className={styles.words} style={fittingOnOneLine(words, remaining)}>
+            <strong className={styles.number}>{words}</strong>
+            <span className={styles.remaining}>{remaining}</span>
+          </span>
+          <ChevronRight className={styles.chevron} aria-hidden="true" />
         </span>
-        <span>{remaining}</span>
-        <ChevronRight className={styles.chevron} aria-hidden="true" />
+        <ProgressBar ratio={levelProgress} ariaLabel={words} />
       </button>
       <Sheet open={open} title={words} closeLabel={common.close} onClose={close}>
         <LevelDetails {...props} />

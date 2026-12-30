@@ -18,8 +18,19 @@
   height: var(--space-8);
 }
 
-.star {
-  width: var(--space-8);
-  height: var(--space-8);
-  fill: var(--color-star);
+.cans {
+  display: flex;
+}
+
+.can {
+  --picture-max-height: calc(2.5 * var(--phone-rem));
+  --cutout-width: 1px;
+  --frame-width: calc(1.5 * var(--phone-rem));
+  --shadow-beer: -1px 2px 0 var(--color-shadow);
+
+  display: flex;
+}
+
+.can + .can {
+  margin-left: calc(-0.625 * var(--phone-rem));
 }

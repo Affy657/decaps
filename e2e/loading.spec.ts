@@ -11,6 +11,7 @@ const SHELVES = [
   '/app/profile/favorites',
   '/app/members/Lucas/collection',
   '/app/members/Lucas/collection?layout=list',
+  '/app/members/Lucas/extras',
 ]
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })

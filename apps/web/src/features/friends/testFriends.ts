@@ -1,7 +1,9 @@
 import { sentByWith } from '@/features/collection/testBeers'
+import { ownedExtra } from '@/features/extras/testExtras'
 import type {
   FriendBeer,
   MemberBeer,
+  MemberExtra,
   MemberProfile,
   MemberSummary,
   Pile,
@@ -74,6 +76,7 @@ export function profileWith(facts: Partial<MemberProfile> = {}): MemberProfile {
     averageRating: 3.8,
     level: 2,
     commonBeerCount: 1,
+    extraCount: 3,
     ...facts,
   }
 }
@@ -92,6 +95,11 @@ export function memberBeerWith(facts: Partial<MemberBeer> = {}): MemberBeer {
     formats: [{ format: 'bottle33', volumeCentiliters: 33, addedAt: '2026-12-01T20:00:00Z' }],
     ...facts,
   }
+}
+
+export function memberExtraWith(name: string, rating: number | null): MemberExtra {
+  const { extra, addedAt } = ownedExtra(name)
+  return { extra, addedAt, rating }
 }
 
 const SENT_BEER = {

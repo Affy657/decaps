@@ -1,4 +1,4 @@
-# 0078 The logo of a brewery, on its beer mat
+# 0079 The logo of a brewery, on its beer mat
 
 - Status: Accepted, completes [0077](0077-a-wall-of-breweries.md)
 - Date: 2026-12-30
