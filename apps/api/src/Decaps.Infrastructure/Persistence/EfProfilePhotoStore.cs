@@ -1,3 +1,4 @@
+using Decaps.Application;
 using Decaps.Application.Members;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
@@ -16,18 +17,13 @@ public sealed class EfProfilePhotoStore(DecapsDbContext context) : IProfilePhoto
         return context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<Member> ReplaceAsync(MemberId member, PhotoName? photo, CancellationToken cancellationToken)
-    {
-        while (true)
+    public Task<Member> ReplaceAsync(MemberId member, PhotoName? photo, CancellationToken cancellationToken) =>
+        Attempts.UntilAnsweredAsync<Member>(async () =>
         {
             var stored = await context.Members.SingleAsync(candidate => candidate.Id == member, cancellationToken);
             stored.Show(photo is { } name
                 ? await context.ProfilePhotos.SingleAsync(announced => announced.Name == name, cancellationToken)
                 : null);
-            if (await context.TrySaveChangesAsync(cancellationToken))
-            {
-                return stored;
-            }
-        }
-    }
+            return await context.TrySaveChangesAsync(cancellationToken) ? stored : null;
+        });
 }

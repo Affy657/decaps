@@ -13,6 +13,8 @@ internal sealed class InMemoryCollectionStore(Beer entry) : ICollectionStore
 
     public CollectedBeer? SavedMeanwhile { get; set; }
 
+    public bool RefusesEverySave { get; set; }
+
     public bool IsBlocked { get; set; }
 
     public bool IsNeverSeen { get; set; }
@@ -37,6 +39,11 @@ internal sealed class InMemoryCollectionStore(Beer entry) : ICollectionStore
 
     public Task<bool> TrySaveAsync(CollectedBeer collected, CancellationToken cancellationToken)
     {
+        if (RefusesEverySave)
+        {
+            return Task.FromResult(false);
+        }
+
         var isFree = SavedMeanwhile is null;
         Stored = SavedMeanwhile ?? (collected.IsForgotten ? null : collected);
         SavedMeanwhile = null;

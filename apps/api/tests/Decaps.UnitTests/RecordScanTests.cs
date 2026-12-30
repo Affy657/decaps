@@ -202,6 +202,14 @@ public sealed class RecordScanTests
     }
 
     [Fact]
+    public async Task Gives_up_a_scan_that_is_refused_again_and_again()
+    {
+        _collections.RefusesEverySave = true;
+
+        await FluentActions.Awaiting(() => ScanAsync(CanCode)).Should().ThrowAsync<InvalidOperationException>();
+    }
+
+    [Fact]
     public async Task Reads_the_catalog_again_when_the_beer_leaves_it_during_the_scan()
     {
         _collections.SavedMeanwhile = CollectedBeer.Uncap(

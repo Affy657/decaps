@@ -1,5 +1,6 @@
 using Decaps.Application.Additions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Photos;
 using Microsoft.EntityFrameworkCore;
 
 namespace Decaps.Infrastructure.Persistence;
@@ -8,6 +9,7 @@ internal sealed record SentAddition(
     Gtin? Code,
     IQueryable<object> Saved,
     IQueryable<object>? CodeTaken,
+    PhotoName? Photo,
     IReadOnlyCollection<object> Rows);
 
 internal static class LimitedAdditions
@@ -49,6 +51,7 @@ internal static class LimitedAdditions
                     return AdditionOutcome.CodeTaken;
                 }
 
+                await context.ProfilePhotos.Where(announced => announced.Name == sent.Photo).ExecuteDeleteAsync(cancelled);
                 await transaction.CommitAsync(cancelled);
                 return AdditionOutcome.Added;
             },
