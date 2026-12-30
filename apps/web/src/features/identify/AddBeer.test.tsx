@@ -669,7 +669,7 @@ describe('AddBeer', () => {
         }),
     })
     renderPage()
-    expect(await screen.findByText(/^C’est jusqu’au 1er février/)).toBeInTheDocument()
+    expect(await screen.findByText(/^Ça dure jusqu’au 1er février/)).toBeInTheDocument()
   })
 
   it('says that the admin checks each new beer, and what a fake one costs', async () => {
@@ -852,7 +852,7 @@ describe('AddBeer', () => {
       await press('Non, une autre')
       await vi.waitFor(() => expect(screen.getByLabelText('Version')).toHaveFocus())
       expect(screen.getByLabelText('Version')).toHaveAccessibleDescription(
-        'Écris ce qui la distingue, comme Blonde ou IPA.',
+        'Écris laquelle c’est, comme Blonde ou IPA.',
       )
       expect(addBeer).not.toHaveBeenCalled()
       await press('Ajouter au catalogue')

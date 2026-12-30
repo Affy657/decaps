@@ -82,7 +82,7 @@ describe('MergePage', () => {
     open('/app/admin/merge', [])
     await search('zzz')
     expect(
-      await screen.findByRole('heading', { name: 'Aucune fiche avec ce nom' }),
+      await screen.findByRole('heading', { name: 'Aucune fiche de ce nom' }),
     ).toBeInTheDocument()
   })
 
@@ -122,7 +122,7 @@ describe('MergePage', () => {
   it('says when one of the two is gone', async () => {
     open(BOTH, [AMBER])
     expect(
-      await screen.findByRole('heading', { name: 'Aucune fiche avec ce nom' }),
+      await screen.findByRole('heading', { name: 'Aucune fiche de ce nom' }),
     ).toBeInTheDocument()
   })
 

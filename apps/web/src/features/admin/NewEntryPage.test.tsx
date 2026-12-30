@@ -38,7 +38,7 @@ function open(address: string, answers = {}) {
 }
 
 async function describeGriotte() {
-  await userEvent.type(await screen.findByLabelText('Variante'), 'Griotte')
+  await userEvent.type(await screen.findByLabelText('Version'), 'Griotte')
   await userEvent.type(screen.getByLabelText('Degré'), '4,5')
   await userEvent.click(screen.getByRole('radio', { name: 'Rouge' }))
 }

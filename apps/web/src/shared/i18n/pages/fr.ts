@@ -25,19 +25,19 @@ export const fr = {
     pages: {
       scan: {
         title: 'Scanne tes bières',
-        text: 'Vise le code-barres. La bière rejoint ta collection, avec ta note.',
+        text: 'Vise le code-barres, donne ta note, et la bière rejoint ta collection.',
       },
       albums: {
         title: 'Remplis tes albums',
-        text: 'Une marque, une région, un thème\u00a0: à toi de trouver toutes les bières.',
+        text: 'Chaque album réunit des bières à trouver, comme celles d’une marque ou d’une région.',
       },
       friends: {
         title: 'Suis tes amis',
-        text: 'Tu verras leurs trouvailles, et ta place au classement.',
+        text: 'Tu verras les bières qu’ils trouvent, et ta place au classement.',
       },
       level: {
         title: 'Monte de niveau',
-        text: 'Chaque nouveauté rapporte des\u00a0XP. Reprendre la même bière n’en rapporte pas.',
+        text: 'Tu gagnes des\u00a0XP pour chaque nouvelle bière ou nouveau format. Reprendre la même bière n’en rapporte pas.',
       },
     },
     albums: { full: 'Les Factice', started: 'Tour de Bretagne' },
@@ -58,18 +58,18 @@ export const fr = {
       beerTasted: 'a goûté ta bière\u00a0:',
       additionApproved: 'Ton ajout est validé, merci\u00a0:',
       photoApproved: 'Ta photo est validée, merci\u00a0:',
-      changeApproved: 'Ton info est sur la fiche, merci\u00a0:',
+      changeApproved: 'Ton info est validée, merci\u00a0:',
     },
     choose: 'Choisir mes notifications',
     onThisPhone: 'Sur ce téléphone',
-    info: 'Ce que tu coupes ne fait plus sonner, mais reste dans la cloche. Chaque sorte se règle pour tous tes appareils, et le premier bouton pour ce téléphone seulement.',
+    info: 'Une notification coupée ne sonne plus, mais tu la retrouves dans la cloche. Tes choix comptent pour tous tes appareils, sauf le premier bouton, qui ne change que ce téléphone.',
     friends: 'Tes amis',
     additions: 'Tes ajouts',
     kinds: {
       newFollower: 'Quelqu’un te suit',
       cheerReceived: 'On trinque avec toi',
       beerReceived: 'On t’envoie une bière',
-      beerTasted: 'On goûte ta bière envoyée',
+      beerTasted: 'On goûte ta bière',
       additionApproved: 'Ton ajout est validé',
       photoApproved: 'Ta photo est validée',
       changeApproved: 'Ton info est validée',
@@ -81,12 +81,12 @@ export const fr = {
     found: 'Trouvées',
     toFind: 'À trouver',
     search: 'Chercher une brasserie',
-    nothing: 'Aucune brasserie à ce nom',
+    nothing: 'Aucune brasserie de ce nom',
     emptyTitle: 'Pas une brasserie à l’horizon',
     emptyText: 'Les brasseurs se cachent encore. Reviens bientôt.',
   },
   map: {
-    info: 'Une brasserie compte dès que tu as une de ses bières. Si on ne sait pas encore qui brasse une bière, elle n’est pas sur la carte.',
+    info: 'Tu trouves une brasserie en ajoutant une de ses bières. S’il en manque une sur la carte, c’est qu’on ne sait pas encore qui brasse ta bière, ou à quel endroit.',
     outOf: (count: number, total: number) => `${count} sur ${total}`,
     found: (count: number, total: number) =>
       `${countOf(count, 'brasserie', 'brasseries')} sur ${total}`,
@@ -137,7 +137,7 @@ export const fr = {
     typeCode: 'Tape le code qu’elle affiche',
     finish: 'Terminer',
     keepCodes:
-      'Garde-les ailleurs que sur ton téléphone. Si tu le perds, chacun ouvre l’admin une fois. Ils ne s’afficheront plus après cet écran.',
+      'Garde-les ailleurs que sur ton téléphone. Si tu le perds, chaque code ouvre l’admin une seule fois. Ils ne s’afficheront plus après cet écran.',
     copyCodes: 'Copier les codes',
     codesKept: 'Je les ai gardés',
     copied: 'C’est copié',
@@ -255,7 +255,7 @@ export const fr = {
     gaps: (names: readonly string[]) => `Manque : ${[...names].join(', ')}`,
     beerGaps: {
       brand: 'marque',
-      variant: 'variante',
+      variant: 'version',
       style: 'style',
       color: 'couleur',
       alcoholByVolume: 'degré',
@@ -293,7 +293,7 @@ export const fr = {
     saveBrewery: 'Enregistrer la brasserie',
     noBrewery: 'Aucune brasserie pour l’instant',
     searchBrewery: 'Chercher une brasserie',
-    noBreweryFound: 'Aucune brasserie avec ce nom',
+    noBreweryFound: 'Aucune brasserie de ce nom',
     missingBrewery: 'Cette brasserie n’existe pas',
     removeLogo: {
       action: 'Retirer le logo',
@@ -341,7 +341,7 @@ export const fr = {
     before: 'Avant',
     after: 'Après',
     brand: 'Marque',
-    variant: 'Variante',
+    variant: 'Version',
     style: 'Style',
     strength: 'Degré',
     color: 'Couleur de la bière',
@@ -349,7 +349,7 @@ export const fr = {
     unknown: 'À préciser',
     formatName: (kind: string, volume: string) => `${kind} ${volume}`,
     incomplete:
-      'Il faut une marque, une variante, une couleur, et un degré comme 5,5 s’il est connu.',
+      'Il faut une marque, une version, une couleur, et un degré comme 5,5 s’il est connu.',
     checkPhoto: 'Vérifier la photo',
     approveExtra: 'Valider la canette',
     rejectExtra: {
@@ -408,7 +408,7 @@ export const fr = {
     fields: {
       name: 'Nom',
       brand: 'Marque',
-      variant: 'Variante',
+      variant: 'Version',
       style: 'Style',
       color: 'Couleur',
       alcoholByVolume: 'Degré',
@@ -490,7 +490,7 @@ export const fr = {
     searchBeer: 'Chercher une fiche',
     tooShort: 'Tape au moins 2 lettres de son nom.',
     noBeer: 'Aucune bière pour l’instant',
-    noBeerTitle: 'Aucune fiche avec ce nom',
+    noBeerTitle: 'Aucune fiche de ce nom',
     noBeerText: 'Vérifie l’orthographe, ou tape seulement le début.',
     entryFacts: (members: number, codes: number) =>
       `${countOf(members, 'membre', 'membres')}, ${countOf(codes, 'code-barres', 'codes-barres')}`,
@@ -561,7 +561,7 @@ export const fr = {
           'D’Allemagne et de Belgique. En Bavière, on l’a appelée blanche parce qu’elle était plus pâle que les brunes. À Hoegaarden, en Belgique, la dernière brasserie qui en faisait a fermé en 1957. Pierre Celis, un laitier de la ville, l’a relancée en 1966.',
       },
       amber: {
-        what: 'Une bière cuivrée, entre la blonde et la brune. Ses céréales ont chauffé un peu plus fort, et une partie a souvent caramélisé, d’où un léger goût de caramel et de pain grillé. C’est une couleur, pas une recette\u00a0: une pale ale, une bière de garde ou une lager peuvent être ambrées.',
+        what: 'Une bière cuivrée, entre la blonde et la brune. Ses céréales ont chauffé un peu plus fort, et une partie a souvent caramélisé, d’où un léger goût de caramel et de pain grillé. Le mot ne dit rien de la recette, car une pale ale, une bière de garde ou une lager peuvent être ambrées.',
         origin:
           'De plusieurs pays. En 1841, près de Vienne, Anton Dreher a vendu une lager ambrée, grâce à une façon anglaise de sécher les céréales à l’air chaud. Dans le nord de la France, beaucoup de bières de garde sont ambrées aussi.',
       },
@@ -890,7 +890,7 @@ export const fr = {
     emptyText: 'Pas un seul de commencé pour l’instant.',
   },
   blockedMembers: {
-    info: 'Un membre bloqué ne te trouve plus dans l’appli, et tu ne le trouves plus non plus. Si tu le débloques, vous pourrez de nouveau vous suivre.',
+    info: 'Quand tu bloques un membre, vous ne vous voyez plus dans l’appli. Si tu le débloques, vous pourrez de nouveau vous suivre.',
     unblock: 'Débloquer',
     unblockMember: (name: string) => `Débloquer ${name}`,
     nobody: 'Tu n’as bloqué personne',
@@ -916,7 +916,7 @@ export const fr = {
     can: 'Canette',
     family: 'Famille',
     brand: 'Marque',
-    variant: 'Variante',
+    variant: 'Version',
     style: 'Style',
     color: 'Couleur',
     alcohol: 'Alcool (%)',

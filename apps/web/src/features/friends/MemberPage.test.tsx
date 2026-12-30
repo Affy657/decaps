@@ -224,7 +224,7 @@ describe('MemberPage', () => {
     await userEvent.click(
       screen.getByRole('button', { name: 'En savoir plus : Vos goûts en commun' }),
     )
-    expect(screen.getByText(/à partir de 3/)).toBeInTheDocument()
+    expect(screen.getByText(/il en faut au moins 3/)).toBeInTheDocument()
   })
 
   it('shows four of our beers in common, each once, and leads to all of them', async () => {

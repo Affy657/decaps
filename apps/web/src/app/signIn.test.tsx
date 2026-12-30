@@ -237,7 +237,7 @@ describe('Google', () => {
     await waitFor(() => expect(address()).toBe('/app/new-profile'))
   })
 
-  const FAILURE = 'La connexion Google n’a pas abouti. Réessaie, ou reçois un code par email.'
+  const FAILURE = 'La connexion avec Google n’a pas marché. Réessaie, ou demande un code par email.'
 
   it.each([
     ['?problem=refused', refusal(400, 'expiredCode'), FAILURE],
@@ -337,7 +337,7 @@ describe('the address', () => {
     [
       'a refused email',
       refusal(503, 'emailNotSent'),
-      'L’email a raté son départ. Réessaie dans un instant.',
+      'L’email a raté son train. Réessaie dans un instant.',
     ],
     [
       'a server out of reach',

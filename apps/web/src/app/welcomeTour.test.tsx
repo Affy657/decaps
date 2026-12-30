@@ -12,7 +12,7 @@ import { expectWelcomeTour } from '@/shared/welcomeTour'
 import { routes } from './routes'
 
 const FIRST_PAGE = 'Scanne tes bières'
-const PASSKEY_OFFER = 'La prochaine fois, sans code ?'
+const PASSKEY_OFFER = 'Te connecter sans code ?'
 
 const profile = () => Response.json(SAMPLE_PROFILE)
 const strikes = () => Response.json([])
