@@ -1,6 +1,23 @@
 {
   "versions": [
     {
+      "version": "0.55.0",
+      "date": "2026-12-30",
+      "added": [
+        {
+          "fr": "Scanne autre chose qu’une bière, juste pour voir.",
+          "en": "Scan something that isn’t a beer, just to see."
+        }
+      ],
+      "changed": [
+        {
+          "fr": "La fête commence dès le scan : note ta nouvelle bière, ajoute-la, et sa page s’ouvre.",
+          "en": "The party starts with the scan: rate your new beer, add it, and its page opens."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.54.0",
       "date": "2026-12-30",
       "added": [
