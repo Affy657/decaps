@@ -8,6 +8,7 @@ import { Field } from '@/shared/components/Field/Field'
 import { LevelScale } from '@/shared/components/LevelScale/LevelScale'
 import { RatingInput } from '@/shared/components/RatingInput/RatingInput'
 import { SearchField } from '@/shared/components/SearchField/SearchField'
+import { SuggestedTexts } from '@/shared/components/SearchField/SuggestedTexts'
 import { SelectField } from '@/shared/components/SelectField/SelectField'
 import { StarRating } from '@/shared/components/StarRating/StarRating'
 import { Toggle } from '@/shared/components/Toggle/Toggle'
@@ -90,6 +91,14 @@ function SearchFieldSpecimen() {
     <Specimen name="SearchField">
       <SearchField label={design.fieldLabel} value="" onChange={setTyped} />
       <SearchField label={design.fieldLabel} value={typed} onChange={setTyped} close={close} />
+      <SuggestedTexts
+        texts={[
+          { text: design.sampleBeer, count: 1 },
+          { text: design.longBeer, count: 1 },
+        ]}
+        typed={design.sampleBeer.slice(0, 2)}
+        onChoose={setTyped}
+      />
     </Specimen>
   )
 }

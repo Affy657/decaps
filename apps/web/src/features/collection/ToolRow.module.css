@@ -8,6 +8,10 @@
   scrollbar-width: none;
 }
 
+.searching {
+  overflow: visible;
+}
+
 .buttons {
   display: flex;
   flex: none;

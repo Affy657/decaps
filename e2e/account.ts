@@ -657,6 +657,16 @@ export const thenTouching =
     for (const name of names) await page.getByRole('button', { name }).first().click()
   }
 
+export const thenSearching =
+  (open: OpenScreen, typed?: string): OpenScreen =>
+  async (page, address) => {
+    await open(page, address)
+    const search = page.getByRole('searchbox')
+    await search.click()
+    if (typed !== undefined) await search.fill(typed)
+    await page.getByRole('list', { name: 'Suggestions' }).waitFor()
+  }
+
 export async function openMyLevel(page: Page, address: string): Promise<void> {
   await openAsMember(page, address)
   await page.getByRole('button', { name: /^Niveau \d/ }).click()

@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { Chip } from '@/shared/components/Chip/Chip'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { ArrangeButton } from './ArrangeButton'
@@ -96,15 +97,18 @@ export function CollectionToolbar({
   ...quickFilters
 }: CollectionToolbarProps) {
   const texts = useTexts()
+  const { beers, filters } = quickFilters
+  const names = useMemo(() => filterBeers(beers, filters).map(({ name }) => name), [beers, filters])
   return (
     <div className={styles.toolbar}>
       <ToolRow
         label={shelf.wordsOf(texts).search}
+        names={names}
         search={search}
         buttons={
           <ArrangeButton
             isFilterable={shelf.isFilterable}
-            activeCount={quickFilters.filters.length}
+            activeCount={filters.length}
             onClick={onOpenArrange}
           />
         }

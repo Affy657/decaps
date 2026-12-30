@@ -2,6 +2,18 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.51.0] - 2026-12-30
+
+### Added
+
+- **The logos of the breweries** on their beer mats, on the wall, on the shelf and on the page of each brewery.
+- **Your numbers count up**: the XP, the beers, the level and the rank run up from the last number you saw.
+- **Liked and alcohol-free beers in one tap**: two shortcuts before the colors, above the collection.
+
+### Fixed
+
+- **The admin loads in its own shape**: lists, entries, reviews and figures wait at their place instead of a spinner.
+
 ## [0.50.0] - 2026-12-30
 
 ### Added

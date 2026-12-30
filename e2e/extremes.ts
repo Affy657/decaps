@@ -7,6 +7,7 @@ import {
   NOTIFICATION_KINDS,
   PROFILE,
   seenByOthers,
+  thenSearching,
   thenTouching,
 } from './account'
 import { takePhoto } from './beerPhoto'
@@ -523,6 +524,11 @@ export const EXTREME_SCREENS = [
     name: address,
     open: openToVisitorAtExtremes,
   })),
+  ...['/app/collection?search=a', '/app/wishes?search=a'].map((address) => ({
+    address,
+    name: `the suggestions of ${address}`,
+    open: thenSearching(openAtExtremes),
+  })),
   { address: '/app/game', name: 'a huge record', open: openGame },
   {
     address: `/app/collection/beer-0/formats/${BEER_FORMATS[0]}/photo`,
@@ -561,6 +567,11 @@ export const EXTREME_SCREENS = [
     address: '/app/tools/unit-price',
     name: 'choosing among many beers',
     open: openThen('Choisir dans ma collection'),
+  },
+  {
+    address: '/app/tools/unit-price',
+    name: 'the suggestions of the beer to choose',
+    open: thenSearching(openThen('Choisir dans ma collection'), 'a'),
   },
   {
     address: '/app/tools/unit-price',

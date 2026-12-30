@@ -1,6 +1,26 @@
 {
   "versions": [
     {
+      "version": "0.51.0",
+      "date": "2026-12-30",
+      "added": [
+        {
+          "fr": "Les brasseries montrent leur logo sur leur sous-bock. Celles qui n’en ont pas encore gardent leurs initiales.",
+          "en": "The breweries show their logo on their beer mat. Those without one yet keep their initials."
+        },
+        {
+          "fr": "Tes nombres montent à toute vitesse quand tu progresses : XP, bières, niveau et classement.",
+          "en": "Your numbers race up when you progress: XP, beers, level and rank."
+        },
+        {
+          "fr": "Tes bières aimées et celles sans alcool se filtrent en un toucher, juste avant les couleurs.",
+          "en": "Filter the beers you like and the alcohol-free ones in one tap, right before the colors."
+        }
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
       "version": "0.50.0",
       "date": "2026-12-30",
       "added": [

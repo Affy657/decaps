@@ -48,7 +48,7 @@ describe('BreweriesPage', () => {
     openAdmin(ADDRESS)
     const field = await screen.findByRole('searchbox', { name: 'Chercher une brasserie' })
     await userEvent.type(field, 'fariboles 12')
-    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    expect(screen.getAllByRole('link', { name: /^Les Fariboles/ })).toHaveLength(1)
     await userEvent.type(field, '3')
     expect(
       screen.getByText('Aucune brasserie avec ce nom', { selector: '[aria-live]' }),
