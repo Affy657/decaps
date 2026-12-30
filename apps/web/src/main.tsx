@@ -7,6 +7,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter } from 'react-router'
 import { App } from './app/App'
+import { keepCountOnIcon } from './app/appIcon'
 import { lookForUpdates } from './app/lookForUpdates'
 import { visitFromNotifications } from './app/notifications'
 import { onPageChange } from './app/pageChanges'
@@ -31,6 +32,7 @@ import { followTextSize } from './shared/textSize'
 
 const queryClient = createQueryClient()
 void keepAnswers(queryClient, import.meta.env.VITE_APP_VERSION)
+keepCountOnIcon(queryClient.getQueryCache(), navigator, navigator.serviceWorker)
 const router = createBrowserRouter(routes)
 
 reloadOnUpdate(navigator.serviceWorker, document, {

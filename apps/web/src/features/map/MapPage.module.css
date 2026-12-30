@@ -51,3 +51,9 @@
 .count {
   font: var(--font-label);
 }
+
+.ghostMap {
+  --button-height: var(--map-height);
+  --color-ghost-words: var(--color-veil);
+  --radius-lg: 0;
+}

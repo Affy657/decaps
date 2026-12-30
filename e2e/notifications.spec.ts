@@ -3,7 +3,11 @@ import { CATALOG_BEER, openAsMember } from './account'
 
 test.use({ channel: 'chromium' })
 
-async function receiveNotification(page: Page, notification: object): Promise<void> {
+async function receiveNotification(
+  page: Page,
+  notification: object,
+  count?: number,
+): Promise<void> {
   await page.evaluate(() => navigator.serviceWorker.ready)
   const devTools = await page.context().newCDPSession(page)
   const registered = new Promise<string>((resolve) => {
@@ -15,7 +19,7 @@ async function receiveNotification(page: Page, notification: object): Promise<vo
   await devTools.send('ServiceWorker.deliverPushMessage', {
     origin: new URL(page.url()).origin,
     registrationId: await registered,
-    data: JSON.stringify({ web_push: 8030, notification }),
+    data: JSON.stringify({ web_push: 8030, app_badge: count, notification }),
   })
 }
 
@@ -53,6 +57,53 @@ test('a notification shows on the phone, then opens its page in the app', async 
   await expect(page).toHaveURL('/app/members/Lucas')
   await expect(page.getByRole('heading', { name: 'Lucas' })).toBeVisible()
   expect(await readShown(page)).toEqual([])
+})
+
+test('the icon of the app carries the number of new notifications until they are seen', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['notifications'])
+  await page.addInitScript(() => {
+    const numbers: number[] = []
+    Object.assign(window, { numbers })
+    navigator.setAppBadge = (count = 0) => {
+      numbers.push(count)
+      return Promise.resolve()
+    }
+  })
+  await openAsMember(page, '/app/activity')
+  let count = 2
+  await page.route(/\/api\/me\/notifications\/new$/, (route) => route.fulfill({ json: { count } }))
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await context.serviceWorkers()[0]?.evaluate(`
+    self.navigator.setAppBadge = (count) => {
+      self.numberOnIcon = count
+      return Promise.resolve()
+    }
+  `)
+  await receiveNotification(
+    page,
+    {
+      title: 'Lucas te suit',
+      lang: 'fr',
+      tag: 'follower-Lucas',
+      navigate: 'https://decaps.example/app/members/Lucas',
+    },
+    2,
+  )
+  await expect.poll(() => readShown(page)).toHaveLength(1)
+  expect(await context.serviceWorkers()[0]?.evaluate('self.numberOnIcon')).toBe(2)
+
+  const comeBack = () => page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')))
+  const lastNumber = () => page.evaluate(() => Reflect.get(window, 'numbers').at(-1))
+  await comeBack()
+  await expect.poll(lastNumber).toBe(2)
+  expect(await readShown(page)).toHaveLength(1)
+  count = 0
+  await comeBack()
+  await expect.poll(lastNumber).toBe(0)
+  await expect.poll(() => readShown(page)).toEqual([])
 })
 
 test('a notification about the page already open shows what happened since', async ({

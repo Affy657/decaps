@@ -19,6 +19,7 @@ import { useGoBack } from '@/shared/useGoBack'
 import styles from './BreweriesPage.module.css'
 import { BreweryTile } from './BreweryTile'
 import { isFound, type FoundBrewery } from './foundBreweries'
+import { GhostBreweries } from './GhostBreweries'
 import { LoadedBreweries } from './LoadedBreweries'
 
 const MISSING_FRAMES = 3
@@ -96,7 +97,7 @@ export function BreweriesPage() {
       }
     >
       <ToolSearch label={texts.search} search={toggle} />
-      <LoadedBreweries>
+      <LoadedBreweries loading={<GhostBreweries />}>
         {(known) =>
           known.length === 0 ? (
             <EmptyPanel

@@ -25,9 +25,10 @@ public sealed partial class WebPushSender(
         Device device,
         Notification notification,
         MemberLanguage language,
+        int? newCount,
         CancellationToken cancellationToken)
     {
-        var message = new PushMessage(NotificationText.For(notification, language, App).ToJson())
+        var message = new PushMessage(NotificationText.For(notification, language, App).ToJson(newCount))
         {
             TimeToLive = SecondsKept,
             Urgency = PushMessageUrgency.Normal,

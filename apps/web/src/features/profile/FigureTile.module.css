@@ -40,6 +40,11 @@
   white-space: nowrap;
 }
 
+.ghost {
+  display: block;
+  width: var(--space-8);
+}
+
 .noun {
   --title-lines: 1;
   --title-letter: var(--detail-letter);
