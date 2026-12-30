@@ -24,12 +24,32 @@ const FEATURE_FILE = /[\\/]src[\\/]features[\\/](?<feature>\w+)[\\/]/
 
 const FIRST_LOAD_FILE = /[\\/]src[\\/](?:main|shared[\\/]i18n[\\/](?:fr|en))\.tsx?$/
 
+const ICONS_FOLDER = /[\\/]lucide-react[\\/]/
+
+const ICON_FILE = /[\\/]icons[\\/](?<icon>[\w-]+)\.m?js$/
+
 type ModuleGraph = {
-  readonly getModuleInfo: (file: string) => { readonly importers: readonly string[] } | null
+  readonly getModuleInfo: (
+    file: string,
+  ) => { readonly code: string | null; readonly importers: readonly string[] } | null
+}
+
+const componentOf = (icon: string) =>
+  icon.replaceAll(/(?:^|-)(?<letter>\w)/g, (_, letter: string) => letter.toUpperCase())
+
+function filesShowing(icon: string, file: string, graph: ModuleGraph): readonly string[] {
+  const name = new RegExp(`\\b${componentOf(icon)}\\b`)
+  const importersOf = (reached: string) => graph.getModuleInfo(reached)?.importers ?? []
+  return importersOf(file)
+    .flatMap(importersOf)
+    .filter((importer) => !ICONS_FOLDER.test(importer))
+    .filter((importer) => name.test(graph.getModuleInfo(importer)?.code ?? ''))
 }
 
 function isInFirstLoad(file: string, graph: ModuleGraph): boolean {
-  const files = new Set([file])
+  const icon = ICON_FILE.exec(file)?.groups?.icon
+  const showing = icon === undefined ? [] : filesShowing(icon, file, graph)
+  const files = new Set(showing.length > 0 ? showing : [file])
   for (const reached of files) {
     if (FIRST_LOAD_FILE.test(reached)) return true
     for (const importer of graph.getModuleInfo(reached)?.importers ?? []) files.add(importer)

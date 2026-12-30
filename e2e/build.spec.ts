@@ -397,6 +397,18 @@ test.describe('without the service worker, which would bring the app back', () =
     })
   }
 
+  test('the icons of the other screens wait for them', async ({ page }) => {
+    const scripts: Response[] = []
+    page.on('response', (response) => {
+      if (response.request().resourceType() === 'script') scripts.push(response)
+    })
+    await openAsMember(page, '/app/collection')
+    await page.waitForLoadState('networkidle')
+    const code = (await Promise.all(scripts.map((script) => script.text()))).join('\n')
+    expect(code.includes('sliders-horizontal')).toBe(true)
+    expect(code.includes('party-popper')).toBe(false)
+  })
+
   test('what only the other screens use waits for them', async ({ page }) => {
     const later: string[] = []
     page.on('request', (request) => {
