@@ -25,14 +25,6 @@ test('the rank of a new beer stays inside its cap with five figures', async ({ p
   await expect.poll(() => shareOf(page.getByText('12345e', { exact: true }))).toBeLessThan(0.9)
 })
 
-test('the beers in common with a member stay inside their cap with five figures', async ({
-  page,
-}) => {
-  await openAtExtremes(page, '/app/members/Lucas')
-  const inCommon = page.getByRole('link', { name: /en commun/ }).first()
-  await expect.poll(() => shareOf(inCommon.getByText('12345', { exact: true }))).toBeLessThan(0.9)
-})
-
 test('the ranks of a leaderboard stay apart from the badges with five figures', async ({
   page,
 }) => {

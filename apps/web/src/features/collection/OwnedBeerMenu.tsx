@@ -6,8 +6,8 @@ import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import type { BeerFormat } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { beerChangePath, PATHS } from '@/shared/paths'
-import { BeerMenu } from './BeerMenu'
-import styles from './BeerMenu.module.css'
+import { ActionsMenu } from './ActionsMenu'
+import styles from './ActionsMenu.module.css'
 import type { CollectedBeer } from './collectedBeer'
 import { RemovalActions, RemovalQuestion } from './RemovalQuestion'
 import { ShareBeer } from './ShareBeer'
@@ -49,7 +49,7 @@ export function OwnedBeerMenu({ beer, isShareable, onRemoveRating }: OwnedBeerMe
 
   if (isRemoving) {
     return (
-      <BeerMenu
+      <ActionsMenu
         open={isOpen}
         title={hasSeveral ? removal.whatToRemove : removal.removeThis(beer.name)}
         footer={
@@ -59,11 +59,11 @@ export function OwnedBeerMenu({ beer, isShareable, onRemoveRating }: OwnedBeerMe
         onClose={close}
       >
         <RemovalQuestion beer={beer} onRemoveFormat={removeFormat} />
-      </BeerMenu>
+      </ActionsMenu>
     )
   }
   return (
-    <BeerMenu open={isOpen} title={beer.name} onOpen={open} onClose={close}>
+    <ActionsMenu open={isOpen} title={beer.name} onOpen={open} onClose={close}>
       <div className={styles.actions}>
         {isShareable && <ShareBeer beer={beer} />}
         <ButtonLink variant="secondary" to={beerChangePath(beer.id)}>
@@ -81,6 +81,6 @@ export function OwnedBeerMenu({ beer, isShareable, onRemoveRating }: OwnedBeerMe
           {hasSeveral ? removal.open : removal.removeBeer}
         </Button>
       </div>
-    </BeerMenu>
+    </ActionsMenu>
   )
 }

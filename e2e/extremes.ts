@@ -516,7 +516,7 @@ export const EXTREME_SCREENS = [
   {
     address: '/app/members/Lucas',
     name: 'blocking a member',
-    open: openThen(/^Bloquer/),
+    open: openThen('Plus d’actions', /^Bloquer/),
   },
   {
     address: '/app/collection/beer-0',

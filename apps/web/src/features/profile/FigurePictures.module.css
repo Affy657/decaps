@@ -1,0 +1,25 @@
+.cap {
+  --cap-size: var(--count-cap-size);
+  --cap-font-size: var(--font-size-md);
+  --cap-shadow-drop: var(--shadow-drop);
+}
+
+.formats {
+  display: flex;
+  align-items: flex-end;
+}
+
+.formats svg {
+  width: auto;
+  height: var(--space-10);
+}
+
+.formats svg:last-child {
+  height: var(--space-8);
+}
+
+.star {
+  width: var(--space-8);
+  height: var(--space-8);
+  fill: var(--color-star);
+}

@@ -199,7 +199,7 @@ export const SCREENS = [
   {
     address: '/app/members/Lucas',
     name: 'blocking a member',
-    open: openThen('Bloquer Lucas'),
+    open: openThen('Plus d’actions', 'Bloquer Lucas'),
   },
   { address: '/', name: 'the home of a phone with a passkey', open: openWithKnownPasskey },
   { address: '/app/collection', name: 'the offer of a passkey', open: openPasskeyOffer },

@@ -46,7 +46,7 @@ for (const theme of ['light', 'dark'] as const) {
       { address: '/app/settings', open: openAsMember, color: FOAM },
       { address: '/legal', open: openAsVisitor, color: FOAM },
       { address: '/app/collection/sornette', open: openAsMember, color: AMBER },
-      { address: '/app/members/Lucas', open: openAsMember, color: BEER },
+      { address: '/app/members/Lucas', open: openAsMember, color: FOAM },
     ]) {
       test(`the bar of the phone continues the top of ${address}`, async ({ page }) => {
         await open(page, address)

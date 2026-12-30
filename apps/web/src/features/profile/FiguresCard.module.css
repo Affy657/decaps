@@ -1,0 +1,21 @@
+.card {
+  margin: 0 var(--page-gutter) var(--space-4);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-hard);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4rem, 1fr));
+  gap: var(--space-2) 0;
+  margin-left: calc(-1 * var(--figure-line));
+  padding-block: var(--space-2) var(--space-2-5);
+  list-style: none;
+}
+
+.figures > li {
+  min-width: 0;
+  border-left: var(--figure-line) dashed var(--color-line);
+}

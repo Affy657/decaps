@@ -2,28 +2,31 @@ import { Ellipsis } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
+import type { Explanation } from '@/shared/components/WithInfo/explanation'
 import { useTexts } from '@/shared/i18n/useTexts'
 
-type BeerMenuProps = {
+type ActionsMenuProps = {
   readonly open: boolean
   readonly title: string
+  readonly info?: Explanation | undefined
   readonly footer?: ReactNode
+  readonly look?: 'raised' | 'highlighted'
   readonly onOpen: () => void
   readonly onClose: () => void
   readonly children: ReactNode
 }
 
-export function BeerMenu({ open, title, footer, onOpen, onClose, children }: BeerMenuProps) {
+export function ActionsMenu({ look = 'raised', onOpen, children, ...sheet }: ActionsMenuProps) {
   const { beerPage, common } = useTexts()
   return (
     <>
       <IconButton
         icon={Ellipsis}
         ariaLabel={beerPage.moreActions}
-        variant="raised"
+        variant={look}
         onClick={onOpen}
       />
-      <Sheet open={open} title={title} closeLabel={common.close} onClose={onClose} footer={footer}>
+      <Sheet {...sheet} closeLabel={common.close}>
         {children}
       </Sheet>
     </>
