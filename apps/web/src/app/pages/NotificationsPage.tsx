@@ -6,7 +6,6 @@ import { CounterBell } from '@/features/friends/EmptyPictures'
 import { Loaded } from '@/features/friends/Loaded'
 import { Screen } from '@/features/friends/Screen'
 import { byPeriod } from '@/features/notifications/byPeriod'
-import { GhostNotifications } from './GhostNotifications'
 import { NotificationRow } from '@/features/notifications/NotificationRow'
 import {
   useNewSinceOpened,
@@ -21,6 +20,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useCurrentTime } from '@/shared/useCurrentTime'
 import { useGoBack } from '@/shared/useGoBack'
+import { GhostNotifications } from './GhostNotifications'
 import styles from './NotificationsPage.module.css'
 
 function NoNotification() {
