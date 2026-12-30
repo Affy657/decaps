@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**A new cap game**: caps fall in rows, and a queue at the top shows which color to catch, with the next ones. The surprises are gone, and the record starts again.",
+  "news": {
+    "fr": "Le jeu des capsules change : attrape la bonne couleur à chaque rangée, dans l’ordre de la file. Les records repartent de zéro.",
+    "en": "The cap game has changed: catch the right color in each row, in the order of the queue. Records start again from zero."
+  }
+}

@@ -11,7 +11,7 @@ type Speaker = Pick<
 
 type Shape = {
   readonly duration: number
-  readonly play: (speaker: Speaker, at: number) => void
+  readonly play: (speaker: Speaker, at: number, pitch: number) => void
 }
 
 type Envelope = {
@@ -92,8 +92,10 @@ export const SOUND_SHAPES = {
   },
   clink: {
     duration: METAL_RISE + Math.max(...METAL.map(({ fall }) => fall)),
-    play: (speaker, at) => {
-      for (const partial of METAL) ring(speaker, { ...partial, rise: METAL_RISE, at })
+    play: (speaker, at, pitch) => {
+      for (const { from, to, ...partial } of METAL) {
+        ring(speaker, { ...partial, from: from * pitch, to: to * pitch, rise: METAL_RISE, at })
+      }
     },
   },
 } satisfies Record<string, Shape>

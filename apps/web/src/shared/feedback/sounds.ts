@@ -44,9 +44,9 @@ export function expectSound(withinMs: number): void {
   if (isFeedbackOn('sounds')) keepAwake(withinMs / MS_PER_SECOND)
 }
 
-export function playSound(sound: Sound): void {
+export function playSound(sound: Sound, pitch = 1): void {
   if (speaker === null || !isFeedbackOn('sounds')) return
   const { duration, play } = SOUND_SHAPES[sound]
-  play(speaker, speaker.currentTime)
+  play(speaker, speaker.currentTime, pitch)
   keepAwake(duration)
 }

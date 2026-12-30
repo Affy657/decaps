@@ -47,13 +47,12 @@ export class FakeSpeaker extends EventTarget {
     frequency: parameter(),
     Q: parameter(),
   })
-  readonly createOscillator = () => ({
-    ...node(),
-    type: 'sine',
-    frequency: parameter(),
-    start: this.started,
-    stop: vi.fn(),
-  })
+  readonly tones: ReturnType<typeof parameter>[] = []
+  readonly createOscillator = () => {
+    const frequency = parameter()
+    this.tones.push(frequency)
+    return { ...node(), type: 'sine', frequency, start: this.started, stop: vi.fn() }
+  }
   readonly createBufferSource = () => ({
     ...node(),
     buffer: null,
