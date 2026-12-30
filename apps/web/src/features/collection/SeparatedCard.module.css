@@ -1,4 +1,6 @@
 .card {
+  --row-gutter: var(--space-3-5);
+
   padding-block: 0;
 }
 

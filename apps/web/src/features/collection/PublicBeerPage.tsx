@@ -40,7 +40,7 @@ function VisitedBeer({ beer }: { readonly beer: PublicBeer }) {
         />
       }
     >
-      <OtherMembers friendsTitle={beerPage.atFriends} friends={[]} totals={beer.totals} />
+      <OtherMembers friends={[]} totals={beer.totals} />
       <AboutBeer
         beer={beer}
         reader="visitor"

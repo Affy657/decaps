@@ -132,6 +132,8 @@ async function checkPageOfBeer(page: Page, name: string, width: number | undefin
 }
 
 async function checkPhoto(page: Page, name: string, width: number | undefined) {
+  const missing = page.getByRole('button', { name: /^Il manque .* et / })
+  if (await missing.isVisible()) await missing.click()
   const take = page.getByRole('link', { name: /^(Il manque sa|Sa) photo/ })
   if (!(await take.isVisible())) return
   await take.click()

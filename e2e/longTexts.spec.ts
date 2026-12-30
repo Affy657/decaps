@@ -67,6 +67,32 @@ const SENT_BEERS = {
   tasted: MEMBERS.map((member) => ({ ...member, beer: WIDE_BEER, rating: 0.5, ownRating: 4.5 })),
 }
 
+const SENT_TO_ME = {
+  ...sample,
+  id: 'sent-to-me',
+  name: LONG_NAME,
+  friends: [],
+  totals: { memberCount: 3, ratingCount: 0, averageRating: null, likeCount: null },
+  isChecked: true,
+  tasteProfile: null,
+  info: {
+    brewery: { id: 'long-name', name: LONG_NAME, country: 'be' },
+    story: { french: LONG_WORD.repeat(8), english: LONG_WORD.repeat(8) },
+  },
+  sentBy: SENDERS,
+  completedBy: MEMBERS.map(({ username }) => username),
+}
+const TO_CHECK = {
+  ...SENT_TO_ME,
+  id: 'to-check',
+  name: null,
+  color: null,
+  style: null,
+  alcoholByVolume: null,
+  isChecked: false,
+  info: null,
+}
+
 async function openLongTexts(page: Page, address: string) {
   await openAsMember(page, '/legal')
   await page.route(/\/api\/me\/collection$/, (route) =>
@@ -102,25 +128,9 @@ async function openLongTexts(page: Page, address: string) {
       json: RECIPIENTS,
     }),
   )
-  await page.route(/\/api\/beers\/sent-to-me$/, (route) =>
-    route.fulfill({
-      json: {
-        ...sample,
-        id: 'sent-to-me',
-        name: LONG_NAME,
-        friends: [],
-        totals: { memberCount: 3, ratingCount: 0, averageRating: null, likeCount: null },
-        isChecked: true,
-        tasteProfile: null,
-        info: {
-          brewery: { id: 'long-name', name: LONG_NAME, country: 'be' },
-          story: { french: LONG_WORD.repeat(8), english: LONG_WORD.repeat(8) },
-        },
-        sentBy: SENDERS,
-        completedBy: MEMBERS.map(({ username }) => username),
-      },
-    }),
-  )
+  for (const beer of [SENT_TO_ME, TO_CHECK]) {
+    await page.route(`**/api/beers/${beer.id}`, (route) => route.fulfill({ json: beer }))
+  }
   await answerCode(page, { outcome: 'alreadyOwned', beer: BEERS[1], format: 'bottle33' })
   await page.goto(address)
 }
@@ -252,11 +262,28 @@ for (const layout of ['cards', 'list']) {
   })
 }
 
-test('a long name leaves room for the rest of the beer page', async ({ page }) => {
+test('a long name leaves the rating on the first screen of the beer page', async ({ page }) => {
   await openLongTexts(page, '/app/collection/long-name')
-  const title = page.getByRole('heading', { level: 1 })
-  await expect(title).toBeVisible()
-  expect((await title.boundingBox())?.height).toBeLessThan(568 / 3)
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('heading', { name: 'Ta note' })).toBeInViewport({ ratio: 1 })
+})
+
+test('the explanation of a beer to check stays whole and in front', async ({ page }) => {
+  await openLongTexts(page, '/app/collection/to-check')
+  await page.getByRole('button', { name: /^En savoir plus : bière/ }).click()
+  const bubble = page.locator('[aria-live="polite"] > p')
+  await expect(bubble).toBeInViewport({ ratio: 1 })
+  const isInFront = await bubble.evaluate((element) => {
+    const { left, right, bottom } = element.getBoundingClientRect()
+    return document.elementFromPoint((left + right) / 2, bottom - 8) === element
+  })
+  expect(isInFront).toBe(true)
+})
+
+test('a beer that nobody described has no empty part', async ({ page }) => {
+  await openLongTexts(page, '/app/collection/to-check')
+  await expect(page.getByRole('region', { name: 'Tous les membres' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'La bière', includeHidden: true })).toBeHidden()
 })
 
 for (const about of ['unités d’alcool', 'Ta note']) {

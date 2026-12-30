@@ -11,7 +11,7 @@ import { isWorthCounting } from './worthCounting'
 const NOBODY: readonly string[] = []
 
 type OtherMembersProps = {
-  readonly friendsTitle: string
+  readonly friendsTitle?: string
   readonly friends: readonly FriendWithBeer[]
   readonly cheers?: readonly string[]
   readonly totals: BeerTotals
@@ -25,8 +25,10 @@ export function OtherMembers({
 }: OtherMembersProps) {
   const id = useId()
   const { beerPage } = useTexts()
-  if (friends.length === 0 && cheers.length === 0 && !isWorthCounting(totals)) return null
-  const title = friends.length === 0 ? beerPage.everyMember : friendsTitle
+  const hasTotals = isWorthCounting(totals)
+  if (friends.length === 0 && cheers.length === 0 && !hasTotals) return null
+  const title =
+    friends.length === 0 && hasTotals ? beerPage.everyMember : (friendsTitle ?? beerPage.atFriends)
   return (
     <section className={styles.section} aria-labelledby={id}>
       <FriendsHeading id={id} title={title} friends={friends} />

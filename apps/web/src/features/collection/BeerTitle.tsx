@@ -1,4 +1,5 @@
 import { factsOf, type DescribedBeer } from '@/features/beers/beerFacts'
+import { capitalized } from '@/shared/capitalized'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { WithInfo, type Explanation } from '@/shared/components/InfoBubble/InfoBubble'
 import { fittingWords } from '@/shared/fittingWords'
@@ -17,7 +18,7 @@ function BeerFacts({ beer }: { readonly beer: DescribedBeer }) {
       {color !== null && (
         <i className={styles.color} style={{ '--beer-color': `var(--beer-${color})` }} />
       )}
-      <span>{facts}</span>
+      <span>{capitalized(facts)}</span>
     </p>
   )
 }

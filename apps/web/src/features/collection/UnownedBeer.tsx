@@ -72,7 +72,7 @@ export function UnownedBeer({ beer: known, notice }: UnownedBeerProps) {
           detail={beerPage.scanToRate}
         />
       </div>
-      <OtherMembers friendsTitle={beerPage.atFriends} friends={friends} totals={beer.totals} />
+      <OtherMembers friends={friends} totals={beer.totals} />
       <AboutBeer
         beer={beer}
         reader="member"

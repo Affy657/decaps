@@ -25,7 +25,7 @@ function AlcoholUnits({ units }: { readonly units: number }) {
       icon={Beer}
       text={beer.alcoholUnitRule}
     >
-      <span className={styles.units}>{beer.alcoholUnits(units)}</span>
+      <span>{beer.alcoholUnits(units)}</span>
     </InfoBubble>
   )
 }
@@ -106,7 +106,7 @@ function Origin({ info }: OriginProps) {
           to={breweryPath(brewery.id)}
           icon={<Factory className={styles.icon} aria-hidden="true" />}
         >
-          {brewery.name}{' '}
+          <span className={styles.name}>{brewery.name}</span>{' '}
           <span className={styles.country}>{countryName(brewery.country, texts)}</span>
         </PartLink>
       )}

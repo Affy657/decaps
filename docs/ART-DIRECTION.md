@@ -149,7 +149,7 @@ Cute little drawings, blue or pink background, except the test flask of the admi
 ## Screen choices approved with the mockup
 
 - **Beer page**: one format in large with its name, then your rating, your friends and the beer. See its [new drawing](#screens-added-after-the-canvas).
-- **Rating**: the finger slides along the stars by halves, and the cap with the figure follows above it. A tap is worth a whole star, tapping it again a half less. Sliding before the first star clears it, like "Retirer". Chosen by Adrien on 2026-12-25 over buttons for more and less.
+- **Rating**: the finger slides along the stars by halves, and the cap with the figure follows above it. A tap is worth a whole star, tapping it again a half less. Sliding before the first star clears it, like "Retirer ma note". Chosen by Adrien on 2026-12-25 over buttons for more and less.
 - **Taste**: one row under the stars opens a sheet, with five caps per flavor. Touching the same cap again clears the flavor. The average of the members is five bars with their figure, on the page of the beer.
 - **Deletion**: a sheet lists the formats, with "Supprimer toute la bière" at the bottom.
 - **Leaderboard**: stacks of caps in the colors of the beers. Drawn again on 2026-12-25, see below.
@@ -258,7 +258,7 @@ The beer page was drawn again on 2026-12-30. Adrien chose it among three drawing
 | "Ta note" | The stars and the taste. The cap with the figure only shows under a finger that slides |
 | "Il manque son degré et sa photo" | One line. It asks at once when a single thing is missing, else it opens the list. Left out on a complete page |
 | "2 amis l'ont aussi" | One card: a cap for each friend with their rating as a medal, who raised a glass, then the average rating, the hearts and the owners of all the members. The hearts are left out while fewer than three members have the beer, since they would tell who gave them. The title is "Tous les membres" when no friend has the beer |
-| "La bière" | One card: the average taste once three members noted the beer, the units of alcohol, the formats found, the links to your beers of that color and to the guide of the style, the story, then the brewery and its country. What nobody knows is left out |
+| "La bière" | One card: the average taste once three members noted the beer, the units of alcohol, the formats found, the links to your beers of that color and to the guide of the style, the story, then the brewery, in three lines at most, and its country. What nobody knows is left out |
 
 **A white pill is always something to touch.** What only informs is plain text.
 

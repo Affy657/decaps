@@ -6,7 +6,7 @@
 
 .toolbar {
   position: relative;
-  z-index: var(--layer-content);
+  z-index: calc(var(--layer-content) + 1);
   display: flex;
   justify-content: space-between;
   max-width: var(--page-max-width);
@@ -21,13 +21,18 @@
 
 .beer {
   position: relative;
+  z-index: var(--layer-content);
   display: grid;
-  grid-template-columns: var(--beer-photo-share) minmax(0, 1fr);
+  grid-template-columns: calc(var(--beer-photo-share) * 100%) minmax(0, 1fr);
   align-items: center;
   gap: var(--space-3);
   max-width: var(--page-max-width);
   margin: calc(-1 * var(--space-8)) auto 0;
   padding-inline: var(--page-gutter);
+}
+
+.longName {
+  --beer-photo-share: 0.34;
 }
 
 .picture {

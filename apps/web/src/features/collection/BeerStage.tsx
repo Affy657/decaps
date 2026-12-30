@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { ChevronLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { BrandCap } from '@/features/beers/BrandCap'
@@ -19,6 +20,8 @@ import { FormatChoice } from './FormatChoice'
 import { formatName } from './formatName'
 import { ownedPlaces, type FormatPlace } from './formatPlaces'
 import type { FormatsOnStage } from './shownFormats'
+
+const LONG_NAME = 50
 
 type StagedBeer = BeerFrameProps['beer'] & TitledBeer & { readonly id?: string }
 
@@ -67,7 +70,7 @@ export function BeerStage({
         />
         <div className={styles.tools}>{children}</div>
       </div>
-      <div className={styles.beer}>
+      <div className={clsx(styles.beer, beer.name.length > LONG_NAME && styles.longName)}>
         {shown === undefined ? (
           <BeerWithoutFormat beer={beer} />
         ) : (

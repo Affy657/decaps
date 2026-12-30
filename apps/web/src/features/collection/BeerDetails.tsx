@@ -81,13 +81,17 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
       <MissingInfo beer={beer} shownFormat={format} />
       {known !== undefined && (
         <OtherMembers
-          friendsTitle={texts.beerPage.friendsHaveIt(known.friends)}
+          {...(known.friends.length > 0 && {
+            friendsTitle: texts.beerPage.friendsHaveIt(known.friends),
+          })}
           friends={known.friends}
           cheers={known.cheers}
           totals={known.totals}
         />
       )}
-      <AboutOwnedBeer beer={beer} known={known} format={format} places={places} />
+      {!query.isLoading && (
+        <AboutOwnedBeer beer={beer} known={known} format={format} places={places} />
+      )}
     </BeerPanel>
   )
 }

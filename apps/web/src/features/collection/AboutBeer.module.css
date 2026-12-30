@@ -13,6 +13,7 @@
 
 .figures {
   --bubble-anchor: static;
+  --bubble-start: calc(-1 * var(--row-gutter));
 
   position: relative;
   display: flex;
@@ -23,8 +24,15 @@
   padding-block: var(--space-1);
 }
 
-.units {
-  white-space: nowrap;
+.figures > :first-child {
+  flex: 1 1 auto;
+}
+
+.name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--name-lines);
 }
 
 .formats {
@@ -42,7 +50,7 @@
 }
 
 .guides > li {
-  flex: 1 0 auto;
+  flex: 1 1 auto;
 }
 
 .link {
