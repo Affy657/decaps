@@ -280,18 +280,8 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
     public async Task Only_reads_the_photos_of_its_folder(string small)
     {
         await WritePhotosAsync();
-        var publish = () => PublishAsync(new
-        {
-            breweries = Array.Empty<object>(),
-            beers = Array.Empty<object>(),
-            infos = Array.Empty<object>(),
-            codes = Array.Empty<object>(),
-            photos = new[] { new { beer = PostgresApiFixture.Blonde.Value, format = "can50", small, large = "large.webp" } },
-            logos = Array.Empty<object>(),
-            duplicates = Array.Empty<object>(),
-            approved = Array.Empty<Guid>(),
-            rejected = Array.Empty<Guid>(),
-        });
+        var publish = () => PublishAsync(Decisions(
+            photos: [new { beer = PostgresApiFixture.Blonde.Value, format = "can50", small, large = "large.webp" }]));
 
         await publish.Should().ThrowAsync<InvalidDataException>().WithMessage($"Not a file of the batch: {small}");
     }
@@ -304,18 +294,10 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
     {
         await WritePhotosAsync();
         var beer = PostgresApiFixture.Blonde.Value;
-        var publish = () => PublishAsync(new
-        {
-            breweries = Array.Empty<object>(),
-            infos = Array.Empty<object>(),
-            beers = new[] { new { id = beer, name, brand = "Canular", variant = "Cerise", style = (string?)null, color = "red", alcoholByVolume = 5 } },
-            codes = new[] { new { gtin, beer, format = "can50", volumeCentiliters = 50 } },
-            photos = new[] { new { beer, format = "can50", small = "small.webp", large } },
-            logos = Array.Empty<object>(),
-            duplicates = Array.Empty<object>(),
-            approved = Array.Empty<Guid>(),
-            rejected = Array.Empty<Guid>(),
-        });
+        var publish = () => PublishAsync(Decisions(
+            beers: [new { id = beer, name, brand = "Canular", variant = "Cerise", style = (string?)null, color = "red", alcoholByVolume = 5 }],
+            codes: [new { gtin, beer, format = "can50", volumeCentiliters = 50 }],
+            photos: [new { beer, format = "can50", small = "small.webp", large }]));
 
         await publish.Should().ThrowAsync<InvalidDataException>().WithMessage(message);
     }
@@ -393,13 +375,16 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
         object[]? duplicates = null,
         object[]? breweries = null,
         object[]? infos = null,
-        object[]? logos = null) => new
+        object[]? logos = null,
+        object[]? beers = null,
+        object[]? codes = null,
+        object[]? photos = null) => new
         {
             breweries = breweries ?? [],
-            beers = Array.Empty<object>(),
+            beers = beers ?? [],
             infos = infos ?? [],
-            codes = Array.Empty<object>(),
-            photos = Array.Empty<object>(),
+            codes = codes ?? [],
+            photos = photos ?? [],
             logos = logos ?? [],
             duplicates = duplicates ?? [],
             approved = approved ?? [],
