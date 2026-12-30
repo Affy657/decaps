@@ -599,7 +599,9 @@ describe('the profile and the settings', () => {
     expect(await screen.findByRole('heading', { name: 'Adrien' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     await user.click(button('Réglages'))
-    expect(await screen.findByText('Tu utilises le compte Adrien')).toBeInTheDocument()
+    expect(
+      await screen.findByRole('link', { name: /^Modifier mon profil.*Adrien/ }),
+    ).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     await user.click(button('Se déconnecter'))
     await waitFor(() => expect(address()).toBe('/'))
@@ -725,7 +727,7 @@ describe('the profile and the settings', () => {
     let username = 'Adrien'
     stubApi({ 'GET /me': () => Response.json({ ...SAMPLE_PROFILE, username }) })
     openAt('/app/settings')
-    await screen.findByText('Tu utilises le compte Adrien')
+    await screen.findByRole('link', { name: /^Modifier mon profil.*Adrien/ })
     username = 'Zoe'
     const question = await askToDelete()
     expect(await question.findByText(/^Le compte Zoe/)).toBeInTheDocument()

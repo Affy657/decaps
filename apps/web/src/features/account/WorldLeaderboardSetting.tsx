@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Globe } from 'lucide-react'
+import { Trophy } from 'lucide-react'
 import { WORLD_KEY } from '@/shared/api/friendKeys'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { Problem } from './Problem'
@@ -20,7 +20,7 @@ export function WorldLeaderboardSetting() {
   return (
     <>
       <SettingsToggle
-        icon={Globe}
+        icon={Trophy}
         label={settings.worldLeaderboard}
         on={(isPending ? variables.inWorldLeaderboard : null) ?? profile.inWorldLeaderboard}
         onChange={change}

@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**The settings are sorted**: the app, your account, and the rest, instead of one long list.",
+  "news": {
+    "fr": "Les réglages sont rangés en trois groupes : l’appli, ton compte, et le reste.",
+    "en": "The settings are sorted into three groups: the app, your account, and the rest."
+  }
+}

@@ -197,6 +197,7 @@ Drawn on 2026-12-24 in the navigable mockup, with the same building blocks. Appr
 
 | Screen | What it does |
 |---|---|
+| Settings, three groups | "L'appli" for what changes the app on this phone, "Ton compte" for what concerns the member, "À propos" for the rest. Signing out and deleting the account are two small buttons under them (2026-12-30) |
 | Settings, language | A row shows the current language. A sheet offers the phone's language (default), French and English |
 | Settings, in English | Shows how the screen holds in the second language |
 | A member's additions (admin) | Opened from the name on "Corriger la fiche". Lists their entries: to review, approved or rejected |

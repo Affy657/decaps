@@ -34,6 +34,11 @@
   font-weight: var(--font-weight-bold);
 }
 
+.value {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .hint {
   display: block;
   font-size: var(--font-size-sm);
