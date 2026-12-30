@@ -768,7 +768,7 @@ export const en: Texts = {
   },
   newBeer: {
     title: 'New beer',
-    add: 'Add to my collection',
+    add: 'Add it',
     added: 'Added!',
     level: (level) => `Level ${level}`,
     remaining: (experience) => `${decimalFormat.format(experience)} XP to go`,
@@ -778,7 +778,7 @@ export const en: Texts = {
     discovery: 'Nobody had it',
     newBrand: 'New brand',
     seeCollection: 'See my collection',
-    scanAnother: 'Scan another',
+    scanAnother: 'Scan',
     seeBeer: 'See the beer',
     seeLevel: 'See my level',
   },

@@ -106,7 +106,7 @@ async function checkCase(page: Page, name: string, width: number | undefined) {
 }
 
 async function checkAddition(page: Page, name: string, width: number | undefined) {
-  const add = page.getByRole('button', { name: 'Ajouter à ma collection' })
+  const add = page.getByRole('button', { name: 'Je l’ajoute' })
   if (!(await add.isVisible())) return
   const can = page.getByRole('radio', { name: 'Canette' })
   if (await can.isVisible()) {
@@ -122,10 +122,14 @@ async function checkAddition(page: Page, name: string, width: number | undefined
 async function checkPageOfBeer(page: Page, name: string, width: number | undefined) {
   if (name === LOSES_NETWORK) return
   const see = page.getByRole('link', { name: 'Voir la bière' })
+  if (await page.getByRole('button', { name: 'Voir mon niveau' }).isVisible()) {
+    await page.getByRole('button', { name: 'Plus d’actions' }).click()
+  }
   if (!(await see.isVisible())) return
   const beer = (await page.getByRole('heading', { level: 2 }).first().textContent()) ?? ''
   await see.click()
   await expect(page).toHaveURL(/\/app\/collection\/[^/]+$/)
+  await expect(page.getByRole('dialog')).toBeHidden()
   await expect(page.getByRole('heading', { name: beer, exact: true }), name).toBeVisible()
   await waitForCase(page, name)
   await checkFit(page, `${name}, page of the beer`, width)
@@ -273,6 +277,6 @@ test('a simulated scan goes through the camera, then asks before it adds the bee
   await sheetOf(page).getByRole('button', { name: 'Nouvelle bière', exact: true }).click()
   await expect(page.getByText('Vise le code')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Nouvelle bière' })).toBeVisible()
-  await page.getByRole('button', { name: 'Ajouter à ma collection' }).click()
+  await page.getByRole('button', { name: 'Je l’ajoute' }).click()
   await expect(page.getByRole('heading', { name: 'Ajoutée !' })).toBeVisible()
 })

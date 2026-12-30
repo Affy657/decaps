@@ -86,13 +86,13 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 |---|---|---|
 | Band | At the top, under the title | Flat cream, with a slow wave of about 3 px as its lower edge |
 | Panel | At the bottom, for the detail or a question | Cream with a row of bumps on top, 13 to 31 px in radius |
-| Collar | After a scan or a level gained, behind the beer and settling on it | Three rows of bumps, 9 to 41 px in radius, rising in the middle |
+| Collar | After a scan or a level gained, behind the beer and settling on it | Four rows of round puffs, 16 to 37 px in radius, each with its own edge, rising in the middle, with beads of gas. It runs down in drips over the beer. Drawn again on 2026-12-30, because Adrien wanted it closer to real beer |
 | Bank | On the home screen, in front of the beers | The same three rows, across the full width |
 | Spill | On the error page, running out of a tilted bottle | The same three rows, along a slope |
 | Filling | In a frame, while loading | Small bumps on top of the beer that rises |
 | Overflow | In your collection, when the page is pulled down too hard | The three rows of the bank, one after the other, up to a full screen of cream, then down again |
 
-- The bumps always point up. The underside never carries any.
+- The bumps always point up. The underside never carries any, only the drips of the collar.
 - Two neighboring bumps never have the same radius, otherwise the row looks like a scalloped border.
 - The three rows go from the darkest at the back to the lightest in front: the shading, a mix of both, then the foam.
 - A thin line, the "line under the foam" of the colors, separates the foam from the beer.
@@ -154,10 +154,11 @@ Cute little drawings, blue or pink background, except the test flask of the admi
 - **Deletion**: a sheet lists the formats, with "Supprimer toute la bière" at the bottom.
 - **Leaderboard**: stacks of caps in the colors of the beers. Drawn again on 2026-12-25, see below.
 - **"Taper le code"** replaces "Saisir le code". It accepts 8 or 13 digits.
-- **After a scan**, one screen and one step, asked by Adrien on 2026-12-29: the stars, the heart, the taste and the XP to earn are already there, and "Ajouter à ma collection" saves them with the beer. Nothing is added before that button. It stays at the bottom of a small phone, over what scrolls.
+- **After a scan**, one screen and one step, asked by Adrien on 2026-12-29: the stars, the heart, the taste and the XP to earn are already there, and "Je l'ajoute" saves them with the beer. Nothing is added before that button. It stays at the bottom of a small phone, over what scrolls.
 - **The celebration plays on that same screen**: the beer and its opinion stay where they are, the cap lands and pops, the foam rises, the title turns into "Ajoutée !", the level fills, and "Voir la bière" takes the place of the button. A limit or a lost network also answers there, keeps the opinion, and the beer shakes its head.
-- **A scanned beer has one main button and two others**, side by side. The corrections, "Pas la bonne ?" and "Changer le format", wait behind the three dots next to its name.
-- **After an addition**, the main button is "Voir la bière", asked by Adrien on 2026-12-28 so as to see at once what the friends think of the beer. It is never "Scanner une autre", which stays a small button, so as not to encourage one beer after another. With a level gained, "Voir mon niveau" comes before it. Going back from the page does not open the camera again.
+- **The order of that screen**, chosen by Adrien on 2026-12-30: a large beer, its name, the opinion, the XP, then everything about the friends in one card, with who had sent it. Before the addition, the XP is one line. After it, one white card gives the gains between dotted lines, the level with its bar and the series that move on.
+- **A scanned beer has two buttons on one row**, "Scanner" and the main one, wider. The corrections, "Pas la bonne ?" and "Changer le format", wait behind the three dots next to its name, with "Voir la bière" when the main button is another one.
+- **After an addition**, the main button is "Voir la bière", asked by Adrien on 2026-12-28 so as to see at once what the friends think of the beer. It is never "Scanner", which stays the small button, so as not to encourage one beer after another. With a level gained, "Voir mon niveau" comes before it. Going back from the page does not open the camera again.
 - **The 18+ checkbox** is empty at the start.
 - **A format is preselected** only if it is already known.
 - **If a deletion lowers the level**, the app says so.
@@ -174,7 +175,7 @@ The outlines of the mockup are Python functions, in `mockups/foam-and-caps/sourc
 | Cap | `crown` and `cap` in `lib4.py`, with the teeth of the logo since 2026-12-28 | `Cap`, base of the badges and counters |
 | Foam band | `band` in `foam.py` | `FoamBand`, above a list |
 | Foam panel | `panel` in `foam.py` | `FoamEdge`, the bumps on top of a detail or a sheet |
-| Foam collar | `collar` in `foam.py` | `FoamCollar`, behind a beer just scanned |
+| Foam collar | None, drawn by `collarShapes.ts` | `FoamCollar`, behind a beer just scanned |
 | Foam bank and spill | `bank` and `spill` in `foam.py` | `FoamBank` draws the bank. The spill is new, one exported drawing |
 | Foam that fills a frame | `filling` in `foam.py` | `CrimpedFrame` with the `filling` look |
 | Heart | `heart` in `common.py`, with a thick white outline | `Heart`, a sticker next to the rating cap |
@@ -213,8 +214,8 @@ Eight more were built without a drawing, from the blocks of the other screens.
 | Screen | What it does |
 |---|---|
 | "Pas la bonne ?" | Opened after a scan. Asks which beer it is, with the names of the catalog. A known beer takes its place in the collection at once |
-| "Nouvelle bière" | Opened by the scan of a beer that is not in the collection. Takes the rating, the heart and the taste, and shows the XP to earn, line by line. "Ajouter à ma collection" saves it all. The ratings of the friends come below. When nobody picked the format of the code, "Quel format ?" is asked above the stars |
-| "Nouveau format" | The same, for a beer that the member has in another format, shown behind. "Déjà en canette 50 cl" says which one, and the rating already given can change. The same button adds the format |
+| "Nouvelle bière" | Opened by the scan of a beer that is not in the collection. Takes the rating, the heart and the taste, and shows the XP to earn on one line. "Je l'ajoute" saves it all. The ratings of the friends come below. When nobody picked the format of the code, "Quel format ?" is asked above the stars |
+| "Nouveau format" | The same, for a beer that the member has in another format, shown behind. "Déjà en canette 50 cl", under its facts, says which one, and the rating already given can change. The same button adds the format |
 | "Ceci n'est pas une bière" | Opened by the scan of an energy drink. The large tilted can of a scanned beer, with a red cap and a lightning bolt, the stars and the heart. Chosen by Adrien on 2026-12-29 over a can in a golden frame |
 | "Bloquer" | A sheet opened from the profile of a member, next to the report. Says what the block changes, then asks |
 | "Membres bloqués" | Opened from the settings. Each blocked member with "Débloquer", and the search field of the long lists |
@@ -291,7 +292,7 @@ The series were drawn on 2026-12-29 in three directions, and Adrien chose this o
 |---|---|
 | Series | One crate for each series: its beers stand behind a brown plank that gives the title and the count. A missing beer is the pale dashed outline of its format, never a photo. Eight beers at most stand in a crate, in the same share as the whole series. A complete crate turns yellow with a green check. Those already started come first |
 | A series | The count and its bar on a white card, then the beers in the frames of the collection, in the order of the series. A missing one is a pale frame with the dashed outline, and a bookmark when it is on the wish list. The foam below says why these beers go together |
-| A new beer, after a scan | Under the XP, one row for each series that moves on, three at most |
+| A new beer, after a scan | In the card of the XP, one row for each series that moves on, three at most |
 
 "Outils" was built on 2026-12-25 without a drawing, from the same blocks. It opens from the settings.
 

@@ -14,7 +14,7 @@ test('a member scans a new beer, which stays in the collection', async ({ page }
   await expect(page.getByRole('heading', { name: 'Nouvelle bière' })).toBeVisible()
   await page.locator('[data-star="4"]').click()
   expect(await readCollection(page.request)).toEqual([])
-  await page.getByRole('button', { name: 'Ajouter à ma collection' }).click()
+  await page.getByRole('button', { name: 'Je l’ajoute' }).click()
   await expect(page.getByRole('heading', { name: 'Ajoutée !' })).toBeVisible()
   expect(await readCollection(page.request)).toMatchObject([{ rating: 4 }])
   await page.getByRole('link', { name: 'Voir la bière' }).click()

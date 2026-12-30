@@ -334,7 +334,7 @@ export async function tasteBeer(page: Page, address: string): Promise<void> {
       newTraits: WIDEST_TRAITS,
     },
   })
-  await page.getByRole('button', { name: 'Ajouter à ma collection' }).click()
+  await page.getByRole('button', { name: 'Je l’ajoute' }).click()
   await page.getByRole('heading', { name: 'Ajoutée !' }).waitFor()
   await page.getByRole('list', { name: 'Tes séries avancent' }).waitFor()
 }

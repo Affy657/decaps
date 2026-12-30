@@ -2,13 +2,10 @@ import { useRef, useState } from 'react'
 import { InstallSuggestion } from '@/features/account/InstallSuggestion'
 import { FormatField } from '@/features/beers/FormatField'
 import { formatInSentence } from '@/features/collection/formatName'
-import { FriendsWithBeer } from '@/features/collection/FriendsWithBeer'
 import { NextMissingInfo } from '@/features/collection/NextMissingInfo'
 import { hasGainedLevel } from '@/features/collection/progress'
-import { SentByFriends } from '@/features/collection/SentByFriends'
 import { UnsavedChange } from '@/features/collection/UnsavedChange'
 import type { useOpinion } from '@/features/collection/useOpinion'
-import { AdvancedSeries } from '@/features/series/AdvancedSeries'
 import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
 import type { BeerFormat } from '@/shared/domain/format'
@@ -16,6 +13,7 @@ import { vibrate } from '@/shared/feedback/vibrations'
 import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './Addition.module.css'
+import { AtFriends } from './AtFriends'
 import { isOwned, type AdditionStep } from './beerAnswer'
 import { Gains } from './Gains'
 import { NextAddition } from './LimitReached'
@@ -33,45 +31,19 @@ function ownedFormats({ beer: { formats } }: AnswerTo<'otherFormatOwned'>, texts
     : texts.newFormat.ownedIn(formatInSentence(formats[0].format, texts))
 }
 
-function Introduction({ answer, isNeverSeen }: Pick<AdditionProps, 'answer' | 'isNeverSeen'>) {
-  const texts = useTexts()
-  if (answer.outcome === 'otherFormatOwned') {
-    return <Card className={screenStyles.note}>{ownedFormats(answer, texts)}</Card>
-  }
-  if (answer.outcome === 'newFormat') return null
-  const [sentBy, title] =
-    answer.outcome === 'newBeer'
-      ? [answer.sentBy, texts.sending.hadSent]
-      : [answer.catalogBeer.sentBy, texts.sending.sentBy]
-  return (
-    <>
-      <SentByFriends sentBy={sentBy} title={title} />
-      {isNeverSeen && <Card className={screenStyles.note}>{texts.identify.thanks}</Card>}
-    </>
-  )
-}
-
 function Celebration({ answer, isNeverSeen }: Pick<AdditionProps, 'answer' | 'isNeverSeen'>) {
+  const { identify } = useTexts()
   if (!isOwned(answer)) return null
   const { outcome, beer, format } = answer
   const asksFacts = outcome === 'newBeer' && !isNeverSeen
   return (
     <>
+      {isNeverSeen && <Card className={screenStyles.note}>{identify.thanks}</Card>}
       <NextMissingInfo beer={asksFacts ? beer : { ...beer, awaitedFields: [] }} format={format} />
       <div className={styles.install}>
         {outcome === 'newBeer' && answer.beerCount === 1 && <InstallSuggestion />}
       </div>
     </>
-  )
-}
-
-function Friends({ beerToAdd }: { readonly beerToAdd: BeerToAdd | null }) {
-  const { beerPage } = useTexts()
-  if (beerToAdd?.outcome !== 'notOwned' || beerToAdd.catalogBeer.friends.length === 0) return null
-  return (
-    <Card className={styles.friends}>
-      <FriendsWithBeer title={beerPage.atFriends} friends={beerToAdd.catalogBeer.friends} />
-    </Card>
   )
 }
 
@@ -157,7 +129,7 @@ export function Addition({
   onSeeLevel,
   onScanAgain,
 }: AdditionProps) {
-  const { whichFormat } = useTexts()
+  const texts = useTexts()
   const formatRef = useRef<HTMLFieldSetElement>(null)
   const [isChecked, setIsChecked] = useState(false)
   const add = () => {
@@ -172,12 +144,14 @@ export function Addition({
   const sending = { answer, isSending, onAdd: add, onScanAgain }
   return (
     <>
-      <Introduction answer={answer} isNeverSeen={isNeverSeen} />
+      {answer.outcome === 'otherFormatOwned' && (
+        <p className={styles.owned}>{ownedFormats(answer, texts)}</p>
+      )}
       <div inert={isSending || waitsForNetwork(setback)}>
         {answer.format === null && (
           <div className={styles.format}>
             <FormatField
-              label={whichFormat.title}
+              label={texts.whichFormat.title}
               fieldsetRef={formatRef}
               format={format}
               isChecked={isChecked}
@@ -190,11 +164,10 @@ export function Addition({
       {isOwned(answer) && <UnsavedChange />}
       {setback === null ? (
         <>
-          <Celebration answer={answer} isNeverSeen={isNeverSeen} />
           <Gains answer={answer} format={format} />
-          {answer.outcome === 'newBeer' && <AdvancedSeries beer={answer.beer} />}
+          <Celebration answer={answer} isNeverSeen={isNeverSeen} />
+          <AtFriends answer={answer} beerToAdd={beerToAdd} />
           <Actions {...sending} onSeeLevel={onSeeLevel} />
-          <Friends beerToAdd={beerToAdd} />
         </>
       ) : (
         <Refused setback={setback} {...sending} />

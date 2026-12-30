@@ -94,15 +94,12 @@ export function LevelUp({ beerId, progress, gainedTier, onScanAgain }: LevelUpPr
     >
       <p className={styles.next}>{texts.levelUp.next(remainingExperience, level + 1)}</p>
       <ProgressBar ratio={levelProgress} ariaLabel={texts.newBeer.level(level)} />
-      <OutcomeActions
-        beerId={beerId}
-        other={
-          <ButtonLink variant="secondary" to={myLevelPath}>
-            {texts.levelUp.seePath}
-          </ButtonLink>
-        }
-        onScanAgain={onScanAgain}
-      />
+      <div className={styles.path}>
+        <ButtonLink variant="secondary" to={myLevelPath}>
+          {texts.levelUp.seePath}
+        </ButtonLink>
+      </div>
+      <OutcomeActions beerId={beerId} onScanAgain={onScanAgain} />
     </OutcomeScreen>
   )
 }

@@ -1,8 +1,13 @@
+import { AdvancedSeries } from '@/features/series/AdvancedSeries'
+import { Card } from '@/shared/components/Card/Card'
+import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
 import type { BeerFormat } from '@/shared/domain/format'
+import { useTexts } from '@/shared/i18n/useTexts'
+import { isOwned, type AdditionStep } from './beerAnswer'
 import { EarnedExperience } from './EarnedExperience'
 import { FirstTimes } from './FirstTimes'
+import styles from './Gains.module.css'
 import { hasDetails } from './hasDetails'
-import type { AdditionStep } from './beerAnswer'
 
 type GainsProps = {
   readonly answer: AdditionStep
@@ -10,21 +15,27 @@ type GainsProps = {
 }
 
 export function Gains({ answer, format }: GainsProps) {
-  const { outcome, earnedExperience, progress } = answer
+  const { newBeer } = useTexts()
+  const { earnedExperience, progress } = answer
   const isAlreadyThere =
-    outcome === 'otherFormatOwned' && answer.beer.formats.some((owned) => owned.format === format)
+    answer.outcome === 'otherFormatOwned' &&
+    answer.beer.formats.some((owned) => owned.format === format)
   if (isAlreadyThere) return null
-  const isDiscovery = outcome === 'newBeer' && answer.discovered
+  const earned = <EarnedExperience experience={earnedExperience} progress={progress} />
+  if (!isOwned(answer)) return earned
+  const isNew = answer.outcome === 'newBeer'
   return (
-    <>
-      {'newTraits' in answer && hasDetails(answer.newTraits, isDiscovery) && (
+    <Card className={styles.gains}>
+      {isNew && hasDetails(answer.newTraits, answer.discovered) && (
         <FirstTimes
-          isDiscovery={isDiscovery}
+          isDiscovery={answer.discovered}
           newTraits={answer.newTraits}
           experienceGains={answer.experienceGains}
         />
       )}
-      <EarnedExperience key={outcome} experience={earnedExperience} progress={progress} />
-    </>
+      {earned}
+      <ProgressBar ratio={progress.levelProgress} ariaLabel={newBeer.level(progress.level)} />
+      {isNew && <AdvancedSeries beer={answer.beer} />}
+    </Card>
   )
 }

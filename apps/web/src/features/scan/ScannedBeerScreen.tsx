@@ -7,10 +7,10 @@ import { Addition } from './Addition'
 import { AlreadyOwned } from './AlreadyOwned'
 import { isOwned, type BeerAnswer, type OwnedAnswer } from './beerAnswer'
 import { BeerWords } from './BeerWords'
-import { Corrections } from './Corrections'
 import { LevelUp } from './LevelUp'
 import { OutcomeScreen } from './OutcomeScreen'
 import { sceneOf } from './scene'
+import { ScannedBeerMenu } from './ScannedBeerMenu'
 import type { Setback } from './setback'
 import { Spray } from './Spray'
 import { StagedBeer } from './StagedBeer'
@@ -115,14 +115,7 @@ function Step({ answer, setback, isNeverSeen, onAdd, onOpen, ...step }: StepProp
         </>
       }
       menu={
-        isOwned(answer) &&
-        !isNeverSeen && (
-          <Corrections
-            beerName={beer.name}
-            onDispute={() => onOpen('wrongBeer')}
-            onChangeFormat={answer.isFormatPicked ? () => onOpen('wrongFormat') : undefined}
-          />
-        )
+        <ScannedBeerMenu beer={beer} answer={answer} isNeverSeen={isNeverSeen} onCorrect={onOpen} />
       }
       words={<BeerWords beer={beer} />}
     >
