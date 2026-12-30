@@ -1,8 +1,0 @@
-{
-  "kind": "changed",
-  "changelog": "**A bigger level bar**: it takes the whole width of its card, under the level and the XP left.",
-  "news": {
-    "fr": "La barre de niveau prend enfin toute la largeur. Plus besoin de plisser les yeux.",
-    "en": "The level bar finally takes the whole width. No more squinting."
-  }
-}
