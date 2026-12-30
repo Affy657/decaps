@@ -20,6 +20,10 @@ import {
   useToggleFollow,
 } from '@/features/friends/useFriends'
 import { useBlockMember } from '@/features/friends/useBlocks'
+import {
+  RECEIVED_NOTIFICATIONS_KEY,
+  useReceivedNotifications,
+} from '@/features/notifications/useReceivedNotifications'
 import { useOwnAdditions } from '@/features/profile/useOwnAdditions'
 import { useSeries } from '@/features/series/useSeries'
 import { keepCopy } from '@/shared/api/copies'
@@ -93,14 +97,17 @@ describe('the screens that the phone keeps', () => {
       'GET /me/feed': () => Response.json([CHEERED]),
       'GET /beers/postiche': () => Response.json(POSTICHE),
       'GET /members/lucas/collection': () => beers(),
+      'GET /me/notifications': replying([]),
       'PUT /me/blocked-members/lucas': noContent,
     })
     const client = createQueryClient()
     await keepAnswers(client, '1.0.0')
     const wrapper = withClient(client)
-    const visited = renderHook(() => [useFeed(), useBeer('postiche')], { wrapper })
+    const visited = renderHook(() => [useFeed(), useBeer('postiche'), useReceivedNotifications()], {
+      wrapper,
+    })
     renderHook(() => useMemberCollection('lucas'), { wrapper })
-    await vi.waitFor(async () => expect(await addresses()).toHaveLength(3))
+    await vi.waitFor(async () => expect(await addresses()).toHaveLength(4))
     visited.unmount()
     beers = refusal(404, 'unknownMember')
     const { result } = renderHook(() => useBlockMember('lucas'), { wrapper })
@@ -179,6 +186,18 @@ describe('the screens that the phone keeps', () => {
     await waitFor(() => expect(result.current.beer.isError).toBe(true))
     act(() => result.current.wish.mutate())
     await waitFor(() => expect(result.current.beer.data?.name).toBe('Read'))
+  })
+
+  it('forget the notifications of a member who is no longer followed', async () => {
+    stubApi({ 'DELETE /me/following/lucas': noContent })
+    const client = createQueryClient()
+    client.setQueryData(RECEIVED_NOTIFICATIONS_KEY, [])
+    const { result } = renderHook(() => useToggleFollow({ ...LUCAS, followed: true }), {
+      wrapper: withClient(client),
+    })
+    act(() => result.current.mutate())
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(client.getQueryData(RECEIVED_NOTIFICATIONS_KEY)).toBeUndefined()
   })
 
   it('read a member again after a follow when the last reading failed', async () => {

@@ -13,56 +13,51 @@ namespace Decaps.Api.IntegrationTests;
 
 public sealed class UncheckedBeerTests(PostgresApiFixture api) : IClassFixture<PostgresApiFixture>, IAsyncLifetime
 {
-    private readonly string _suffix = Guid.CreateVersion7().ToString("N")[^8..];
+    private readonly TwoFriends _friends = new();
     private readonly Gtin _code = SampleCodes.Next();
 
-    private HttpClient _adrien = new();
-    private HttpClient _lucas = new();
     private Guid _beer;
 
-    private string Name => $"Canular {_suffix}";
+    private string Name => $"Canular {_friends.Suffix}";
 
-    private string Adrien => $"Adrien{_suffix}";
+    private string Adrien => _friends.Adrien;
 
-    private string Lucas => $"Lucas{_suffix}";
+    private string Lucas => _friends.Lucas;
 
     private static CancellationToken Cancelled => TestContext.Current.CancellationToken;
 
     public async ValueTask InitializeAsync()
     {
-        _adrien = await api.CreateMemberClientAsync(name: Adrien);
-        _lucas = await api.CreateMemberClientAsync(name: Lucas);
-        await api.FollowAsync(Adrien, Lucas);
+        await _friends.SignUpAsync(api);
         _beer = await AddAsync();
         await api.PhotographAsync(new BeerId(_beer), BeerFormat.Bottle33);
-        await SendAsync(_lucas, HttpMethod.Put, "/me/favorites", new { beers = new[] { _beer } });
-        await SendAsync(_lucas, HttpMethod.Post, $"/me/collection/{_beer}/recipients", new { recipients = new[] { Adrien }, word = "loved" });
-        await SendAsync(_adrien, HttpMethod.Put, $"/me/wishes/{_beer}");
+        await SendAsync(_friends.PhoneOfLucas, HttpMethod.Put, "/me/favorites", new { beers = new[] { _beer } });
+        await SendAsync(_friends.PhoneOfLucas, HttpMethod.Post, $"/me/collection/{_beer}/recipients", new { recipients = new[] { Adrien }, word = "loved" });
+        await SendAsync(_friends.PhoneOfAdrien, HttpMethod.Put, $"/me/wishes/{_beer}");
     }
 
     public ValueTask DisposeAsync()
     {
-        _adrien.Dispose();
-        _lucas.Dispose();
+        _friends.Dispose();
         return ValueTask.CompletedTask;
     }
 
     [Fact]
     public async Task Hides_a_name_that_nobody_checked_from_the_others()
     {
-        (await ReadNamesAsync(_adrien)).Should().OnlyContain(shown => shown.Name == null).And.HaveCount(6);
-        (await SearchAsync(_adrien)).Should().BeEmpty();
+        (await ReadNamesAsync(_friends.PhoneOfAdrien)).Should().OnlyContain(shown => shown.Name == null).And.HaveCount(6);
+        (await SearchAsync(_friends.PhoneOfAdrien)).Should().BeEmpty();
     }
 
     [Fact]
     public async Task Names_who_completed_it_only_to_those_who_see_it()
     {
-        await _lucas.SuggestAsync(new BeerId(_beer), BeerField.AlcoholByVolume, "6.5");
+        await _friends.PhoneOfLucas.SuggestAsync(new BeerId(_beer), BeerField.AlcoholByVolume, "6.5");
         using var admin = await api.CreateAdminClientAsync();
         await admin.ApproveChangeAsync(new BeerId(_beer));
 
-        (await ReadPageAsync(_adrien)).CompletedBy.Should().BeEmpty();
-        (await ReadPageAsync(_lucas)).CompletedBy.Should().Equal(Lucas);
+        (await ReadPageAsync(_friends.PhoneOfAdrien)).CompletedBy.Should().BeEmpty();
+        (await ReadPageAsync(_friends.PhoneOfLucas)).CompletedBy.Should().Equal(Lucas);
     }
 
     [Fact]
@@ -78,7 +73,7 @@ public sealed class UncheckedBeerTests(PostgresApiFixture api) : IClassFixture<P
                 Cancelled);
         });
 
-        var page = await ReadPageAsync(_adrien);
+        var page = await ReadPageAsync(_friends.PhoneOfAdrien);
         page.Should().BeEquivalentTo(new
         {
             Name = (string?)null,
@@ -91,8 +86,8 @@ public sealed class UncheckedBeerTests(PostgresApiFixture api) : IClassFixture<P
             IsChecked = false,
         });
         page.CatalogPhotos.Should().BeEmpty();
-        (await _adrien.ReadAsync<FriendBeerResponse[]>("/me/feed")).Should().ContainSingle().Which.CatalogPhoto.Should().BeNull();
-        (await ReadCollectionAsync(_adrien)).Should().BeEquivalentTo(
+        (await _friends.PhoneOfAdrien.ReadAsync<FriendBeerResponse[]>("/me/feed")).Should().ContainSingle().Which.CatalogPhoto.Should().BeNull();
+        (await ReadCollectionAsync(_friends.PhoneOfAdrien)).Should().BeEquivalentTo(
             new
             {
                 Style = (BeerStyle?)null,
@@ -100,12 +95,12 @@ public sealed class UncheckedBeerTests(PostgresApiFixture api) : IClassFixture<P
                 CatalogPhoto = (object?)null,
                 CatalogPhotos = Array.Empty<object>(),
             });
-        (await _adrien.ReadAsync<MemberProfileResponse>($"/members/{Lucas}")).Favorites
+        (await _friends.PhoneOfAdrien.ReadAsync<MemberProfileResponse>($"/members/{Lucas}")).Favorites
             .Should().ContainSingle().Which.CatalogPhoto.Should().BeNull();
-        (await _adrien.ReadAsync<SentBeersResponse>("/me/sent-beers")).Received
+        (await _friends.PhoneOfAdrien.ReadAsync<SentBeersResponse>("/me/sent-beers")).Received
             .Should().ContainSingle().Which.Beer.CatalogPhoto.Should().BeNull();
-        (await _adrien.ReadAsync<WishedBeerResponse[]>("/me/wishes")).Should().ContainSingle().Which.CatalogPhoto.Should().BeNull();
-        (await ReadPageAsync(_lucas)).Should().BeEquivalentTo(new { Brand = "Canular", Style = BeerStyle.Ipa });
+        (await _friends.PhoneOfAdrien.ReadAsync<WishedBeerResponse[]>("/me/wishes")).Should().ContainSingle().Which.CatalogPhoto.Should().BeNull();
+        (await ReadPageAsync(_friends.PhoneOfLucas)).Should().BeEquivalentTo(new { Brand = "Canular", Style = BeerStyle.Ipa });
     }
 
     [Fact]
@@ -114,31 +109,31 @@ public sealed class UncheckedBeerTests(PostgresApiFixture api) : IClassFixture<P
         using var form = SampleForms.ContentOf(
             SampleForms.Addition(Guid.CreateVersion7(), SampleCodes.Next().Value, beerId: _beer));
 
-        using var added = await _adrien.PostAsync(new Uri("/codes", UriKind.Relative), form, Cancelled);
+        using var added = await _friends.PhoneOfAdrien.PostAsync(new Uri("/codes", UriKind.Relative), form, Cancelled);
 
         added.StatusCode.Should().Be(HttpStatusCode.NotFound);
-        (await ReadPageAsync(_adrien)).Name.Should().BeNull();
+        (await ReadPageAsync(_friends.PhoneOfAdrien)).Name.Should().BeNull();
     }
 
     [Fact]
     public async Task Refuses_to_move_a_code_to_a_beer_whose_name_is_hidden()
     {
-        await _adrien.ScanAsync(PostgresApiFixture.KnownCode, "can50");
+        await _friends.PhoneOfAdrien.ScanAsync(PostgresApiFixture.KnownCode, "can50");
 
-        using var claimed = await _adrien.PostAsJsonAsync(
+        using var claimed = await _friends.PhoneOfAdrien.PostAsJsonAsync(
             new Uri($"/codes/{PostgresApiFixture.KnownCode}/claims", UriKind.Relative),
             new { beerId = _beer },
             Cancelled);
 
         claimed.StatusCode.Should().Be(HttpStatusCode.NotFound);
-        (await ReadPageAsync(_adrien)).Name.Should().BeNull();
+        (await ReadPageAsync(_friends.PhoneOfAdrien)).Name.Should().BeNull();
     }
 
     [Fact]
     public async Task Keeps_counting_a_beer_whose_name_is_hidden()
     {
-        (await _adrien.ReadAsync<MemberProfileResponse>($"/members/{Lucas}")).BeerCount.Should().Be(1);
-        var page = await ReadPageAsync(_adrien);
+        (await _friends.PhoneOfAdrien.ReadAsync<MemberProfileResponse>($"/members/{Lucas}")).BeerCount.Should().Be(1);
+        var page = await ReadPageAsync(_friends.PhoneOfAdrien);
         page.Totals.MemberCount.Should().Be(1);
         page.Friends.Should().ContainSingle().Which.Username.Should().Be(Lucas);
     }
@@ -146,18 +141,18 @@ public sealed class UncheckedBeerTests(PostgresApiFixture api) : IClassFixture<P
     [Fact]
     public async Task Shows_the_whole_beer_to_the_member_who_added_it()
     {
-        (await ReadPageAsync(_lucas)).Should().BeEquivalentTo(new { Name, Variant = "Cerise", AlcoholByVolume = 4.5m });
-        (await SearchAsync(_lucas)).Should().Equal(_beer);
+        (await ReadPageAsync(_friends.PhoneOfLucas)).Should().BeEquivalentTo(new { Name, Variant = "Cerise", AlcoholByVolume = 4.5m });
+        (await SearchAsync(_friends.PhoneOfLucas)).Should().Equal(_beer);
 
-        await SendAsync(_lucas, HttpMethod.Delete, $"/me/collection/{_beer}");
+        await SendAsync(_friends.PhoneOfLucas, HttpMethod.Delete, $"/me/collection/{_beer}");
 
-        (await ReadPageAsync(_lucas)).Name.Should().Be(Name);
+        (await ReadPageAsync(_friends.PhoneOfLucas)).Name.Should().Be(Name);
     }
 
     [Fact]
     public async Task Shows_the_whole_beer_to_whoever_scans_its_code()
     {
-        var scanned = (NotOwned)await _adrien.ReadAsync<ScanResponse>($"/codes/{_code.Value}");
+        var scanned = (NotOwned)await _friends.PhoneOfAdrien.ReadAsync<ScanResponse>($"/codes/{_code.Value}");
 
         scanned.CatalogBeer.Should().BeEquivalentTo(new { Name, Variant = "Cerise", AlcoholByVolume = 4.5m });
         scanned.CatalogBeer.CatalogPhoto.Should().NotBeNull();
@@ -166,10 +161,10 @@ public sealed class UncheckedBeerTests(PostgresApiFixture api) : IClassFixture<P
     [Fact]
     public async Task Shows_the_name_everywhere_once_the_member_has_the_beer()
     {
-        await _adrien.ScanAsync(_code.Value, "bottle33");
+        await _friends.PhoneOfAdrien.ScanAsync(_code.Value, "bottle33");
 
-        (await ReadNamesAsync(_adrien)).Should().OnlyContain(shown => shown.Name == Name).And.HaveCount(4);
-        (await SearchAsync(_adrien)).Should().Equal(_beer);
+        (await ReadNamesAsync(_friends.PhoneOfAdrien)).Should().OnlyContain(shown => shown.Name == Name).And.HaveCount(4);
+        (await SearchAsync(_friends.PhoneOfAdrien)).Should().Equal(_beer);
     }
 
     [Fact]
@@ -182,19 +177,19 @@ public sealed class UncheckedBeerTests(PostgresApiFixture api) : IClassFixture<P
             return await context.SaveChangesAsync(Cancelled);
         });
 
-        (await ReadNamesAsync(_adrien)).Should().OnlyContain(shown => shown.Name == Name).And.HaveCount(6);
-        (await SearchAsync(_adrien)).Should().Equal(_beer);
-        (await ReadPageAsync(_adrien)).CatalogPhoto.Should().NotBeNull();
+        (await ReadNamesAsync(_friends.PhoneOfAdrien)).Should().OnlyContain(shown => shown.Name == Name).And.HaveCount(6);
+        (await SearchAsync(_friends.PhoneOfAdrien)).Should().Equal(_beer);
+        (await ReadPageAsync(_friends.PhoneOfAdrien)).CatalogPhoto.Should().NotBeNull();
     }
 
     [Fact]
     public async Task Keeps_showing_the_name_to_a_member_who_removed_the_beer()
     {
-        await _adrien.ScanAsync(_code.Value, "bottle33");
+        await _friends.PhoneOfAdrien.ScanAsync(_code.Value, "bottle33");
 
-        await SendAsync(_adrien, HttpMethod.Delete, $"/me/collection/{_beer}");
+        await SendAsync(_friends.PhoneOfAdrien, HttpMethod.Delete, $"/me/collection/{_beer}");
 
-        (await ReadPageAsync(_adrien)).Name.Should().Be(Name);
+        (await ReadPageAsync(_friends.PhoneOfAdrien)).Name.Should().Be(Name);
     }
 
     private static async Task SendAsync(HttpClient member, HttpMethod method, string path, object? body = null)
@@ -209,9 +204,9 @@ public sealed class UncheckedBeerTests(PostgresApiFixture api) : IClassFixture<P
     {
         using var form = SampleForms.ContentOf(SampleForms.Addition(Guid.CreateVersion7(), _code.Value, name: Name)
             .With(("variant", "Cerise"), ("alcoholByVolume", "4.5")));
-        using var added = await _lucas.PostAsync(new Uri("/codes", UriKind.Relative), form, Cancelled);
+        using var added = await _friends.PhoneOfLucas.PostAsync(new Uri("/codes", UriKind.Relative), form, Cancelled);
         added.EnsureSuccessStatusCode();
-        return (await _lucas.ReadAsync<CollectionResponse>("/me/collection")).Beers.Should().ContainSingle().Subject.Id;
+        return (await _friends.PhoneOfLucas.ReadAsync<CollectionResponse>("/me/collection")).Beers.Should().ContainSingle().Subject.Id;
     }
 
     private async Task<IReadOnlyList<(string Place, string? Name)>> ReadNamesAsync(HttpClient reader)
@@ -235,6 +230,6 @@ public sealed class UncheckedBeerTests(PostgresApiFixture api) : IClassFixture<P
     private Task<BeerResponse> ReadPageAsync(HttpClient reader) => reader.ReadAsync<BeerResponse>($"/api/beers/{_beer}");
 
     private async Task<IEnumerable<Guid>> SearchAsync(HttpClient reader) =>
-        (await reader.ReadAsync<BeerSuggestionResponse[]>($"/api/beers?search={_suffix}"))
+        (await reader.ReadAsync<BeerSuggestionResponse[]>($"/api/beers?search={_friends.Suffix}"))
             .Select(beer => beer.Id);
 }

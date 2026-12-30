@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
+import { forgetNotifications } from '@/features/notifications/useReceivedNotifications'
 import { changeShown } from '@/shared/api/changeShown'
 import type { FriendBeer, MemberBeer, MemberProfile, MemberSummary } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -144,6 +145,7 @@ export function useToggleFollow({ username, followed }: Followable) {
         .getQueryCache()
         .findAll({ queryKey: FRIENDS_KEY, type: 'active' })
         .some(({ state }) => state.fetchStatus !== 'idle' || state.status === 'error')
+      forgetNotifications(queryClient)
       await queryClient.cancelQueries({ queryKey: FRIENDS_KEY })
       changeShown<readonly MemberSummary[]>(queryClient, LISTS_KEY, (members) =>
         members.map(toggled),

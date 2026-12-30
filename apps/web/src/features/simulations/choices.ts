@@ -50,6 +50,7 @@ const PAGES: readonly Page[] = [
   { name: 'friends', paths: [under(PATHS.friends)] },
   { name: 'memberCollection', paths: [`${PATHS.members}/:username/collection`] },
   { name: 'member', paths: [under(PATHS.members)] },
+  { name: 'notifications', paths: [PATHS.notifications] },
   { name: 'extras', paths: [PATHS.extras] },
   { name: 'sentBeers', paths: [PATHS.sentBeers] },
   { name: 'profile', paths: [under(PATHS.profile)] },

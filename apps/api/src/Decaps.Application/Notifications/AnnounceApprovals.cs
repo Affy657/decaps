@@ -1,6 +1,6 @@
 namespace Decaps.Application.Notifications;
 
-public sealed class AnnounceApprovals(IApprovals approvals, NotifyMember notifyMember, TimeProvider time)
+public sealed class AnnounceApprovals(IApprovals approvals, DeliverNotification deliverNotification, TimeProvider time)
 {
     private static readonly TimeSpan Freshness = TimeSpan.FromDays(1);
 
@@ -8,7 +8,7 @@ public sealed class AnnounceApprovals(IApprovals approvals, NotifyMember notifyM
     {
         foreach (var (member, approval) in await approvals.TakeAsync(time.GetUtcNow() - Freshness, cancellationToken))
         {
-            await notifyMember.ExecuteAsync(member, approval, cancellationToken);
+            await deliverNotification.ExecuteAsync(member, approval, cancellationToken);
         }
     }
 }

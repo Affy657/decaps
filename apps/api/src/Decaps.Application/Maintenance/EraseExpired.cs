@@ -22,6 +22,8 @@ public sealed class EraseExpired(IExpiredData expired, ICollectionStore collecti
         await attempts.TryAsync(() => expired.EraseLoginCodesAsync(now - LoginCodeLimits.Memory, cancellationToken));
         await attempts.TryAsync(() => expired.EraseSignInAlertsAsync(now - SignInAlert.Memory, cancellationToken));
         await attempts.TryAsync(() => expired.EraseSentNotificationsAsync(now - SentNotification.Memory, cancellationToken));
+        await attempts.TryAsync(() =>
+            expired.EraseReceivedNotificationsAsync(now - ReceivedNotification.Memory, cancellationToken));
         await attempts.TryAsync(() => expired.EraseAssistantAccessesAsync(AssistantAccess.ApprovalOfExpired(now), cancellationToken));
         await attempts.TryAsync(() => expired.EraseSuspendedMembersAsync(now - Member.TimeToContest, now, cancellationToken));
         await attempts.TryAsync(() => expired.EraseExclusionsAsync(now, cancellationToken));

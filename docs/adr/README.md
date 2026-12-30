@@ -77,6 +77,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0069](0069-adrien-chooses-each-screen.md) | Adrien chooses each screen among two or three versions | Accepted |
 | [0070](0070-every-way-the-database-stops.md) | An email for every way the database stops, and two backups a day | Accepted |
 | [0071](0071-sign-in-with-a-passkey.md) | A member signs in with a passkey | Accepted |
+| [0072](0072-notifications-in-the-app.md) | Notifications stay in the app for 30 days | Accepted |
 
 ## Format
 

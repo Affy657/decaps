@@ -17,6 +17,7 @@ import {
 import { beerKey } from '@/features/collection/useBeer'
 import { WISHES_KEY } from '@/features/collection/useWishes'
 import { MAPPED_BREWERIES_KEY } from '@/features/map/useMappedBreweries'
+import { RECEIVED_NOTIFICATIONS_KEY } from '@/features/notifications/useReceivedNotifications'
 import { SERIES_KEY } from '@/features/series/useSeries'
 import { FEED_KEY, LEADERBOARD_KEY, memberCollectionKey, profileKey } from '@/shared/api/friendKeys'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
@@ -65,6 +66,11 @@ import {
   UNCHECKED_FEED,
 } from './sampleFriends'
 import { collectionUntilPhoto, collectionWith } from './sampleCollections'
+import {
+  EVERY_NOTIFICATION,
+  MANY_NOTIFICATIONS,
+  UNCHECKED_NOTIFICATIONS,
+} from './sampleNotifications'
 import { PHOTO } from './sampleReviews'
 import { caseAt } from './simulatedCase'
 import { daysFromNow } from './daysFromNow'
@@ -281,6 +287,37 @@ export const activityCases = {
     { isOffline: true, remembered: [fromLastNight(FEED_KEY, FEED.slice(1))] },
   ),
   unchecked: caseAt(PATHS.activity, { 'GET /me/feed': answering(UNCHECKED_FEED) }),
+}
+
+const countingNew = (count: number): SimulatedAnswers => ({
+  'GET /me/notifications/new': [answering({ count }), answering({ count: 0 })],
+})
+
+export const notificationCases = {
+  someNew: caseAt(PATHS.activity, {
+    ...countingNew(3),
+    'GET /me/notifications': answering(EVERY_NOTIFICATION),
+  }),
+  manyNew: caseAt(PATHS.activity, {
+    ...countingNew(MANY_NOTIFICATIONS.length),
+    'GET /me/notifications': answering(MANY_NOTIFICATIONS),
+  }),
+  everyKind: caseAt(PATHS.notifications),
+  hundred: caseAt(PATHS.notifications, { 'GET /me/notifications': answering(MANY_NOTIFICATIONS) }),
+  unchecked: caseAt(PATHS.notifications, {
+    'GET /me/notifications': answering(UNCHECKED_NOTIFICATIONS),
+  }),
+  empty: caseAt(PATHS.notifications, { 'GET /me/notifications': answering([]) }),
+  loading: caseAt(PATHS.notifications, { 'GET /me/notifications': SILENT }),
+  failure: caseAt(PATHS.notifications, { 'GET /me/notifications': BROKEN }),
+  fromMemory: caseAt(
+    PATHS.notifications,
+    {},
+    {
+      isOffline: true,
+      remembered: [fromLastNight(RECEIVED_NOTIFICATIONS_KEY, EVERY_NOTIFICATION.slice(3))],
+    },
+  ),
 }
 
 export const friendsCases = {

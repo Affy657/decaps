@@ -2,6 +2,7 @@ using System.Net;
 using System.Security.Cryptography;
 using Decaps.Application.Notifications;
 using Decaps.Domain.Members;
+using Decaps.Domain.Notifications;
 using Decaps.Infrastructure.Web;
 using Lib.Net.Http.WebPush;
 using Lib.Net.Http.WebPush.Authentication;

@@ -45,7 +45,7 @@ public sealed class EfSentBeerStore(DecapsDbContext context) : ISentBeerStore
                 context.SentBeers.Any(sent =>
                     sent.SenderId == sender && sent.RecipientId == member.Id && sent.BeerId == beer)))
             .ToListAsync(cancellationToken);
-        var tiers = await ReadTiersAsync(followers.Select(follower => follower.Id), cancellationToken);
+        var tiers = await context.ReadTiersAsync(followers.Select(follower => follower.Id), cancellationToken);
         return new BeerToSend(
             owned,
             await context.CheckedBeers().AnyAsync(known => known.Id == beer, cancellationToken),
@@ -163,7 +163,7 @@ public sealed class EfSentBeerStore(DecapsDbContext context) : ISentBeerStore
             })
             .Take(CardLimit)
             .ToListAsync(cancellationToken);
-        var tiers = await ReadTiersAsync(received.Select(card => card.Id), cancellationToken);
+        var tiers = await context.ReadTiersAsync(received.Select(card => card.Id), cancellationToken);
         return received.ConvertAll(card => card.Shown with { SentBy = card.Shown.SentBy with { Tier = tiers[card.Id] } });
     }
 
@@ -202,18 +202,7 @@ public sealed class EfSentBeerStore(DecapsDbContext context) : ISentBeerStore
             })
             .Take(CardLimit)
             .ToListAsync(cancellationToken);
-        var tiers = await ReadTiersAsync(tasted.Select(card => card.Id), cancellationToken);
+        var tiers = await context.ReadTiersAsync(tasted.Select(card => card.Id), cancellationToken);
         return tasted.ConvertAll(card => card.Shown with { Tier = tiers[card.Id] });
-    }
-
-    private async Task<IReadOnlyDictionary<MemberId, Tier?>> ReadTiersAsync(
-        IEnumerable<MemberId> members,
-        CancellationToken cancellationToken)
-    {
-        var known = members.Distinct().ToList();
-        return known is []
-            ? new Dictionary<MemberId, Tier?>()
-            : (await context.ReadStatisticsAsync(known, cancellationToken))
-                .ToDictionary(member => member.Key, member => member.Value.Progress.Tier);
     }
 }

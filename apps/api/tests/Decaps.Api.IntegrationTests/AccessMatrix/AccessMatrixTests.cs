@@ -62,6 +62,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             publicKey = Base64Url.EncodeToString([4, .. new byte[64]]),
             secret = Base64Url.EncodeToString(new byte[16]),
         },
+        ["PUT /me/notifications/seen"] = new { until = "2026-12-30T12:00:00Z" },
         ["POST /me/extras"] = SampleForms.Extra(SampleCodes.Next().Value, "Turbo Mouette Citron"),
         ["PUT /me/extras/{extra}"] = new { rating = 4.5, liked = true },
         ["PUT /me/favorites"] = new { beers = new[] { PostgresApiFixture.Blonde.Value } },

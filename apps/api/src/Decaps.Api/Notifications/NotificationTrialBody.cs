@@ -1,4 +1,4 @@
-using Decaps.Application.Notifications;
+using Decaps.Domain.Notifications;
 
 namespace Decaps.Api.Notifications;
 
