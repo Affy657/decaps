@@ -4,6 +4,10 @@
   padding: var(--space-4) var(--page-gutter) var(--space-5);
 }
 
+.ghosts {
+  --frames-padding: 0;
+}
+
 .line {
   display: flex;
   align-items: center;
@@ -21,4 +25,13 @@
 .count {
   flex: none;
   font: var(--font-label);
+}
+
+.ghostTitle {
+  flex: 1;
+  font: var(--font-section);
+}
+
+.bar {
+  --button-height: var(--progress-height);
 }

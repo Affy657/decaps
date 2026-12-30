@@ -1,0 +1,13 @@
+.cap {
+  --cap-size: calc(1.75 * var(--phone-rem));
+}
+
+.value {
+  --fitting-size: var(--font-size-title-sm);
+
+  width: 60%;
+}
+
+.noun {
+  width: 80%;
+}
