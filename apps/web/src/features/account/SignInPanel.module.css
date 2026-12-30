@@ -20,6 +20,15 @@
   font: var(--font-heading-sm);
 }
 
+.google {
+  --button-font-size: var(--font-size-row);
+  --button-gutter: var(--space-1);
+}
+
+.first {
+  --color-outline: var(--color-accent);
+}
+
 .legal {
   font-size: var(--font-size-sm);
   text-wrap: balance;
