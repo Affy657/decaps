@@ -60,6 +60,7 @@ const LEADING_TO_BEER: Places = {
   'Bière trouvée': [...FOUND_BEERS, 'Bière déjà dans la collection'],
   'Limites et pannes': REFUSED_BEERS,
 }
+const OPENS_A_SHEET = /^Passkey proposée/
 const NEARLY_EMPTY = /presque vide/i
 const WITHOUT_PHOTO: Places = {
   'Bière trouvée': ['Nouvelle bière, fiche presque vide', 'Nouvelle bière, sans photo'],
@@ -120,6 +121,7 @@ const waitingOf = (page: Page) =>
     .or(page.getByRole('status').filter({ hasText: /arrive|On empile/ }))
 
 async function waitForCase(page: Page, name: string) {
+  if (OPENS_A_SHEET.test(name)) await expect(page.getByRole('dialog')).toBeVisible()
   if (name === NEVER_OPENS) return expect(page.getByRole('status').first()).toBeVisible()
   const heading = page.getByRole('heading').first()
   await expect(heading).toBeVisible({ timeout: RETRIES_MS })

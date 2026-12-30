@@ -13,7 +13,7 @@ import { ProfileGate } from './ProfileGate'
 
 const PasskeyOfferSheet = lazy<ComponentType>(async () => {
   try {
-    return { default: (await import('@/features/account/PasskeyOfferSheet')).PasskeyOfferSheet }
+    return { default: (await import('@/features/account/signInPages')).PasskeyOfferSheet }
   } catch {
     return { default: () => null }
   }
