@@ -2,6 +2,7 @@ import { dayInSentenceIn, momentIn } from '../days'
 import { browserNames, systemNames } from '../deviceNames'
 import { countOf, dateFormat, dayFormat, numberFormat } from '../englishWording'
 import type { BeerColor } from '@/shared/domain/beer'
+import type { Flavor } from '@/shared/domain/taste'
 import type { PageTexts } from '../pageTexts'
 
 const dayInSentence = dayInSentenceIn('en-US')
@@ -555,6 +556,50 @@ export const en: PageTexts = {
           'People in Bavaria were already drinking it around 1900, under the name Radler, which means “cyclist”. The story goes that an innkeeper invented it for cyclists near Munich in 1922, but older texts mention it.',
       },
     },
+    strength: {
+      title: 'Strength',
+      share: (degree: string) => `${degree} alcohol`,
+      what: 'It is the share of alcohol in the beer. At 5%, one liter holds 5\u00a0cl of pure alcohol.',
+      cause: 'What makes a beer strong',
+      sugar:
+        'Alcohol comes from the sugar of the grain, which the yeast transforms as it ferments. The more sugar there is at the start, the stronger the beer can be. Its color has nothing to do with it.',
+      without: 'Alcohol-free',
+      threshold:
+        'In France, a beer can be called alcohol-free up to 1.2%. Read the label if you want none at all. To make one, brewers take the alcohol out at the end, or keep the yeast from making any.',
+    },
+    whereToFind: 'Where to find it',
+    flavors: {
+      bitter: {
+        title: 'Bitter taste',
+        what: 'This taste comes from hops. When they boil for a long time, their resins change and make the beer bitter. Added at the end, they mostly bring aromas.',
+        where:
+          'Mostly in IPAs, and in many pilsners and pale ales. Stouts are often bitter too, because of their heavily roasted grain.',
+      },
+      sweet: {
+        title: 'Sweet taste',
+        what: 'As it ferments, the yeast eats a good part of the sugar of the grain. What is left gives this taste, and a rounder beer. Bitterness hides it, so a bitter beer seems less sweet than it is.',
+        where:
+          'In radlers, in many fruit beers and in some strong beers. Milk stouts also have lactose, a sugar from milk that the yeast does not eat.',
+      },
+      sour: {
+        title: 'Sour taste',
+        what: 'This taste comes from bacteria, of the same family as those in yogurt, which turn part of the sugar into acid. Sour fruit, such as some cherries, can add to it.',
+        where:
+          'In the lambics from around Brussels, the red beers of Flanders, and two German beers, gose and Berliner Weisse. Wheat beers are a little sour.',
+      },
+      fruity: {
+        title: 'Fruity taste',
+        what: 'This taste does not always come from fruit. When it ferments in the warm, the yeast makes aromas of banana or apple, and some hops smell like citrus or tropical fruit.',
+        where:
+          'In German wheat beers for banana, in IPAs for citrus, and in krieks for cherry, which really is in the beer.',
+      },
+      roasted: {
+        title: 'Roasted taste',
+        what: 'This taste comes from the grain. The more it is heated, the browner it gets, like bread. Lightly roasted, it tastes like nuts or caramel. Heavily roasted, it tastes like coffee and dark chocolate.',
+        where:
+          'Mostly in stouts and porters. Brown beers and some amber ones have it too, in a milder way, with a taste of toast or caramel.',
+      },
+    } satisfies Record<Flavor, { title: string; what: string; where: string }>,
     formats: {
       title: 'Formats',
       light:

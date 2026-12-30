@@ -1005,7 +1005,7 @@ export const en: Texts = {
       'Slide your finger along the stars to give a half star. To remove your rating, slide all the way to the left.',
     removeRating: 'Remove my rating',
     about: 'The beer',
-    colorAndStyle: 'Color and style',
+    traits: 'Color, style and strength',
     yourFormats: 'Your formats',
     everyFormat: 'Every format!',
     formatsFound: (count, total) => `${count} of ${countOf(total, 'format', 'formats')}`,
