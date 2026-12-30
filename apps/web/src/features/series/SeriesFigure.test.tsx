@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
@@ -15,10 +15,14 @@ const SERIES = [
   seriesOf('untouched', ['x']),
 ]
 
-function open(address: string, series = () => Promise.resolve(Response.json(SERIES))) {
+function open(
+  address: string,
+  series = () => Promise.resolve(Response.json(SERIES)),
+  mine = () => Response.json(collectionOf(ownedBeer({ id: 'a' }))),
+) {
   stubApi({
     'GET /series': series,
-    'GET /me/collection': () => Response.json(collectionOf(ownedBeer({ id: 'a' }))),
+    'GET /me/collection': mine,
     'GET /members/Lucas/collection': () =>
       Response.json([memberBeerWith({ id: 'a' }), memberBeerWith({ id: 'b' })]),
   })
@@ -51,8 +55,11 @@ describe('SeriesFigure', () => {
     )
   })
 
-  it('gives no number before the series are known', () => {
-    open('/me', () => heldAnswer().promise)
+  it('gives no number before the series are known', async () => {
+    const readCollection = vi.fn(() => Response.json(collectionOf(ownedBeer({ id: 'a' }))))
+    open('/me', () => heldAnswer().promise, readCollection)
+    await vi.waitFor(() => expect(readCollection).toHaveBeenCalled())
+    await act(() => Promise.resolve())
     expect(screen.getByRole('link').textContent?.trim()).toBe('album')
   })
 })

@@ -26,4 +26,4 @@ The formats and the series come from the beers, which every member could already
 ## Consequences
 
 - The API still sends the average rating and the level of a member, because an installed app that has not updated yet reads them. They leave the contract once nobody uses such a version.
-- The series and the cans of a member have a page each, built with the shelves of yours.
+- The series and the cans of a member have a page each, built with the shelves of yours. A series opened from there shows what that member found, under "La caisse de Lucas", never your own progress.

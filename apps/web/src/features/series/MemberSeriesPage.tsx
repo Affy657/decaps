@@ -23,7 +23,9 @@ type StartedSeriesProps = {
 
 function StartedSeries({ username, series, collection }: StartedSeriesProps) {
   const { memberSeries } = useTexts()
-  const crates = useCrates(series, collection).filter(({ category }) => category !== 'formats')
+  const crates = useCrates(series, collection, username).filter(
+    ({ category }) => category !== 'formats',
+  )
   if (crates.length === 0) {
     return (
       <EmptyPanel

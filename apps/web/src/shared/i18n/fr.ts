@@ -532,6 +532,8 @@ export const fr = {
   memberSeries: {
     screen: 'Albums d’un membre',
     title: (name: string) => `Albums ${ofName(name)}`,
+    one: 'Album d’un membre',
+    crate: (name: string) => `La caisse ${ofName(name)}`,
     emptyTitle: 'Pas encore d’album',
     emptyText: 'Pas un seul de commencé pour l’instant.',
   },

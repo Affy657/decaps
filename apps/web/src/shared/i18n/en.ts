@@ -537,6 +537,8 @@ export const en: Texts = {
   memberSeries: {
     screen: 'Albums of a member',
     title: (name) => `${name}’s albums`,
+    one: 'Album of a member',
+    crate: (name) => `${name}’s crate`,
     emptyTitle: 'No album yet',
     emptyText: 'Not a single one started so far.',
   },

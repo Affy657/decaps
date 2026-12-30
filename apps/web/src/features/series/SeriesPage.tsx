@@ -14,9 +14,11 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { fillSeries, type FilledSeries } from './filledSeries'
-import { LoadedSeries } from './LoadedSeries'
+import { LoadedMemberSeries } from './LoadedMemberSeries'
+import { LoadedSeries, type LoadedSeriesProps } from './LoadedSeries'
 import { MissingBeer } from './MissingBeer'
 import styles from './SeriesPage.module.css'
+import { shelvesPath } from './useArrangement'
 import { useSeries } from './useSeries'
 
 function whatRemains({ found, places, isComplete }: FilledSeries, { series }: Texts): string {
@@ -25,13 +27,20 @@ function whatRemains({ found, places, isComplete }: FilledSeries, { series }: Te
   return found === 0 ? series.toFind(missing) : series.remaining(missing)
 }
 
-function Beers({ series }: { readonly series: FilledSeries }) {
+type BeersProps = {
+  readonly series: FilledSeries
+  readonly username: string | undefined
+}
+
+function Beers({ series, username }: BeersProps) {
   const texts = useTexts()
   const { data: wishes = [] } = useWishes()
   const { places, found } = series
   return (
     <FoundBeers
-      heading={whatRemains(series, texts)}
+      heading={
+        username === undefined ? whatRemains(series, texts) : texts.memberSeries.crate(username)
+      }
       count={texts.series.outOf(found, places.length)}
       ratio={found / places.length}
     >
@@ -59,32 +68,42 @@ function GoneSeries() {
   )
 }
 
-export function SeriesPage() {
+type OneSeriesProps = {
+  readonly seriesId: string | undefined
+  readonly username?: string
+}
+
+export function OneSeries({ seriesId, username }: OneSeriesProps) {
   const { series: texts, story } = useTexts()
-  const { seriesId } = useParams()
   const known = useSeries().data?.find(({ id }) => id === seriesId)
+  const showSeries: LoadedSeriesProps['children'] = (_, collection) =>
+    known === undefined ? (
+      <GoneSeries />
+    ) : (
+      <>
+        <Beers series={fillSeries(known, collection)} username={username} />
+        {known.story !== null && (
+          <FoamPanel>
+            <StoryCard story={known.story} title={texts.why} />
+          </FoamPanel>
+        )}
+      </>
+    )
   return (
     <Screen
       title={known === undefined ? texts.one : story.tell(known.title)}
       titleRef={focusOnMount}
-      onBack={useGoBack(PATHS.series)}
+      onBack={useGoBack(shelvesPath(username))}
     >
-      <LoadedSeries>
-        {(_, collection) =>
-          known === undefined ? (
-            <GoneSeries />
-          ) : (
-            <>
-              <Beers series={fillSeries(known, collection)} />
-              {known.story !== null && (
-                <FoamPanel>
-                  <StoryCard story={known.story} title={texts.why} />
-                </FoamPanel>
-              )}
-            </>
-          )
-        }
-      </LoadedSeries>
+      {username === undefined ? (
+        <LoadedSeries>{showSeries}</LoadedSeries>
+      ) : (
+        <LoadedMemberSeries username={username}>{showSeries}</LoadedMemberSeries>
+      )}
     </Screen>
   )
+}
+
+export function SeriesPage() {
+  return <OneSeries seriesId={useParams().seriesId} />
 }

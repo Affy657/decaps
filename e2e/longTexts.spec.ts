@@ -216,8 +216,10 @@ test('the figures of a member stay in their column', async ({ page }) => {
     }),
   )
   await page.reload()
-  const figures = page.getByRole('listitem').filter({ hasText: /bières$|formats$|niveau$/ })
-  await expect(figures).toHaveText(['1 244 bières', '12 893 formats', /143 niveau$/])
+  const figures = page
+    .getByRole('listitem')
+    .filter({ hasText: /bières$|formats$|hors-\u2060série$/ })
+  await expect(figures).toHaveText(['1 244 bières', '12 893 formats', /1 204 hors-\u2060série$/])
   const wide = await figures.evaluateAll((items) =>
     items
       .filter(({ scrollWidth, clientWidth }) => scrollWidth > clientWidth)

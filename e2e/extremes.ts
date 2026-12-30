@@ -504,6 +504,7 @@ export const EXTREME_SCREENS = [
     '/app/members/Lucas/collection',
     '/app/members/Lucas/series',
     '/app/members/Lucas/series?category=brand',
+    '/app/members/Lucas/series/series-0',
     '/app/members/Lucas/extras',
     '/app/members/Lucas/extras?layout=list',
     '/app/members/Lucas/comparison/beers',

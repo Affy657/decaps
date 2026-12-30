@@ -151,6 +151,7 @@ describe('MemberPage', () => {
     openFriends('/app/members/Lucas')
     expect(await screen.findByRole('link', { name: '3 hors-\u2060série' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '0 bière' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '0 format' })).not.toBeInTheDocument()
   })
 
   it('stays short for a member without a beer', async () => {

@@ -21,7 +21,7 @@ export function FormatsFigure({ count, beers, pathOf }: FormatsFigureProps) {
   return (
     <>
       <FigureTile
-        onOpen={beers === undefined ? undefined : () => setOpen(true)}
+        onOpen={beers === undefined || count === 0 ? undefined : () => setOpen(true)}
         count={count}
         noun={profile.figures.formats(count)}
         picture={<FormatsPicture />}

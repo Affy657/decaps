@@ -91,6 +91,7 @@ export const SCREENS = [
     '/app/members/Lucas/collection',
     '/app/members/Lucas/series',
     '/app/members/Lucas/series?category=theme',
+    '/app/members/Lucas/series/liars',
     '/app/members/Lucas/extras',
     '/app/members/Lucas/extras?layout=list',
     '/app/members/Lucas/comparison/beers',

@@ -454,7 +454,7 @@
   --title-letter: 0.66;
   --title-lines: 5;
   --detail-share: 0.5625;
-  --detail-letter: 0.54;
+  --detail-letter: 0.58;
   --cap-words-share: 0.8;
   --name-lines: 3;
   --beer-columns: repeat(auto-fill, minmax(max(28%, 5rem), 1fr));

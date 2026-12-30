@@ -8,6 +8,7 @@ import type { MemberBeer, Series } from '@/shared/api/client'
 import { memberSeriesPath, PATHS } from '@/shared/paths'
 import { refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
+import { MemberOneSeriesPage } from './MemberOneSeriesPage'
 import { MemberSeriesPage } from './MemberSeriesPage'
 import { seriesOf } from './testSeries'
 
@@ -33,13 +34,19 @@ const answering = (beers: readonly MemberBeer[]) => () => Response.json(beers)
 function openAt(address: string, series: readonly Series[], answer = answering(LUCAS_BEERS)) {
   stubApi({
     'GET /me': () => Response.json(SAMPLE_PROFILE),
-    'GET /members/Lucas': () => Response.json(profileWith()),
-    'GET /members/Lucas/collection': answer,
+    ...Object.fromEntries(
+      ['Lucas', 'lucas'].flatMap((name) => [
+        [`GET /members/${name}`, () => Response.json(profileWith())],
+        [`GET /members/${name}/collection`, answer],
+      ]),
+    ),
     'GET /series': () => Response.json(series),
+    'GET /me/wishes': () => Response.json([]),
   })
   const router = createMemoryRouter(
     [
       { path: `${PATHS.members}/:username/series`, Component: MemberSeriesPage },
+      { path: `${PATHS.members}/:username/series/:seriesId`, Component: MemberOneSeriesPage },
       { path: `${PATHS.members}/:username`, element: 'Profile of Lucas' },
     ],
     { initialEntries: [address] },
@@ -74,6 +81,24 @@ describe('MemberSeriesPage', () => {
     expect(cratesIn('Séries')).toHaveLength(9)
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
     expect(await screen.findByRole('heading', { name: 'Albums de Lucas' })).toBeInTheDocument()
+  })
+
+  it('opens a series on the beers of the member, not on mine', async () => {
+    const { container } = openAt(ADDRESS, [STARTED])
+    await userEvent.click(await screen.findByRole('link', { name: 'Série started, 2 sur 3' }))
+    expect(await screen.findByRole('heading', { name: 'La caisse de Lucas' })).toBeInTheDocument()
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '2 sur 3')
+    expect(screen.getAllByRole('link', { name: /à trouver$/ })).toHaveLength(1)
+    expect(await axe(container)).toHaveNoViolations()
+    await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
+    expect(await screen.findByRole('heading', { name: 'Albums de Lucas' })).toBeInTheDocument()
+  })
+
+  it('reads the collection once, however the address writes the name', async () => {
+    const read = vi.fn(answering(LUCAS_BEERS))
+    openAt(memberSeriesPath('lucas'), [FULL], read)
+    expect(await screen.findByRole('list', { name: 'Thèmes' })).toBeInTheDocument()
+    expect(read).toHaveBeenCalledTimes(1)
   })
 
   it('has no page for the formats of the member', async () => {

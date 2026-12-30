@@ -416,6 +416,13 @@ const memberRoutes: RouteObject[] = [
     }),
   },
   {
+    path: `${PATHS.members}/:username/series/:seriesId`,
+    ...named(({ memberSeries }) => memberSeries.one),
+    lazy: async () => ({
+      Component: (await import('@/features/series/seriesPages')).MemberOneSeriesPage,
+    }),
+  },
+  {
     path: `${PATHS.members}/:username/comparison`,
     ...named(({ friends }) => friends.memberTitle),
     loader: ({ params: { username = '' } }) => replace(memberPath(username)),

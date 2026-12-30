@@ -29,16 +29,17 @@ type CratesProps = {
   readonly category: CrateCategory
   readonly order: SeriesOrder
   readonly search: string
+  readonly username: string | undefined
   readonly series: readonly Series[]
   readonly collection: readonly CollectedBeer[]
 }
 
-function Crates({ category, order, search, series, collection }: CratesProps) {
+function Crates({ category, order, search, username, series, collection }: CratesProps) {
   const { series: texts } = useTexts()
   const matches = matchesSearch(search)
   const isSearched = search !== ''
   const shown = sortCrates(
-    useCrates(series, collection).filter((crate) =>
+    useCrates(series, collection, username).filter((crate) =>
       isSearched
         ? holdsFormats(crate.category) === holdsFormats(category) && matches(crate.title)
         : crate.category === category,
@@ -116,7 +117,7 @@ export function CategoryPage({ category, username }: CategoryPageProps) {
     setSearch(text ?? '')
   })
   const showCrates: LoadedSeriesProps['children'] = (series, collection) => (
-    <Crates {...{ category, order, search, series, collection }} />
+    <Crates {...{ category, order, search, username, series, collection }} />
   )
   const label = holdsFormats(category) ? texts.searchBeer : texts.search
   return (

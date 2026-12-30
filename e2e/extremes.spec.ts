@@ -64,7 +64,7 @@ for (const width of [320, 360, 393]) {
       await openAtExtremes(page, '/app/profile')
       const values = page
         .getByRole('listitem')
-        .filter({ hasText: /(bières|formats|moyenne|hors.*série)$/ })
+        .filter({ hasText: /(bières|formats|albums|hors.*série)$/ })
         .locator('strong')
       await expect(values).toHaveCount(4)
       const room = await values.evaluateAll((elements) =>
@@ -73,6 +73,23 @@ for (const width of [320, 360, 393]) {
         ),
       )
       expect(Math.min(...room)).toBeGreaterThanOrEqual(0)
+    })
+
+    test('a count and its word share one line that fits', async ({ page }) => {
+      await openAtExtremes(page, '/app/profile')
+      for (const line of [
+        page.getByRole('link', { name: /abonnements$/ }).locator('> span'),
+        page.getByRole('link', { name: /abonnés$/ }).locator('> span'),
+        page.getByRole('button', { name: /^Niveau/ }).locator('strong + span'),
+      ]) {
+        const words = await line.evaluate((element) => ({
+          height: element.getBoundingClientRect().height,
+          size: Number.parseFloat(getComputedStyle(element.firstElementChild ?? element).fontSize),
+          spill: element.scrollWidth - element.clientWidth,
+        }))
+        expect(words.height).toBeLessThan(2 * words.size)
+        expect(words.spill).toBeLessThanOrEqual(0)
+      }
     })
 
     test('my level stays inside the screen', async ({ page }) => {
