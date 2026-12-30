@@ -12,6 +12,7 @@ import type {
 import { daysFromNow } from './daysFromNow'
 import { GULL, LONG_NAMED_CAN } from './sampleExtras'
 import { CATALOG_BEER, LONG_NAME, LONG_USERNAME } from './sampleBeers'
+import { LOGOS } from './sampleBreweries'
 
 export const CODE = '02000000000909'
 const SIMILAR_CODE = '02000017000909'
@@ -311,14 +312,17 @@ export const DUPLICATES: CatalogEntry[] = [
   entryOf(LONG_BEER),
 ]
 
-export const BREWERIES: BreweryEntry[] = [
-  {
-    id: 'factice',
-    name: 'Brasserie de la Factice',
-    country: 'be',
-    city: 'Faussebourg-sur-Escaut',
-    foundedIn: 1897,
-    coordinates: { latitude: 50.6, longitude: 3.6 },
-    story: null,
-  },
-]
+const FACTICE: BreweryEntry = {
+  id: 'factice',
+  name: 'Brasserie de la Factice',
+  country: 'be',
+  city: 'Faussebourg-sur-Escaut',
+  foundedIn: 1897,
+  coordinates: { latitude: 50.6, longitude: 3.6 },
+  story: null,
+  logo: LOGOS.factice,
+}
+
+export const BREWERIES: BreweryEntry[] = [FACTICE]
+
+export const BREWERIES_WITHOUT_LOGO: BreweryEntry[] = [{ ...FACTICE, logo: null }]

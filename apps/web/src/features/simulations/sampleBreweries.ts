@@ -1,3 +1,6 @@
+import faribolesLogo from '@/features/breweries/sample-logos/fariboles.webp'
+import facticeLogo from '@/features/breweries/sample-logos/factice.webp'
+import pipeauLogo from '@/features/breweries/sample-logos/pipeau.webp'
 import type { MappedBrewery } from '@/shared/api/client'
 import { HUGE_COLLECTION, LONG_NAME } from './sampleBeers'
 
@@ -56,6 +59,14 @@ const NAMES = [
   'Brasserie de la Galéjade',
 ]
 
+export const LOGOS = { factice: facticeLogo, fariboles: faribolesLogo, pipeau: pipeauLogo }
+
+const LOGO_OF: Readonly<Record<string, string>> = {
+  'Brasserie de la Factice': LOGOS.factice,
+  'Les Fariboles': LOGOS.fariboles,
+  'Brasserie du Pipeau': LOGOS.pipeau,
+}
+
 const FOUND: Readonly<Record<string, readonly string[]>> = {
   Tournai: ['la-factice-blonde', 'la-factice-ambree', 'la-factice-blanche'],
   Lille: ['canular-cerise'],
@@ -74,6 +85,7 @@ const TO_PLACE: MappedBrewery = {
   city: null,
   coordinates: null,
   beers: ['mirage'],
+  logo: null,
 }
 
 export const MAPPED_BREWERIES: MappedBrewery[] = [
@@ -84,6 +96,7 @@ export const MAPPED_BREWERIES: MappedBrewery[] = [
     city,
     coordinates: { latitude, longitude },
     beers: [...(FOUND[city] ?? [`beer-of-${place}`])],
+    logo: LOGO_OF[nameAt(place, city)] ?? null,
   })),
   TO_PLACE,
 ]

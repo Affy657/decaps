@@ -61,6 +61,12 @@ export async function saveBrewery(brewery: string, body: BreweryDescription): Pr
   )
 }
 
+export async function removeBreweryLogo(brewery: string): Promise<void> {
+  checkAnswer(
+    await apiClient.DELETE('/admin/breweries/{brewery}/logo', { params: { path: { brewery } } }),
+  )
+}
+
 export async function informBeer(beer: string, body: BeerInfoChange): Promise<void> {
   checkAnswer(await apiClient.PUT('/admin/beers/{beer}/info', { params: { path: { beer } }, body }))
 }

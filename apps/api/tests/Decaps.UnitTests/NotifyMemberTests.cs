@@ -18,6 +18,7 @@ public sealed class NotifyMemberTests
     private readonly InMemoryAccounts _accounts = new() { Members = { Lucas } };
     private readonly InMemoryDevices _devices = new();
     private readonly InMemoryMutedNotifications _muted = new();
+    private readonly InMemoryReceivedNotifications _received = new();
 
     [Fact]
     public async Task Reaches_every_device_of_the_member_in_their_language()
@@ -87,8 +88,50 @@ public sealed class NotifyMemberTests
         _devices.Pushed.Should().Equal(new Pushed(Tablet, Followed, MemberLanguage.English));
     }
 
+    [Fact]
+    public async Task Counts_what_each_member_has_not_seen()
+    {
+        _accounts.Members.Add(Emma);
+        _devices.Add(Lucas, Phone);
+        _devices.Add(Emma, Tablet);
+        Receive(Lucas, times: 3);
+        Receive(Emma, times: 1);
+
+        await NotifyAsync(Lucas, Emma);
+
+        _devices.Pushed.Select(pushed => pushed.NewCount).Should().Equal(3, 1);
+    }
+
+    [Fact]
+    public async Task Counts_a_notification_that_the_app_does_not_keep()
+    {
+        _devices.Add(Lucas, Phone);
+
+        await NotifyAsync();
+
+        _devices.Pushed.Should().ContainSingle().Which.NewCount.Should().Be(1);
+    }
+
+    [Theory]
+    [InlineData(DeviceSystem.Android, 1)]
+    [InlineData(DeviceSystem.Iphone, 1)]
+    [InlineData(DeviceSystem.Mac, 1)]
+    [InlineData(DeviceSystem.MacOrIpad, null)]
+    [InlineData(null, null)]
+    public async Task Gives_no_number_to_what_could_be_Safari_on_a_Mac(DeviceSystem? system, int? count)
+    {
+        _devices.Add(Lucas, Phone, system);
+
+        await NotifyAsync();
+
+        _devices.Pushed.Should().ContainSingle().Which.NewCount.Should().Be(count);
+    }
+
+    private void Receive(Member member, int times) =>
+        _received.Kept.AddRange(Enumerable.Range(0, times).Select(_ => ReceivedNotification.Of(Followed, member.Id, Now)));
+
     private Task<int> NotifyAsync(params Member[] members) =>
-        new NotifyMember(_devices, _accounts, _muted, _devices, new FixedTime(Now)).ExecuteAsync(
+        new NotifyMember(_devices, _accounts, _muted, _received, _devices, new FixedTime(Now)).ExecuteAsync(
             members is [] ? [Lucas.Id] : [.. members.Select(member => member.Id)],
             Followed,
             TestContext.Current.CancellationToken);

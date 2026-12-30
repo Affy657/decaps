@@ -41,6 +41,25 @@
   opacity: var(--opacity-coaster-to-find);
 }
 
+.printed {
+  background: var(--color-coaster);
+}
+
+.printed::after {
+  content: none;
+}
+
+.logo {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--coaster-logo-corner);
+  object-fit: contain;
+}
+
+.toFind .logo {
+  opacity: var(--opacity-logo-to-find);
+}
+
 .cap {
   --cap-size: var(--option-cap-size);
   --cap-font-size: var(--font-size-cap-md);

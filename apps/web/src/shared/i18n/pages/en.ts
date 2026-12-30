@@ -265,6 +265,12 @@ export const en: PageTexts = {
     searchBrewery: 'Search for a brewery',
     noBreweryFound: 'No brewery with that name',
     missingBrewery: 'This brewery does not exist',
+    removeLogo: {
+      action: 'Remove the logo',
+      question: 'Remove this logo?',
+      text: 'Members will see the initials instead, and the picture will be erased. This is final.',
+      keep: 'Keep the logo',
+    },
     breweryFacts: {
       country: 'Country',
       name: 'Name',

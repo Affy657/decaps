@@ -1,6 +1,53 @@
 {
   "versions": [
     {
+      "version": "0.50.0",
+      "date": "2026-12-30",
+      "added": [
+        {
+          "fr": "L’icône de l’appli te fait signe quand une notification t’attend. Il faut avoir activé les notifications.",
+          "en": "The icon of the app gives you a sign when a notification is waiting. Notifications need to be on."
+        },
+        {
+          "fr": "L’écran reste allumé pendant que tu montres ton QR code. Prends ton temps, il ne s’endort plus.",
+          "en": "The screen stays on while you show your QR code. Take your time, it no longer dozes off."
+        }
+      ],
+      "changed": [],
+      "fixed": [
+        {
+          "fr": "Ton profil, les albums et les brasseries montrent aussi leur forme pendant qu’ils se remplissent, et plus rien ne saute.",
+          "en": "Your profile, the albums and the breweries also show their shape while they fill up, and nothing jumps any more."
+        }
+      ]
+    },
+    {
+      "version": "0.49.0",
+      "date": "2026-12-30",
+      "added": [
+        {
+          "fr": "Les brasseries ont leur mur de sous-bocks : celles que tu as trouvées devant, les autres attendent leur tour. La carte a maintenant sa propre page.",
+          "en": "The breweries get a wall of beer mats: the ones you found up front, the others waiting for their turn. The map now has its own page."
+        }
+      ],
+      "changed": [
+        {
+          "fr": "La barre de niveau prend enfin toute la largeur. Plus besoin de plisser les yeux.",
+          "en": "The level bar finally takes the whole width. No more squinting."
+        },
+        {
+          "fr": "Sur chaque profil : bières, formats, albums complets et hors-série, à ouvrir d’un doigt. Tes amis voient donc aussi tes canettes hors-série.",
+          "en": "On every profile: beers, formats, completed albums and oddities, one tap away. So your friends see your oddities too."
+        }
+      ],
+      "fixed": [
+        {
+          "fr": "Fini le rond qui tourne sur la fiche d’une bière, chez tes amis et dans les réglages : chaque page montre déjà sa forme.",
+          "en": "No more spinner on the page of a beer, among your friends and in the settings: each page already shows its shape."
+        }
+      ]
+    },
+    {
       "version": "0.48.4",
       "date": "2026-12-30",
       "added": [],

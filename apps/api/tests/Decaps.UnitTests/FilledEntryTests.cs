@@ -179,6 +179,28 @@ public sealed class FilledEntryTests
         entry.IsRemoved.Should().BeFalse();
     }
 
+    [Fact]
+    public void Keeps_an_added_brewery_that_has_a_logo()
+    {
+        var shown = Postiche with { Logo = PhotoName.Generate() };
+        var entry = AddedBrewery(shown, isUsed: false);
+
+        entry.Undo(entry.Facts[0].Id, Now).Should().Be(UndoAnswer.BreweryInUse);
+
+        entry.IsRemoved.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Keeps_the_logo_of_a_brewery_that_it_fills()
+    {
+        var logo = PhotoName.Generate();
+        var entry = AddedBrewery(Postiche with { Logo = logo }, isUsed: false);
+
+        entry.Fill(CatalogField.City, "Lille", Source, Now).Should().Be(FactAnswer.Filled);
+
+        ((BreweryContent)entry.Content).Brewery.Logo.Should().Be(logo);
+    }
+
     [Theory]
     [InlineData("Lille", "Another name")]
     [InlineData(null, "Postiche")]
@@ -250,13 +272,15 @@ public sealed class FilledEntryTests
     private static FilledEntry OfBrewery() =>
         new(new EntryId.OfBrewery(Maker), new BreweryContent(Postiche, IsUsed: false), []);
 
-    private static FilledEntry AddedBrewery(bool isUsed)
+    private static FilledEntry AddedBrewery(bool isUsed) => AddedBrewery(Postiche, isUsed);
+
+    private static FilledEntry AddedBrewery(Brewery brewery, bool isUsed)
     {
         var id = new EntryId.OfBrewery(Maker);
         return new FilledEntry(
             id,
-            new BreweryContent(Postiche, isUsed),
-            [CatalogFact.Of(id, CatalogField.Name, Postiche.Name, Source, Now)]);
+            new BreweryContent(brewery, isUsed),
+            [CatalogFact.Of(id, CatalogField.Name, brewery.Name, Source, Now)]);
     }
 
     private static FilledEntry AddedBeer(Beer beer, bool isUsed)

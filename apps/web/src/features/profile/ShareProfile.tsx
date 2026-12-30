@@ -11,6 +11,7 @@ import { InvitationCode, ProfileCode } from './LinkCodes'
 import { MissingInvitation } from './MissingInvitation'
 import styles from './ShareProfile.module.css'
 import { canShare, useShare } from '@/shared/useLinkSharing'
+import { useScreenAwake } from '@/shared/useScreenAwake'
 
 function SendButton({ address }: { readonly address: string }) {
   const { common, profileLink } = useTexts()
@@ -44,6 +45,7 @@ function SharingSheet(props: SharingSheetProps) {
   const { username, backLabel, open, isInvitation, onChoose, onClose } = props
   const { common, profileLink } = useTexts()
   const invitation = useMyInvitation({ enabled: open })
+  useScreenAwake(open)
   const profileAddress = new URL(profileLinkPath(username), window.location.origin).href
   const shared = isInvitation
     ? {

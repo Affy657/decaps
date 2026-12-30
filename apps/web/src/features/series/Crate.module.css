@@ -76,3 +76,8 @@
   min-height: var(--crate-mark-size);
   font-size: var(--font-size-sm);
 }
+
+.ghostTitle {
+  font: var(--font-label);
+  font-size: var(--font-size-button);
+}

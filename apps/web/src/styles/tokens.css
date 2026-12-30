@@ -324,6 +324,7 @@
   --opacity-lost-life: 0.3;
   --opacity-missing: 0.75;
   --opacity-coaster-to-find: 0.6;
+  --opacity-logo-to-find: 0.38;
   --opacity-coaster-seam: 0.45;
   --opacity-format-to-find: 0.55;
   --shade-behind: 8%;
@@ -390,13 +391,13 @@
   --ghost-line-height: 0.625em;
   --ghost-glow: 0.55;
   --ghost-chip-width: calc(6 * var(--phone-rem));
-  --figures-height: calc(6.75 * var(--phone-rem));
   --own-pile-width: min(calc(2.75 * var(--phone-rem)), 11.5vw);
   --own-band-height: calc(4.75 * var(--phone-rem));
   --lone-favorite-width: 42%;
   --coaster-corner: 22%;
   --coaster-seam-inset: 2.5%;
   --coaster-seam-corner: 19%;
+  --coaster-logo-corner: 18%;
   --coaster-initials-size: 44cqi;
   --coaster-overhang: calc(-0.4375 * var(--phone-rem));
   --brewery-coaster-width: min(calc(8 * var(--phone-rem)), 34vw);
@@ -434,6 +435,7 @@
   --glasses-width: calc(2.625 * var(--phone-rem));
   --formats-icon-size: calc(1.25 * var(--phone-rem));
   --heart-size: calc(2.125 * var(--phone-rem));
+  --chip-heart-size: calc(1.5 * var(--phone-rem));
   --game-heart-size: calc(1.75 * var(--phone-rem));
   --game-ground-height: 26%;
   --game-foam-width: calc(30 * var(--phone-rem));

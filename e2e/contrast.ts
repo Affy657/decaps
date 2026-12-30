@@ -83,8 +83,9 @@ function readTextAreas(root: string): TextArea[] {
     if (text.trim() === '' || !element.checkVisibility({ opacityProperty: true })) return []
     const style = getComputedStyle(element)
     return [...boxes]
-      .map((box) => cutBy(box, element))
-      .filter(({ width, height }) => width > 2 && height > 2)
+      .map((box) => ({ area: cutBy(box, element), wholeHeight: box.height }))
+      .filter(({ area, wholeHeight }) => area.width > 2 && area.height > wholeHeight / 2)
+      .map(({ area }) => area)
       .map(({ x, y, width, height }) => ({
         text: text.trim(),
         x: x + window.scrollX,

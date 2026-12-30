@@ -37,6 +37,18 @@ describe('Chip', () => {
     expect(container.querySelector('i')).toBeNull()
   })
 
+  it('shows its icon until it is selected', () => {
+    const icon = <b data-testid="icon" />
+    const { rerender } = render(<Chip icon={icon}>Aimées</Chip>)
+    expect(screen.getByTestId('icon')).toBeInTheDocument()
+    rerender(
+      <Chip icon={icon} selected>
+        Aimées
+      </Chip>,
+    )
+    expect(screen.queryByTestId('icon')).not.toBeInTheDocument()
+  })
+
   it.each([true, false])('has no accessibility violation, selected: %s', async (selected) => {
     const { container } = render(
       <Chip beerColor="blonde" selected={selected}>

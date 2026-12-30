@@ -974,7 +974,7 @@ export const en: Texts = {
         : `Sort and filter, ${countOf(count, 'active filter', 'active filters')}`,
     fromMemory: (readAt, now) =>
       `From memory: ${englishDay(readAt, now)} at ${timeFormat.format(readAt)}`,
-    colors: 'Colors',
+    quickFilters: 'Quick filters',
     all: 'All',
     colorGroups,
     layout: 'Display',

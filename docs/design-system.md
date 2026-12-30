@@ -136,7 +136,7 @@ The same look as a main or `secondary` button, for going to another address. A l
 
 ### Chip
 
-A choice among a few, that stays visible once made. `selected` is announced as a pressed button and draws a check. `beerColor` adds a dot, which leaves its place to the check. On the beer of the dark theme, a chip is dark: only the selected one is bright. The text stays on one line: a row of chips wraps or scrolls.
+A choice among a few, that stays visible once made. `selected` is announced as a pressed button and draws a check. `beerColor` adds a dot and `icon` a small drawing, such as the heart of the liked beers. Both leave their place to the check. On the beer of the dark theme, a chip is dark: only the selected one is bright. The text stays on one line: a row of chips wraps or scrolls.
 
 ### ChipLink
 

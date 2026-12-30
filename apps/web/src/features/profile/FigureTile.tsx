@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { RisingNumber } from '@/shared/components/CountingNumber/RisingNumber'
+import { GhostLine } from '@/shared/components/Ghosts/GhostLine'
 import { fittingWords } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
 import type { NumberName } from '@/shared/shownNumbers'
@@ -8,9 +9,27 @@ import styles from './FigureTile.module.css'
 
 const UNKNOWN = '\u00a0'
 
-type FigureTileProps = {
+function GhostNumber() {
+  return (
+    <span className={styles.ghost} aria-hidden="true">
+      <GhostLine length="full" />
+    </span>
+  )
+}
+
+type CountProps = {
   readonly count: number | undefined
   readonly risesAs?: NumberName | undefined
+}
+
+function Count({ count, risesAs }: CountProps) {
+  const { common } = useTexts()
+  if (count === undefined) return <GhostNumber />
+  if (risesAs === undefined) return <>{common.number(count)}</>
+  return <RisingNumber name={risesAs} value={count} write={common.number} />
+}
+
+type FigureTileProps = CountProps & {
   readonly noun: string
   readonly picture: ReactNode
   readonly to?: string
@@ -26,11 +45,7 @@ export function FigureTile({ count, risesAs, noun, picture, to, onOpen }: Figure
         {picture}
       </span>
       <strong className={styles.value} style={fittingWords(value)}>
-        {count === undefined || risesAs === undefined ? (
-          value
-        ) : (
-          <RisingNumber name={risesAs} value={count} write={common.number} />
-        )}
+        <Count count={count} risesAs={risesAs} />
       </strong>{' '}
       <span className={styles.noun} style={fittingWords(noun)}>
         {noun}

@@ -18,6 +18,7 @@ import { useGoBack } from '@/shared/useGoBack'
 import { SERIES_ORDERS, sortCrates, type CrateCategory, type SeriesOrder } from './arrangedCrates'
 import styles from './CategoryPage.module.css'
 import { Crate } from './Crate'
+import { GhostCrates } from './GhostCrates'
 import { LoadedMemberSeries } from './LoadedMemberSeries'
 import { LoadedSeries, type LoadedSeriesProps } from './LoadedSeries'
 import { shelvesPath, useArrangement } from './useArrangement'
@@ -129,9 +130,11 @@ export function CategoryPage({ category, username }: CategoryPageProps) {
     >
       <ToolSearch label={label} search={toggle} />
       {username === undefined ? (
-        <LoadedSeries>{showCrates}</LoadedSeries>
+        <LoadedSeries loading={<GhostCrates />}>{showCrates}</LoadedSeries>
       ) : (
-        <LoadedMemberSeries username={username}>{showCrates}</LoadedMemberSeries>
+        <LoadedMemberSeries username={username} loading={<GhostCrates />}>
+          {showCrates}
+        </LoadedMemberSeries>
       )}
     </Screen>
   )

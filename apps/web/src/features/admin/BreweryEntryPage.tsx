@@ -14,6 +14,7 @@ import styles from './AdminPages.module.css'
 import { NEW_BREWERY } from './adminPaths'
 import { draftOfBrewery, EMPTY_BREWERY } from './brewery'
 import { BreweryForm } from './BreweryForm'
+import { ShownLogo } from './ShownLogo'
 import { useBreweries } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
 
@@ -51,6 +52,7 @@ function KnownBrewery({ id, onSaved }: SavedProps & { readonly id: string }) {
           </EmptyPanel>
         ) : (
           <FoamPanel>
+            <ShownLogo brewery={brewery} />
             <BreweryForm brewery={id} start={draftOfBrewery(brewery)} onSaved={onSaved} />
           </FoamPanel>
         )

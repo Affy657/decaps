@@ -3,6 +3,7 @@ import { useParams } from 'react-router'
 import { GhostFrames } from '@/features/beers/FrameGrid'
 import { BeerCard } from '@/features/collection/BeerCard'
 import { FoundBeers } from '@/features/collection/FoundBeers'
+import { GhostFoundBeers } from '@/features/collection/GhostFoundBeers'
 import { StoryCard } from '@/features/collection/StoryCard'
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import { useCollectionQuery } from '@/features/collection/useCollection'
@@ -11,7 +12,7 @@ import { Screen } from '@/features/friends/Screen'
 import type { Brewery } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
-import { Spinner } from '@/shared/components/Spinner/Spinner'
+import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { breweryPlace } from '@/shared/i18n/countryName'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
@@ -21,20 +22,23 @@ import { useFoldedList } from '@/shared/useFoldedList'
 import { useGoBack } from '@/shared/useGoBack'
 import styles from './BreweryPage.module.css'
 import { Coaster } from './Coaster'
+import { GhostBrewery } from './GhostBrewery'
 import { IconLabel } from './IconLabel'
 import { useBrewery } from './useBrewery'
 
 const GHOSTS = 3
 const FOLDED_BEERS = 9
 
-function Identity({ brewery }: { readonly brewery: Brewery }) {
+type IdentityProps = { readonly brewery: Omit<Brewery, 'beers' | 'story'> }
+
+function Identity({ brewery }: IdentityProps) {
   const texts = useTexts()
   const page = usePageTexts()
   const { foundedIn } = brewery
   return (
     <div className={styles.identity}>
       <div className={styles.coaster}>
-        <Coaster name={brewery.name} />
+        <Coaster name={brewery.name} logo={brewery.logo} />
       </div>
       <ul className={styles.origin}>
         <li>
@@ -89,39 +93,46 @@ function MyBeers({ mine, total }: MyBeersProps) {
   )
 }
 
+function GhostMyBeers({ total }: { readonly total: number }) {
+  return (
+    <Ghosts>
+      <GhostFoundBeers count={Math.min(total, FOLDED_BEERS)} />
+    </Ghosts>
+  )
+}
+
 export function BreweryPage() {
   const texts = useTexts()
   const { breweryId = '' } = useParams()
   const goBack = useGoBack(PATHS.collection)
   const brewery = useBrewery(breweryId)
   const collection = useCollectionQuery()
-  const loading = <Spinner size="lg" ariaLabel={texts.common.loading} />
   return (
     <Screen
       title={brewery.data?.name ?? texts.brewery.title}
       titleRef={focusOnMount}
       onBack={goBack}
     >
-      <Loaded query={brewery} loading={loading}>
-        {(known) => (
-          <Loaded query={collection} loading={loading}>
-            {({ beers }) => (
-              <>
-                <Identity brewery={known} />
-                {known.beers.length > 0 && (
+      <Loaded query={brewery} loading={<GhostBrewery />}>
+        {({ beers: brewed, story, ...known }) => (
+          <>
+            <Identity brewery={known} />
+            {brewed.length > 0 && (
+              <Loaded query={collection} loading={<GhostMyBeers total={brewed.length} />}>
+                {({ beers }) => (
                   <MyBeers
-                    mine={beers.filter(({ id }) => known.beers.includes(id))}
-                    total={known.beers.length}
+                    mine={beers.filter(({ id }) => brewed.includes(id))}
+                    total={brewed.length}
                   />
                 )}
-                {known.story !== null && (
-                  <FoamPanel>
-                    <StoryCard story={known.story} />
-                  </FoamPanel>
-                )}
-              </>
+              </Loaded>
             )}
-          </Loaded>
+            {story !== null && (
+              <FoamPanel>
+                <StoryCard story={story} />
+              </FoamPanel>
+            )}
+          </>
         )}
       </Loaded>
     </Screen>

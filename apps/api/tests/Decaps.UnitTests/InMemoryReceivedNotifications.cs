@@ -9,7 +9,7 @@ internal sealed class InMemoryReceivedNotifications : IReceivedNotificationStore
     public List<ReceivedNotification> Kept { get; } = [];
 
     public DeliverNotification Deliver(InMemoryDevices devices, InMemoryAccounts accounts, TimeProvider time) =>
-        new(this, new NotifyMember(devices, accounts, new InMemoryMutedNotifications(), devices, time), time);
+        new(this, new NotifyMember(devices, accounts, new InMemoryMutedNotifications(), this, devices, time), time);
 
     public Task KeepAsync(IReadOnlyCollection<ReceivedNotification> received, CancellationToken cancellationToken)
     {
@@ -22,7 +22,7 @@ internal sealed class InMemoryReceivedNotifications : IReceivedNotificationStore
         throw new NotSupportedException();
 
     public Task<int> CountNewAsync(MemberId recipient, CancellationToken cancellationToken) =>
-        throw new NotSupportedException();
+        Task.FromResult(Kept.Count(received => received.RecipientId == recipient));
 
     public Task SeeAsync(
         MemberId recipient,

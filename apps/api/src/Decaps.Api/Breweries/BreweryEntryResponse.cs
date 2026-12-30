@@ -9,7 +9,8 @@ public sealed record BreweryEntryResponse(
     string? City,
     int? FoundedIn,
     StoryTexts? Story,
-    CoordinatesBody? Coordinates)
+    CoordinatesBody? Coordinates,
+    string? Logo)
 {
     public static BreweryEntryResponse From(Brewery brewery) => new(
         brewery.Id.Value,
@@ -18,5 +19,6 @@ public sealed record BreweryEntryResponse(
         brewery.City,
         brewery.FoundedIn,
         StoryTexts.From(brewery.Story),
-        CoordinatesBody.From(brewery.Coordinates));
+        CoordinatesBody.From(brewery.Coordinates),
+        LogoAddress.Of(brewery));
 }

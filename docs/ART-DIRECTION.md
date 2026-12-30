@@ -309,7 +309,7 @@ The breweries were drawn on 2026-12-30 in three directions, and Adrien chose the
 | Screen | What it does |
 |---|---|
 | Breweries | A wall of square beer mats, three in a row on a phone, with the name below. The breweries found first, then those still to find, pale. A brown cap on the corner counts the beers that the member has. Two buttons next to the title: the map and the search |
-| A beer mat | Brown with yellow initials and a white edge, like a cap, with a thin dashed seam. Pale foam with dark initials when the brewery is to find |
+| A beer mat | The logo of the brewery on white, in both themes, or gray and pale when it is to find. Without a logo, brown with yellow initials and a white edge, like a cap, with a thin dashed seam. Pale foam with dark initials when the brewery is to find |
 | The page of a brewery | Its beer mat, with its town and its year next to it, then the beers of the member, then the story on the foam |
 | Map | The same map as before, on its own page |
 

@@ -204,6 +204,7 @@ const ANSWERS = {
     foundedIn: 1040,
     coordinates: { latitude: -89.12345, longitude: -179.12345 },
     story,
+    logo: null,
   })),
   '/api/admin/beers/extreme': {
     ...beer,
