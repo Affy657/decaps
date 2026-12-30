@@ -1,6 +1,22 @@
 {
   "versions": [
     {
+      "version": "0.46.0",
+      "date": "2026-12-30",
+      "added": [],
+      "changed": [
+        {
+          "fr": "Les petits « i » de l’appli ouvrent maintenant une feuille en bas de l’écran, plus facile à lire que la bulle brune.",
+          "en": "The little “i” of the app now open a sheet at the bottom of the screen, easier to read than the brown bubble."
+        },
+        {
+          "fr": "Premier à dénicher une bière ? Prends-la en photo et donne-lui son nom : elle se range toute seule dans sa brasserie et ses séries.",
+          "en": "First to find a beer? Take its photo and name it: it files itself under its brewery and its series."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.45.0",
       "date": "2026-12-30",
       "added": [
