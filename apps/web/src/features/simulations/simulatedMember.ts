@@ -20,7 +20,14 @@ import {
 import { NOTHING_TO_COMPLETE } from './sampleGaps'
 import { EVERY_NOTIFICATION } from './sampleNotifications'
 import { TWO_PASSKEYS } from './samplePasskeys'
-import { BREWERIES, ENTRIES, ENTRY, NOTHING_TO_CHECK, SUSPENDED_MEMBER } from './sampleReviews'
+import {
+  BREWERIES,
+  BREWERIES_WITHOUT_LOGO,
+  ENTRIES,
+  ENTRY,
+  NOTHING_TO_CHECK,
+  SUSPENDED_MEMBER,
+} from './sampleReviews'
 import { NEW_BEER } from './sampleScans'
 import { SECOND_CHECK_PASSED } from './sampleSecondCheck'
 import { TWO_SESSIONS } from './sampleSessions'
@@ -77,7 +84,7 @@ export const memberAnswers = (profile: Profile): SimulatedAnswers => ({
   'GET /admin/breweries': onceSent(
     'DELETE /admin/breweries/{brewery}/logo',
     answering(BREWERIES),
-    answering(BREWERIES.map((brewery) => ({ ...brewery, logo: null }))),
+    answering(BREWERIES_WITHOUT_LOGO),
   ),
   'GET /admin/members/{username}/additions': answering(SUSPENDED_MEMBER),
 })

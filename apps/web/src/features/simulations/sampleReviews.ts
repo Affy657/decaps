@@ -312,15 +312,17 @@ export const DUPLICATES: CatalogEntry[] = [
   entryOf(LONG_BEER),
 ]
 
-export const BREWERIES: BreweryEntry[] = [
-  {
-    id: 'factice',
-    name: 'Brasserie de la Factice',
-    country: 'be',
-    city: 'Faussebourg-sur-Escaut',
-    foundedIn: 1897,
-    coordinates: { latitude: 50.6, longitude: 3.6 },
-    story: null,
-    logo: LOGOS.factice,
-  },
-]
+const FACTICE: BreweryEntry = {
+  id: 'factice',
+  name: 'Brasserie de la Factice',
+  country: 'be',
+  city: 'Faussebourg-sur-Escaut',
+  foundedIn: 1897,
+  coordinates: { latitude: 50.6, longitude: 3.6 },
+  story: null,
+  logo: LOGOS.factice,
+}
+
+export const BREWERIES: BreweryEntry[] = [FACTICE]
+
+export const BREWERIES_WITHOUT_LOGO: BreweryEntry[] = [{ ...FACTICE, logo: null }]
