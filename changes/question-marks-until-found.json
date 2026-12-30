@@ -1,8 +1,0 @@
-{
-  "kind": "changed",
-  "changelog": "**Beers that nobody found yet show question marks**: their page and their place in a series keep the name and the brewery, and the photo, the color, the style and the strength wait for the first member who adds them.",
-  "news": {
-    "fr": "Les bières que personne n’a encore trouvées gardent leur mystère, avec un point d’interrogation.",
-    "en": "The beers that nobody has found yet keep their mystery, with a question mark."
-  }
-}

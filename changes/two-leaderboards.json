@@ -1,8 +1,0 @@
-{
-  "kind": "changed",
-  "changelog": "**The friends and the world each have their own leaderboard page**: each button of the friends tab opens its own.",
-  "news": {
-    "fr": "Le classement entre amis et le classement mondial ont chacun leur page. On peut enfin perdre à deux endroits différents.",
-    "en": "The friends leaderboard and the world leaderboard now have a page each. At last, two separate places to lose."
-  }
-}
