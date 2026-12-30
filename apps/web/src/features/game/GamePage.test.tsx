@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
+import * as sounds from '@/shared/feedback/sounds'
 import { keepLanguageChoice } from '@/shared/i18n/languages'
 import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import { stubPen } from '@/shared/test/pen'
@@ -14,10 +15,12 @@ import { keepRecord, readRecord } from './record'
 const LONG_ENOUGH_TO_LOSE = 20_000
 const FAR_RIGHT = 0.9
 const MIDDLE = 0.5
+const WANTED_PLACE = 300
 const PILE_HEIGHT = 400
 
 const board = () => screen.getByText('Des capsules tombent sur ta pile')
 const lives = () => screen.getByRole('img', { name: /te reste/ })
+const wanted = () => screen.getByRole('img', { name: /^Attrape/ }).getAttribute('aria-label')
 const after = (time: number) => act(() => vi.advanceTimersByTimeAsync(time))
 
 async function openGame() {
@@ -41,12 +44,15 @@ async function loseARound() {
 
 async function catchCaps(seconds: number) {
   vi.spyOn(Math, 'random').mockReturnValue(MIDDLE)
-  fireEvent.pointerDown(board(), { clientX: 195 })
+  fireEvent.pointerDown(board(), { clientX: WANTED_PLACE })
   await after(seconds * 1000)
 }
 
 const picturesOn = ({ strokes }: ReturnType<typeof stubPen>) =>
   strokes.filter(({ name }) => name === 'clearRect').length
+
+const dropsOn = ({ strokes }: ReturnType<typeof stubPen>) =>
+  strokes.filter(({ name }) => name === 'arc').length
 
 function placeOfPile({ strokes }: ReturnType<typeof stubPen>): number {
   const picture = strokes.slice(strokes.findLastIndex(({ name }) => name === 'clearRect'))
@@ -85,11 +91,41 @@ describe('GamePage', () => {
     await openGame()
     await after(10_000)
     expect(screen.getByRole('heading', { name: '1 capsule' })).toBeInTheDocument()
-    expect(screen.getByText('Empile tout !')).toBeInTheDocument()
+    expect(screen.getByText('Attrape la bonne !')).toBeInTheDocument()
     expect(lives()).toHaveAccessibleName('Il te reste 3 vies')
     expect(screen.queryByText(/^Ton record/)).not.toBeInTheDocument()
     fireEvent.pointerDown(board(), { clientX: 195 })
-    expect(screen.queryByText('Empile tout !')).not.toBeInTheDocument()
+    expect(screen.queryByText('Attrape la bonne !')).not.toBeInTheDocument()
+  })
+
+  it('shows which cap to catch, and moves on once it is caught', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(MIDDLE)
+    await openGame()
+    const first = wanted()
+    await catchCaps(3)
+    expect(wanted()).not.toBe(first)
+    expect(lives()).toHaveAccessibleName('Il te reste 3 vies')
+  })
+
+  it.each([
+    { calm: false, drops: 'splashes' },
+    { calm: true, drops: 'does not splash' },
+  ])('$drops when less motion is $calm', async ({ calm }) => {
+    vi.spyOn(window, 'matchMedia').mockReturnValue(
+      Object.assign(window.matchMedia(''), { matches: calm }),
+    )
+    await openGame()
+    await catchCaps(3)
+    expect(dropsOn(canvas) > 0).toBe(!calm)
+  })
+
+  it('plays a rising note at each catch, and a low one for a wrong cap', async () => {
+    const played = vi.spyOn(sounds, 'playSound').mockReturnValue(undefined)
+    await openGame()
+    await catchCaps(20)
+    const pitches = played.mock.calls.map(([, pitch]) => pitch)
+    expect(pitches.slice(0, 2)).toEqual([1, 9 / 8])
+    expect(pitches).toContain(0.6)
   })
 
   it('paints again only while something can move', async () => {
@@ -119,7 +155,7 @@ describe('GamePage', () => {
     expect(vibrator).toHaveBeenCalledWith(12)
   })
 
-  it('takes a life for each cap missed, then ends', async () => {
+  it('takes a life for each mistake, then ends', async () => {
     await openGame()
     fireEvent.pointerDown(board(), { clientX: 0 })
     vi.spyOn(Math, 'random').mockReturnValue(FAR_RIGHT)
@@ -185,9 +221,9 @@ describe('GamePage', () => {
   it('follows a mouse, then the arrows of a keyboard', async () => {
     await openGame()
     fireEvent.keyDown(window, { key: 'a' })
-    expect(screen.getByText('Empile tout !')).toBeInTheDocument()
+    expect(screen.getByText('Attrape la bonne !')).toBeInTheDocument()
     fireEvent.keyDown(window, { key: 'ArrowLeft' })
-    expect(screen.queryByText('Empile tout !')).not.toBeInTheDocument()
+    expect(screen.queryByText('Attrape la bonne !')).not.toBeInTheDocument()
     await after(500)
     const left = placeOfPile(canvas)
     fireEvent.pointerMove(board(), { clientX: 300, pointerType: 'mouse' })

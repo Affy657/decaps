@@ -342,14 +342,14 @@ Both calculators choose a beer in the same sheet: a search beyond twelve beers, 
 
 The low end takes 0.6 liter per kilo and 0.15 g/L an hour, the high end 0.5 and 0.10. The weight is the only fact asked about the body.
 
-The cap game was built on 2026-12-28 from a mockup that Adrien played.
+The cap game was built on 2026-12-28 from a mockup that Adrien played. On 2026-12-30 he played three new versions, kept the one where a color is asked for, and chose the queue at the top over a column on the side.
 
 | Where | What it does |
 |---|---|
 | "Pas de réseau" | The red cap wobbles now and then. A touch on it, or on "Jouer en attendant", makes it fall, then the game opens |
 | The settings, next to "À propos" | A small smiling cap leans at the first two touches and falls at the third. Nothing says what it does |
-| The game | Nothing falls before the first touch, then "Rejouer" starts at once. The finger slides anywhere, and the top of the pile goes a little further than it does. The foam takes the bottom quarter of the screen, with the arrow that shows where to slide, so that the hand rests under the pile and never hides it. The bottom only bends behind. A cap that just went past the top is still caught when the pile slides under it. A dashed line shows the height of the record, and "Record !" jumps up when the pile goes past it. The game stops when the member leaves the app, and waits for a touch. A missed cap takes one of the three hearts, a red cap with a cross takes five caps of the pile, a dark one marked +3 gives three |
-| Surprises of the game | A white cap with a dark edge carries what it gives: a magnet that pulls the caps and pushes the crosses away, a stopwatch that slows the fall, a heart that gives a life back, only when one is lost. Its name jumps up, and a ring at the right edge empties while it lasts. After fourteen caps, then every twenty-four, a shower pours for six seconds. A surprise or a cap of a shower that is missed costs nothing |
+| The game | Nothing falls before the first touch, then "Rejouer" starts at once. The finger slides anywhere, and the top of the pile goes a little further than it does. The foam takes the bottom quarter of the screen, with the arrow that shows where to slide, so that the hand rests under the pile and never hides it. The bottom only bends behind. The wanted cap is still caught just past the top when the pile slides under it. A dashed line shows the height of the record, and "Record !" jumps up when the pile goes past it. The game stops when the member leaves the app, and waits for a touch. Caps fall in rows of two, then three after six rows, faster and faster. One of each row is the wanted one, and missing it takes one of the three hearts. So does catching another one, which bounces off with "Pas celle-là". A caught cap splashes foam and clinks, on a rising note |
+| The queue of the game | A foam strip under the title shows the cap to catch, large, then the next three. It slides by one at each row, so that every cap is seen for as long as the others. The same color never comes twice in a row. Each color has a mark of its own, on the strip and on the falling caps: a dot, a ring, a square and a star. Nobody needs to tell the colors apart |
 
 ## What the mockup lacks
 

@@ -65,7 +65,7 @@ describe('CatalogPage', () => {
     expect(screen.getByText('1 bière')).toBeInTheDocument()
     await userEvent.type(screen.getByRole('searchbox'), '9')
     expect(
-      screen.getByText('Aucune fiche avec ce nom', { selector: '[aria-live]' }),
+      screen.getByText('Aucune fiche de ce nom', { selector: '[aria-live]' }),
     ).toBeInTheDocument()
   })
 

@@ -312,7 +312,7 @@ test('an explanation opens over a sheet and leaves it open', async ({ page }) =>
   const about = page.getByRole('button', { name: 'En savoir plus : Goût' })
   await about.click()
   const explanation = page.getByText(
-    'Une bière grillée a un goût de café, de caramel ou de chocolat. Retouche une capsule pour l’effacer.',
+    'Une bière grillée a un goût de café, de caramel ou de chocolat. Pour effacer une capsule, touche-la une deuxième fois.',
   )
   await expect(explanation).toBeInViewport({ ratio: 1 })
   await page.keyboard.press('Escape')

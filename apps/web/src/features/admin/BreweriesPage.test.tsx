@@ -51,7 +51,7 @@ describe('BreweriesPage', () => {
     expect(screen.getAllByRole('link', { name: /^Les Fariboles/ })).toHaveLength(1)
     await userEvent.type(field, '3')
     expect(
-      screen.getByText('Aucune brasserie avec ce nom', { selector: '[aria-live]' }),
+      screen.getByText('Aucune brasserie de ce nom', { selector: '[aria-live]' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ajouter une brasserie' })).toBeInTheDocument()
   })

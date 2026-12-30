@@ -123,23 +123,23 @@ const extraFamilies: Record<ExtraFamily, string> = {
 
 const errors: Record<ApiErrorCode, string> = {
   unexpected: 'That didn’t work, and we are the clumsy ones. Try again later.',
-  invalidGtin: 'This barcode is not valid.',
+  invalidGtin: 'This barcode isn’t valid.',
   invalidEmail: 'Check your email address.',
   tooManyCodes: 'Give the last code a chance. Wait a little before asking for another one.',
   noMoreCodesForNow:
     'Our mail carrier is done for the day, no more codes by email until tomorrow. You can continue with Google.',
-  emailNotSent: 'The email missed its departure. Try again in a moment.',
-  wrongCode: 'Nope, this is not the right code',
+  emailNotSent: 'The email missed its train. Try again in a moment.',
+  wrongCode: 'Nope, that’s not the right code',
   expiredCode: 'This code has gone stale. Ask for a fresh one.',
   tooManyWrongCodes: 'Five wrong codes in a row. Wait a quarter of an hour, then try again.',
-  secondCheckNeeded: 'Doing this takes a new code from your app.',
+  secondCheckNeeded: 'You need a new code from your app to do this.',
   adultsOnly: 'Décaps’ is for people aged 18 and over.',
   invalidUsername: '2 to 20 letters or digits, without spaces or a dot at the end',
   usernameTaken: 'Too late, this username is already taken',
   signUpExpired: 'Sign in again to create your profile.',
   notInvited: 'To sign up, open your invitation link first.',
   addressExcluded:
-    'The account linked to this address was suspended. You can’t create another one with it for a year.',
+    'The account linked to this address was suspended. You can’t sign up with it again for a year.',
   accountSuspended: 'Your account is suspended.',
   invalidPhoto: 'We can’t use this photo. Try another one.',
   invalidBeerName: 'Write the name of the beer, from 2 to 80 characters.',
@@ -148,13 +148,13 @@ const errors: Record<ApiErrorCode, string> = {
     'You made 30 additions within a day, the catalog can’t keep up with you. Try again in a few hours.',
   tooManyCorrections:
     'You suggested 50 changes within a day, the admin has some reading to do. Try again in a few hours.',
-  unknownMember: 'This member does not exist, or has deleted their account.',
+  unknownMember: 'This member doesn’t exist, or has deleted their account.',
   cannotFollowYourself: 'You already follow yourself everywhere. Pick someone else.',
-  cannotReportYourself: 'You cannot report yourself.',
-  cannotBlockYourself: 'You cannot block yourself.',
+  cannotReportYourself: 'You can’t report yourself.',
+  cannotBlockYourself: 'You can’t block yourself.',
   additionsBlocked:
     'You can no longer add or correct anything in the catalog. You can still scan what is already in it.',
-  beerToCheck: 'This beer has not been checked yet. Approve it first.',
+  beerToCheck: 'This beer hasn’t been checked yet. Approve it first.',
   onlyOneAlcoholFree:
     'Only one of the two is alcohol-free. If that is wrong, correct its strength.',
   invalidDescription: 'Write up to 80 characters.',
@@ -167,15 +167,16 @@ const errors: Record<ApiErrorCode, string> = {
   beerInUse: 'The app already uses this beer. Delete it from its page.',
   codeTaken:
     'This barcode is already in the catalog, on another beer page or on a pack. Merge the two pages, or move that code first.',
-  notFromClaude: 'This request does not come from Claude. Start the connection again from Claude.',
+  notFromClaude: 'This request doesn’t come from Claude. Start the connection again from Claude.',
   factChangedSince: 'The page has changed since. Correct it by hand.',
   recipientUnavailable: 'One of these friends can no longer receive this beer. Choose again.',
   tooManySentBeers:
-    'It is 20 sends a day, even for the most generous. Choose fewer friends, or try again later.',
+    'You can send 20 beers a day, even with a heart of gold. Choose fewer friends, or try again later.',
   tooManyCalls: 'The server is out of breath. Wait a few seconds, then try again.',
-  passkeyRefused: 'The passkey did not work. Try again, or get a code by email.',
+  passkeyRefused: 'The passkey didn’t work. Try again, or get a code by email.',
   unknownPasskey: 'This passkey no longer opens any account. Get a code by email instead.',
-  tooManyPasskeys: 'You have 10 passkeys, we can’t keep more. Delete one to add another.',
+  tooManyPasskeys:
+    'You already have 10 passkeys, and that is the most we can keep. Delete one to add another.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -256,7 +257,7 @@ export const en: Texts = {
     average: (average) => `${averageFormat.format(average)} out of 5`,
     averageNumber: (average) => averageFormat.format(average),
     notedBy: (count) => `Taste, noted by ${countOf(count, 'member', 'members')}`,
-    hint: 'A roasted beer tastes of coffee, caramel or chocolate. Tap a cap again to clear it.',
+    hint: 'A roasted beer tastes of coffee, caramel or chocolate. To clear a cap, tap it a second time.',
     confirm: 'Confirm',
   },
   errors,
@@ -280,7 +281,7 @@ export const en: Texts = {
   },
   passkeys: {
     create: 'Create a passkey',
-    offer: 'No code next time?',
+    offer: 'Sign in without a code?',
     offerText:
       'With a passkey, you sign in with your fingerprint, your face or the code of your phone.',
     later: 'Later',
@@ -288,7 +289,7 @@ export const en: Texts = {
     createdText: 'You will find your passkey in the settings, with your devices.',
     understood: 'OK',
     problems: {
-      notCreated: 'The passkey was not created. Try again.',
+      notCreated: 'The passkey wasn’t created. Try again.',
       alreadyHere: 'Your phone already has a passkey for this account.',
       notUsed: errors.passkeyRefused,
     },
@@ -328,7 +329,7 @@ export const en: Texts = {
     open: (name: string) => `Report ${name}`,
     title: 'What do you want to report?',
     text: (name: string) =>
-      `${name} will not know that it comes from you. If you report someone just to annoy them, you can receive a strike.`,
+      `${name} won’t know that it comes from you. If you report someone just to annoy them, you can receive a strike.`,
     subjects: {
       photo: 'Their profile picture',
       username: 'Their username',
@@ -342,9 +343,9 @@ export const en: Texts = {
     open: (name: string) => `Block ${name}`,
     question: (name: string) => `Block ${name}?`,
     text: (name: string) =>
-      `You will no longer follow each other or see each other in the app. We will not tell ${name}. You can change your mind in your settings.`,
+      `You will no longer follow each other or see each other in the app. We won’t tell ${name}. You can change your mind in your settings.`,
     confirm: 'Block',
-    keep: 'Do not block',
+    keep: 'Don’t block',
   },
   memberFeedback: {
     title: 'Send feedback',
@@ -380,10 +381,10 @@ export const en: Texts = {
       'This link lets people sign up during the beta, and it opens your profile. Only send it to friends.',
     invite: 'Invite a friend',
     invitationCopied: 'Invitation link copied',
-    invitationNotCopied: 'The link was not copied. Try again.',
+    invitationNotCopied: 'The link wasn’t copied. Try again.',
     copy: 'Copy the link',
     copied: 'Link copied',
-    notCopied: 'The link was not copied. Press and hold it to copy it.',
+    notCopied: 'The link wasn’t copied. Press and hold it to copy it.',
     send: 'Share',
     back: 'Back to the profile',
   },
@@ -394,7 +395,7 @@ export const en: Texts = {
       formats: (count) => (count === 1 ? 'format' : 'formats'),
     },
     otherColor: 'Other',
-    missing: 'This member does not exist',
+    missing: 'This member doesn’t exist',
     missingText: 'This profile no longer exists, or the link is incomplete.',
     seeFriends: 'See my friends',
     favorites: 'Favorites',
@@ -424,7 +425,7 @@ export const en: Texts = {
       photo: (day: string) => `${day}, photo`,
     },
     deleted: 'Beer removed',
-    empty: 'You have not added anything yet.',
+    empty: 'You haven’t added anything yet.',
     statuses: { toCheck: 'Being checked', approved: 'Accepted', rejected: 'Refused' },
   },
   editProfile: {
@@ -511,7 +512,7 @@ export const en: Texts = {
     noCommonBeer: 'No beer in common yet',
     tastes: 'Your shared tastes',
     tastesRule: (fewestBeers, percentPerStar) =>
-      `We compare your ratings on the beers you have both rated, starting from ${fewestBeers}. Being one star apart on average lowers the score by ${percentPerStar}%.`,
+      `We compare your ratings on the beers you have both rated, and it takes at least ${fewestBeers}. If you are one star apart on average, the score goes down by ${percentPerStar}%.`,
     agreement: (percent) => `${percent}% in agreement`,
     fewRatings: 'Not enough ratings in common yet',
     mostDivisive: 'The beer that divides you the most',
@@ -583,7 +584,7 @@ export const en: Texts = {
   language: {
     title: 'Language',
     scope:
-      'You also get your emails in this language. Beer names and what members write are not translated.',
+      'You also get your emails in this language. Beer names and what members write aren’t translated.',
     phone: 'Same as phone',
     today: { fr: 'French right now', en: 'English right now' },
   },
@@ -671,16 +672,16 @@ export const en: Texts = {
       },
       'camera-failed': {
         title: 'The camera is sulking',
-        description: 'It does not start. Close the other apps that use it, then try again.',
+        description: 'It doesn’t start. Close the other apps that use it, then try again.',
       },
       'reader-not-loaded': {
         title: 'The reader got lost',
         description:
-          'It did not load. Check your connection, then try again. You can also type the code by hand.',
+          'It didn’t load. Check your connection, then try again. You can also type the code by hand.',
       },
       'reader-failed': {
-        title: 'Your phone gives up',
-        description: 'This phone cannot read barcodes. You can type the code by hand.',
+        title: 'Your phone is stumped',
+        description: 'It can’t read barcodes. You can type the code by hand.',
       },
     },
   },
@@ -729,9 +730,9 @@ export const en: Texts = {
     suggestions: 'Already in the catalog',
     knownBeer: 'Already in the catalog',
     onLabel: 'If the label says it',
-    variant: 'Version',
+    variant: 'Variant',
     variantExample: 'Blonde, IPA',
-    variantWanted: 'Write what sets it apart, such as Blonde or IPA.',
+    variantWanted: 'Write which one it is, such as Blonde or IPA.',
     strength: 'Strength',
     alcoholFree: 'Alcohol-free',
     strengthExample: '5.5',
@@ -842,7 +843,7 @@ export const en: Texts = {
     seeAll: 'See my oddities',
     addedOn: (date) => `One of your oddities since ${dayFormat.format(date)}`,
     like: 'Like this can',
-    unsaved: 'Your opinion slipped through our fingers and is not saved. Try again.',
+    unsaved: 'Your opinion slipped through our fingers and isn’t saved. Try again.',
     search: 'Find a can',
     noMatch: 'No can with that name',
     loading: 'Your oddities are coming.',
@@ -857,7 +858,7 @@ export const en: Texts = {
   limitReached: {
     title: 'Easy there!',
     name: 'Limit of additions',
-    rule: 'You can add 5 new beers in 10 minutes, 8 in an hour, 15 in 4 hours and 30 in 24 hours. The ones you already have do not count.',
+    rule: 'You can add 5 new beers in 10 minutes, 8 in an hour, 15 in 4 hours and 30 in 24 hours. The ones you already have don’t count.',
     nextAddition: (seconds) =>
       `You scan faster than your shadow. You can add it in ${waitIn(seconds)}.`,
   },
@@ -870,9 +871,9 @@ export const en: Texts = {
     text: (beer) => `This code belongs to ${beer}.`,
     knownBeer: 'Already in the catalog',
     same: 'This code already belongs to this beer.',
-    correctedTitle: 'It is corrected',
+    correctedTitle: 'All fixed',
     correctedText: (beer) => `${beer} is in your collection.`,
-    notedTitle: 'We have it',
+    notedTitle: 'Noted',
     notedText: 'We will check this code.',
   },
   levelUp: {
@@ -891,9 +892,9 @@ export const en: Texts = {
     newFormat: 'New format',
     newCode: 'Unknown barcode',
     beerPhoto: 'Missing photo',
-    correction: 'Checked fact or correction',
+    correction: 'Approved info or correction',
     rules:
-      'What you add to the catalog or correct earns XP once we have checked it. The same fact counts only once. The color, the style and the brand count as soon as they are on the beer page. If you delete a beer or a format, you lose the XP it gave you.',
+      'When you add or correct something in the catalog, you earn your XP once we have checked it. The same info only counts once. A first color, a first style or a new brand has to be written on the beer page. If you delete a beer or a format, you lose its XP.',
   },
   tiers: {
     path: 'Your caps',
@@ -954,7 +955,7 @@ export const en: Texts = {
   },
   pack: {
     title: 'Nice try!',
-    text: 'Packs do not count. Scan a can or a bottle instead.',
+    text: 'Packs don’t count. Scan a can or a bottle instead.',
     scanBeer: 'Scan a beer',
   },
   collection: {
@@ -1048,9 +1049,9 @@ export const en: Texts = {
     openApp: 'Open Décaps’',
     scannedOn: (date) => `Scanned on ${dayFormat.format(date)}`,
     friendsFormats: 'Your friends’ formats',
-    unsavedRating: 'Your rating slipped, it is not saved',
-    unsavedLike: 'Your heart skipped a beat, it is not saved',
-    unsavedTaste: 'The taste got away, it is not saved',
+    unsavedRating: 'Your rating slipped, it isn’t saved',
+    unsavedLike: 'Your heart skipped a beat, it isn’t saved',
+    unsavedTaste: 'The taste got away, it isn’t saved',
     friendsHaveIt: (friends) =>
       friends.length > 1
         ? `${friends.length} friends have it too`
@@ -1065,16 +1066,16 @@ export const en: Texts = {
     formatPhotoMissing: 'The photo of this format is missing',
     takeItsPhoto: 'Take a picture of it.',
     unchecked:
-      'A member just added this beer to the catalog, and we have not checked its page yet. You will see its name once the page is checked, or as soon as you add it to your collection.',
+      'A member just added this beer, and we haven’t checked its page yet. You will see its name once that is done, or as soon as you have it in your collection.',
     missing: 'This beer is no longer in the catalog',
   },
   series: {
     title: 'Albums',
     noun: (count) => (count === 1 ? 'album' : 'albums'),
     one: 'Album',
-    info: 'An album gathers beers that belong together: every version of one beer, a brewery, a theme. A beer counts as soon as it is in your collection, whatever its format.',
+    info: 'An album is a set of beers that go together, such as the ones from a brand or a region. As soon as you have one in your collection, it counts, whatever its format.',
     formatsInfo:
-      'Here are your beers that come in several formats. We know them from the barcodes that members scan, so a new one can still turn up.',
+      'Here are your beers that come in several formats. We learn about a format when a member scans it, so more can still turn up.',
     outOf: (count: number, total: number) => `${count} of ${total}`,
     name: (title: string, count: string) => `${title}, ${count}`,
     complete: 'complete',
@@ -1126,7 +1127,7 @@ export const en: Texts = {
     card: 'Wish list',
     wish: 'I’d like to taste it',
     wished: 'On your wish list',
-    info: 'A beer leaves the list as soon as you scan it and it joins your collection. Nobody else sees this list.',
+    info: 'Only you can see your wish list. When one of these beers joins your collection, it leaves the list by itself.',
     search: 'Search your wishes',
     nothing: 'Not on your list',
     next: (count) => (count > 1 ? `See the next ${count}` : 'See the next one'),
@@ -1138,7 +1139,7 @@ export const en: Texts = {
   sending: {
     open: 'Send to a friend',
     title: (beer) => `Send ${beer}`,
-    rule: 'You can send a beer to the members who follow you, only once to each. You have 20 sends a day.',
+    rule: 'You can send a beer to the members who follow you, only once to each. You can send 20 a day.',
     recipients: 'The members who follow you',
     hasBeer: 'Has it',
     isSent: 'Sent',
@@ -1167,20 +1168,20 @@ export const en: Texts = {
     removeWholeBeer: 'Remove the whole beer',
     removeThis: (name) => `Remove ${name}?`,
     warning:
-      'Your rating, the taste you noted and your heart will be erased. You will have 6 seconds to undo.',
+      'Your rating, your heart and the taste you noted will be erased. You will have 6 seconds to undo.',
     removeBeer: 'Remove the beer',
     keepBeer: 'Keep the beer',
     beerRemoved: (name) => `${name} is removed`,
     formatRemoved: (format) => `Format removed: ${format}`,
     levelLost: (level) => `You are back to level ${level}.`,
     undo: 'Undo',
-    beerNotRemoved: (name) => `${name} was not removed`,
+    beerNotRemoved: (name) => `${name} wasn’t removed`,
     formatNotRemoved: (format) => `Format not removed: ${format}`,
-    notGivenBack: 'The undo didn’t work',
+    notGivenBack: 'We couldn’t undo that',
   },
   missingInfo: {
     title: 'Missing',
-    info: 'If what you send is right, you earn XP once we have checked it.',
+    info: 'We check everything you send. If it is right, you earn XP.',
     photo: 'Its photo',
     formatPhoto: 'The photo of this format',
     several: (names) =>

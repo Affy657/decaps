@@ -16,8 +16,13 @@ describe('the record of the game', () => {
   it.each(['', 'many', '-4', '2.5', 'Infinity'])(
     'forgets a kept value that makes no sense, "%s"',
     (kept) => {
-      localStorage.setItem('cap-pile-record', kept)
+      localStorage.setItem('cap-queue-record', kept)
       expect(readRecord()).toBe(1)
     },
   )
+
+  it('does not count a record of the game before, which gave more caps', () => {
+    localStorage.setItem('cap-pile-record', '900')
+    expect(readRecord()).toBe(1)
+  })
 })

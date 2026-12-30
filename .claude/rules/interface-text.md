@@ -34,6 +34,7 @@ paths:
 Adrien rejected texts that read as written by a machine. In both languages:
 
 - Write what you would say to a friend who asks: who does what, in full sentences. `Pour enlever ta note, glisse tout à gauche.`, never `Tout à gauche, la note s’enlève.`
+- English contracts the way people talk, such as `It doesn’t start.`, except in the privacy page, the legal notice and the facts about alcohol.
 - No slogan, no balanced pair such as `X, jamais Y`.
 - The sheet of an "i" answers one question in one or two sentences. It names its subject, so that it reads alone.
 - An error says what did not work, then what to do. `Le lien n’a pas été copié. Réessaie.`

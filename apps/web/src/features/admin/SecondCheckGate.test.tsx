@@ -96,7 +96,7 @@ describe('SecondCheckGate', () => {
     {
       status: 429,
       code: 'tooManyWrongCodes',
-      text: 'Cinq codes faux d’affilée. Attends un quart d’heure, puis réessaie.',
+      text: 'Cinq mauvais codes d’affilée. Attends un quart d’heure, puis réessaie.',
     },
   ])('stays closed after the answer $code', async ({ status, code, text }) => {
     openGate(CLOSED, { proof: refusal(status, code) })

@@ -59,7 +59,7 @@ describe('NotificationSettingsPage', () => {
       'Quelqu’un te suit',
       'On trinque avec toi',
       'On t’envoie une bière',
-      'On goûte ta bière envoyée',
+      'On goûte ta bière',
     ])
     const additions = within(screen.getByRole('group', { name: 'Tes ajouts' }))
     expect(additions.getAllByRole('switch').map((control) => control.ariaLabel)).toEqual([
@@ -129,6 +129,6 @@ describe('NotificationSettingsPage', () => {
     await userEvent.click(
       await screen.findByRole('button', { name: 'En savoir plus : Notifications' }),
     )
-    expect(screen.getByText(/reste dans la cloche/)).toBeInTheDocument()
+    expect(screen.getByText(/tu la retrouves dans la cloche/)).toBeInTheDocument()
   })
 })

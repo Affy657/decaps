@@ -308,7 +308,7 @@ const FROM_MEMBER_PAGES = [
   { place: 'Arrivée', name: 'Trop de codes demandés', address: '/app/sign-in', shown: /email/ },
   { place: 'Arrivée', name: 'Lien d’une bière', address: '/beers/pipeau', shown: /Pipeau/ },
   { place: 'Arrivée', name: 'Sans invitation', address: '/', shown: /Bêta privée/ },
-  { place: 'Arrivée', name: 'Google : refusé', address: '/', shown: /n’a pas abouti/ },
+  { place: 'Arrivée', name: 'Google : refusé', address: '/', shown: /n’a pas marché/ },
 ]
 
 for (const { place, name, address, shown } of FROM_MEMBER_PAGES) {
