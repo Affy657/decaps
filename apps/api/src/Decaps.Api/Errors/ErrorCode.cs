@@ -44,4 +44,7 @@ public enum ErrorCode
     CodeTaken,
     OnlyOneAlcoholFree,
     TooManyCorrections,
+    PasskeyRefused,
+    UnknownPasskey,
+    TooManyPasskeys,
 }

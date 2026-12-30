@@ -28,7 +28,7 @@ The admin can suspend a member, delete a beer or take a photo down. Until now, a
 
 ## Alternatives ruled out
 
-- **A passkey**: Adrien withdrew that ticket.
+- **A passkey**: it signs in, see [0071](0071-sign-in-with-a-passkey.md), so it would prove nothing more.
 - **A code by email**: whoever holds the mailbox can already sign in. It would prove nothing more, and count in the 50 emails a day.
 - **SHA-1, the usual choice of these apps**: our analyzers refuse it, and an exception would stay in the code for good.
 - **Asking for a code at each action**: approving twenty beers would take twenty codes.

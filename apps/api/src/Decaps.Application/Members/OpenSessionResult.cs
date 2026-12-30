@@ -19,4 +19,8 @@ public abstract record OpenSessionResult
     public sealed record NotInvited : OpenSessionResult;
 
     public sealed record Excluded : OpenSessionResult;
+
+    public sealed record UnknownPasskey : OpenSessionResult;
+
+    public sealed record PasskeyRefused : OpenSessionResult;
 }
