@@ -36,6 +36,11 @@
   background: var(--color-highlight);
 }
 
+.counted {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
 .danger {
   color: var(--color-danger);
 }
@@ -63,4 +68,22 @@
 
 .pressed .icon {
   fill: var(--color-heart);
+}
+
+.count {
+  position: absolute;
+  top: calc(-1 * var(--space-1));
+  display: grid;
+  place-items: center;
+  right: calc(-1 * var(--space-1-5));
+  min-width: var(--button-count-size);
+  height: var(--button-count-size);
+  padding: 0 var(--space-1);
+  border: var(--button-count-outline) solid var(--color-outline);
+  border-radius: var(--radius-full);
+  background: var(--color-highlight);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-heavy);
+  line-height: 1;
 }

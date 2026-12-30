@@ -1,22 +1,30 @@
 import { expect, test, type Page } from '@playwright/test'
 import { openAsMember } from './account'
+import { openAtExtremes } from './extremes'
 import { SAMPLE_COLLECTION } from './sampleCollection'
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
-test('the buttons of the collection slide away with the colors', async ({ page }) => {
+test('the button of the collection slides away with the colors', async ({ page }) => {
   await openAsMember(page, '/app/collection')
-  const buttons = [
-    page.getByRole('button', { name: 'Chercher une bière' }),
-    page.getByRole('button', { name: 'Affichage et tri' }),
-    page.getByRole('button', { name: 'Filtrer', exact: true }),
-  ]
-  for (const button of buttons) await expect(button).toBeInViewport()
+  const button = page.getByRole('button', { name: 'Trier et filtrer' })
+  await expect(button).toBeInViewport()
   const colors = page.getByRole('group', { name: 'Couleurs' })
   await colors.getByRole('button').last().scrollIntoViewIfNeeded()
   await expect(colors.getByRole('button').last()).toBeInViewport({ ratio: 1 })
-  for (const button of buttons) await expect(button).not.toBeInViewport()
+  await expect(button).not.toBeInViewport()
+  await expect(page.getByRole('button', { name: 'Chercher une bière' })).toBeInViewport()
 })
+
+for (const width of [320, 360, 430]) {
+  test(`the beers and the formats hold on one line, ${width} px wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 700 })
+    await openAtExtremes(page, '/app/collection')
+    const beers = await page.getByRole('heading', { level: 1 }).boundingBox()
+    const formats = await page.getByText(/ formats$/).boundingBox()
+    expect(formats?.x).toBeGreaterThan((beers?.x ?? 0) + (beers?.width ?? 0))
+  })
+}
 
 test('a format of the profile opens the collection on the beers that come in it', async ({
   page,

@@ -33,6 +33,19 @@ describe('SelectField', () => {
     expect(onChange).toHaveBeenCalledExactlyOnceWith('blonde')
   })
 
+  it('has no empty answer when none is named', () => {
+    render(
+      <SelectField
+        label="Color"
+        choices={COLORS}
+        value="blonde"
+        nameOf={(color) => color}
+        onChange={vi.fn()}
+      />,
+    )
+    expect(screen.getAllByRole('option')).toHaveLength(COLORS.length)
+  })
+
   it('gives nothing when the choice is taken back', async () => {
     const { onChange } = renderColors('amber')
     await userEvent.selectOptions(screen.getByLabelText('Color'), 'Unknown')

@@ -10,6 +10,7 @@ type IconButtonProps = {
   readonly ariaLabel: string
   readonly pressed?: boolean
   readonly variant?: 'plain' | 'raised' | 'highlighted' | 'danger' | 'test'
+  readonly count?: number
   readonly ref?: Ref<HTMLButtonElement> | undefined
   readonly onClick?: () => void
 }
@@ -19,6 +20,7 @@ export function IconButton({
   ariaLabel,
   pressed,
   variant = 'plain',
+  count = 0,
   ref,
   onClick,
 }: IconButtonProps) {
@@ -34,10 +36,16 @@ export function IconButton({
       aria-label={ariaLabel}
       aria-pressed={pressed}
       onClick={tap}
-      className={clsx(styles.button, styles[variant], pressed === true && styles.pressed)}
+      className={clsx(
+        styles.button,
+        styles[variant],
+        pressed === true && styles.pressed,
+        count > 0 && styles.counted,
+      )}
     >
       {pressed !== undefined && <Burst on={pressed} />}
       <Icon className={styles.icon} aria-hidden="true" />
+      {count > 0 && <span className={styles.count}>{count}</span>}
     </button>
   )
 }

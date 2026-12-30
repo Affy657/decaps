@@ -26,7 +26,9 @@ describe('the photo of a beer', () => {
 
   it('gives way to the cap of the app when the format is not known', () => {
     const { container } = render(
-      withTexts(<BeerPicture beer={{ name: 'Pipeau', catalogPhoto: null }} format={null} />),
+      withTexts(
+        <BeerPicture beer={{ name: 'Pipeau', color: null, catalogPhoto: null }} format={null} />,
+      ),
     )
     expect(container).toHaveTextContent('Décaps')
     expect(screen.queryByText('P')).not.toBeInTheDocument()

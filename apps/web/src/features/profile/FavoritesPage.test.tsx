@@ -120,8 +120,8 @@ describe('FavoritesPage', () => {
     await userEvent.click(await beer('Ambrées 1'))
     expect(shownBeers()).toEqual(['Pipeau'])
     await userEvent.click(await beer('Ambrées 1'))
-    await userEvent.click(await beer('Affichage et tri'))
-    await userEvent.click(screen.getByRole('radio', { name: 'Nom, de A à Z' }))
+    await userEvent.click(await beer('Trier et filtrer'))
+    await userEvent.selectOptions(screen.getByRole('combobox'), 'Nom, de A à Z')
     await userEvent.click(screen.getByRole('radio', { name: 'Liste' }))
     await userEvent.click(await beer('Fermer'))
     expect(shownBeers()).toEqual([

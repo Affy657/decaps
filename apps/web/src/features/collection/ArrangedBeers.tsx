@@ -14,9 +14,11 @@ import { CollectionHeader, type CollectionHeaderProps } from './CollectionHeader
 import { putFirst, sortBeers } from './collectionOrder'
 import { CollectionToolbar } from './CollectionToolbar'
 import type { CollectionLayout } from './collectionView'
-import { FilterSheet } from './FilterSheet'
+import { FilterGroups } from './FilterGroups'
+import { SearchButton } from './SearchButton'
 import { BEER_SHELF, type Shelf } from './shelf'
 import { useCollectionView } from './useCollectionView'
+import { useSearchToggle } from './useSearchToggle'
 
 const LAYOUTS = { cards: BeerCard, list: BeerRow }
 
@@ -54,7 +56,7 @@ type ArrangedBeersProps = {
   readonly beers: readonly CollectedBeer[]
   readonly owner: BeerOwner
   readonly shelf?: Shelf
-  readonly header: Omit<CollectionHeaderProps, 'children'>
+  readonly header: Omit<CollectionHeaderProps, 'children' | 'tools'>
   readonly choice?: BeerChoice
   readonly notice?: ReactNode
 }
@@ -68,26 +70,29 @@ export function ArrangedBeers({
   notice,
 }: ArrangedBeersProps) {
   const texts = useTexts()
+  const { collection } = texts
   const { view, changeView, changeFilters, changeSearch, clear } = useCollectionView(shelf)
-  const { noMatch } = shelf.wordsOf(texts)
-  const [openSheet, setOpenSheet] = useState<'arrange' | 'filters' | null>(null)
+  const { noMatch, search: searchLabel } = shelf.wordsOf(texts)
+  const search = useSearchToggle(view.search, changeSearch)
+  const [isArranging, setIsArranging] = useState(false)
   const foundBeers = searchBeers(filterBeers(beers, view.filters), view.search ?? '')
   const shownBeers = sortBeers(foundBeers, view.order)
   const isNarrowed = view.filters.length > 0 || (view.search ?? '') !== ''
-  const closeSheet = () => setOpenSheet(null)
+  const closeSheet = () => setIsArranging(false)
 
   return (
     <>
-      <CollectionHeader {...header}>
+      <CollectionHeader
+        {...header}
+        tools={<SearchButton label={searchLabel} search={search} variant="highlighted" />}
+      >
         <CollectionToolbar
           shelf={shelf}
           beers={beers}
           filters={view.filters}
-          search={view.search}
+          search={search}
           onFilter={changeFilters}
-          onSearch={changeSearch}
-          onOpenArrange={() => setOpenSheet('arrange')}
-          onOpenFilters={() => setOpenSheet('filters')}
+          onOpenArrange={() => setIsArranging(true)}
         />
       </CollectionHeader>
       <div className={styles.content}>
@@ -98,28 +103,39 @@ export function ArrangedBeers({
         ) : (
           <div className={styles.noMatch}>
             <h2 className={styles.noMatchTitle}>{noMatch}</h2>
-            <Button onClick={clear}>{texts.collection.clear}</Button>
+            <Button onClick={clear}>{collection.clear}</Button>
           </div>
         )}
       </div>
       <ArrangeSheet
-        open={openSheet === 'arrange'}
+        open={isArranging}
+        title={shelf.isFilterable ? collection.arrangeAndFilter(0) : collection.arrange}
         orders={shelf.orders}
         view={view}
         onChange={changeView}
         onClose={closeSheet}
-      />
-      {shelf.isFilterable && (
-        <FilterSheet
-          open={openSheet === 'filters'}
-          beers={beers}
-          owner={owner}
-          filters={view.filters}
-          resultCount={shownBeers.length}
-          onFilter={changeFilters}
-          onClose={closeSheet}
-        />
-      )}
+        footer={
+          shelf.isFilterable ? (
+            <>
+              <Button variant="ghost" onClick={() => changeFilters(() => [])}>
+                {collection.clear}
+              </Button>
+              <Button fullWidth onClick={closeSheet}>
+                {collection.show(shownBeers.length)}
+              </Button>
+            </>
+          ) : undefined
+        }
+      >
+        {shelf.isFilterable && (
+          <FilterGroups
+            beers={beers}
+            owner={owner}
+            filters={view.filters}
+            onFilter={changeFilters}
+          />
+        )}
+      </ArrangeSheet>
     </>
   )
 }

@@ -1,12 +1,11 @@
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
-import type { BeerColor } from '@/shared/domain/beer'
 import type { BeerFormat } from '@/shared/domain/format'
 import { cutOutOf, ownPhotoOf, type PicturedBeer } from './beerPhotos'
 import { BeerSilhouette } from './BeerSilhouette'
 import { BrandCap } from './BrandCap'
 
 export type BeerFrameProps = {
-  readonly beer: PicturedBeer & { readonly color: BeerColor | null }
+  readonly beer: PicturedBeer
   readonly format: BeerFormat | null
   readonly formatCount?: number | undefined
 }
@@ -14,7 +13,11 @@ export type BeerFrameProps = {
 export function BeerFrame({ beer, format, formatCount = 1 }: BeerFrameProps) {
   const framesBehind = formatCount - 1
   const fallback =
-    format === null ? <BrandCap /> : <BeerSilhouette name={beer.name} format={format} />
+    format === null ? (
+      <BrandCap />
+    ) : (
+      <BeerSilhouette name={beer.name} color={beer.color} format={format} />
+    )
   const cutOut = cutOutOf(beer, format, 'small')
   const ownPhoto = ownPhotoOf(beer, format)
   if (cutOut === undefined && ownPhoto !== undefined) {

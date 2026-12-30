@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fittingInCap, fittingWords } from './fittingWords'
+import { fittingInCap, fittingOnOneLine, fittingWords } from './fittingWords'
 
 describe('fittingWords', () => {
   it.each([
@@ -16,6 +16,15 @@ describe('fittingWords', () => {
     ['', '1'],
   ])('measures the length of %j', (title, length) => {
     expect(fittingWords(title)).toMatchObject({ '--title-length': length })
+  })
+})
+
+describe('fittingOnOneLine', () => {
+  it('measures a title and its detail apart', () => {
+    expect(fittingOnOneLine('19 bières', '27 formats')).toMatchObject({
+      '--title-length': '9',
+      '--detail-length': '10',
+    })
   })
 })
 
