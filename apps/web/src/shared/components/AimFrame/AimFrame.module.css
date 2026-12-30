@@ -4,7 +4,7 @@
   position: relative;
   display: grid;
   width: var(--aim-width);
-  aspect-ratio: 300 / 176;
+  aspect-ratio: var(--aim-ratio);
   place-items: center;
   container-type: size;
   border-radius: var(--radius-xl);

@@ -82,13 +82,14 @@ for (const width of [320, 360, 393]) {
         page.getByRole('link', { name: /abonnés$/ }).locator('> span'),
         page.getByRole('button', { name: /^Niveau/ }).locator('strong + span'),
       ]) {
+        await expect
+          .poll(() => line.evaluate((element) => element.scrollWidth - element.clientWidth))
+          .toBeLessThanOrEqual(0)
         const words = await line.evaluate((element) => ({
           height: element.getBoundingClientRect().height,
           size: Number.parseFloat(getComputedStyle(element.firstElementChild ?? element).fontSize),
-          spill: element.scrollWidth - element.clientWidth,
         }))
         expect(words.height).toBeLessThan(2 * words.size)
-        expect(words.spill).toBeLessThanOrEqual(0)
       }
     })
 

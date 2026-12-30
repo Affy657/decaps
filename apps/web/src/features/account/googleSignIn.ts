@@ -3,6 +3,7 @@ import { ApiError } from '@/shared/api/errors'
 import { PATHS } from '@/shared/paths'
 import { currentSimulation } from '@/shared/simulation/simulation'
 import { forget, keep, readKept } from '@/shared/storage'
+import { forgetWelcomeTour } from '@/shared/welcomeTour'
 import { openGoogleSession } from './accountApi'
 import { readInvitation } from './invitation'
 import { arrivalPath } from './inviter'
@@ -44,6 +45,7 @@ async function openSessionWith(code: string, screenKey: string) {
       return replace(PATHS.newProfile)
     }
     forgetSignUp()
+    forgetWelcomeTour()
     expectPasskeyOffer()
     return replace(arrivalPath())
   } catch (error) {

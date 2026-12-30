@@ -17,7 +17,7 @@
   position: relative;
   display: grid;
   grid-template-rows: auto 1fr;
-  min-height: 46dvh;
+  min-height: var(--screen-foam-height, 46dvh);
 }
 
 .short {

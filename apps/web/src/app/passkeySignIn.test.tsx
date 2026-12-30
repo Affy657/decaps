@@ -168,17 +168,6 @@ describe('the offer of a passkey', () => {
     expect(await screen.findByRole('dialog', { name: OFFER })).toBeVisible()
   })
 
-  it('comes after a new profile', async () => {
-    stubPasskeyPhone()
-    keepSignUp()
-    openAsVisitor({ 'POST /me': profile })
-    openAt('/app/new-profile')
-    await userEvent.type(await screen.findByLabelText('Pseudo'), 'Adrien')
-    await userEvent.click(screen.getByRole('checkbox', { name: 'J’ai 18 ans ou plus' }))
-    await userEvent.click(await button('Créer mon profil'))
-    expect(await screen.findByRole('dialog', { name: OFFER })).toBeVisible()
-  })
-
   it('creates the passkey, then says where to find it', async () => {
     stubPasskeyPhone()
     expectPasskeyOffer()

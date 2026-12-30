@@ -349,6 +349,7 @@
   --stage-min-height: calc(22 * var(--phone-rem));
   --short-stage-min-height: min(42dvh, calc(19.5 * var(--phone-rem)));
   --aim-width: min(77vw, calc(20 * var(--phone-rem)));
+  --aim-ratio: 300 / 176;
   --aim-beer-min-height: 40dvh;
   --reviewed-photo-height: min(38dvh, calc(26 * var(--phone-rem)));
   --aim-corner: calc(2.75 * var(--phone-rem));
@@ -471,6 +472,10 @@
   --burst-line: calc(0.125 * var(--phone-rem));
   --burst-drop: calc(0.25 * var(--phone-rem));
   --envelope-brand: calc(var(--envelope-width) * 0.06);
+  --tour-picture-width: min(78vw, calc(18.75 * var(--phone-rem)));
+  --tour-picture-height: min(42dvh, calc(19 * var(--phone-rem)));
+  --tour-foam-height: min(50dvh, calc(21 * var(--phone-rem)));
+  --tour-dot-size: calc(0.5625 * var(--phone-rem));
   --home-stage-min-height: calc(20 * var(--phone-rem));
   --cap-size-md: calc(7.5 * var(--phone-rem));
   --frame-size: calc(15 * var(--phone-rem));

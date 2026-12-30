@@ -58,6 +58,11 @@ const passkeyOffered = { kept: { 'passkey-offer': 'due' } }
 const passkeyNotCreated = { 'POST /me/passkeys': refusing(BAD_REQUEST, 'passkeyRefused') }
 
 export const accountCases = {
+  welcomeTour: caseAt(
+    PATHS.collection,
+    { 'GET /me/collection': answering(EMPTY_COLLECTION) },
+    { kept: { 'welcome-tour': 'due' } },
+  ),
   passkeyOffer: caseAt(PATHS.collection, {}, passkeyOffered),
   passkeyOfferFailed: caseAt(PATHS.collection, passkeyNotCreated, passkeyOffered),
   noPasskey: caseAt(PATHS.devices, {

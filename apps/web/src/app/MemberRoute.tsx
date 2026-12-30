@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, type ComponentType } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { keepAskedPage } from '@/features/account/inviter'
 import { isPasskeyOfferDue } from '@/features/account/passkeyOffer'
@@ -8,7 +8,10 @@ import { isSigningUp } from '@/features/account/signUp'
 import { StrikeWarning } from '@/features/strikes/StrikeWarning'
 import { SuspendedPage } from '@/features/strikes/SuspendedPage'
 import { useHasReadEveryStrike } from '@/features/strikes/useStrikes'
+import { arriveAtTop } from '@/shared/arriveAtTop'
 import { PATHS } from '@/shared/paths'
+import { isWelcomeTourDue } from '@/shared/welcomeTour'
+import { FirstOpening } from './FirstOpening'
 import { ProfileGate } from './ProfileGate'
 
 const PasskeyOfferSheet = lazy<ComponentType>(async () => {
@@ -52,6 +55,13 @@ function PasskeyOfferOnce() {
 
 function MemberPages() {
   useKeepNotifications()
+  const [tour, setTour] = useState<'none' | 'open' | 'over'>(() =>
+    isWelcomeTourDue() ? 'open' : 'none',
+  )
+  useEffect(() => {
+    if (tour === 'over') arriveAtTop(document.querySelector('h1'))
+  }, [tour])
+  if (tour === 'open') return <FirstOpening onLeave={() => setTour('over')} />
   return (
     <>
       <Outlet />

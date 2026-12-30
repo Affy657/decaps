@@ -21,6 +21,7 @@ import {
   openWithoutServer,
   thenSearching,
   thenTouching,
+  turnWelcomeTourTo,
 } from './account'
 import { BEER_PHOTO_SCREENS } from './beerPhoto'
 import { MISSING_INFO_SCREENS } from './missingInfo'
@@ -226,6 +227,13 @@ export const SCREENS = [
   },
   { address: '/', name: 'the home of a phone with a passkey', open: openWithKnownPasskey },
   { address: '/app/collection', name: 'the offer of a passkey', open: openPasskeyOffer },
+  ...['Scanne tes bières', 'Remplis tes albums', 'Suis tes amis', 'Monte de niveau'].map(
+    (title) => ({
+      address: '/app/collection',
+      name: `the welcome tour, ${title}`,
+      open: turnWelcomeTourTo(title),
+    }),
+  ),
   {
     address: '/app/settings/devices',
     name: 'deleting a passkey',

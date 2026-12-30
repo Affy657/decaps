@@ -16,6 +16,31 @@ const weekFormat = new Intl.DateTimeFormat('en-US', {
 const timeFormat = new Intl.DateTimeFormat('en-US', { timeStyle: 'short' })
 
 export const en: PageTexts = {
+  welcomeTour: {
+    skip: 'Skip',
+    next: 'Next',
+    start: 'Let’s go',
+    page: (page, total) => `Page ${page} of ${total}`,
+    pages: {
+      scan: {
+        title: 'Scan your beers',
+        text: 'Aim at the barcode. The beer joins your collection, with your rating.',
+      },
+      albums: {
+        title: 'Fill your albums',
+        text: 'A brand, a region, a theme: find every beer in it.',
+      },
+      friends: {
+        title: 'Follow your friends',
+        text: 'You will see what they find, and your place in the leaderboard.',
+      },
+      level: {
+        title: 'Level up',
+        text: 'Every new find earns XP. Having the same beer again earns none.',
+      },
+    },
+    albums: { full: 'The Factices', started: 'Around Brittany' },
+  },
   notifications: {
     periods: {
       today: 'Today',
@@ -1193,6 +1218,7 @@ export const en: PageTexts = {
         suspended: 'Suspended account',
       },
       account: {
+        welcomeTour: 'Tour of the app',
         passkeyOffer: 'Offered passkey',
         passkeyOfferFailed: 'Offered passkey, creation down',
         noPasskey: 'No passkey',
