@@ -1061,7 +1061,7 @@ export const en: Texts = {
     scanToRate: 'Scan it to rate it.',
     photoMissing: 'Its photo is missing',
     formatPhotoMissing: 'The photo of this format is missing',
-    takeItsPhoto: 'Take a picture of it.',
+    takeItsPhoto: 'Take a picture of your beer.',
     unchecked:
       'A member just added this beer, and we haven’t checked its page yet. You will see its name once that is done, or as soon as you have it in your collection.',
     missing: 'This beer is no longer in the catalog',

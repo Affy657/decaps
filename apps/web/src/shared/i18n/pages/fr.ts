@@ -46,7 +46,7 @@ export const fr = {
       formats:
         'La canette et la bouteille d’une même bière comptent pour deux formats. Si tu rescannes le même format, il ne compte pas deux fois.',
       level:
-        'Ton niveau monte quand tu trouves une nouvelle bière ou un nouveau format, et quand tu complètes le catalogue.',
+        'Ton niveau monte quand tu trouves une nouvelle bière ou un nouveau format, et quand tu ajoutes une info au catalogue.',
       series: 'Un album compte dès que tu as trouvé toutes ses bières.',
       breweries: 'Une brasserie compte dès que tu as une de ses bières.',
       countries: 'Un pays compte dès que tu as une bière d’une de ses brasseries.',
