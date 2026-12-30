@@ -20,6 +20,8 @@ const EXTRAS_REQUEST = /\/api\/me\/extras$/
 const WISHES_REQUEST = /\/api\/me\/wishes$/
 const SERIES_REQUEST = /\/api\/series$/
 const SENT_BEERS_REQUEST = /\/api\/me\/sent-beers$/
+const NOTIFICATIONS_REQUEST = /\/api\/me\/notifications$/
+const NEW_NOTIFICATIONS_REQUEST = /\/api\/me\/notifications\/new$/
 const RECIPIENTS_REQUEST = /\/api\/me\/collection\/[^/]+\/recipients$/
 const PUBLIC_BEER_REQUEST = /\/api\/beers\/[^/]+\/public$/
 export const PROFILE = {
@@ -259,6 +261,26 @@ const RECIPIENTS = [
   { ...MANON_WITH_BEER, username: 'Hugo', badgeColor: 'black', hasBeer: false, isSent: false },
 ]
 
+export const NOTIFICATION_KINDS = [
+  'beerTasted',
+  'beerReceived',
+  'newFollower',
+  'additionApproved',
+  'cheerReceived',
+  'photoApproved',
+  'changeApproved',
+]
+const { word: _word, rating: _rating, ...INES } = SENT_BY
+const { formats: _formats, rating: _lucasRating, ...LUCAS_SENDER } = CATALOG_BEER.friends[0]
+const NOTIFICATIONS = NOTIFICATION_KINDS.map((kind, place) => ({
+  id: `notification-${place}`,
+  kind,
+  sender: kind.endsWith('Approved') ? null : [LUCAS_SENDER, INES][place % 2],
+  beer: kind === 'newFollower' ? null : SENT_BEER,
+  receivedAt: `2026-12-${23 - place * 2}T12:00:00Z`,
+  isNew: place < 3,
+}))
+
 const PUBLIC_BEER = {
   name: CATALOG_BEER.name,
   style: CATALOG_BEER.style,
@@ -371,6 +393,8 @@ export async function answerMember(page: Page): Promise<void> {
   await page.route(WISHES_REQUEST, (route) => route.fulfill({ json: WISHES }))
   await page.route(SERIES_REQUEST, (route) => route.fulfill({ json: SERIES }))
   await page.route(SENT_BEERS_REQUEST, (route) => route.fulfill({ json: SENT_BEERS }))
+  await page.route(NOTIFICATIONS_REQUEST, (route) => route.fulfill({ json: NOTIFICATIONS }))
+  await page.route(NEW_NOTIFICATIONS_REQUEST, (route) => route.fulfill({ json: { count: 3 } }))
   await page.route(RECIPIENTS_REQUEST, (route) =>
     route.request().method() === 'POST'
       ? route.fulfill({ status: 204 })

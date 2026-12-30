@@ -1331,6 +1331,53 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("strikes", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Notifications.ReceivedNotification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("BeerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("beer_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("kind");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
+
+                    b.Property<Guid>("RecipientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipient_id");
+
+                    b.Property<DateTimeOffset?>("SeenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("seen_at");
+
+                    b.Property<Guid?>("SenderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sender_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_received_notifications");
+
+                    b.HasIndex("BeerId")
+                        .HasDatabaseName("ix_received_notifications_beer_id");
+
+                    b.HasIndex("SenderId")
+                        .HasDatabaseName("ix_received_notifications_sender_id");
+
+                    b.HasIndex("RecipientId", "ReceivedAt")
+                        .HasDatabaseName("ix_received_notifications_recipient_id_received_at");
+
+                    b.ToTable("received_notifications", (string)null);
+                });
+
             modelBuilder.Entity("Decaps.Domain.Notifications.SentNotification", b =>
                 {
                     b.Property<Guid>("RecipientId")
@@ -2059,6 +2106,28 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_strikes_members_member_id");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Notifications.ReceivedNotification", b =>
+                {
+                    b.HasOne("Decaps.Domain.Beers.Beer", null)
+                        .WithMany()
+                        .HasForeignKey("BeerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_received_notifications_beers_beer_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("RecipientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_received_notifications_members_recipient_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_received_notifications_members_sender_id");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Notifications.SentNotification", b =>

@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**Notifications in the app**: a bell on the series, the friends and the profile shows how many are new, and opens the ones of the last 30 days.",
+  "news": {
+    "fr": "Retrouve tes notifications dans l’appli : la cloche garde celles des 30 derniers jours.",
+    "en": "Find your notifications in the app: the bell keeps the ones of the last 30 days."
+  }
+}

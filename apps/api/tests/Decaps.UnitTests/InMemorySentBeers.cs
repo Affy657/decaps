@@ -16,8 +16,10 @@ internal sealed class InMemorySentBeers(Beer sentBeer, params Member[] followers
 
     public Member? AlreadyHasIt { get; set; }
 
+    public InMemoryReceivedNotifications Received { get; } = new();
+
     public AnnounceTasting AnnounceTasting(InMemoryAccounts accounts, InMemoryDevices devices, TimeProvider time) =>
-        new(this, accounts, new NotifyMember(devices, accounts, devices, time), time);
+        new(this, accounts, Received.Deliver(devices, accounts, time), time);
 
     public Task<BeerToSend?> ReadBeerToSendAsync(MemberId sender, BeerId beer, CancellationToken cancellationToken) =>
         Task.FromResult(IsOwned && beer == sentBeer.Id

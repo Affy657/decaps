@@ -4,6 +4,7 @@ using Decaps.Application.Notifications;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Notifications;
 
 namespace Decaps.UnitTests;
 
@@ -21,6 +22,7 @@ public sealed class RaiseCheerTests
     private readonly InMemoryAccounts _accounts = new() { Members = { Adrien, Lucas } };
     private readonly InMemoryDevices _devices = new();
     private readonly InMemorySentNotifications _sent = new();
+    private readonly InMemoryReceivedNotifications _received = new();
 
     [Fact]
     public async Task Keeps_the_cheer_on_the_scan_that_brought_the_beer()
@@ -42,8 +44,9 @@ public sealed class RaiseCheerTests
 
         _devices.Pushed.Should().Equal(new Pushed(
             Phone,
-            new Notification.CheerReceived(Adrien.Username, Sornette, "Sornette"),
+            new Notification.CheerReceived(NotificationSender.Of(Adrien), Sornette, "Sornette"),
             MemberLanguage.French));
+        _received.Kept.Should().ContainSingle().Which.Kind.Should().Be(NotificationKind.CheerReceived);
     }
 
     [Fact]
@@ -59,8 +62,8 @@ public sealed class RaiseCheerTests
         await RaiseAsync(Adrien, other);
 
         _devices.Pushed.Select(pushed => pushed.Notification).Should().Equal(
-            new Notification.CheerReceived(Adrien.Username, Sornette, "Sornette"),
-            new Notification.CheerReceived(Adrien.Username, other, "Sornette"));
+            new Notification.CheerReceived(NotificationSender.Of(Adrien), Sornette, "Sornette"),
+            new Notification.CheerReceived(NotificationSender.Of(Adrien), other, "Sornette"));
     }
 
     [Fact]
@@ -85,7 +88,7 @@ public sealed class RaiseCheerTests
     private Task<bool> RaiseAsync(Member member, BeerId beer, bool leavesAtOnce = false)
     {
         var time = new FixedTime(Now);
-        var notifyOnceADay = new NotifyOnceADay(_sent, new NotifyMember(_devices, _accounts, _devices, time));
+        var notifyOnceADay = new NotifyOnceADay(_sent, _received.Deliver(_devices, _accounts, time));
         return new RaiseCheer(_cheers, _accounts, notifyOnceADay, time).ExecuteAsync(
             member.Id,
             Lucas.Username,

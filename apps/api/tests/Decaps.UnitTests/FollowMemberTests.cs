@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using Decaps.Application.Friends;
 using Decaps.Application.Notifications;
 using Decaps.Domain.Members;
+using Decaps.Domain.Notifications;
 
 namespace Decaps.UnitTests;
 
@@ -15,6 +16,7 @@ public sealed class FollowMemberTests
     private readonly InMemoryAccounts _accounts = new() { Members = { Adrien, Lucas } };
     private readonly InMemoryDevices _devices = new();
     private readonly InMemorySentNotifications _sent = new();
+    private readonly InMemoryReceivedNotifications _received = new();
 
     [Fact]
     public async Task Follows_a_member_found_by_username()
@@ -35,7 +37,7 @@ public sealed class FollowMemberTests
         await FollowAsync("Lucas");
 
         _devices.Pushed.Should().Equal(
-            new Pushed("https://web.push.apple.com/phone", new Notification.NewFollower(Adrien.Username), MemberLanguage.French));
+            new Pushed("https://web.push.apple.com/phone", new Notification.NewFollower(NotificationSender.Of(Adrien)), MemberLanguage.French));
     }
 
     [Fact]
@@ -78,7 +80,7 @@ public sealed class FollowMemberTests
     {
         Username.TryCreate(name, out var username);
         var time = new FixedTime(at ?? Now);
-        var notifyOnceADay = new NotifyOnceADay(_sent, new NotifyMember(_devices, _accounts, _devices, time));
+        var notifyOnceADay = new NotifyOnceADay(_sent, _received.Deliver(_devices, _accounts, time));
         return new FollowMember(_friends, _accounts, notifyOnceADay, time)
             .ExecuteAsync(Adrien.Id, username, leavesAtOnce ? new CancellationToken(canceled: true) : TestContext.Current.CancellationToken);
     }

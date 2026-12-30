@@ -1,0 +1,15 @@
+.bell {
+  position: relative;
+  flex: none;
+}
+
+.count {
+  --cap-font-size: var(--font-size-cap-xs);
+  --cap-shadow-drop: var(--shadow-drop);
+  --cap-size: var(--new-count-cap-size);
+
+  position: absolute;
+  top: calc(-1 * var(--space-1));
+  right: calc(-1 * var(--space-1-5));
+  pointer-events: none;
+}

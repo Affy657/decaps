@@ -69,6 +69,16 @@ describe('the simulated cases', () => {
     ['/app/friends', 'alone', 'podium', 'crowd', 'fromMemory'],
     ['/app/friends/followers', 'alone', 'podium', 'crowd', 'fromMemory'],
     ['/app/members/Lucas/collection', 'collectionFromMemory', 'uncheckedBeers'],
+    [
+      '/app/notifications',
+      'everyKind',
+      'hundred',
+      'unchecked',
+      'empty',
+      'loading',
+      'failure',
+      'fromMemory',
+    ],
     ['/app/settings/devices', 'tenDevices', 'onlyDevice', 'stuckDevice'],
     [
       '/app/tools/unit-price',
