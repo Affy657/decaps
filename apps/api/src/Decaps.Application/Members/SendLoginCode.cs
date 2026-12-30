@@ -53,6 +53,9 @@ public sealed class SendLoginCode(
             hasher.Hash(email, digits),
             time.GetUtcNow(),
             isEmailed: await beta.WelcomesAsync(email, request.Invitation, cancellationToken),
-            isInvited: invitations.Accepts(request.Invitation));
+            isInvited: invitations.Accepts(request.Invitation),
+            new LoginCodeOrigin(
+                request.Screen,
+                request.Visitor is { } visitor ? hasher.HashVisitor(visitor) : null));
     }
 }

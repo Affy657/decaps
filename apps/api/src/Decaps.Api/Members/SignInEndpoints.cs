@@ -38,7 +38,17 @@ public static class SignInEndpoints
             return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.InvalidEmail);
         }
 
-        var request = new LoginCodeRequest(email, body.Language, body.Invitation);
+        if (!TryReadScreen(body.Screen, out var screen))
+        {
+            return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.Unexpected);
+        }
+
+        var request = new LoginCodeRequest(
+            email,
+            body.Language,
+            body.Invitation,
+            screen,
+            context.Request.ReadVisitorAddress());
         switch (await sendLoginCode.ExecuteAsync(request, cancellationToken))
         {
             case SendLoginCodeResult.Sent sent:
@@ -52,6 +62,12 @@ public static class SignInEndpoints
             default:
                 return ApiProblems.Problem(StatusCodes.Status503ServiceUnavailable, ErrorCode.EmailNotSent);
         }
+    }
+
+    private static bool TryReadScreen(string? text, out ScreenHash? screen)
+    {
+        screen = ScreenHash.TryCreate(text, out var hash) ? hash : null;
+        return text is null || screen is not null;
     }
 
     private static async Task<Results<Ok<SessionResponse>, ProblemHttpResult>> OpenSessionAsync(
@@ -71,7 +87,12 @@ public static class SignInEndpoints
             return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.WrongCode);
         }
 
-        var result = await openSession.ExecuteAsync(email, digits, context.Request.ReadBrowser(), cancellationToken);
+        var result = await openSession.ExecuteAsync(
+            email,
+            digits,
+            body.ScreenKey,
+            context.Request.ReadBrowser(),
+            cancellationToken);
         return await context.AnswerAsync(result, closeSession, cancellationToken);
     }
 

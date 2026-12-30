@@ -29,11 +29,12 @@ public sealed class EfLoginCodeStore(DecapsDbContext context) : ILoginCodeStore
 
     public async Task<LoginAttempt?> TakeAttemptAsync(
         EmailHash email,
+        ScreenHash? screen,
         DateTimeOffset now,
         CancellationToken cancellationToken)
     {
         var latest = await context.LoginCodes.AsNoTracking()
-            .Where(code => code.EmailHash == email)
+            .Where(code => code.EmailHash == email && code.Screen == screen)
             .OrderByDescending(code => code.IsEmailed)
             .ThenByDescending(code => code.SentAt)
             .FirstOrDefaultAsync(cancellationToken);
@@ -67,10 +68,12 @@ public sealed class EfLoginCodeStore(DecapsDbContext context) : ILoginCodeStore
         var kept = await context.LoginCodes
             .Where(other => other.SentAt > code.SentAt - LoginCodeLimits.Memory)
             .Where(other => other.IsEmailed || other.EmailHash == code.EmailHash)
-            .Select(other => new { other.EmailHash, other.IsEmailed, other.IsInvited, other.SentAt })
+            .Select(other => new { other.EmailHash, other.Visitor, other.IsEmailed, other.IsInvited, other.SentAt })
             .ToListAsync(cancellationToken);
+        var forTheAddress = kept.Where(other => other.EmailHash == code.EmailHash).ToList();
         return new LoginCodeHistory(
-            [.. kept.Where(other => other.EmailHash == code.EmailHash).Select(other => other.SentAt)],
+            [.. forTheAddress.Where(other => other.Visitor == code.Visitor).Select(other => other.SentAt)],
+            [.. forTheAddress.Select(other => other.SentAt)],
             [.. kept.Where(other => other.IsEmailed).Select(other => other.SentAt)],
             [.. kept.Where(other => other.IsInvited).Select(other => other.SentAt)]);
     }

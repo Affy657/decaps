@@ -16,6 +16,8 @@ public sealed class Member
 
     public EmailHash EmailHash { get; private init; }
 
+    public EmailHash? MailboxHash { get; private init; }
+
     public BadgeColor BadgeColor { get; private set; }
 
     public MemberLanguage Language { get; private set; }
@@ -41,11 +43,13 @@ public sealed class Member
         EmailHash emailHash,
         BadgeColor badgeColor,
         MemberLanguage language,
-        DateTimeOffset adultConfirmedAt) => new()
+        DateTimeOffset adultConfirmedAt,
+        EmailHash? mailboxHash = null) => new()
         {
             Id = new MemberId(Guid.CreateVersion7(adultConfirmedAt)),
             Username = username,
             EmailHash = emailHash,
+            MailboxHash = mailboxHash,
             BadgeColor = badgeColor,
             Language = language,
             AdultConfirmedAt = adultConfirmedAt,

@@ -25,20 +25,27 @@ export async function readPublicProfile(username: string): Promise<PublicProfile
   return dataOf(await apiClient.GET('/profiles/{username}', { params: { path: { username } } }))
 }
 
-export async function sendCode(
-  email: string,
-  language: MemberLanguage,
-  invitation: string | null,
-): Promise<boolean> {
-  const answer = await apiClient.POST('/auth/codes', { body: { email, language, invitation } })
+type CodeRequest = {
+  readonly email: string
+  readonly language: MemberLanguage
+  readonly invitation: string | null
+  readonly screen: string
+}
+
+export async function sendCode(request: CodeRequest): Promise<boolean> {
+  const answer = await apiClient.POST('/auth/codes', { body: request })
   checkAnswer(answer)
   return answer.data?.membersOnly ?? false
 }
 
-export async function openSession(email: string, code: string): Promise<boolean> {
-  const { profileNeeded } = dataOf(
-    await apiClient.POST('/auth/sessions', { body: { email, code } }),
-  )
+export type CodeEntry = {
+  readonly email: string
+  readonly code: string
+  readonly screenKey: string | null
+}
+
+export async function openSession(entry: CodeEntry): Promise<boolean> {
+  const { profileNeeded } = dataOf(await apiClient.POST('/auth/sessions', { body: entry }))
   return profileNeeded
 }
 

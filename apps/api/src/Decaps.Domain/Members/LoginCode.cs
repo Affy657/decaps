@@ -24,6 +24,10 @@ public sealed class LoginCode
 
     public bool IsInvited { get; private init; }
 
+    public ScreenHash? Screen { get; private init; }
+
+    public VisitorHash? Visitor { get; private init; }
+
     public int AttemptsLeft { get; private init; }
 
     public static LoginCode Send(
@@ -31,7 +35,8 @@ public sealed class LoginCode
         string codeHash,
         DateTimeOffset sentAt,
         bool isEmailed,
-        bool isInvited = false) => new()
+        bool isInvited = false,
+        LoginCodeOrigin origin = default) => new()
         {
             Id = new LoginCodeId(Guid.CreateVersion7(sentAt)),
             EmailHash = email,
@@ -40,6 +45,8 @@ public sealed class LoginCode
             ExpiresAt = sentAt + Lifetime,
             IsEmailed = isEmailed,
             IsInvited = isInvited,
+            Screen = origin.Screen,
+            Visitor = origin.Visitor,
             AttemptsLeft = Attempts,
         };
 }

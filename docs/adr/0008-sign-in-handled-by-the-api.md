@@ -13,6 +13,8 @@ Two ways to sign in: Google, or a 6-digit code sent by Resend. The session is st
 
 For Google, the return goes through a **single-use code**, which the app exchanges for its session. Only the screen that started the sign-in can exchange it. This path works whatever the address of the API.
 
+The email code follows the same rule since 2026-12-30: **it belongs to the screen that asked for it**, which keeps a random key and sends only its hash. Its attempts and the limits on asking are counted for each screen and each network, so that what happens elsewhere never takes the code of someone who is signing in. The key is optional in the contract, because a version of the app that is still open does not send it: its codes then stay apart from those that have one.
+
 ## Alternatives ruled out
 
 - **Firebase Auth**: one more service, with no benefit here.

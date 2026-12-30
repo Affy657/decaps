@@ -7,4 +7,6 @@ public interface IIdentityHasher
     EmailHash Hash(EmailAddress email);
 
     string Hash(EmailHash email, LoginDigits digits);
+
+    VisitorHash HashVisitor(string address);
 }
