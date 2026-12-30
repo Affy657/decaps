@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using Decaps.Api.Assistants;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Series;
+using Microsoft.EntityFrameworkCore;
 using ModelContextProtocol.Client;
 using static Decaps.Api.IntegrationTests.ClaudeCalls;
 
@@ -39,6 +40,26 @@ public sealed class SeriesToolsTests(PostgresApiFixture api) : IClassFixture<Pos
         next.Remove("storyEnglish");
         await CallAsync(claude, "replace_series", next);
         (await FindAsync(claude, id)).StoryFrench.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Dates_a_beer_from_the_day_it_joins_a_series()
+    {
+        var (first, second, late) = (await api.AddBeerAsync(), await api.AddBeerAsync(), await api.AddBeerAsync());
+        await using var claude = await ConnectAsync(api);
+        var title = NewTitle();
+        var id = Read<NewSeries>(await CallAsync(claude, "add_series", Written(title, [first, second]))).SeriesId;
+        var next = Written(title, [late, first, second]);
+        next["seriesId"] = id;
+
+        var rewrittenAfter = DateTimeOffset.UtcNow;
+        await CallAsync(claude, "replace_series", next);
+
+        var beers = await api.InDatabaseAsync(context => context.Series.AsNoTracking()
+            .Where(series => series.Id == new SeriesId(id))
+            .SelectMany(series => series.Beers)
+            .ToListAsync(TestContext.Current.CancellationToken));
+        beers.Where(beer => beer.JoinedAt >= rewrittenAfter).Select(beer => beer.BeerId).Should().Equal(late);
     }
 
     [Fact]
