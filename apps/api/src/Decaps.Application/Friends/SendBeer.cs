@@ -3,13 +3,14 @@ using Decaps.Application.Notifications;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Notifications;
 
 namespace Decaps.Application.Friends;
 
 public sealed class SendBeer(
     ISentBeerStore sentBeers,
     IMemberStore members,
-    NotifyMember notifyMember,
+    DeliverNotification deliverNotification,
     TimeProvider time)
 {
     public const int DailyLimit = 20;
@@ -55,9 +56,9 @@ public sealed class SendBeer(
         if (sent.Count > 0)
         {
             var from = await members.ReadAsync(sender, CancellationToken.None);
-            await notifyMember.ExecuteAsync(
+            await deliverNotification.ExecuteAsync(
                 [.. sent.Select(added => added.RecipientId)],
-                new Notification.BeerReceived(from.Username, beer, checkedName),
+                new Notification.BeerReceived(NotificationSender.Of(from), beer, checkedName),
                 CancellationToken.None);
         }
     }

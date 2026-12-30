@@ -343,6 +343,14 @@ const memberRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('@/features/extras/ExtrasPage')).ExtrasPage }),
   },
   {
+    path: PATHS.notifications,
+    ...named(({ notifications }) => notifications.title),
+    loader: loadPageTexts,
+    lazy: async () => ({
+      Component: (await import('./pages/NotificationsPage')).NotificationsPage,
+    }),
+  },
+  {
     path: PATHS.sentBeers,
     ...named(({ sentBeers }) => sentBeers.title),
     lazy: async () => ({ Component: (await import('./pages/SentBeersPage')).SentBeersPage }),

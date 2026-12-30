@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Decaps.Application.Notifications;
 using Decaps.Domain.Members;
+using Decaps.Domain.Notifications;
 
 namespace Decaps.Infrastructure.Notifications;
 
@@ -13,15 +13,15 @@ public sealed record NotificationText(string Title, string Language, string Tag,
     {
         Notification.NewFollower(var follower) => Write(
             language,
-            $"{follower.Value} te suit",
-            $"{follower.Value} follows you",
-            $"follower-{follower.Value}",
-            new Uri(app, $"/app/members/{Uri.EscapeDataString(follower.Value)}")),
+            $"{follower.Username.Value} te suit",
+            $"{follower.Username.Value} follows you",
+            $"follower-{follower.Username.Value}",
+            new Uri(app, $"/app/members/{Uri.EscapeDataString(follower.Username.Value)}")),
         Notification.CheerReceived(var member, var beer, var name) => Write(
             language,
-            $"{member.Value} a trinqué à ta découverte : {name}",
-            $"{member.Value} raised a glass to your new beer: {name}",
-            $"cheer-{member.Value}",
+            $"{member.Username.Value} a trinqué à ta découverte : {name}",
+            $"{member.Username.Value} raised a glass to your new beer: {name}",
+            $"cheer-{member.Username.Value}",
             new Uri(app, $"/app/collection/{beer.Value}")),
         Notification.AdditionApproved(var beer, var name) => Write(
             language,
@@ -49,15 +49,15 @@ public sealed record NotificationText(string Title, string Language, string Tag,
             new Uri(app, $"/app/collection/{beer.Value}")),
         Notification.BeerReceived(var sender, var beer, var name) => Write(
             language,
-            WithName($"{sender.Value} t’envoie une bière", " : ", name),
-            WithName($"{sender.Value} sent you a beer", ": ", name),
-            $"sent-by-{sender.Value}",
+            WithName($"{sender.Username.Value} t’envoie une bière", " : ", name),
+            WithName($"{sender.Username.Value} sent you a beer", ": ", name),
+            $"sent-by-{sender.Username.Value}",
             new Uri(app, $"/app/collection/{beer.Value}")),
         Notification.BeerTasted(var friend, var beer, var name) => Write(
             language,
-            $"{friend.Value} a goûté ta bière : {name}",
-            $"{friend.Value} tried your beer: {name}",
-            $"tasted-by-{friend.Value}",
+            $"{friend.Username.Value} a goûté ta bière : {name}",
+            $"{friend.Username.Value} tried your beer: {name}",
+            $"tasted-by-{friend.Username.Value}",
             new Uri(app, $"/app/collection/{beer.Value}")),
         _ => throw new ArgumentOutOfRangeException(nameof(notification), notification, "It has no text."),
     };

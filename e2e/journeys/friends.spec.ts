@@ -29,6 +29,13 @@ test('a member follows a friend, sees them in the leaderboard, the activity and 
   await cheer.click()
   await expect(cheer).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByText('Toi', { exact: true })).toBeVisible()
+  await friendPage.goto('/app/profile')
+  const seen = friendPage.waitForResponse(/\/me\/notifications\/seen$/)
+  await friendPage.getByRole('button', { name: /^Notifications, \d/ }).click()
+  await expect(friendPage.getByRole('link', { name: `${member} te suit` })).toBeVisible()
+  await seen
+  await friendPage.goto('/app/profile')
+  await expect(friendPage.getByRole('button', { name: 'Notifications', exact: true })).toBeVisible()
   await friendPage.goto('/app/collection')
   await friendPage.getByRole('link', { name: new RegExp(`^${BEER}`) }).click()
   await expect(friendPage.getByText(`${member} a trinqué à ta découverte`)).toBeVisible()

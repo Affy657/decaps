@@ -1,4 +1,4 @@
-import { dayInSentenceIn } from '../days'
+import { dayInSentenceIn, momentIn } from '../days'
 import { browserNames, systemNames } from '../deviceNames'
 import { countOf, dateFormat, dayFormat, numberFormat } from '../englishWording'
 import type { PageTexts } from '../pageTexts'
@@ -14,6 +14,28 @@ const weekFormat = new Intl.DateTimeFormat('en-US', {
 const timeFormat = new Intl.DateTimeFormat('en-US', { timeStyle: 'short' })
 
 export const en: PageTexts = {
+  notifications: {
+    periods: {
+      today: 'Today',
+      yesterday: 'Yesterday',
+      thisWeek: 'This week',
+      earlier: 'Earlier',
+    },
+    when: momentIn('en-US'),
+    isNew: 'New',
+    happened: {
+      newFollower: 'follows you',
+      cheerReceived: 'raised a glass to your new beer:',
+      beerReceived: 'sent you a beer:',
+      beerTasted: 'tried your beer:',
+      additionApproved: 'Your addition is approved, thanks:',
+      photoApproved: 'Your photo is approved, thanks:',
+      changeApproved: 'Your fact is on the page, thanks:',
+    },
+    emptyTitle: 'Nothing to report',
+    emptyText:
+      'When a friend follows you, raises a glass with you or sends you a beer, it shows here.',
+  },
   secondCheck: {
     security: 'Security',
     code: 'Code from your app',
@@ -796,6 +818,10 @@ export const en: PageTexts = {
             text: 'When you follow a member or raise a glass with them, we remember the day and the time, so that they are not told twice. It is erased after two days at most.',
           },
           {
+            name: 'The notifications you receive',
+            text: 'From whom, about what, when, and whether you saw it, to show them in the app even if your phone does not. Erased after 30 days, or with your account, the one of the member or the beer.',
+          },
+          {
             name: 'The beers you send',
             text: 'To which friend, when, with which word and the day they try it, until your account or theirs is deleted.',
           },
@@ -962,6 +988,7 @@ export const en: PageTexts = {
       collection: 'Collection',
       activity: 'Activity',
       friends: 'Friends',
+      receivedNotifications: 'Received notifications',
       profile: 'Profile',
       strikes: 'Strikes',
       account: 'Account',
@@ -1134,6 +1161,17 @@ export const en: PageTexts = {
         nothingInCommon: 'Nothing in common',
         fewCommonRatings: 'Few ratings in common',
         commonBeersFailure: 'Beers in common failing',
+      },
+      receivedNotifications: {
+        someNew: 'Three new ones on the bell',
+        manyNew: 'More than nine new ones',
+        everyKind: 'Every kind',
+        hundred: 'A hundred notifications, very long names',
+        unchecked: 'Notifications about unchecked beers',
+        empty: 'No notification',
+        loading: 'Notifications loading',
+        failure: 'Notifications outage',
+        fromMemory: 'No network, kept notifications',
       },
       profile: {
         empty: 'Empty profile',

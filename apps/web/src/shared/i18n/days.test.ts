@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayNamesIn } from './days'
+import { dayNamesIn, momentIn } from './days'
 import { fr } from './fr'
 
 const NOW = new Date('2026-12-24T09:00:00')
@@ -21,5 +21,24 @@ describe('dayNamesIn', () => {
 
   it('names the first of a month as the French do', () => {
     expect(fr.activity.day(new Date('2026-12-01T12:00:00'), NOW)).toBe('1er décembre')
+  })
+})
+
+describe('momentIn', () => {
+  const inFrench = momentIn('fr-FR')
+  const inEnglish = momentIn('en-US')
+
+  it.each([
+    ['2026-12-24T09:00:30', 'maintenant', 'now'],
+    ['2026-12-24T08:59:30', 'maintenant', 'now'],
+    ['2026-12-24T08:55:00', 'il y a 5\u00a0min', '5 min. ago'],
+    ['2026-12-24T07:30:00', 'il y a 1\u00a0h', '1 hr. ago'],
+    ['2026-12-24T07:00:00', '07:00', '7:00 AM'],
+    ['2026-12-23T23:50:00', '23:50', '11:50 PM'],
+    ['2026-12-22T12:00:00', 'mardi', 'Tuesday'],
+    ['2026-12-17T12:00:00', '17 décembre', 'December 17'],
+  ])('tells when %s was', (date, frenchMoment, englishMoment) => {
+    expect(inFrench(new Date(date), NOW)).toBe(frenchMoment)
+    expect(inEnglish(new Date(date), NOW).replaceAll('\u202f', ' ')).toBe(englishMoment)
   })
 })

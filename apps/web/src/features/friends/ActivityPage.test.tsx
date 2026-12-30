@@ -21,8 +21,11 @@ const answerWith = (feed: readonly unknown[], sent: Partial<SentBeers> = {}) =>
 const SENT_BEERS = 'GET /me/sent-beers'
 const stubFeed = (answers: Parameters<typeof stubApi>[0]) =>
   stubApi({ [SENT_BEERS]: () => Response.json(sentBeersWith()), ...answers })
+const NEW_NOTIFICATIONS = 'GET /me/notifications/new'
 const newsRoutes = (requests: ReturnType<typeof stubApi>) =>
-  requests.map(({ route }) => route).filter((route) => route !== 'GET /me')
+  requests
+    .map(({ route }) => route)
+    .filter((route) => route !== 'GET /me' && route !== NEW_NOTIFICATIONS)
 const routesButSent = (requests: ReturnType<typeof stubApi>) =>
   newsRoutes(requests).filter((route) => route !== SENT_BEERS)
 const replying = (json: unknown) => () => Response.json(json)

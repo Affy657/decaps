@@ -78,8 +78,8 @@ function answerPermission(query: () => Promise<{ readonly state: PermissionState
   Object.defineProperty(navigator, 'permissions', { configurable: true, value: { query } })
 }
 
-async function readOneCode() {
-  const { result } = renderScanner()
+async function readOneCode(element = fakeVideo()) {
+  const { result } = renderScanner(element)
   await act(() => result.current.start())
   await waitFor(() => expect(result.current.status).toBe('read'))
   return result
@@ -338,9 +338,7 @@ describe('useBarcodeScanner', () => {
     const play = vi.fn(() => Promise.resolve())
     const pause = vi.fn()
     const video = fakeVideo({ play, pause })
-    const { result } = renderScanner(video)
-    await act(() => result.current.start())
-    await waitFor(() => expect(result.current.status).toBe('read'))
+    const result = await readOneCode(video)
     expect(pause).toHaveBeenCalledOnce()
     act(() => result.current.scan())
     expect(play).toHaveBeenCalledTimes(2)
@@ -382,9 +380,7 @@ describe('useBarcodeScanner', () => {
           }),
       )
       .mockResolvedValueOnce(undefined)
-    const { result } = renderScanner(fakeVideo({ play }))
-    await act(() => result.current.start())
-    await waitFor(() => expect(result.current.status).toBe('read'))
+    const result = await readOneCode(fakeVideo({ play }))
     act(() => result.current.scan())
     await act(() => new Promise((resolve) => setTimeout(resolve, 300)))
     expect(detect).toHaveBeenCalledTimes(3)
@@ -398,9 +394,7 @@ describe('useBarcodeScanner', () => {
       .fn<() => Promise<void>>()
       .mockRejectedValue(new Error('gone'))
       .mockResolvedValueOnce(undefined)
-    const { result } = renderScanner(fakeVideo({ play }))
-    await act(() => result.current.start())
-    await waitFor(() => expect(result.current.status).toBe('read'))
+    const result = await readOneCode(fakeVideo({ play }))
     act(() => result.current.scan())
     await waitFor(() => expect(result.current.error).toBe('camera-failed'))
   })
@@ -449,6 +443,28 @@ describe('useBarcodeScanner', () => {
       await starting
     })
     expect(stopTrack).toHaveBeenCalled()
+    expect(result.current.status).toBe('stopped')
+  })
+
+  it.each([
+    ['moves again', () => undefined],
+    [
+      'refuses to move',
+      () => {
+        throw new Error('Too late')
+      },
+    ],
+  ])('stays stopped when the picture %s too late', async (_, answer) => {
+    detectInOrder(...steady(VALID_CODE))
+    const resuming = heldAnswer()
+    const play = vi
+      .fn<() => Promise<void>>()
+      .mockResolvedValueOnce(undefined)
+      .mockReturnValueOnce(resuming.promise.then(answer))
+    const result = await readOneCode(fakeVideo({ play }))
+    act(() => result.current.scan())
+    act(() => result.current.stop())
+    await act(async () => resuming.release(new Response()))
     expect(result.current.status).toBe('stopped')
   })
 

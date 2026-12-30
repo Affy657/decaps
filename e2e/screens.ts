@@ -74,6 +74,7 @@ export const SCREENS = [
     '/app/breweries?country=be',
     '/app/breweries?brewery=factice',
     '/app/activity',
+    '/app/notifications',
     '/app/extras',
     '/app/extras?layout=list',
     '/app/friends',

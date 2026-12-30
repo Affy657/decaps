@@ -1,0 +1,14 @@
+.periods {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  padding: var(--space-4) var(--page-gutter) calc(var(--space-10) + var(--safe-bottom));
+}
+
+.title {
+  font: var(--font-heading-sm);
+}
+
+.rows {
+  list-style: none;
+}

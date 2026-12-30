@@ -572,6 +572,7 @@ export const en: Texts = {
   },
   notifications: {
     title: 'Notifications',
+    fresh: (count) => `Notifications, ${count} new`,
     scope:
       'You get a notification when a member follows you, raises a glass with you, sends you a beer or tries one you sent, and when we approve your addition, your photo or your fact.',
     blocked: 'Notifications are blocked. Allow them for Décaps’ in the settings of your phone.',

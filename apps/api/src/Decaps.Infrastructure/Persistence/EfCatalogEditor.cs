@@ -168,6 +168,7 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
                 await MoveCorrectionsAsync(kept, duplicate, cancellationToken);
                 await MoveSentAsync(kept, duplicate, cancellationToken);
                 await MoveWishesAsync(kept, duplicate, cancellationToken);
+                await MoveNotificationsAsync(kept, duplicate, cancellationToken);
                 await MoveSeriesAsync(kept, duplicate, cancellationToken);
                 return await context.RemoveBeerAsync(duplicate, cancellationToken);
             },
@@ -339,6 +340,11 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
             }
         }
     }
+
+    private Task<int> MoveNotificationsAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken) =>
+        context.ReceivedNotifications
+            .Where(received => received.BeerId == duplicate)
+            .ExecuteUpdateAsync(change => change.SetProperty(received => received.BeerId, kept), cancellationToken);
 
     private async Task SettleClaimsAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)
     {

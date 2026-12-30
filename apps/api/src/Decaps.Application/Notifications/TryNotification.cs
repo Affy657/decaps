@@ -3,6 +3,7 @@ using Decaps.Application.Collections;
 using Decaps.Application.Members;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
+using Decaps.Domain.Notifications;
 
 namespace Decaps.Application.Notifications;
 
@@ -24,14 +25,14 @@ public sealed class TryNotification(
             return new NotificationTrial(Devices: 0, Reached: 0);
         }
 
-        var username = (await members.ReadAsync(member, CancellationToken.None)).Username;
-        var notification = Write(kind, username, await ChooseBeerAsync(member));
+        var friend = NotificationSender.Of(await members.ReadAsync(member, CancellationToken.None));
+        var notification = Write(kind, friend, await ChooseBeerAsync(member));
         await Task.Delay(TimeToLockThePhone, time, CancellationToken.None);
         var reached = await notifyMember.ExecuteAsync(member, notification, CancellationToken.None);
         return new NotificationTrial(known.Count, reached);
     }
 
-    private static Notification Write(NotificationKind kind, Username friend, Beer beer) => kind switch
+    private static Notification Write(NotificationKind kind, NotificationSender friend, Beer beer) => kind switch
     {
         NotificationKind.NewFollower => new Notification.NewFollower(friend),
         NotificationKind.CheerReceived => new Notification.CheerReceived(friend, beer.Id, beer.Name),

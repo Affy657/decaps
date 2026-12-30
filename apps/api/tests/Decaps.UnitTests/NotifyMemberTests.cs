@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using Decaps.Application.Notifications;
 using Decaps.Domain.Members;
+using Decaps.Domain.Notifications;
 
 namespace Decaps.UnitTests;
 
@@ -12,7 +13,7 @@ public sealed class NotifyMemberTests
     private static readonly DateTimeOffset Now = new(2026, 12, 25, 20, 0, 0, TimeSpan.Zero);
     private static readonly Member Lucas = SampleMembers.Of("Lucas", new EmailHash("lucas"));
     private static readonly Member Emma = SampleMembers.Of("Emma", new EmailHash("emma"), MemberLanguage.English);
-    private static readonly Notification Followed = new Notification.NewFollower(Lucas.Username);
+    private static readonly Notification Followed = new Notification.NewFollower(NotificationSender.Of(Lucas));
 
     private readonly InMemoryAccounts _accounts = new() { Members = { Lucas } };
     private readonly InMemoryDevices _devices = new();

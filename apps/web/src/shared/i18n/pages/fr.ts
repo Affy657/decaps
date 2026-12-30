@@ -1,10 +1,11 @@
-import { dayInSentenceIn } from '../days'
+import { dayInSentenceIn, momentIn } from '../days'
 import { browserNames, systemNames } from '../deviceNames'
 import type { NotificationTrial } from '@/shared/api/client'
 import type { BeerStyle } from '@/shared/domain/beer'
 import { countOf, dateFormat, dayFormat, numberFormat, ofName, withFirst } from '../frenchWording'
 
 const dayInSentence = dayInSentenceIn('fr-FR')
+const whenIn = momentIn('fr-FR')
 const euroFormat = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
 const levelFormat = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1 })
 const weekFormat = new Intl.DateTimeFormat('fr-FR', {
@@ -15,6 +16,27 @@ const weekFormat = new Intl.DateTimeFormat('fr-FR', {
 const timeFormat = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short' })
 
 export const fr = {
+  notifications: {
+    periods: {
+      today: 'Aujourd’hui',
+      yesterday: 'Hier',
+      thisWeek: 'Cette semaine',
+      earlier: 'Avant',
+    },
+    when: (date: Date, now: Date) => withFirst(whenIn(date, now)),
+    isNew: 'Nouvelle',
+    happened: {
+      newFollower: 'te suit',
+      cheerReceived: 'a trinqué à ta découverte\u00a0:',
+      beerReceived: 't’envoie une bière\u00a0:',
+      beerTasted: 'a goûté ta bière\u00a0:',
+      additionApproved: 'Ton ajout est validé, merci\u00a0:',
+      photoApproved: 'Ta photo est validée, merci\u00a0:',
+      changeApproved: 'Ton info est sur la fiche, merci\u00a0:',
+    },
+    emptyTitle: 'Rien à signaler',
+    emptyText: 'Quand un ami te suit, trinque avec toi ou t’envoie une bière, ça s’affiche ici.',
+  },
   secondCheck: {
     security: 'Sécurité',
     code: 'Code de ton appli',
@@ -807,6 +829,10 @@ export const fr = {
             text: 'Quand tu suis un membre ou que tu trinques avec lui, on retient le jour et l’heure, pour ne pas le prévenir deux fois. C’est effacé au bout de deux jours au plus.',
           },
           {
+            name: 'Les notifications que tu reçois',
+            text: 'De qui, à quel sujet, quand, et si tu l’as vue, pour te les montrer dans l’appli même si ton téléphone ne les affiche pas. C’est effacé au bout de 30 jours, ou avec ton compte, celui du membre ou la bière concernée.',
+          },
+          {
             name: 'Les bières que tu envoies',
             text: 'À quel ami, quand, avec quel mot et le jour où il la goûte, jusqu’à la suppression de ton compte ou du sien.',
           },
@@ -973,6 +999,7 @@ export const fr = {
       collection: 'Collection',
       activity: 'Actualité',
       friends: 'Amis',
+      receivedNotifications: 'Notifications reçues',
       profile: 'Profil',
       strikes: 'Blâmes',
       account: 'Compte',
@@ -1146,6 +1173,17 @@ export const fr = {
         nothingInCommon: 'Rien en commun',
         fewCommonRatings: 'Peu de notes en commun',
         commonBeersFailure: 'Bières en commun en panne',
+      },
+      receivedNotifications: {
+        someNew: 'Trois nouvelles sur la cloche',
+        manyNew: 'Plus de neuf nouvelles',
+        everyKind: 'Toutes les sortes',
+        hundred: 'Cent notifications, noms très longs',
+        unchecked: 'Notifications de bières en vérification',
+        empty: 'Aucune notification',
+        loading: 'Chargement des notifications',
+        failure: 'Panne des notifications',
+        fromMemory: 'Sans réseau, notifications gardées',
       },
       profile: {
         empty: 'Profil vide',

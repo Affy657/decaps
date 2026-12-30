@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { BEER_FORMATS } from '../apps/web/src/shared/domain/format'
-import { answerMember, CATALOG_BEER, PROFILE, thenTouching } from './account'
+import { answerMember, CATALOG_BEER, NOTIFICATION_KINDS, PROFILE, thenTouching } from './account'
 import { takePhoto } from './beerPhoto'
 import { showToCamera } from './camera'
 import { SAMPLE_COLLECTION } from './sampleCollection'
@@ -235,6 +235,15 @@ const ANSWERS: Record<string, unknown> = {
       ownRating: 4.5,
     })),
   },
+  '/api/me/notifications/new': { count: 100 },
+  '/api/me/notifications': many(100, (place) => ({
+    id: `notification-${place}`,
+    kind: pick(NOTIFICATION_KINDS, place),
+    sender: pick(NOTIFICATION_KINDS, place)?.endsWith('Approved') ? null : memberAt(place),
+    beer: pick(NOTIFICATION_KINDS, place) === 'newFollower' ? null : sentBeer(place),
+    receivedAt: DAY,
+    isNew: true,
+  })),
   '/api/beers/extreme': catalogBeer,
   '/api/breweries': many(300, (place) => ({
     id: `brewery-${place}`,
@@ -446,6 +455,7 @@ export const EXTREME_SCREENS = [
     '/app/series/series-0',
     '/app/series/series-1',
     '/app/activity',
+    '/app/notifications',
     '/app/extras',
     '/app/extras?layout=list',
     '/app/friends',
