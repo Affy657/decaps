@@ -88,6 +88,7 @@ public sealed class SuspensionTests(PostgresApiFixture api) : IClassFixture<Post
         [
             $"/members/{_username}",
             $"/members/{_username}/collection",
+            $"/members/{_username}/extras",
             $"/profiles/{_username}",
         ];
         foreach (var page in pages)

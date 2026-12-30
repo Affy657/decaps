@@ -297,7 +297,7 @@ The series were drawn on 2026-12-29 in three directions. On 2026-12-30, Adrien c
 
 | Screen | What it does |
 |---|---|
-| Series | One shelf for each category, that slides sideways, eight crates at most, those already started first. The name of a shelf opens the whole category. Below, one shelf for the wish list and one for the map of the breweries. Two buttons next to the title lead there at once |
+| Series | One shelf for each category, that slides sideways, eight crates at most, those already started first. The name of a shelf opens the whole category. Next to it, a green check and the number of crates that the member completed, and nothing before the first one. No total is shown anywhere, because the catalog keeps growing. Below, one shelf for the wish list and one for the map of the breweries. Two buttons next to the title lead there at once |
 | A crate | The beers of a series stand behind a plank that gives the title and the count. A missing beer is the pale dashed outline of its format, never a photo. Eight beers at most stand in a crate, in the same share as the whole series. The plank is white as long as nothing is found, brown once started, and yellow with a green check when it is complete |
 | A category | All its crates, with the search, which looks in every category, and the order |
 | A series | The count and its bar on a white card, then the beers in the frames of the collection, in the order of the series. A missing one is a pale frame with the dashed outline, and a bookmark when it is on the wish list. The foam below says why these beers go together |

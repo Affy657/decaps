@@ -42,5 +42,10 @@ export const sortCrates = (oldestFirst: Crates, order: SeriesOrder): Crates =>
 export const countByCategory = (crates: Crates) =>
   CRATE_CATEGORIES.map((category) => ({
     category,
-    count: crates.filter((one) => one.category === category).length,
-  })).filter(({ count }) => count > 0)
+    held: crates.filter((one) => one.category === category),
+  }))
+    .filter(({ held }) => held.length > 0)
+    .map(({ category, held }) => ({
+      category,
+      complete: held.filter(({ isComplete }) => isComplete).length,
+    }))

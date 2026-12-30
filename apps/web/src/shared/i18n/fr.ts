@@ -1090,7 +1090,6 @@ export const fr = {
   },
   series: {
     title: 'Séries',
-    count: (count: number) => countOf(count, 'série', 'séries').replace(/ (?=s)/, '\u00a0'),
     noun: (count: number): string => (count > 1 ? 'albums' : 'album'),
     one: 'Série',
     info: 'Une série réunit des bières qui vont ensemble : toutes les versions d’une même bière, une brasserie, un thème. Une bière compte dès qu’elle est dans ta collection, quel que soit son format.',
@@ -1099,6 +1098,7 @@ export const fr = {
     outOf: (count: number, total: number) => `${count} sur ${total}`,
     name: (title: string, count: string) => `${title}, ${count}`,
     complete: 'complète',
+    completed: (count: number) => countOf(count, 'complète', 'complètes'),
     everyFormat: 'tous les formats',
     full: 'Caisse pleine !',
     remaining: (count: number) => (count > 1 ? `Plus que ${count}` : 'Plus qu’une'),
@@ -1137,6 +1137,7 @@ export const fr = {
     outOf: (count: number, total: number) => `${count} sur ${total}`,
     found: (count: number, total: number) =>
       `${countOf(count, 'brasserie', 'brasseries')} sur ${total}`,
+    discovered: (count: number) => countOf(count, 'trouvée', 'trouvées'),
     around: (city: string) => `${city} et alentours`,
     countries: (count: number) => `${count} pays`,
     group: (name: string, count: string) => `${name}, ${count}`,

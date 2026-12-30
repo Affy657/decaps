@@ -1,6 +1,22 @@
 {
   "versions": [
     {
+      "version": "0.48.2",
+      "date": "2026-12-30",
+      "added": [],
+      "changed": [
+        {
+          "fr": "Sur la fiche d’une bière, son goût, ses formats et sa brasserie passent devant. Tes amis attendent en bas, comme au comptoir.",
+          "en": "On the page of a beer, its taste, its formats and its brewery now come first. Your friends wait at the bottom, as they do at the bar."
+        },
+        {
+          "fr": "En mode sombre, les cartes passent du blanc au crème. Tes yeux te remercient, surtout au fond du bar.",
+          "en": "In the dark theme, the cards go from white to cream. Your eyes say thanks, above all at the back of the bar."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.48.1",
       "date": "2026-12-30",
       "added": [],
