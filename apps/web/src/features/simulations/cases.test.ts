@@ -107,6 +107,8 @@ describe('the simulated cases', () => {
       'fromMemory',
     ],
     ['/app/members/Lucas/collection', 'collectionFromMemory', 'uncheckedBeers'],
+    ['/app/members/Lucas/series', 'memberManySeries', 'memberNoSeries'],
+    ['/app/members/Lucas/extras', 'memberManyExtras', 'memberNoExtra'],
     [
       '/app/notifications',
       'everyKind',

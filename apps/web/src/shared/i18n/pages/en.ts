@@ -838,6 +838,16 @@ export const en: PageTexts = {
       `Your account stays open here. You will have to sign in again on ${countOf(count, 'other device', 'other devices')}.`,
     keepOthers: 'Keep them signed in',
   },
+  memberExtras: {
+    title: (name) => `${name}’s oddities`,
+    loading: 'Their oddities are on their way.',
+  },
+  memberSeries: {
+    title: (name) => `${name}’s albums`,
+    crate: (name) => `${name}’s crate`,
+    emptyTitle: 'No album yet',
+    emptyText: 'Not a single one started so far.',
+  },
   blockedMembers: {
     info: 'A blocked member no longer finds you in the app, and you no longer find them. If you unblock them, you can follow each other again.',
     unblock: 'Unblock',
@@ -1024,7 +1034,7 @@ export const en: PageTexts = {
       {
         title: 'What other members see',
         paragraphs: [
-          'Your username, your badge, your photo, your description, your favorites, your collection and your ratings. Never your email address.',
+          'Your username, your badge, your photo, your description, your favorites, your collection, your oddities and your ratings. Never your email address.',
           'Every member sees your username in the world leaderboard if you are among the first 100, and so do those just above and below you. You can leave it in the settings.',
           'When you raise a glass with a friend, they and the people who follow them see your username under their beer.',
           'When a fact or a photo that you send is accepted, your username shows on the page of the beer.',
@@ -1329,6 +1339,10 @@ export const en: PageTexts = {
         newMember: 'Profile without a beer',
         uncheckedBeers: 'Collection with beers being checked',
         stuckBlocking: 'Blocking fails',
+        memberManySeries: 'Albums of a friend, 40 started',
+        memberNoSeries: 'Friend without any album',
+        memberManyExtras: 'Oddities of a friend, 180 cans',
+        memberNoExtra: 'Friend without oddities',
         greatCollector: 'Profile with over a thousand beers',
         nothingInCommon: 'Nothing in common',
         fewCommonRatings: 'Few ratings in common',

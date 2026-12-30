@@ -83,6 +83,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0075](0075-a-leaderboard-of-the-world.md) | A leaderboard of the world | Accepted |
 | [0076](0076-mute-a-kind-of-notification.md) | Mute a kind of notification | Accepted |
 | [0077](0077-a-wall-of-breweries.md) | A wall of breweries, and a page of its own for the map | Accepted |
+| [0078](0078-every-collection-of-a-member-is-open.md) | Every collection of a member is open to the others | Accepted |
 
 ## Format
 

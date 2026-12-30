@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -8,8 +8,8 @@ import { ownedExtra } from '@/features/extras/testExtras'
 import type { CollectionAnswer, OwnAddition, OwnedExtra, Profile } from '@/shared/api/client'
 import tierStyles from '@/shared/components/Cap/CapTier.module.css'
 import { heldAnswer, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
-import figureStyles from './MyFigures.module.css'
-import { openProfile } from './testProfile'
+import figureStyles from './FigurePictures.module.css'
+import { openProfile, SERIES_FIGURE } from './testProfile'
 
 const POSTICHE = ownedBeer({
   id: 'postiche',
@@ -115,12 +115,13 @@ describe('ProfilePage', () => {
     )
   })
 
-  it('has no card for my cans without beer as long as there are none', async () => {
-    const requests = answerWith({})
+  it('counts no can without beer as long as there are none', async () => {
+    answerWith({})
     openProfile()
-    await screen.findByRole('list', { name: '2 bières' })
-    await waitFor(() => expect(requests.map(({ route }) => route)).toContain('GET /me/extras'))
-    expect(screen.queryByRole('link', { name: /hors/ })).not.toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: '0 hors-\u2060série' })).toHaveAttribute(
+      'href',
+      '/app/extras',
+    )
   })
 
   it('keeps quiet about the beers sent as long as there are none', async () => {
@@ -191,20 +192,17 @@ describe('ProfilePage', () => {
     )
   })
 
-  it('leads from my average rating to my beers, the best rated first', async () => {
-    answerWith({})
+  it('puts my four collections on one row, and nothing about my ratings', async () => {
+    answerWith({}, {}, { extras: [ownedExtra('Citron')] })
     openProfile()
-    expect(await screen.findByRole('link', { name: '3,5 moyenne' })).toHaveAttribute(
-      'href',
-      '/app/collection?order=bestRated',
-    )
-  })
-
-  it('leaves out the average rating until a beer is rated', async () => {
-    answerWith({ beers: [ownedBeer({ rating: null })] })
-    openProfile()
-    expect(await screen.findByRole('button', { name: '1 format' })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /moyenne/ })).not.toBeInTheDocument()
+    await screen.findByRole('link', { name: '1 hors-\u2060série' })
+    const row = screen.getByRole('link', { name: '2 bières' }).closest('ul')
+    expect([...(row?.children ?? [])].map(({ textContent }) => textContent)).toEqual([
+      '2 bières',
+      '3 formats',
+      SERIES_FIGURE,
+      expect.stringMatching(/1 hors-\u2060série$/),
+    ])
   })
 
   it('has no figure at all with nothing collected', async () => {
@@ -232,6 +230,13 @@ describe('ProfilePage', () => {
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.click(sheet.getByRole('button', { name: 'Fermer' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('rounds the XP that I miss as soon as it gets long', async () => {
+    const { progress } = collectionOf()
+    answerWith({ progress: { ...progress, remainingExperience: 12_345 } })
+    openProfile()
+    expect(await screen.findByText('encore 12 k XP')).toBeInTheDocument()
   })
 
   it('explains my level, and what gives how much XP', async () => {

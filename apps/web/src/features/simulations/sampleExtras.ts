@@ -1,5 +1,5 @@
 import { photoOf } from '@/features/beers/beerPhotos'
-import type { Extra, OwnedExtra } from '@/shared/api/client'
+import type { Extra, MemberExtra, OwnedExtra } from '@/shared/api/client'
 import { daysFromNow } from './daysFromNow'
 import { LONG_NAME } from './sampleBeers'
 
@@ -26,6 +26,8 @@ const ownedCan = (extra: Extra, place: number): OwnedExtra => ({
 export const GULL = canOf('Original')
 export const LONG_NAMED_CAN: Extra = { ...GULL, id: 'long-can', name: LONG_NAME }
 export const EXTRAS = FLAVORS.map((flavor, place) => ownedCan(canOf(flavor), place))
+export const seenByOthers = (extras: readonly OwnedExtra[]): MemberExtra[] =>
+  extras.map(({ extra, addedAt, rating }) => ({ extra, addedAt, rating }))
 export const OWNED_GULL = ownedCan(GULL, 0)
 export const OWNED_PHOTOGRAPHED_CAN = ownedCan(
   {

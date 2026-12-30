@@ -19,7 +19,8 @@ public sealed record MemberProfileResponse(
     int FormatCount,
     decimal? AverageRating,
     int Level,
-    int CommonBeerCount)
+    int CommonBeerCount,
+    int ExtraCount)
 {
     public static MemberProfileResponse From(MemberProfile profile) => new(
         profile.Member.Username.Value,
@@ -35,5 +36,6 @@ public sealed record MemberProfileResponse(
         profile.Statistics.FormatCount,
         profile.AverageRating,
         profile.Statistics.Progress.Level,
-        profile.CommonBeerCount);
+        profile.CommonBeerCount,
+        profile.ExtraCount);
 }
