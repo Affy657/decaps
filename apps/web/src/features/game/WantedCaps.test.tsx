@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import type { ComponentProps } from 'react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { keepLanguageChoice } from '@/shared/i18n/languages'
 import { loadPageTexts } from '@/shared/i18n/pageTexts'
@@ -15,10 +15,14 @@ const colorsOf = (container: HTMLElement) =>
 
 async function open(caps: ComponentProps<typeof WantedCaps>) {
   const router = createMemoryRouter([
-    { path: '/', loader: loadPageTexts, element: <WantedCaps {...caps} /> },
+    {
+      path: '/',
+      loader: loadPageTexts,
+      element: [<WantedCaps key="caps" {...caps} />, 'The page'],
+    },
   ])
   const { container } = render(withTexts(<RouterProvider router={router} />))
-  await vi.waitFor(() => expect(router.state.initialized).toBe(true))
+  await screen.findByText('The page')
   return container
 }
 
@@ -39,6 +43,7 @@ describe('WantedCaps', () => {
 
   it('shows nothing before the round is ready', async () => {
     const container = await open({ queue: [], gone: null, settled: 0 })
-    expect(container).toBeEmptyDOMElement()
+    expect(container).toHaveTextContent(/^The page$/)
+    expect(colorsOf(container)).toEqual([])
   })
 })
