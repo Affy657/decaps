@@ -258,8 +258,8 @@ describe('routes', () => {
     ['/app/members/Lucas/comparison/beers', 'En commun'],
     ['/app/activity', 'Amis'],
     ['/app/series', 'Séries'],
-    ['/app/breweries', 'Séries'],
-    ['/app/wishes', 'Séries'],
+    ['/app/breweries', 'Brasseries'],
+    ['/app/wishes', 'Liste d’envies'],
     ['/app/breweries/factice', 'Brasserie de la Factice'],
   ])('opens %s', async (path, title) => {
     stubApi({
@@ -447,16 +447,12 @@ describe('routes', () => {
     await waitFor(() => expect(title).toHaveFocus())
   })
 
-  it.each([
-    ['/app/series', 'Séries', 'Envies'],
-    ['/app/activity', 'Amis', 'Classement'],
-  ])('keeps the focus on the section chosen from %s', async (address, tab, section) => {
-    renderAt(address)
-    const sections = () => within(screen.getByRole('navigation', { name: tab }))
-    await screen.findByRole('navigation', { name: tab })
-    await userEvent.click(sections().getByRole('link', { name: section }))
+  it('keeps the focus on the section chosen among those of the friends', async () => {
+    renderAt('/app/activity')
+    const sections = await screen.findByRole('navigation', { name: 'Amis' })
+    await userEvent.click(within(sections).getByRole('link', { name: 'Classement' }))
     await waitFor(() => {
-      const chosen = sections().getByRole('link', { name: section })
+      const chosen = screen.getByRole('link', { name: 'Classement' })
       expect(chosen).toHaveAttribute('aria-current', 'page')
       expect(chosen).toHaveFocus()
     })

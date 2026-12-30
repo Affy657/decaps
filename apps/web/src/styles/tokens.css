@@ -131,6 +131,8 @@
   --color-dark-notice: var(--p-ink);
   --color-darkest: var(--p-ink);
   --color-highlight: var(--p-yellow-500);
+  --color-untouched: light-dark(var(--p-foam-50), var(--p-ink-600));
+  --color-on-untouched: light-dark(var(--p-ink), var(--p-cream));
   --color-bar: light-dark(var(--p-white), var(--p-stout-800));
   --color-separator: light-dark(rgb(120 52 0 / 30%), rgb(255 233 194 / 24%));
   --color-veil: light-dark(rgb(255 247 227 / 30%), rgb(235 207 156 / 15%));
@@ -383,7 +385,7 @@
   --figure-line: calc(0.125 * var(--phone-rem));
   --figures-height: calc(6.75 * var(--phone-rem));
   --own-pile-width: min(calc(2.75 * var(--phone-rem)), 11.5vw);
-  --own-band-height: calc(5 * var(--phone-rem));
+  --own-band-height: calc(4.75 * var(--phone-rem));
   --lone-favorite-width: 42%;
   --map-height: clamp(calc(15 * var(--phone-rem)), 56svh, calc(34 * var(--phone-rem)));
   --group-cap-size: calc(2.625 * var(--phone-rem));
@@ -394,6 +396,11 @@
   --crate-mark-size: calc(1.5 * var(--phone-rem));
   --crate-title-letter: 0.7;
   --crate-place-width: calc(2.875 * var(--phone-rem));
+  --shelf-crate-width: min(64%, calc(17 * var(--phone-rem)));
+  --shelf-crate-height: calc(6.6 * var(--phone-rem));
+  --shelf-beer-height: calc(7.4 * var(--phone-rem));
+  --shelf-place-width: calc(4 * var(--phone-rem));
+  --shelf-map-height: calc(11 * var(--phone-rem));
   --shelf-room: calc(15 * var(--phone-rem));
   --header-room: calc(10 * var(--phone-rem));
   --result-room: calc(13 * var(--phone-rem));
@@ -410,7 +417,6 @@
   --option-cap-size: calc(2 * var(--phone-rem));
   --toggle-width: calc(3.75 * var(--phone-rem));
   --app-icon-size: calc(5 * var(--phone-rem));
-  --cheer-width: calc(4.75 * var(--phone-rem));
   --glasses-width: calc(2.625 * var(--phone-rem));
   --formats-icon-size: calc(1.25 * var(--phone-rem));
   --heart-size: calc(2.125 * var(--phone-rem));
@@ -433,7 +439,6 @@
   --recipient-row-height: calc(7.25 * var(--phone-rem));
   --notification-lines: 4;
   --notified-photo-width: calc(3.125 * var(--phone-rem));
-  --sent-photo-width: clamp(calc(4.25 * var(--phone-rem)), 21.5vw, calc(5.25 * var(--phone-rem)));
   --progress-height: calc(0.75 * var(--phone-rem));
   --badge-size-lg: clamp(calc(6 * var(--phone-rem)), 17dvh, calc(9.125 * var(--phone-rem)));
   --badge-initial-size: clamp(calc(2.5 * var(--phone-rem)), 7.5dvh, calc(4 * var(--phone-rem)));

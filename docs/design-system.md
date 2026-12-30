@@ -236,11 +236,11 @@ A wait with an unknown end, under a second or two. A list that loads fills its f
 
 ### PageHeader
 
-The title of a page, on its band of foam. Its buttons are as close to the top of the screen as the tabs of the bottom bar are to its edge, and so are those of the profile. `start` holds the back arrow, next to a smaller title, and the children are the actions on the right. A title too long shrinks until its longest word fits on a line and the whole title in about five, thanks to `fittingWords`. `detail` says one more thing after the title, smaller, such as the formats next to the beers: both shrink to hold on one line, thanks to `fittingOnOneLine`, and `detail` goes under the title only when they would be too small to read. `info` adds the "i" of `WithInfo` after the title.
+The title of a page, on its band of foam. Its buttons touch the top of the screen, under the bar of the phone, which has the same color, and so do those of the profile, of a beer and of a member. A button that floats over the camera or a scene keeps `--space-1` above it. `start` holds the back arrow, next to a smaller title, and the children are the actions on the right. A title too long shrinks until its longest word fits on a line and the whole title in about five, thanks to `fittingWords`. `detail` says one more thing after the title, smaller, such as the formats next to the beers: both shrink to hold on one line, thanks to `fittingOnOneLine`, and `detail` goes under the title only when they would be too small to read. `info` adds the "i" of `WithInfo` after the title.
 
 ### SectionTabs
 
-The pages that share one tab of the bottom bar, two or three, under the title that they share. Each one keeps its address and is a link: the current one is on `accent`, and going from one to the other adds nothing to the history, so the back button leaves the section. The names share the width, in two lines at most.
+The pages of the friends, under the title that they share. Each one keeps its address and is a link: the current one is on `accent`, and going from one to the other adds nothing to the history, so the back button leaves the section. The names share the width, in two lines at most.
 
 ### Sheet
 

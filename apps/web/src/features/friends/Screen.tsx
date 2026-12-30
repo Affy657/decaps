@@ -14,13 +14,22 @@ type ScreenProps = {
   readonly info?: Explanation
   readonly onBack?: () => void
   readonly aside?: ReactNode
+  readonly aboveBar?: boolean
   readonly children: ReactNode
 }
 
-export function Screen({ title, titleRef = null, info, onBack, aside, children }: ScreenProps) {
+export function Screen({
+  title,
+  titleRef = null,
+  info,
+  onBack,
+  aside,
+  aboveBar = onBack === undefined,
+  children,
+}: ScreenProps) {
   const texts = useTexts()
   return (
-    <main className={clsx(styles.screen, onBack === undefined && styles.aboveBar)}>
+    <main className={clsx(styles.screen, aboveBar && styles.aboveBar)}>
       <Bubbles moving behindPage />
       <PageHeader
         title={title}
@@ -37,7 +46,7 @@ export function Screen({ title, titleRef = null, info, onBack, aside, children }
           )
         }
       >
-        {aside}
+        {aside !== undefined && <div className={styles.buttons}>{aside}</div>}
       </PageHeader>
       <div className={styles.content}>{children}</div>
     </main>

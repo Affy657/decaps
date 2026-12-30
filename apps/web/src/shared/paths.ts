@@ -56,12 +56,7 @@ export const SERIES_PAGES = [PATHS.series, PATHS.breweries, PATHS.wishes] as con
 
 export const FRIENDS_PAGES = [PATHS.activity, PATHS.friends] as const
 
-export const TAB_PAGES = [
-  PATHS.collection,
-  ...SERIES_PAGES,
-  ...FRIENDS_PAGES,
-  PATHS.profile,
-] as const
+export const TAB_PAGES = [PATHS.collection, PATHS.series, ...FRIENDS_PAGES, PATHS.profile] as const
 
 export const LEVEL_KEY = 'level'
 

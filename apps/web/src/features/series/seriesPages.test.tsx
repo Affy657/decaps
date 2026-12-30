@@ -4,6 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
+import { breweryIn } from '@/features/map/testBreweries'
 import type { OwnedBeer, Series, SeriesCategory } from '@/shared/api/client'
 import { PATHS, seriesPath } from '@/shared/paths'
 import { refusal, stubApi } from '@/shared/test/answers'
@@ -24,11 +25,12 @@ const MANY = Array.from({ length: 13 }, (_, place) => ({
   category: CATEGORIES[place] ?? 'theme',
 }))
 
-const cratesShown = () => {
-  const list = screen.queryByRole('list', { name: 'Séries' })
-  return list === null ? [] : within(list).getAllByRole('link')
+const cratesIn = (name: string) => {
+  const list = screen.queryByRole('list', { name })
+  const crates = list === null ? [] : within(list).getAllByRole('link')
+  return crates.map((link) => [link.ariaLabel, link.getAttribute('href')])
 }
-const titlesShown = () => cratesShown().map(({ ariaLabel }) => ariaLabel?.replace(/, .*/, ''))
+const titlesShown = () => cratesIn('Séries').map(([name]) => name?.replace(/, .*/, ''))
 
 const answering = (series: readonly Series[]) => () => Response.json(series)
 
@@ -69,11 +71,15 @@ function openAt(
         ),
       ),
     'GET /me/wishes': () => Response.json([shownBeerOf('b')]),
+    'GET /breweries': () =>
+      Response.json([breweryIn('Lille', 'Fable'), breweryIn('Lyon', 'Leurre')]),
   })
   const router = createMemoryRouter(
     [
       { path: PATHS.series, Component: AllSeriesPage },
       { path: seriesPath(':seriesId'), Component: SeriesPage },
+      { path: PATHS.breweries, element: PATHS.breweries },
+      { path: PATHS.wishes, element: PATHS.wishes },
     ],
     { initialEntries: [address] },
   )
@@ -83,21 +89,65 @@ function openAt(
 describe('AllSeriesPage', () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it('tells how far each series is, the closest to the end first', async () => {
+  it('puts the series on one shelf for each category, the closest to the end first', async () => {
     const { container } = openAt(
       PATHS.series,
-      answering([seriesOf('later', ['x', 'y']), seriesOf('full', ['a']), TRIO]),
+      answering([
+        seriesOf('later', ['x', 'y']),
+        seriesOf('full', ['a']),
+        TRIO,
+        { ...seriesOf('eights', ['a', 'x']), category: 'brand' },
+      ]),
       ['a', 'c'],
     )
-    const list = within(await screen.findByRole('list', { name: 'Séries' }))
     expect(
-      list.getAllByRole('link').map((link) => [link.ariaLabel, link.getAttribute('href')]),
-    ).toEqual([
+      await screen.findByRole('heading', { name: '4\u00a0séries', level: 1 }),
+    ).toBeInTheDocument()
+    expect(cratesIn('Marques')).toEqual([['Série eights, 1 sur 2', '/app/series/eights']])
+    expect(cratesIn('Thèmes')).toEqual([
       ['Les 8,6, 2 sur 3', '/app/series/trio'],
       ['Série full, complète', '/app/series/full'],
       ['Série later, 0 sur 2', '/app/series/later'],
     ])
+    expect(screen.queryByRole('link', { name: /^Styles/ })).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('shows the first series of a long shelf, whose name leads to them all', async () => {
+    openAt(PATHS.series, answering(MANY), [])
+    await userEvent.click(await screen.findByRole('link', { name: 'Thèmes 10' }))
+    expect(await screen.findByRole('heading', { name: 'Thèmes', level: 1 })).toBeInTheDocument()
+    expect(titlesShown()).toHaveLength(10)
+    await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
+    expect(await screen.findByRole('heading', { name: '13\u00a0séries' })).toBeInTheDocument()
+    expect(cratesIn('Thèmes')).toHaveLength(8)
+  })
+
+  it('ends with the beers that I would like to taste', async () => {
+    openAt(PATHS.series, answering([TRIO]), [])
+    expect(await screen.findByRole('link', { name: 'Envies 1' })).toHaveAttribute(
+      'href',
+      '/app/wishes',
+    )
+    expect(cratesIn('Liste d’envies')).toEqual([['Bière b', '/app/collection/b']])
+  })
+
+  it('ends with the breweries of the map', async () => {
+    openAt(PATHS.series, answering([TRIO]), [])
+    expect(await screen.findByRole('link', { name: 'Brasseries 2' })).toHaveAttribute(
+      'href',
+      '/app/breweries',
+    )
+    expect(await screen.findAllByText('?')).toHaveLength(2)
+  })
+
+  it.each([
+    ['Brasseries', PATHS.breweries],
+    ['Liste d’envies', PATHS.wishes],
+  ])('leads to « %s » from the top of the page', async (name, address) => {
+    openAt(PATHS.series, answering([]), [])
+    await userEvent.click(await screen.findByRole('button', { name }))
+    expect(await screen.findByText(address)).toBeInTheDocument()
   })
 
   it('says that the first series are on their way', async () => {
@@ -105,57 +155,24 @@ describe('AllSeriesPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'Les caisses sont vides' }),
     ).toBeInTheDocument()
-  })
-
-  it('keeps a short list free of tools', async () => {
-    openAt(`${PATHS.series}?category=brand`, answering([TRIO]), [])
-    expect(await screen.findByRole('link', { name: 'Les 8,6, 0 sur 3' })).toBeInTheDocument()
-    expect(screen.queryByRole('group')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Trier' })).not.toBeInTheDocument()
-  })
-
-  it('shows the series of a category, then all of them again', async () => {
-    const { container } = openAt(PATHS.series, answering(MANY), [])
-    const chips = within(await screen.findByRole('group', { name: 'Catégories' }))
-    expect(chips.getAllByRole('button').map(({ textContent }) => textContent)).toEqual([
-      'Toutes 13',
-      'Marques 2',
-      'Voyages 1',
-      'Thèmes 10',
-    ])
-    expect(await axe(container)).toHaveNoViolations()
-
-    await userEvent.click(chips.getByRole('button', { name: 'Marques 2' }))
-    expect(chips.getByRole('button', { name: 'Marques 2', pressed: true })).toBeInTheDocument()
-    expect(titlesShown()).toEqual(['Série 0', 'Série 1'])
-
-    await userEvent.click(chips.getByRole('button', { name: 'Marques 2' }))
-    expect(chips.getByRole('button', { name: 'Toutes 13', pressed: true })).toBeInTheDocument()
-    expect(titlesShown()).toHaveLength(13)
+    expect(screen.getByRole('heading', { name: 'Séries', level: 1 })).toBeInTheDocument()
   })
 
   it('opens on the category and the order of its address', async () => {
     openAt(`${PATHS.series}?category=brand&order=newest`, answering(MANY), [])
-    await screen.findByRole('group', { name: 'Catégories' })
+    await screen.findByRole('list', { name: 'Séries' })
     expect(titlesShown()).toEqual(['Série 1', 'Série 0'])
   })
 
-  it('ignores an address that means nothing', async () => {
+  it('shows every shelf for an address that means nothing', async () => {
     openAt(`${PATHS.series}?category=nowhere&order=sideways`, answering(MANY), [])
-    await screen.findByRole('group', { name: 'Catégories' })
-    expect(titlesShown()).toHaveLength(13)
-  })
-
-  it('shows every series when no series is left in the category of its address', async () => {
-    openAt(`${PATHS.series}?category=style`, answering(MANY), [])
-    const chips = within(await screen.findByRole('group', { name: 'Catégories' }))
-    expect(chips.getByRole('button', { name: 'Toutes 13', pressed: true })).toBeInTheDocument()
-    expect(titlesShown()).toHaveLength(13)
+    expect(await screen.findByRole('heading', { name: '13\u00a0séries' })).toBeInTheDocument()
   })
 
   it('searches in every category, and goes back to the chosen one', async () => {
     openAt(`${PATHS.series}?category=brand`, answering(MANY), [])
-    await userEvent.click(await screen.findByRole('button', { name: 'Chercher une série' }))
+    await screen.findByRole('list', { name: 'Séries' })
+    await userEvent.click(screen.getByRole('button', { name: 'Chercher une série' }))
     expect(screen.getByRole('searchbox')).toHaveFocus()
     expect(titlesShown()).toHaveLength(2)
     await userEvent.type(screen.getByRole('searchbox'), 'série 12')
@@ -170,56 +187,44 @@ describe('AllSeriesPage', () => {
     expect(screen.getByRole('button', { name: 'Chercher une série' })).toHaveFocus()
   })
 
-  it('sorts the series', async () => {
-    openAt(PATHS.series, answering(MANY), [])
+  it('sorts the series of a category', async () => {
+    const { container } = openAt(`${PATHS.series}?category=theme`, answering(MANY), [])
     await userEvent.click(await screen.findByRole('button', { name: 'Trier' }))
     const orders = within(screen.getByRole('dialog', { name: 'Trier' }))
     expect(orders.getByRole('radio', { name: 'Plus avancées' })).toBeChecked()
     await userEvent.click(orders.getByRole('radio', { name: 'Plus récentes' }))
     await userEvent.click(orders.getByRole('button', { name: 'Fermer' }))
     expect(titlesShown().slice(0, 2)).toEqual(['Série 12', 'Série 11'])
+    expect(await axe(container)).toHaveNoViolations()
   })
 
   it('shows my beers that exist in several formats, and what is left to find', async () => {
-    const { container } = openAt(PATHS.series, answering(MANY), IN_SEVERAL_FORMATS)
-    const chips = within(await screen.findByRole('group', { name: 'Catégories' }))
-    expect(chips.getAllByRole('button').map(({ textContent }) => textContent)).toEqual([
-      'Toutes 13',
-      'Marques 2',
-      'Voyages 1',
-      'Thèmes 10',
-      'Formats 3',
-    ])
-    expect(titlesShown()).toHaveLength(13)
-
-    await userEvent.click(chips.getByRole('button', { name: 'Formats 3' }))
-    expect(cratesShown().map((link) => [link.ariaLabel, link.getAttribute('href')])).toEqual([
+    openAt(PATHS.series, answering(MANY), IN_SEVERAL_FORMATS)
+    await userEvent.click(await screen.findByRole('link', { name: 'Formats 3' }))
+    await screen.findByRole('heading', { name: 'Formats', level: 1 })
+    expect(cratesIn('Séries')).toEqual([
       ['Bière c, 1 sur 2', '/app/collection/c'],
       ['Bière a, 1 sur 3', '/app/collection/a'],
       ['Bière b, tous les formats', '/app/collection/b'],
     ])
-    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('explains on the shelves what a series and a format to complete are', async () => {
+    openAt(PATHS.series, answering([TRIO]), IN_SEVERAL_FORMATS)
+    await userEvent.click(await screen.findByRole('button', { name: 'En savoir plus : Thèmes' }))
+    expect(screen.getByText(/^Une série réunit/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'En savoir plus : Formats' }))
+    expect(screen.getByText(/bières qui existent en plusieurs formats/)).toBeInTheDocument()
   })
 
   it('searches among the beers once their formats are shown', async () => {
     openAt(`${PATHS.series}?category=formats&order=newest`, answering(MANY), IN_SEVERAL_FORMATS)
-    await userEvent.click(await screen.findByRole('button', { name: 'En savoir plus : Séries' }))
-    expect(screen.getByText(/bières qui existent en plusieurs formats/)).toBeInTheDocument()
-    await userEvent.keyboard('{Escape}')
-    await userEvent.click(screen.getByRole('button', { name: 'Chercher une bière' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Chercher une bière' }))
     expect(titlesShown()).toEqual(['Bière c', 'Bière b', 'Bière a'])
-    await userEvent.type(screen.getByRole('searchbox'), 'b')
-    await userEvent.type(screen.getByRole('searchbox'), 'ière a')
+    await userEvent.type(screen.getByRole('searchbox'), 'bière a')
     expect(titlesShown()).toEqual(['Bière a'])
     await userEvent.type(screen.getByRole('searchbox'), '0000')
     expect(screen.getAllByText('Aucune bière à ce nom')).not.toHaveLength(0)
-  })
-
-  it('offers no formats when none of my beers has several', async () => {
-    openAt(`${PATHS.series}?category=formats`, answering(MANY), ['a'])
-    await screen.findByRole('group', { name: 'Catégories' })
-    expect(screen.queryByRole('button', { name: /Formats/ })).not.toBeInTheDocument()
-    expect(titlesShown()).toHaveLength(13)
   })
 
   it('reads the series again after a failure', async () => {

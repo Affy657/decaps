@@ -68,6 +68,7 @@ export const SCREENS = [
     '/app/breweries/factice',
     '/app/wishes',
     '/app/series',
+    '/app/series?category=theme',
     '/app/series/liars',
     '/app/series/full',
     '/app/series/gone',

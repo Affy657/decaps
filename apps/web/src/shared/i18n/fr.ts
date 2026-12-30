@@ -181,6 +181,7 @@ const monthFormat = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: 'nu
 export const fr = {
   memberLanguage: MEMBER_LANGUAGES.fr,
   common: {
+    number: (value: number) => decimalFormat.format(value),
     about: (subject: string) => `En savoir plus : ${subject}`,
     more: (count: number) => (count > 1 ? `Voir les ${count} autres` : 'Voir l’autre'),
     results: (count: number) => countOf(count, 'résultat', 'résultats'),
@@ -380,7 +381,6 @@ export const fr = {
   },
   profile: {
     memberSince: (date: Date) => `Membre depuis ${monthFormat.format(date)}`,
-    number: (value: number) => decimalFormat.format(value),
     figures: {
       beers: (count: number): string => (count > 1 ? 'bières' : 'bière'),
       formats: (count: number): string => (count > 1 ? 'formats' : 'format'),
@@ -1063,6 +1063,7 @@ export const fr = {
   },
   series: {
     title: 'Séries',
+    count: (count: number) => countOf(count, 'série', 'séries').replace(/ (?=s)/, '\u00a0'),
     one: 'Série',
     info: 'Une série réunit des bières qui vont ensemble : toutes les versions d’une même bière, une brasserie, un thème. Une bière compte dès qu’elle est dans ta collection, quel que soit son format.',
     formatsInfo:
@@ -1088,8 +1089,6 @@ export const fr = {
       name: 'Nom, de A à Z',
       shortest: 'Plus courtes',
     },
-    all: (count: number) => `Toutes ${count}`,
-    categories: 'Catégories',
     categoryNames: {
       brand: 'Marques',
       style: 'Styles',

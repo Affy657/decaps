@@ -12,6 +12,10 @@
   --cap-size: var(--row-cap-size);
 }
 
+.line {
+  --cap-size: var(--count-cap-size);
+}
+
 .number {
   font-size: var(--font-size-cap-md);
 }

@@ -57,14 +57,21 @@ async function openWithSeries(page: Page, title = 'Caisse') {
   await page.route(/\/api\/series$/, (route) => route.fulfill({ json: series }))
 }
 
-test('the smallest phone opens the series on their whole search button', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 568 })
-  await openWithSeries(page)
-  await page.goto('/app/series')
-  await expect(page.getByRole('button', { name: 'Chercher une série' })).toBeInViewport({
-    ratio: 1,
+for (const address of ['/app/series', '/app/series?category=theme']) {
+  test(`the title of ${address} holds on one line on the smallest phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    await openWithSeries(page)
+    await page.goto(address)
+    const title = page.getByRole('heading', { level: 1 })
+    await expect(title).toHaveText(address === '/app/series' ? '20\u00a0séries' : 'Thèmes')
+    const lines = await title.evaluate((heading) => {
+      const words = document.createRange()
+      words.selectNodeContents(heading)
+      return new Set([...words.getClientRects()].map(({ bottom }) => Math.round(bottom))).size
+    })
+    expect(lines).toBe(1)
   })
-})
+}
 
 test('a wide name of ten letters stays whole on its crate', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 })
@@ -80,18 +87,17 @@ test('a wide name of ten letters stays whole on its crate', async ({ page }) => 
   expect(lines).toBe(1)
 })
 
-test('the series open on their category, in sight, and leave the page where it was', async ({
-  page,
-}) => {
+test('a shelf opens its category, which finds its place again', async ({ page }) => {
   await openWithSeries(page)
-  await page.goto('/app/series?category=theme')
-  const chosen = page.getByRole('button', { name: 'Thèmes 14', pressed: true })
-  await expect(chosen).toBeInViewport({ ratio: 1 })
+  await page.goto('/app/series')
+  await page.getByRole('link', { name: 'Thèmes 14' }).click()
+  await expect(page).toHaveURL('/app/series?category=theme')
 
   await page.getByRole('link', { name: 'Caisse 19' }).click()
   await expect(page.getByRole('heading', { name: 'Caisse 19' })).toBeVisible()
   await page.getByRole('button', { name: 'Retour' }).click()
   await expect(page.getByRole('link', { name: 'Caisse 19' })).toBeInViewport()
-  await page.evaluate(() => scrollTo(0, 0))
-  await expect(chosen).toBeInViewport({ ratio: 1 })
+
+  await page.getByRole('button', { name: 'Retour' }).click()
+  await expect(page.getByRole('heading', { name: '20\u00a0séries' })).toBeVisible()
 })

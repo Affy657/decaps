@@ -26,7 +26,7 @@ function FormatsFigure({ beers }: { readonly beers: readonly CollectedBeer[] }) 
     <>
       <FigureTile
         onOpen={() => setOpen(true)}
-        value={profile.number(count)}
+        value={common.number(count)}
         noun={profile.figures.formats(count)}
         picture={
           <span className={styles.formats}>
@@ -43,14 +43,14 @@ function FormatsFigure({ beers }: { readonly beers: readonly CollectedBeer[] }) 
 }
 
 function BeerFigures({ beers }: { readonly beers: readonly CollectedBeer[] }) {
-  const { beer, profile } = useTexts()
+  const { beer, common, profile } = useTexts()
   const average = averageRatingOf(beers)
   return (
     <>
       <li>
         <FigureTile
           to={PATHS.collection}
-          value={profile.number(beers.length)}
+          value={common.number(beers.length)}
           noun={profile.figures.beers(beers.length)}
           picture={
             <span className={styles.cap}>
@@ -81,7 +81,7 @@ function ExtrasFigure({ extras }: { readonly extras: readonly CollectedExtra[] }
   return (
     <FigureTile
       to={PATHS.extras}
-      value={texts.profile.number(extras.length)}
+      value={texts.common.number(extras.length)}
       noun={texts.extras.noun}
       picture={
         <span className={styles.cans}>

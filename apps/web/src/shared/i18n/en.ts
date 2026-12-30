@@ -189,6 +189,7 @@ const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'nu
 export const en: Texts = {
   memberLanguage: MEMBER_LANGUAGES.en,
   common: {
+    number: (value) => decimalFormat.format(value),
     about: (subject) => `More about: ${subject}`,
     more: (count) => (count > 1 ? `See the ${count} others` : 'See the other one'),
     results: (count) => countOf(count, 'result', 'results'),
@@ -386,7 +387,6 @@ export const en: Texts = {
   },
   profile: {
     memberSince: (date) => `Member since ${monthFormat.format(date)}`,
-    number: (value) => decimalFormat.format(value),
     figures: {
       beers: (count) => (count === 1 ? 'beer' : 'beers'),
       formats: (count) => (count === 1 ? 'format' : 'formats'),
@@ -1061,6 +1061,7 @@ export const en: Texts = {
   },
   series: {
     title: 'Series',
+    count: (count) => countOf(count, 'series', 'series').replace(/ (?=s)/, '\u00a0'),
     one: 'Series',
     info: 'A series gathers beers that belong together: every version of one beer, a brewery, a theme. A beer counts as soon as it is in your collection, whatever its format.',
     formatsInfo:
@@ -1086,8 +1087,6 @@ export const en: Texts = {
       name: 'Name, A to Z',
       shortest: 'Shortest',
     },
-    all: (count) => `All ${count}`,
-    categories: 'Categories',
     categoryNames: {
       brand: 'Brands',
       style: 'Styles',
