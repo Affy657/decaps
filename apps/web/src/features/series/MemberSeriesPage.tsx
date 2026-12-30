@@ -35,7 +35,7 @@ function StartedSeries({ username, series, collection }: StartedSeriesProps) {
       />
     )
   }
-  return <SeriesShelves username={username} crates={crates} collection={collection} />
+  return <SeriesShelves username={username} crates={crates} />
 }
 
 function MemberShelves({ username }: { readonly username: string }) {

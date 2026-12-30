@@ -246,7 +246,7 @@ The profile of another member was drawn again on 2026-12-30. Adrien chose it amo
 |---|---|
 | The badge or the photo, half on the foam | The way back and the three dots are on each side. The dots hold what is rare: report and block |
 | "Suivre", or "Dans tes amis" once followed | The big button becomes a small white pill, and a tap on it stops following |
-| The figures, on one card | The same row as on your profile, and each one opens theirs: their collection, the sheet of their formats, their albums and their cans, see [0077](adr/0077-every-collection-of-a-member-is-open.md). Their level only shows on the ring of their badge |
+| The figures, on one card | The same row as on your profile, and each one opens theirs: their collection, the sheet of their formats, their albums and their cans, see [0078](adr/0078-every-collection-of-a-member-is-open.md). Their level only shows on the ring of their badge |
 | "95 % d'accord", on its own card | How much your ratings agree. Its button says how it is counted |
 | Their favorites | The first one in large, as on your profile. A single favorite has its name beside it |
 | "En commun", on the foam | The beer that divides you the most, then three others with both ratings. "Tout voir" opens the whole list when there are more |
@@ -297,11 +297,20 @@ The series were drawn on 2026-12-29 in three directions. On 2026-12-30, Adrien c
 
 | Screen | What it does |
 |---|---|
-| Series | One shelf for each category, that slides sideways, eight crates at most, those already started first. The name of a shelf opens the whole category. Next to it, a green check and the number of crates that the member completed, and nothing before the first one. No total is shown anywhere, because the catalog keeps growing. Below, one shelf for the wish list and one for the map of the breweries. Two buttons next to the title lead there at once |
+| Series | One shelf for each category, that slides sideways, eight crates at most, those already started first. The name of a shelf opens the whole category. Next to it, a green check and the number of crates that the member completed, and nothing before the first one. No total is shown anywhere, because the catalog keeps growing. Below, one shelf for the wish list, one for the breweries and one for their map. Two buttons next to the title lead to the map and to the wish list |
 | A crate | The beers of a series stand behind a plank that gives the title and the count. A missing beer is the pale dashed outline of its format, never a photo. Eight beers at most stand in a crate, in the same share as the whole series. The plank is white as long as nothing is found, brown once started, and yellow with a green check when it is complete |
 | A category | All its crates, with the search, which looks in every category, and the order |
 | A series | The count and its bar on a white card, then the beers in the frames of the collection, in the order of the series. A missing one is a pale frame with the dashed outline, and a bookmark when it is on the wish list. The foam below says why these beers go together |
 | A new beer, after a scan | In the card of the XP, one row for each series that moves on, three at most |
+
+The breweries were drawn on 2026-12-30 in three directions, and Adrien chose the wall.
+
+| Screen | What it does |
+|---|---|
+| Breweries | A wall of square beer mats, three in a row on a phone, with the name below. The breweries found first, then those still to find, pale. A brown cap on the corner counts the beers that the member has. Two buttons next to the title: the map and the search |
+| A beer mat | Brown with yellow initials and a white edge, like a cap, with a thin dashed seam. Pale foam with dark initials when the brewery is to find |
+| The page of a brewery | Its beer mat, with its town and its year next to it, then the beers of the member, then the story on the foam |
+| Map | The same map as before, on its own page |
 
 "Repères" was built on 2026-12-25 without a drawing, from the same blocks. It opens from the profile. The red button of the profile opens it on the sheet of the friend who is unwell, so that the call is two touches away.
 

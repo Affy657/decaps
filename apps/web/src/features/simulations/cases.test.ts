@@ -77,11 +77,13 @@ describe('the simulated cases', () => {
       '/app/breweries',
       'breweries',
       'noBreweryFound',
+      'noSuchBrewery',
       'noBrewery',
       'manyBreweries',
       'breweriesFromMemory',
       'breweriesFailure',
     ],
+    ['/app/map', 'map', 'mapToFind', 'emptyMap', 'crowdedMap', 'mapFromMemory', 'mapFailure'],
     [
       '/app/friends',
       'alone',

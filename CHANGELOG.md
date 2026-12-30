@@ -2,6 +2,24 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.48.4] - 2026-12-30
+
+### Changed
+
+- **The series are now called albums**, in the bottom bar and everywhere else.
+
+### Fixed
+
+- **A page keeps its shape when its beers arrive**: the collection, the extras, the favorites and the activity wait with their own buttons, rows and cards, crossed by a light, so nothing moves.
+
+## [0.48.3] - 2026-12-30
+
+### Changed
+
+- **What you completed, on each shelf of the series**: the number next to a category counts the series you completed, and no longer how many there are.
+- **Beers that nobody found yet show question marks**: their page and their place in a series keep the name and the brewery, and the photo, the color, the style and the strength wait for the first member who adds them.
+- **The friends and the world each have their own leaderboard page**: each button of the friends tab opens its own.
+
 ## [0.48.2] - 2026-12-30
 
 ### Changed

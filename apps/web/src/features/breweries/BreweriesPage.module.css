@@ -1,0 +1,23 @@
+.wall {
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-3) var(--page-gutter) var(--space-10);
+}
+
+.title {
+  margin-bottom: var(--space-3);
+  font: var(--font-section);
+}
+
+.breweries {
+  display: grid;
+  grid-template-columns: var(--beer-columns);
+  gap: var(--space-4) var(--space-3-5);
+  list-style: none;
+}
+
+.nothing {
+  padding: var(--space-5) var(--page-gutter);
+  font: var(--font-label);
+  text-align: center;
+}

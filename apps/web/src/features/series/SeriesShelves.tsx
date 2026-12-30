@@ -1,7 +1,6 @@
 import { lazy, Suspense } from 'react'
-import type { CollectedBeer } from '@/features/collection/collectedBeer'
-import { countFound, findBreweries } from '@/features/map/foundBreweries'
-import type { MappedBrewery, WishedBeer } from '@/shared/api/client'
+import { countFound, type FoundBrewery } from '@/features/breweries/foundBreweries'
+import type { WishedBeer } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { NearbyItem } from '@/shared/nearby/NearbyItem'
 import { useIsDrawn } from '@/shared/nearby/isDrawn'
@@ -11,29 +10,27 @@ import { Crate } from './Crate'
 import type { ShownCrate } from './crates'
 import styles from './SeriesShelves.module.css'
 import { Shelf } from './Shelf'
+import { ShelvedBreweries } from './ShelvedBreweries'
 import { categoryPath } from './useArrangement'
 import { WishedBeers } from './WishedBeers'
 
 const MOST_CRATES = 8
 const NO_WISH: readonly WishedBeer[] = []
-const NO_BREWERY: readonly MappedBrewery[] = []
+const NO_BREWERY: readonly FoundBrewery[] = []
 
 const BreweriesInSight = lazy(async () => ({
   default: (await import('@/features/map/BreweriesInSight')).BreweriesInSight,
 }))
 
-type BreweriesProps = {
-  readonly breweries: readonly MappedBrewery[]
-  readonly collection: readonly CollectedBeer[]
-}
+type BreweriesProps = { readonly breweries: readonly FoundBrewery[] }
 
-function Breweries(props: BreweriesProps) {
+function SmallMap({ breweries }: BreweriesProps) {
   const isDrawn = useIsDrawn()
   return (
     <div className={styles.map}>
       {isDrawn && (
         <Suspense fallback={null}>
-          <BreweriesInSight {...props} />
+          <BreweriesInSight breweries={breweries} />
         </Suspense>
       )}
     </div>
@@ -43,21 +40,19 @@ function Breweries(props: BreweriesProps) {
 type SeriesShelvesProps = {
   readonly username?: string
   readonly crates: readonly ShownCrate[]
-  readonly collection: readonly CollectedBeer[]
   readonly wishes?: readonly WishedBeer[]
-  readonly breweries?: readonly MappedBrewery[]
+  readonly breweries?: readonly FoundBrewery[]
 }
 
 export function SeriesShelves({
   username,
   crates,
-  collection,
   wishes = NO_WISH,
   breweries = NO_BREWERY,
 }: SeriesShelvesProps) {
   const texts = useTexts()
   const shelves = countByCategory(crates)
-  const found = countFound(findBreweries(breweries, collection))
+  const found = countFound(breweries)
   const infoOf = (category: CrateCategory, place: number) => {
     if (username !== undefined) return undefined
     if (category === 'formats') return texts.series.formatsInfo
@@ -97,16 +92,23 @@ export function SeriesShelves({
         </NearbyItem>
       )}
       {breweries.length > 0 && (
-        <NearbyItem name="shelf-breweries" place={Infinity}>
-          <Shelf
-            title={texts.map.title}
-            count={found}
-            achievement={texts.map.discovered(found)}
-            to={PATHS.breweries}
-          >
-            <Breweries breweries={breweries} collection={collection} />
-          </Shelf>
-        </NearbyItem>
+        <>
+          <NearbyItem name="shelf-breweries" place={Infinity}>
+            <Shelf
+              title={texts.breweries.title}
+              count={found}
+              achievement={texts.breweries.discovered(found)}
+              to={PATHS.breweries}
+            >
+              <ShelvedBreweries breweries={breweries} />
+            </Shelf>
+          </NearbyItem>
+          <NearbyItem name="shelf-map" place={Infinity}>
+            <Shelf title={texts.map.ofBreweries} to={PATHS.map}>
+              <SmallMap breweries={breweries} />
+            </Shelf>
+          </NearbyItem>
+        </>
       )}
     </ul>
   )

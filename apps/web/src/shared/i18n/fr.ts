@@ -231,12 +231,6 @@ export const fr = {
   brewery: {
     title: 'Brasserie',
     place: (city: string, country: string) => `${city}, ${country}`,
-    since: (year: number) => `Depuis ${year}`,
-    yourBeers: 'Tes bières',
-    outOf: (count: number, total: number) => `${count} sur ${total}`,
-    totalHint:
-      'On compte les bières de cette brasserie qui sont dans Décaps’. Elle en fait peut-être d’autres.',
-    noneYet: 'Aucune pour l’instant',
   },
   taste: {
     title: 'Goût',
@@ -1121,22 +1115,14 @@ export const fr = {
     seeAll: 'Voir tous les albums',
     advanced: (count: number): string => (count > 1 ? 'Tes albums avancent' : 'Ton album avance'),
   },
-  map: {
+  breweries: {
     title: 'Brasseries',
-    info: 'Une brasserie compte dès que tu as une de ses bières. Si on ne sait pas encore qui brasse une bière, elle n’est pas sur la carte.',
-    outOf: (count: number, total: number) => `${count} sur ${total}`,
-    found: (count: number, total: number) =>
-      `${countOf(count, 'brasserie', 'brasseries')} sur ${total}`,
     discovered: (count: number) => countOf(count, 'trouvée', 'trouvées'),
-    around: (city: string) => `${city} et alentours`,
-    countries: (count: number) => `${count} pays`,
-    group: (name: string, count: string) => `${name}, ${count}`,
+  },
+  map: {
+    title: 'Carte',
+    ofBreweries: 'Carte des brasseries',
     toFind: 'à trouver',
-    closer: 'Zoomer',
-    farther: 'Dézoomer',
-    seeAll: 'Revoir tous les pays',
-    emptyTitle: 'La carte est toute blanche',
-    emptyText: 'Le cartographe cherche encore son crayon. Reviens bientôt.',
   },
   wishes: {
     title: 'Liste d’envies',

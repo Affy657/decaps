@@ -236,6 +236,7 @@ const memberRoutes: RouteObject[] = [
   {
     path: breweryPath(':breweryId'),
     ...named(({ brewery }) => brewery.title),
+    loader: loadPageTexts,
     lazy: async () => ({
       Component: (await import('@/features/breweries/BreweryPage')).BreweryPage,
     }),
@@ -472,7 +473,16 @@ const memberRoutes: RouteObject[] = [
       },
       {
         path: PATHS.breweries,
+        ...named(({ breweries }) => breweries.title),
+        loader: loadPageTexts,
+        lazy: async () => ({
+          Component: (await import('@/features/breweries/BreweriesPage')).BreweriesPage,
+        }),
+      },
+      {
+        path: PATHS.map,
         ...named(({ map }) => map.title),
+        loader: loadPageTexts,
         lazy: async () => ({ Component: (await import('@/features/map/MapPage')).MapPage }),
       },
       {

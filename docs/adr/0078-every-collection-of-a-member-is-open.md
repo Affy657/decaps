@@ -1,4 +1,4 @@
-# 0077 Every collection of a member is open to the others
+# 0078 Every collection of a member is open to the others
 
 - Status: Accepted
 - Date: 2026-12-30

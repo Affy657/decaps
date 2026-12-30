@@ -17,7 +17,7 @@ import {
 } from '@/shared/paths'
 import { beerKey } from '@/features/collection/useBeer'
 import { WISHES_KEY } from '@/features/collection/useWishes'
-import { MAPPED_BREWERIES_KEY } from '@/features/map/useMappedBreweries'
+import { MAPPED_BREWERIES_KEY } from '@/features/breweries/useMappedBreweries'
 import { RECEIVED_NOTIFICATIONS_KEY } from '@/features/notifications/useReceivedNotifications'
 import { SERIES_KEY } from '@/features/series/useSeries'
 import {
@@ -239,6 +239,7 @@ export const collectionCases = {
   everyFormatFound: beerInFormats(EVERY_FORMAT_FOUND),
   breweries: caseAt(PATHS.breweries),
   noBreweryFound: caseAt(PATHS.breweries, { 'GET /me/collection': answering(EMPTY_COLLECTION) }),
+  noSuchBrewery: caseAt(`${PATHS.breweries}?search=zythum`),
   noBrewery: caseAt(PATHS.breweries, { 'GET /breweries': answering([]) }),
   manyBreweries: caseAt(PATHS.breweries, {
     'GET /breweries': answering(CROWD_OF_BREWERIES),
@@ -254,6 +255,23 @@ export const collectionCases = {
     },
   ),
   breweriesFailure: caseAt(PATHS.breweries, { 'GET /breweries': BROKEN }),
+  map: caseAt(PATHS.map),
+  mapToFind: caseAt(PATHS.map, { 'GET /me/collection': answering(EMPTY_COLLECTION) }),
+  emptyMap: caseAt(PATHS.map, { 'GET /breweries': answering([]) }),
+  crowdedMap: caseAt(PATHS.map, {
+    'GET /breweries': answering(CROWD_OF_BREWERIES),
+    'GET /me/collection': answering(HUGE_COLLECTION),
+  }),
+  mapFromMemory: caseAt(
+    PATHS.map,
+    {},
+    {
+      isOffline: true,
+      kept: writtenCopy('collection', COPIED_COLLECTION, LAST_NIGHT),
+      remembered: [fromLastNight(MAPPED_BREWERIES_KEY, MAPPED_BREWERIES)],
+    },
+  ),
+  mapFailure: caseAt(PATHS.map, { 'GET /breweries': BROKEN }),
   photoMissing: caseAt(beerPath(NEVER_PHOTOGRAPHED.id), {
     'GET /me/collection': collectionUntilPhoto(NEVER_PHOTOGRAPHED),
     'GET /beers/{beer}': answering(catalogBeerOf(NEVER_PHOTOGRAPHED)),

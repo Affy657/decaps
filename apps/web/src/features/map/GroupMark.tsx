@@ -1,5 +1,5 @@
 import { clsx } from 'clsx'
-import { countFound } from './foundBreweries'
+import { countFound } from '@/features/breweries/foundBreweries'
 import styles from './GroupCap.module.css'
 import { GroupFace } from './GroupFace'
 import type { Group } from './groups'

@@ -47,7 +47,7 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | Activity | The new beers of your friends, by day. **You raise a glass** to one of them (2026-12-25), your friend is told, and everyone who sees the beer there sees who did. No XP, see [decision 0028](adr/0028-raise-a-glass-to-a-new-beer.md). |
 | Notifications | When a member follows you or raises a glass to your new beer, when a beer, a photo or a fact that you sent is approved, when a friend sends you a beer and when they try one that you sent (2026-12-25). Off until you turn them on in the settings, where each kind can then be muted (2026-12-30). They are about you and never encourage drinking, so the beers of your friends send none. A bell opens the ones of the last 30 days, even for a member who left them off (2026-12-30). |
 | Sending a beer | A member sends a beer that they have to the friends who follow them (2026-12-25), with one of four ready-made words. Once per friend and per beer, 20 a day at most, without XP. The friend finds it in their activity, on the beer page and when they scan it, and the sender is told once the friend adds it. See [decision 0031](adr/0031-send-a-beer-to-a-friend.md). |
-| A member's profile | **Their statistics, favorites and full collection** (2026-12-25), with their ratings, then their formats, their series and their cans that are not beers (2026-12-30), see [decision 0077](adr/0077-every-collection-of-a-member-is-open.md). Their hearts, the tastes they noted and the photos they took stay theirs. No location. |
+| A member's profile | **Their statistics, favorites and full collection** (2026-12-25), with their ratings, then their formats, their series and their cans that are not beers (2026-12-30), see [decision 0078](adr/0078-every-collection-of-a-member-is-open.md). Their hearts, the tastes they noted and the photos they took stay theirs. No location. |
 | The totals of a beer | The average rating, the hearts and the members who have it, for everyone, even without an account by a link (2026-12-25). Never a name. The hearts are counted from three members, and visitors see the average from three ratings. One member alone is not counted on the page. |
 | Leaderboard | You and your friends, by number of different beers. The same one for the whole world (2026-12-30), which a member can leave from the settings. |
 | Comparison | On the profile of a member: your statistics next to theirs, and **how many beers you both have**, which leads to their list with both ratings. **Shared tastes** (2026-12-25): from 3 beers rated by both, a percentage of agreement, 100% for the same ratings and 25 points less for each star apart on average, and the beer that divides you the most. |
@@ -242,7 +242,8 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 - Delete a format or the beer, with an undo.
 - Wish list: the beers to find, kept from the page of a beer that you do not have. It opens from the tab of the series.
 - Series, shown as "Albums": lists of beers to complete, that open from the bottom bar. The screen of a new beer names those that move on.
-- Map: where the beers come from. The breweries found and those left to find, by place and by country. It opens from the tab of the series.
+- Breweries: a wall of beer mats, those found first, then those left to find. It opens from the tab of the series.
+- Map: where the beers come from. The breweries found and those left to find, by place and by country. It opens from the tab of the series and from the breweries.
 
 **Friends**
 - Search, follow, unfollow, share your link.

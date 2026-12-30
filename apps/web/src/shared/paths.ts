@@ -17,6 +17,7 @@ export const PATHS = {
   followers: '/app/friends/followers',
   members: '/app/members',
   breweries: '/app/breweries',
+  map: '/app/map',
   profile: '/app/profile',
   editProfile: '/app/profile/edit',
   favorites: '/app/profile/favorites',
@@ -54,7 +55,7 @@ export const PATHS = {
   usage: '/app/admin/usage',
 } as const
 
-export const SERIES_PAGES = [PATHS.series, PATHS.breweries, PATHS.wishes] as const
+export const SERIES_PAGES = [PATHS.series, PATHS.breweries, PATHS.map, PATHS.wishes] as const
 
 export const FRIENDS_PAGES = [PATHS.activity, PATHS.friends, PATHS.worldLeaderboard] as const
 
