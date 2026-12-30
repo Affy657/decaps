@@ -206,11 +206,12 @@ Drawn on 2026-12-24 in the navigable mockup, with the same building blocks. Appr
 
 "Du jamais vu" now reads “Elle n'était pas au catalogue, merci ! Elle rejoint ta collection, et on vérifie sa fiche.”, because an entry is reviewed before everyone sees it. It also greets the first member who adds a beer that the catalog already had, without these words: the page is already checked, and one line of the gains says "Personne ne l’avait".
 
-Twelve more were built without a drawing, from the blocks of the other screens.
+Thirteen more were built without a drawing, from the blocks of the other screens.
 
 | Screen | What it does |
 |---|---|
 | The camera, before it opens | A barcode between the corners that aim, so that a new member sees what to scan before saying yes. The picture takes all the room that the words leave |
+| The empty pages | One object for each page, in the words of its title: a wanted poster for the wishes, a counter bell for the notifications, two coasters for the news and an empty crate for a series that is gone |
 | The sheet of a Hors-série | The can, its facts and its stars. "Retirer la canette" is a small button under them, since it is rarely used, and it still asks before removing |
 | The home | Google first, white with the outline of the main button, then the code by email as a small button, and the passkey behind them. A phone that knows a passkey puts it first, in the color of the main button. Chosen by Adrien on 2026-12-30 over two equal buttons side by side |
 | "Pas la bonne ?" | Opened after a scan. Asks which beer it is, with the names of the catalog. A known beer takes its place in the collection at once |

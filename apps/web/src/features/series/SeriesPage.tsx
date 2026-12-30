@@ -1,10 +1,10 @@
 import { useParams } from 'react-router'
-import { GhostFrames } from '@/features/beers/FrameGrid'
 import { BeerCard } from '@/features/collection/BeerCard'
 import { FoundBeers } from '@/features/collection/FoundBeers'
 import { StoryCard } from '@/features/collection/StoryCard'
 import { useWishes } from '@/features/collection/useWishes'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
+import { EmptyCrate } from '@/features/friends/EmptyPictures'
 import { Screen } from '@/features/friends/Screen'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
@@ -18,8 +18,6 @@ import { LoadedSeries } from './LoadedSeries'
 import { MissingBeer } from './MissingBeer'
 import styles from './SeriesPage.module.css'
 import { useSeries } from './useSeries'
-
-const MISSING_FRAMES = 3
 
 function whatRemains({ found, places, isComplete }: FilledSeries, { series }: Texts): string {
   if (isComplete) return series.full
@@ -55,11 +53,7 @@ function Beers({ series }: { readonly series: FilledSeries }) {
 function GoneSeries() {
   const { series } = useTexts()
   return (
-    <EmptyPanel
-      picture={<GhostFrames count={MISSING_FRAMES} />}
-      title={series.goneTitle}
-      text={series.goneText}
-    >
+    <EmptyPanel picture={<EmptyCrate />} title={series.goneTitle} text={series.goneText}>
       <ButtonLink to={PATHS.series}>{series.seeAll}</ButtonLink>
     </EmptyPanel>
   )
