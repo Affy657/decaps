@@ -2,7 +2,10 @@ import { checkAnswer, dataOf } from '@/shared/api/answers'
 import {
   apiClient,
   type MemberLanguage,
+  type NewPasskey,
   type NewProfile,
+  type PasskeyBody,
+  type PasskeySessionBody,
   type Profile,
   type ProfileChanges,
   type PublicProfile,
@@ -58,6 +61,22 @@ export async function openGoogleSession(
     await apiClient.POST('/auth/google/sessions', { body: { code, screenKey, invitation } }),
   )
   return profileNeeded
+}
+
+export async function startPasskeySignIn(): Promise<string> {
+  return dataOf(await apiClient.POST('/auth/passkeys/challenges')).challenge
+}
+
+export async function openPasskeySession(signed: PasskeySessionBody): Promise<void> {
+  checkAnswer(await apiClient.POST('/auth/passkeys/sessions', { body: signed }))
+}
+
+export async function startPasskeyCreation(): Promise<NewPasskey> {
+  return dataOf(await apiClient.POST('/me/passkeys/challenges'))
+}
+
+export async function keepPasskey(created: PasskeyBody): Promise<void> {
+  checkAnswer(await apiClient.POST('/me/passkeys', { body: created }))
 }
 
 export async function createProfile(profile: NewProfile): Promise<Profile> {

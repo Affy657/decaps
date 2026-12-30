@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
+import { keepKnownPasskey, knownPasskey } from '@/features/account/knownPasskey'
 import { keepPendingCode, readPendingCode } from '@/features/account/pendingCode'
 import { hashScreenKey } from '@/features/account/screenKey'
 import { keepSignUp } from '@/features/account/signUp'
@@ -225,7 +226,7 @@ describe('Google', () => {
       route: 'POST /auth/google/sessions',
       body: { code: 'received', screenKey: 'key', invitation: 'secret' },
     })
-    expect(Object.keys(localStorage)).toEqual(['invitation'])
+    expect(Object.keys(localStorage)).toEqual(['invitation', 'passkey-offer'])
   })
 
   it('comes back to a new profile', async () => {
@@ -381,7 +382,7 @@ describe('the code', () => {
         body: { email: EMAIL, code: '123456', screenKey: SCREEN_KEY },
       },
     ])
-    expect(localStorage).toHaveLength(0)
+    expect(Object.keys(localStorage)).toEqual(['passkey-offer'])
   })
 
   it('leads someone new to their profile', async () => {
@@ -704,6 +705,7 @@ describe('the profile and the settings', () => {
 
   it('deletes the account and goes home', async () => {
     let isDeleted = false
+    keepKnownPasskey('credential')
     stubApi({
       'GET /me': () => (isDeleted ? visitor() : profile()),
       'DELETE /me': () => {
@@ -716,6 +718,7 @@ describe('the profile and the settings', () => {
     await confirmDeletion(question)
     await waitFor(() => expect(address()).toBe('/'))
     expect(isDeleted).toBe(true)
+    expect(knownPasskey()).toBeNull()
   })
 
   it('names the account that another tab may have opened since', async () => {

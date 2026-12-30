@@ -35,7 +35,17 @@ describe('the simulated cases', () => {
   })
 
   it.each([
-    ['/app/collection', 'empty', 'huge', 'loading', 'failure', 'fromMemory', 'overflowing'],
+    [
+      '/app/collection',
+      'empty',
+      'huge',
+      'loading',
+      'failure',
+      'fromMemory',
+      'overflowing',
+      'passkeyOffer',
+      'passkeyOfferFailed',
+    ],
     ['/app/wishes', 'wishes', 'noWish', 'manyWishes', 'wishesFromMemory', 'wishesFailure'],
     [
       '/app/collection/postiche/change',
@@ -78,7 +88,16 @@ describe('the simulated cases', () => {
       'failure',
       'fromMemory',
     ],
-    ['/app/settings/devices', 'tenDevices', 'onlyDevice', 'stuckDevice'],
+    [
+      '/app/settings/devices',
+      'noPasskey',
+      'tenPasskeys',
+      'passkeyAlreadyHere',
+      'stuckPasskeys',
+      'tenDevices',
+      'onlyDevice',
+      'stuckDevice',
+    ],
     [
       '/app/tools/unit-price',
       'comparedPrices',

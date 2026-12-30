@@ -1,5 +1,5 @@
 import { dayInSentenceIn, momentIn } from '../days'
-import { browserNames, systemNames } from '../deviceNames'
+import { browserNames, passkeyManagerNames, systemNames } from '../deviceNames'
 import { countOf, dateFormat, dayFormat, numberFormat } from '../englishWording'
 import type { BeerColor } from '@/shared/domain/beer'
 import type { Flavor } from '@/shared/domain/taste'
@@ -752,8 +752,31 @@ export const en: PageTexts = {
       },
     },
   },
+  passkeys: {
+    title: 'Passkeys',
+    info: 'A passkey signs you in with your fingerprint, your face or the code of your phone. You no longer have to wait for a code by email.',
+    managers: {
+      ...passkeyManagerNames,
+      iCloudKeychain: 'iCloud Keychain',
+      googlePasswordManager: 'Google Password Manager',
+      chromeOnMac: 'Chrome on Mac',
+      microsoftPasswordManager: 'Microsoft Password Manager',
+    },
+    none: 'You do not have one yet.',
+    here: 'On this device',
+    lastSignIn: (day, now) => `Last sign-in: ${dayInSentence(day, now)}`,
+    neverUsed: 'Never used',
+    createdOn: (date) => `Created on ${dateFormat.format(date)}`,
+    delete: 'Delete',
+    deleteOne: (name) => `Delete ${name}`,
+    question: 'Delete this passkey?',
+    text: (name) =>
+      `You will no longer be able to sign in with it (${name}). Your devices stay signed in.`,
+    keep: 'Keep it',
+  },
   devices: {
-    info: 'If you do not recognize a device, disconnect it, then change the password of your mailbox or of your Google account.',
+    title: 'Signed-in devices',
+    info: 'If you do not recognize a device, disconnect it, then change the password of your mailbox or of your Google account. Also delete the passkeys that you do not recognize.',
     systems: { ...systemNames, macOrIpad: 'Mac or iPad' },
     browsers: browserNames,
     unknown: 'Unknown device',
@@ -942,6 +965,10 @@ export const en: PageTexts = {
             text: 'If you turn on notifications, until you turn them off, disconnect this phone or delete your account.',
           },
           {
+            name: 'Your passkeys',
+            text: 'If you create some, to sign you in with them. We keep their identifier, their public key, the app that stores them, the type and the browser of the device that created them, the day they were created and the day they were last used, until you delete them or delete your account. Your fingerprint and your face never leave your phone.',
+          },
+          {
             name: 'Your sessions and the codes we sent',
             text: 'For security, and to count how many members come back. For each signed-in device, we keep its type, its browser, the day it signed in and the day of its last visit, until you disconnect it. Otherwise, this is erased the night after 180 days. You can see them in the settings. With a code, we also keep the fingerprint of your internet address, so that nobody else can use up your requests. The codes, this fingerprint and the date of the alerts about a new device are erased within two days. With Google, your address is encrypted while you sign in, then erased the following night at the latest.',
           },
@@ -1011,7 +1038,7 @@ export const en: PageTexts = {
       {
         title: 'No advertising, no tracking',
         paragraphs: [
-          'Décaps’ uses no audience measurement and no advertising tool. The only cookie keeps you signed in. Your phone also remembers a few choices, such as the language.',
+          'Décaps’ uses no audience measurement and no advertising tool. The only cookie keeps you signed in. Your phone also remembers a few choices, such as the language. It also remembers the passkey it used, even once signed out, until you delete it or delete your account from this phone.',
           'It keeps a copy of your profile and your collection, to show them without a connection. It also keeps, for a week at most, your wish list, your oddities, what you saw of your friends and the photos of the members. All of it goes away when you sign out or delete your account.',
           'To know what gets used, we only keep totals for each week, such as the number of scans. They do not say who did what.',
         ],
@@ -1109,6 +1136,12 @@ export const en: PageTexts = {
         suspended: 'Suspended account',
       },
       account: {
+        passkeyOffer: 'Offered passkey',
+        passkeyOfferFailed: 'Offered passkey, creation down',
+        noPasskey: 'No passkey',
+        tenPasskeys: 'Ten passkeys',
+        passkeyAlreadyHere: 'Passkey already on the phone',
+        stuckPasskeys: 'Passkeys down',
         tenDevices: 'Ten signed-in devices',
         onlyDevice: 'A single signed-in device',
         blockedMembers: 'Two blocked members',
@@ -1282,6 +1315,9 @@ export const en: PageTexts = {
         noMoreCodes: 'No more codes available',
         emailNotSent: 'Email not sent',
         usernameTaken: 'Username taken',
+        knownPasskey: 'Phone with a passkey',
+        passkeyRefused: 'Refused passkey',
+        unknownPasskey: 'Deleted passkey',
         googleRefused: 'Google: refused',
         googleNotInvited: 'Google: not invited',
         googleAddressExcluded: 'Google: excluded address',

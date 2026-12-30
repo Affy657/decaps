@@ -30,9 +30,12 @@ const COMPUTER: OwnSession = {
 
 const TABLET: OwnSession = { ...COMPUTER, id: 'tablet', system: 'ipad', browser: null }
 
+const NO_PASSKEY = { 'GET /me/passkeys': () => Response.json([]) }
+
 async function open(sessions: readonly OwnSession[], language: Language = 'fr') {
   const left = [...sessions]
   const requests = stubApi({
+    ...NO_PASSKEY,
     'GET /me/sessions': () => Response.json(left),
     'DELETE /me/sessions': () => {
       left.splice(1)
@@ -43,7 +46,9 @@ async function open(sessions: readonly OwnSession[], language: Language = 'fr') 
       return new Response(null, { status: 204 })
     },
   })
-  return { ...(await openPage(language)), requests }
+  const routes = () =>
+    requests.map(({ route }) => route).filter((route) => route !== 'GET /me/passkeys')
+  return { ...(await openPage(language)), routes }
 }
 
 async function openPage(language: Language = 'fr') {
@@ -122,31 +127,32 @@ describe('DevicesPage', () => {
   })
 
   it('disconnects a device once confirmed', async () => {
-    const { requests } = await open([THIS_ONE, COMPUTER])
+    const { routes } = await open([THIS_ONE, COMPUTER])
     await askToDisconnect()
     expect(screen.getByRole('dialog', { name: 'Déconnecter cet appareil ?' })).toHaveTextContent(
       'Windows, Chrome',
     )
-    expect(requests.map(({ route }) => route)).toEqual(['GET /me/sessions'])
+    expect(routes()).toEqual(['GET /me/sessions'])
 
     await confirm()
 
     await waitFor(async () => expect(await rows()).toHaveLength(1))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(requests.map(({ route }) => route)).toContain('DELETE /me/sessions/computer')
+    expect(routes()).toContain('DELETE /me/sessions/computer')
   })
 
   it('keeps a device when I change my mind', async () => {
-    const { requests } = await open([THIS_ONE, COMPUTER])
+    const { routes } = await open([THIS_ONE, COMPUTER])
     await askToDisconnect()
     await userEvent.click(screen.getByRole('button', { name: 'Le garder connecté' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(await rows()).toHaveLength(2)
-    expect(requests).toHaveLength(1)
+    expect(routes()).toHaveLength(1)
   })
 
   it('takes away a device that was already gone', async () => {
     stubApi({
+      ...NO_PASSKEY,
       'GET /me/sessions': () => Response.json([THIS_ONE, COMPUTER]),
       'DELETE /me/sessions/computer': refusal(404, 'unexpected'),
     })
@@ -158,6 +164,7 @@ describe('DevicesPage', () => {
 
   it('says when a device could not be disconnected, and keeps it', async () => {
     stubApi({
+      ...NO_PASSKEY,
       'GET /me/sessions': () => Response.json([THIS_ONE, COMPUTER]),
       'DELETE /me/sessions/computer': refusal(500, 'unexpected'),
     })
@@ -169,33 +176,34 @@ describe('DevicesPage', () => {
   })
 
   it('disconnects all the other devices once confirmed', async () => {
-    const { requests } = await open([THIS_ONE, COMPUTER, TABLET])
+    const { routes } = await open([THIS_ONE, COMPUTER, TABLET])
     await rows()
     await userEvent.click(screen.getByRole('button', { name: 'Déconnecter tous les autres' }))
     const question = screen.getByRole('dialog', { name: 'Déconnecter tous les autres appareils ?' })
     expect(question).toHaveTextContent('sur 2 autres appareils')
     expect(await axe(question)).toHaveNoViolations()
-    expect(requests).toHaveLength(1)
+    expect(routes()).toHaveLength(1)
 
     await confirm()
 
     await waitFor(async () => expect(await rows()).toHaveLength(1))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(requests.map(({ route }) => route)).toEqual(['GET /me/sessions', 'DELETE /me/sessions'])
+    expect(routes()).toEqual(['GET /me/sessions', 'DELETE /me/sessions'])
     expect(allOthers()).not.toBeInTheDocument()
   })
 
   it('keeps all the devices when I change my mind', async () => {
-    const { requests } = await open([THIS_ONE, COMPUTER, TABLET])
+    const { routes } = await open([THIS_ONE, COMPUTER, TABLET])
     await rows()
     await userEvent.click(screen.getByRole('button', { name: 'Déconnecter tous les autres' }))
     await userEvent.click(screen.getByRole('button', { name: 'Les garder connectés' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(requests).toHaveLength(1)
+    expect(routes()).toHaveLength(1)
   })
 
   it('says when the other devices could not be disconnected, and keeps them', async () => {
     stubApi({
+      ...NO_PASSKEY,
       'GET /me/sessions': () => Response.json([THIS_ONE, COMPUTER, TABLET]),
       'DELETE /me/sessions': refusal(500, 'unexpected'),
     })

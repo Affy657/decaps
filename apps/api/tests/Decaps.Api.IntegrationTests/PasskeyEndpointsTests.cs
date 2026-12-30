@@ -31,6 +31,7 @@ public sealed class PasskeyEndpointsTests(PostgresApiFixture api) : IClassFixtur
         using var back = api.CreateClientWithSession(token);
         (await UsernameOfAsync(back)).Should().Be(await UsernameOfAsync(phone));
         var passkey = (await phone.ReadAsync<PasskeyResponse[]>("/me/passkeys")).Should().ContainSingle().Subject;
+        passkey.Credential.Should().Be(_authenticator.Credential);
         passkey.Manager.Should().Be(PasskeyManager.GooglePasswordManager);
         passkey.System.Should().Be(DeviceSystem.Android);
         passkey.Browser.Should().Be(Browser.Chrome);

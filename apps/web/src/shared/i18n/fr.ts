@@ -255,6 +255,8 @@ export const fr = {
     promise: 'Scanne tes bières et compare ta collection à celle de tes amis.',
     signInWithGoogle: 'Continuer avec Google',
     signInByEmail: 'Recevoir un code par email',
+    usePasskey: 'Utiliser ma passkey',
+    havePasskey: 'J’ai déjà une passkey',
     betaTitle: 'Bêta privée',
     betaText: 'Pour t’inscrire, ouvre ton lien d’invitation.',
     problems: {
@@ -266,6 +268,21 @@ export const fr = {
     },
     legal:
       'Réservé aux 18 ans et plus. L’abus d’alcool est dangereux pour la santé, à consommer avec modération.',
+  },
+  passkeys: {
+    create: 'Créer une passkey',
+    offer: 'La prochaine fois, sans code ?',
+    offerText:
+      'Avec une passkey, tu te connectes avec ton empreinte, ton visage ou le code de ton téléphone.',
+    later: 'Plus tard',
+    created: 'C’est fait',
+    createdText: 'Tu retrouveras ta passkey dans les réglages, avec tes appareils.',
+    understood: 'OK',
+    problems: {
+      notCreated: 'La passkey n’a pas été créée. Réessaie.',
+      alreadyHere: 'Ton téléphone a déjà une passkey pour ce compte.',
+      notUsed: errors.passkeyRefused,
+    },
   },
   signIn: {
     emailTitle: 'Ton adresse email',
@@ -523,7 +540,7 @@ export const fr = {
     title: 'Réglages',
     account: 'Compte',
     signedInAs: (username: string) => `Tu utilises le compte ${username}`,
-    devices: 'Appareils connectés',
+    devices: 'Connexion et appareils',
     blockedMembers: 'Membres bloqués',
     myData: 'Télécharger mes données',
     signOut: 'Se déconnecter',

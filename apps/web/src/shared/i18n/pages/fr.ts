@@ -1,6 +1,6 @@
 import { dayInSentenceIn, momentIn } from '../days'
-import { browserNames, systemNames } from '../deviceNames'
-import type { NotificationTrial } from '@/shared/api/client'
+import { browserNames, passkeyManagerNames, systemNames } from '../deviceNames'
+import type { NotificationTrial, PasskeyManager } from '@/shared/api/client'
 import type { BeerColor, BeerStyle } from '@/shared/domain/beer'
 import type { Flavor } from '@/shared/domain/taste'
 import { countOf, dateFormat, dayFormat, numberFormat, ofName, withFirst } from '../frenchWording'
@@ -761,8 +761,31 @@ export const fr = {
       },
     },
   },
+  passkeys: {
+    title: 'Passkeys',
+    info: 'Une passkey te connecte avec ton empreinte, ton visage ou le code de ton téléphone. Tu n’as plus besoin d’attendre un code par email.',
+    managers: {
+      ...passkeyManagerNames,
+      iCloudKeychain: 'Trousseau iCloud',
+      googlePasswordManager: 'Gestionnaire de mots de passe Google',
+      chromeOnMac: 'Chrome sur Mac',
+      microsoftPasswordManager: 'Gestionnaire de mots de passe Microsoft',
+    } satisfies Record<PasskeyManager, string>,
+    none: 'Tu n’en as pas encore.',
+    here: 'Sur cet appareil',
+    lastSignIn: (day: Date, now: Date) => `Dernière connexion : ${dayInSentence(day, now)}`,
+    neverUsed: 'Jamais utilisée',
+    createdOn: (date: Date) => `Créée le ${withFirst(dateFormat.format(date))}`,
+    delete: 'Supprimer',
+    deleteOne: (name: string) => `Supprimer ${name}`,
+    question: 'Supprimer cette passkey ?',
+    text: (name: string) =>
+      `Tu ne pourras plus te connecter avec elle (${name}). Tes appareils restent connectés.`,
+    keep: 'La garder',
+  },
   devices: {
-    info: 'Si tu ne reconnais pas un appareil, déconnecte-le, puis change le mot de passe de ta boîte mail ou de ton compte Google.',
+    title: 'Appareils connectés',
+    info: 'Si tu ne reconnais pas un appareil, déconnecte-le, puis change le mot de passe de ta boîte mail ou de ton compte Google. Supprime aussi les passkeys que tu ne reconnais pas.',
     systems: { ...systemNames, macOrIpad: 'Mac ou iPad' },
     browsers: browserNames,
     unknown: 'Appareil inconnu',
@@ -952,6 +975,10 @@ export const fr = {
             text: 'Si tu actives les notifications, jusqu’à ce que tu les coupes, que tu déconnectes ce téléphone ou que tu supprimes ton compte.',
           },
           {
+            name: 'Tes passkeys',
+            text: 'Si tu en crées, pour te connecter avec. On garde leur identifiant, leur clé publique, l’appli qui les range, le type et le navigateur de l’appareil qui les a créées, le jour de leur création et celui de leur dernière utilisation, jusqu’à ce que tu les supprimes ou que tu supprimes ton compte. Ton empreinte et ton visage ne quittent jamais ton téléphone.',
+          },
+          {
             name: 'Tes connexions et les codes envoyés',
             text: 'Pour la sécurité, et pour compter combien de membres reviennent. Pour chaque appareil connecté, on garde son type, son navigateur, le jour de sa connexion et celui de sa dernière visite, jusqu’à ce que tu le déconnectes. Sinon, c’est effacé la nuit qui suit ses 180 jours de connexion. Tu les vois dans les réglages. Avec un code, on garde aussi l’empreinte de ton adresse internet, pour que personne d’autre ne puisse épuiser tes demandes. Les codes, cette empreinte et la date des alertes de nouvel appareil sont effacés au bout de deux jours au plus. Avec Google, ton adresse est chiffrée le temps de te connecter, puis effacée la nuit suivante au plus tard.',
           },
@@ -1021,7 +1048,7 @@ export const fr = {
       {
         title: 'Pas de publicité, pas de suivi',
         paragraphs: [
-          'Décaps’ n’utilise aucun outil de mesure d’audience ni de publicité. Le seul cookie sert à te garder connecté. Ton téléphone retient aussi quelques choix, comme la langue.',
+          'Décaps’ n’utilise aucun outil de mesure d’audience ni de publicité. Le seul cookie sert à te garder connecté. Ton téléphone retient aussi quelques choix, comme la langue. Il retient aussi la passkey qu’il a utilisée, même une fois déconnecté, jusqu’à ce que tu la supprimes ou que tu supprimes ton compte depuis ce téléphone.',
           'Il garde une copie de ton profil et de ta collection, pour te les montrer sans réseau. Il garde aussi, une semaine au plus, ta liste d’envies, tes Hors-série, ce que tu as vu de tes amis et les photos des membres. Tout s’efface quand tu te déconnectes ou que tu supprimes ton compte.',
           'Pour savoir ce qui sert, on garde seulement des totaux par semaine, comme le nombre de scans. Ils ne disent pas qui a fait quoi.',
         ],
@@ -1120,6 +1147,12 @@ export const fr = {
         suspended: 'Compte suspendu',
       },
       account: {
+        passkeyOffer: 'Passkey proposée',
+        passkeyOfferFailed: 'Passkey proposée, création en panne',
+        noPasskey: 'Aucune passkey',
+        tenPasskeys: 'Dix passkeys',
+        passkeyAlreadyHere: 'Passkey déjà sur le téléphone',
+        stuckPasskeys: 'Passkeys en panne',
         tenDevices: 'Dix appareils connectés',
         onlyDevice: 'Un seul appareil connecté',
         blockedMembers: 'Deux membres bloqués',
@@ -1293,6 +1326,9 @@ export const fr = {
         noMoreCodes: 'Plus de code disponible',
         emailNotSent: 'Email pas envoyé',
         usernameTaken: 'Pseudo déjà pris',
+        knownPasskey: 'Téléphone avec une passkey',
+        passkeyRefused: 'Passkey refusée',
+        unknownPasskey: 'Passkey supprimée',
         googleRefused: 'Google : refusé',
         googleNotInvited: 'Google : pas invité',
         googleAddressExcluded: 'Google : adresse exclue',

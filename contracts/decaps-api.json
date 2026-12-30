@@ -10991,6 +10991,7 @@
       "PasskeyResponse": {
         "required": [
           "id",
+          "credential",
           "manager",
           "system",
           "browser",
@@ -11002,6 +11003,9 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "credential": {
+            "type": "string"
           },
           "manager": {
             "oneOf": [
