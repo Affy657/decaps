@@ -586,6 +586,18 @@ describe('ScanPage', () => {
     expect(document.querySelector('[data-star]')?.closest('[inert]')).toBeInTheDocument()
   })
 
+  it('starts no other scan before it knows whether the beer is added', async () => {
+    readCode()
+    const addition = heldAnswer()
+    stubApi({ [LOOK_UP]: () => Response.json(notOwned), [SCANS]: () => addition.promise })
+    renderPage()
+    await add()
+    expect(screen.getByRole('button', { name: 'Scanner' })).toBeDisabled()
+    addition.release(refusal(500, 'unexpected')())
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Scanner' })).toBeEnabled()
+  })
+
   it('waits on the beer while it is added', async () => {
     readCode()
     stubApi({
@@ -1019,6 +1031,28 @@ describe('ScanPage', () => {
     expect(scanner.scan).toHaveBeenCalledOnce()
   })
 
+  it('adds the chosen format before it moves it to the right beer', async () => {
+    vi.mocked(searchBeers).mockResolvedValue([])
+    readCode()
+    const requests = stubApi({
+      [LOOK_UP]: () => Response.json({ ...otherFormatOwned, format: null }),
+      [SCANS]: () => Response.json(newFormat),
+      'POST /codes/02000000000015/claims': () => new Response(null, { status: 204 }),
+    })
+    renderPage()
+    await screen.findByRole('heading', { name: 'Nouveau format' })
+    await chooseCan()
+    await giveStars(4)
+    await correct('Pas la bonne ?')
+    await userEvent.type(screen.getByLabelText('Nom de la bière'), 'Bobard Triple')
+    await press('Envoyer')
+    await screen.findByRole('heading', { name: 'C’est noté' })
+    expect(requests.slice(-2)).toMatchObject([
+      { route: SCANS, body: { format: 'can50', opinion: null } },
+      { route: 'POST /codes/02000000000015/claims' },
+    ])
+  })
+
   it('lets the member correct the format that they picked', async () => {
     readCode()
     const requests = stubApi({
@@ -1089,6 +1123,14 @@ describe('ScanPage', () => {
     expect(await axe(container)).toHaveNoViolations()
     await press('Scanner une bière')
     expect(scanner.scan).toHaveBeenCalledOnce()
+  })
+
+  it('promises no addition of a book, even over the limit', async () => {
+    keepLanguageChoice('fr')
+    readCode(beerCode('9782000000013'))
+    answerWith(200, { ...LIMIT_REACHED, scannedBeer: null }, codeRoute('09782000000013'))
+    renderPage()
+    expect(await screen.findByRole('heading', { name: 'Bonne lecture\u00a0!' })).toHaveFocus()
   })
 
   it('adds the beer of a maker that it took for another product', async () => {
@@ -1202,7 +1244,15 @@ describe('ScanPage', () => {
         .mockReturnValue(Response.json(notOwned)),
       'PUT /me/collection/factice/rating': refusal(500, 'unexpected'),
     })
-    vi.mocked(addBeer).mockResolvedValue(newBeer as never)
+    vi.mocked(addBeer).mockResolvedValue({
+      ...newBeer,
+      beer: {
+        ...newBeer.beer,
+        ownPhotos: [
+          { format: 'bottle33', address: '/api/me/collection/factice/formats/bottle33/photo' },
+        ],
+      },
+    } as never)
     renderPage()
     await sendUnknownBeer()
     await screen.findByRole('heading', { name: 'Du jamais vu' })
@@ -1270,6 +1320,21 @@ describe('ScanPage', () => {
       gtin: '02000000000015',
       scanId: expect.any(String),
     })
+  })
+
+  it('celebrates an ordinary new beer when a friend entered it in the meantime', async () => {
+    vi.mocked(addBeer).mockResolvedValue({
+      ...newBeer,
+      outcome: 'newBeer',
+      beer: ownedBeer({ name: 'Canular Cerise', ownPhotos: [] }),
+      format: 'bottle33',
+    })
+    readCode()
+    answerWith(200, UNKNOWN_CODE)
+    renderPage()
+    await sendUnknownBeer()
+    expect(await screen.findByRole('heading', { name: 'Ajoutée !' })).toHaveFocus()
+    expect(screen.queryByText(/On va vérifier la fiche/)).not.toBeInTheDocument()
   })
 
   it('asks a member to check the first beer that they add', async () => {

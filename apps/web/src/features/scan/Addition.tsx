@@ -56,6 +56,7 @@ function Actions({ answer, isSending, onAdd, onScanAgain }: ActionsProps) {
     <OutcomeActions
       beerId={beerIdOf(answer)}
       isAdded={false}
+      isSending={isSending}
       main={
         <Button fullWidth loading={isSending} onClick={onAdd}>
           {answer.outcome === 'notOwned' ? newBeer.add : newFormat.add}

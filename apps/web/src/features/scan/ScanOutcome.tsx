@@ -1,10 +1,18 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+  type ComponentType,
+  type ReactElement,
+} from 'react'
 import { AddBeer } from '@/features/identify/AddBeer'
 import type { Gtin } from '@/shared/domain/gtin'
 import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import { showsBeer } from './beerAnswer'
 import { LimitReached } from './LimitReached'
-import { otherProductOf } from './otherProduct'
+import { otherProductOf, type OtherProduct } from './otherProduct'
 import type { OtherProductScreenProps } from './OtherProductScreen'
 import { PackRefused } from './PackRefused'
 import { ScannedBeerScreen } from './ScannedBeerScreen'
@@ -13,15 +21,22 @@ import { ScanProblem } from './ScanProblem'
 import { shownAnswer, type Setback, type ShownAnswer } from './setback'
 import type { useScan } from './useScan'
 
-const OtherProductScreen = lazy(async () => {
-  const [{ OtherProductScreen: Screen }, { otherProducts }] = await Promise.all([
-    import('./OtherProductScreen'),
-    loadPageTexts(),
-  ])
-  return {
-    default: (props: Omit<OtherProductScreenProps, 'texts'>) => (
-      <Screen {...props} texts={otherProducts} />
-    ),
+type JokeProps = Omit<OtherProductScreenProps, 'texts'>
+
+function AsBeer({ onBeer }: Pick<JokeProps, 'onBeer'>) {
+  useEffect(onBeer, [onBeer])
+  return null
+}
+
+const OtherProductScreen = lazy<ComponentType<JokeProps>>(async () => {
+  try {
+    const [{ OtherProductScreen: Screen }, { otherProducts }] = await Promise.all([
+      import('./OtherProductScreen'),
+      loadPageTexts(),
+    ])
+    return { default: (props) => <Screen {...props} texts={otherProducts} /> }
+  } catch {
+    return { default: AsBeer }
   }
 })
 
@@ -31,9 +46,35 @@ type ScanOutcomeProps = {
   readonly onScanAgain: () => void
 }
 
-type UnknownCodeProps = ScanOutcomeProps & { readonly isFirstAddition: boolean }
+type JokeFirstProps = Omit<ScanOutcomeProps, 'onIdentify'> & {
+  readonly product: OtherProduct | null
+  readonly children: ReactElement
+}
 
-function BeerEntry({ scan, isFirstAddition, onIdentify, onScanAgain }: UnknownCodeProps) {
+function JokeFirst({ scan, product, onScanAgain, children }: JokeFirstProps) {
+  const [isBeer, setIsBeer] = useState(false)
+  const takeAsBeer = useCallback(() => setIsBeer(true), [])
+  if (scan.request === null || product === null || isBeer) return children
+  return (
+    <Suspense fallback={null}>
+      <OtherProductScreen
+        product={product}
+        scanId={scan.request.scanId}
+        onBeer={takeAsBeer}
+        onScanAgain={onScanAgain}
+      />
+    </Suspense>
+  )
+}
+
+const neverBeerOf = (gtin: Gtin) => {
+  const product = otherProductOf(gtin)
+  return product?.isSure === true ? product : null
+}
+
+type BeerEntryProps = ScanOutcomeProps & { readonly isFirstAddition: boolean }
+
+function BeerEntry({ scan, isFirstAddition, onIdentify, onScanAgain }: BeerEntryProps) {
   useEffect(onIdentify, [onIdentify])
   if (scan.request === null) return null
   const { gtin, scanId } = scan.request
@@ -46,23 +87,6 @@ function BeerEntry({ scan, isFirstAddition, onIdentify, onScanAgain }: UnknownCo
       onAdded={scan.settle}
       onCancel={onScanAgain}
     />
-  )
-}
-
-function UnknownCode(props: UnknownCodeProps) {
-  const { scan, onScanAgain } = props
-  const [isBeer, setIsBeer] = useState(false)
-  const product = scan.request === null ? null : otherProductOf(scan.request.gtin)
-  if (scan.request === null || product === null || isBeer) return <BeerEntry {...props} />
-  return (
-    <Suspense fallback={null}>
-      <OtherProductScreen
-        product={product}
-        scanId={scan.request.scanId}
-        onBeer={() => setIsBeer(true)}
-        onScanAgain={onScanAgain}
-      />
-    </Suspense>
   )
 }
 
@@ -89,7 +113,11 @@ function Answered({ gtin, answer, setback, isNeverSeen, ...outcome }: AnsweredPr
     )
   }
   if (answer.outcome === 'unknownCode') {
-    return <UnknownCode {...outcome} isFirstAddition={answer.isFirstAddition} />
+    return (
+      <JokeFirst scan={scan} product={otherProductOf(gtin)} onScanAgain={onScanAgain}>
+        <BeerEntry {...outcome} isFirstAddition={answer.isFirstAddition} />
+      </JokeFirst>
+    )
   }
   if (answer.outcome === 'notABeer') {
     return (
@@ -103,13 +131,15 @@ function Answered({ gtin, answer, setback, isNeverSeen, ...outcome }: AnsweredPr
   }
   if (answer.outcome === 'limitReached') {
     return (
-      <LimitReached
-        gtin={gtin}
-        at={answer.nextAdditionAt}
-        isRetrying={scan.isSendingAgain}
-        onRetry={scan.retry}
-        onScanAgain={onScanAgain}
-      />
+      <JokeFirst scan={scan} product={neverBeerOf(gtin)} onScanAgain={onScanAgain}>
+        <LimitReached
+          gtin={gtin}
+          at={answer.nextAdditionAt}
+          isRetrying={scan.isSendingAgain}
+          onRetry={scan.retry}
+          onScanAgain={onScanAgain}
+        />
+      </JokeFirst>
     )
   }
   return <PackRefused onScanAgain={onScanAgain} />

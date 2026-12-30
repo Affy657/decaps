@@ -81,6 +81,7 @@ export function AdditionProblem({
       <OutcomeActions
         beerId={beerId}
         isAdded={false}
+        isSending={isRetrying}
         main={
           <Button fullWidth loading={isRetrying} onClick={onRetry}>
             {texts.common.retry}
