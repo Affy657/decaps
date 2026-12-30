@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
-import { paintBottomBar } from '@/shared/bottomBarColor'
+import { giveBottomBarItsColor, paintBottomBarBrown } from '@/shared/bottomBarColor'
 import { withRouter } from '@/shared/test/withRouter'
 import { BottomBarTrial } from './BottomBarTrial'
 
@@ -12,7 +12,7 @@ const open = (address: string) =>
 const toggle = () => screen.queryByRole('switch', { name: LABEL })
 
 describe('the brown bar of the test button', () => {
-  afterEach(() => paintBottomBar(false))
+  afterEach(() => giveBottomBarItsColor())
 
   it.each([
     '/app/collection',
@@ -32,7 +32,7 @@ describe('the brown bar of the test button', () => {
   })
 
   it('still shows as on when the flask opens again', () => {
-    paintBottomBar(true)
+    paintBottomBarBrown()
     open('/app/series')
     expect(toggle()).toBeChecked()
   })

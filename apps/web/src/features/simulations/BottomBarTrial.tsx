@@ -2,7 +2,11 @@ import { PanelBottom } from 'lucide-react'
 import { useState } from 'react'
 import { matchPath, useLocation } from 'react-router'
 import { SettingsToggle } from '@/features/account/SettingsRow'
-import { isBottomBarBrown, paintBottomBar } from '@/shared/bottomBarColor'
+import {
+  giveBottomBarItsColor,
+  isBottomBarBrown,
+  paintBottomBarBrown,
+} from '@/shared/bottomBarColor'
 import { beerPath, SERIES_PAGES, TAB_PAGES } from '@/shared/paths'
 
 const PAGES_WITH_BAR = [...TAB_PAGES, ...SERIES_PAGES, beerPath(':beer')]
@@ -13,7 +17,8 @@ export function BottomBarTrial({ label }: { readonly label: string }) {
   if (!PAGES_WITH_BAR.some((page) => matchPath(page, pathname) !== null)) return null
 
   const change = (wantsBrown: boolean) => {
-    paintBottomBar(wantsBrown)
+    if (wantsBrown) paintBottomBarBrown()
+    else giveBottomBarItsColor()
     setIsBrown(wantsBrown)
   }
   return <SettingsToggle icon={PanelBottom} label={label} on={isBrown} onChange={change} />
