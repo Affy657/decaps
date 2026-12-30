@@ -1,0 +1,8 @@
+{
+  "kind": "fixed",
+  "changelog": "**The profile, the albums and the breweries load in their own shape too**: levels, crates, coasters and map wait at their place, and nothing jumps when the answer comes.",
+  "news": {
+    "fr": "Ton profil, les albums et les brasseries montrent aussi leur forme pendant qu’ils se remplissent, et plus rien ne saute.",
+    "en": "Your profile, the albums and the breweries also show their shape while they fill up, and nothing jumps any more."
+  }
+}

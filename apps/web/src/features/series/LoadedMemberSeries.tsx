@@ -1,17 +1,13 @@
 import { useMemo } from 'react'
 import { Loaded } from '@/features/friends/Loaded'
 import { useMemberCollection } from '@/features/friends/useFriends'
-import { Spinner } from '@/shared/components/Spinner/Spinner'
-import { useTexts } from '@/shared/i18n/useTexts'
 import { fillSeries } from './filledSeries'
 import type { LoadedSeriesProps } from './LoadedSeries'
 import { useSeries } from './useSeries'
 
 type LoadedMemberSeriesProps = LoadedSeriesProps & { readonly username: string }
 
-export function LoadedMemberSeries({ username, children }: LoadedMemberSeriesProps) {
-  const { common } = useTexts()
-  const loading = <Spinner size="lg" ariaLabel={common.loading} />
+export function LoadedMemberSeries({ username, loading, children }: LoadedMemberSeriesProps) {
   const all = useSeries()
   const collection = useMemberCollection(username)
   const started = useMemo(

@@ -14,6 +14,7 @@ import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { CategoryPage } from './CategoryPage'
+import { GhostShelves } from './GhostShelves'
 import { LoadedSeries } from './LoadedSeries'
 import { SeriesShelves } from './SeriesShelves'
 import { useArrangement } from './useArrangement'
@@ -74,7 +75,7 @@ export function AllSeriesPage() {
   if (category !== null) return <CategoryPage category={category} />
   return (
     <Screen title={texts.title} aside={<Shortcuts />}>
-      <LoadedSeries>
+      <LoadedSeries loading={<GhostShelves />}>
         {(loaded, collection) => <EverySeries series={loaded} collection={collection} />}
       </LoadedSeries>
     </Screen>
