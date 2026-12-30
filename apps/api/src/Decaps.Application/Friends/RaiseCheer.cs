@@ -30,7 +30,7 @@ public sealed class RaiseCheer(
             var cheering = await members.ReadAsync(member, CancellationToken.None);
             await notifyOnceADay.ExecuteAsync(
                 SentNotification.OfCheer(member, newBeer.Friend, beer, cheer.RaisedAt),
-                new Notification.CheerReceived(cheering.Username, beer, newBeer.Name),
+                new Notification.CheerReceived(NotificationSender.Of(cheering), beer, newBeer.Name),
                 CancellationToken.None);
         }
 

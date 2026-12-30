@@ -403,7 +403,7 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
     {
         using var scope = database.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
-        return await CatalogSeeder.SyncAsync(context, folder, target, TestContext.Current.CancellationToken);
+        return await CatalogSeeder.SyncAsync(context, folder, target, DateTimeOffset.UtcNow, TestContext.Current.CancellationToken);
     }
 
     private async Task ClearAsync()
@@ -417,15 +417,10 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
         await context.Breweries.ExecuteDeleteAsync(TestContext.Current.CancellationToken);
     }
 
-    private async Task<List<string>> BeerNamesAsync()
-    {
-        using var scope = database.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
-        return await context.Beers
-            .OrderBy(beer => beer.Name)
-            .Select(beer => beer.Name)
-            .ToListAsync(TestContext.Current.CancellationToken);
-    }
+    private Task<List<string>> BeerNamesAsync() => database.InDatabaseAsync(context => context.Beers
+        .OrderBy(beer => beer.Name)
+        .Select(beer => beer.Name)
+        .ToListAsync(TestContext.Current.CancellationToken));
 
     private Task<List<Brewery>> BreweriesAsync() => database.InDatabaseAsync(context =>
         context.Breweries.AsNoTracking().ToListAsync(TestContext.Current.CancellationToken));
@@ -441,38 +436,22 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
     private Task<List<BeerInfo>> InfosAsync() => database.InDatabaseAsync(context =>
         context.BeerInfos.AsNoTracking().ToListAsync(TestContext.Current.CancellationToken));
 
-    private async Task<List<BeerColor?>> BeerColorsAsync()
-    {
-        using var scope = database.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
-        return await context.Beers
-            .Select(beer => beer.Color)
-            .Distinct()
-            .ToListAsync(TestContext.Current.CancellationToken);
-    }
+    private Task<List<BeerColor?>> BeerColorsAsync() => database.InDatabaseAsync(context => context.Beers
+        .Select(beer => beer.Color)
+        .Distinct()
+        .ToListAsync(TestContext.Current.CancellationToken));
 
-    private async Task<List<string>> CodesAsync()
-    {
-        using var scope = database.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
-        var codes = await context.BeerCodes.AsNoTracking().ToListAsync(TestContext.Current.CancellationToken);
-        return [.. codes.Select(code => code.Gtin.Value).Order(StringComparer.Ordinal)];
-    }
+    private Task<List<Gtin>> GtinsAsync() => database.InDatabaseAsync(context =>
+        context.BeerCodes.Select(code => code.Gtin).ToListAsync(TestContext.Current.CancellationToken));
 
-    private async Task<List<Gtin>> InventedCodesAsync()
-    {
-        using var scope = database.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
-        var codes = await context.BeerCodes.AsNoTracking().ToListAsync(TestContext.Current.CancellationToken);
-        return [.. codes.Select(code => code.Gtin).Where(gtin => gtin.IsInvented)];
-    }
+    private async Task<List<string>> CodesAsync() =>
+        [.. (await GtinsAsync()).Select(gtin => gtin.Value).Order(StringComparer.Ordinal)];
 
-    private async Task<List<BeerId>> BeerIdsAsync()
-    {
-        using var scope = database.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
-        return await context.Beers.Select(beer => beer.Id).ToListAsync(TestContext.Current.CancellationToken);
-    }
+    private async Task<List<Gtin>> InventedCodesAsync() =>
+        [.. (await GtinsAsync()).Where(gtin => gtin.IsInvented)];
+
+    private Task<List<BeerId>> BeerIdsAsync() => database.InDatabaseAsync(context =>
+        context.Beers.Select(beer => beer.Id).ToListAsync(TestContext.Current.CancellationToken));
 
     private async Task<ScannedBeer?> ScannedBeerAsync(string code)
     {

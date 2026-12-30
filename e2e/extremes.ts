@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { BEER_FORMATS } from '../apps/web/src/shared/domain/format'
-import { answerMember, CATALOG_BEER, PROFILE, thenTouching } from './account'
+import { answerMember, CATALOG_BEER, NOTIFICATION_KINDS, PROFILE, thenTouching } from './account'
 import { takePhoto } from './beerPhoto'
 import { showToCamera } from './camera'
 import { SAMPLE_COLLECTION } from './sampleCollection'
@@ -209,6 +209,16 @@ const ANSWERS: Record<string, unknown> = {
     addedAt: DAY,
   })),
   '/api/me/extras': extras,
+  '/api/me/sessions': [],
+  '/api/me/passkeys': many(10, (place) => ({
+    id: `passkey-${place}`,
+    credential: `passkey-${place}`,
+    manager: 'microsoftPasswordManager',
+    system: 'android',
+    browser: 'samsungInternet',
+    createdAt: DAY,
+    lastUsedOn: null,
+  })),
   '/api/me/wishes': many(BEERS, (place) => ({
     ...sentBeer(place),
     format: place % 4 === 0 ? null : 'can50',
@@ -235,6 +245,15 @@ const ANSWERS: Record<string, unknown> = {
       ownRating: 4.5,
     })),
   },
+  '/api/me/notifications/new': { count: 100 },
+  '/api/me/notifications': many(100, (place) => ({
+    id: `notification-${place}`,
+    kind: pick(NOTIFICATION_KINDS, place),
+    sender: pick(NOTIFICATION_KINDS, place)?.endsWith('Approved') ? null : memberAt(place),
+    beer: pick(NOTIFICATION_KINDS, place) === 'newFollower' ? null : sentBeer(place),
+    receivedAt: DAY,
+    isNew: true,
+  })),
   '/api/beers/extreme': catalogBeer,
   '/api/breweries': many(300, (place) => ({
     id: `brewery-${place}`,
@@ -334,7 +353,7 @@ export async function tasteBeer(page: Page, address: string): Promise<void> {
       newTraits: WIDEST_TRAITS,
     },
   })
-  await page.getByRole('button', { name: 'Ajouter à ma collection' }).click()
+  await page.getByRole('button', { name: 'Je l’ajoute' }).click()
   await page.getByRole('heading', { name: 'Ajoutée !' }).waitFor()
   await page.getByRole('list', { name: 'Tes séries avancent' }).waitFor()
 }
@@ -442,10 +461,12 @@ export const EXTREME_SCREENS = [
     '/app/breweries/extreme',
     '/app/wishes',
     '/app/series',
+    '/app/series?category=brand',
     '/app/series?category=formats',
     '/app/series/series-0',
     '/app/series/series-1',
     '/app/activity',
+    '/app/notifications',
     '/app/extras',
     '/app/extras?layout=list',
     '/app/friends',
@@ -460,6 +481,7 @@ export const EXTREME_SCREENS = [
     '/app/members/Lucas/collection',
     '/app/members/Lucas/comparison/beers',
     '/app/settings',
+    '/app/settings/devices',
     '/app/settings/blocked',
     '/app/settings/data',
   ].map((address) => ({ address, name: address, open: openAtExtremes })),
@@ -514,6 +536,7 @@ export const EXTREME_SCREENS = [
     open: openThen('Choisir dans ma collection', /^La Très Véritable/),
   },
   { address: '/app/profile', name: 'my level', open: openThen(/^Niveau \d/) },
+  { address: '/app/profile', name: 'my formats', open: openThen(/formats$/) },
   { address: '/app/profile/favorites', name: 'a favorite', open: openThen(/^Favori 1/) },
   { address: '/app/scan', name: 'a new beer', open: tasteBeer },
   { address: '/app/scan', name: 'the entry of a new beer', open: openLookAlikes(5) },

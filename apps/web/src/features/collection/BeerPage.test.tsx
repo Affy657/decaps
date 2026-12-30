@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { BeerInfo } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
+import { keepLanguageChoice } from '@/shared/i18n/languages'
+import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import { refusal, stubApi } from '@/shared/test/answers'
 import { withTexts } from '@/shared/test/withTexts'
 import { BeerPage } from './BeerPage'
@@ -15,7 +17,7 @@ function open(address: string) {
   const router = createMemoryRouter(
     [
       { path: '/app/collection', element: null },
-      { path: '/app/collection/:beerId', Component: BeerPage },
+      { path: '/app/collection/:beerId', loader: loadPageTexts, Component: BeerPage },
     ],
     { initialEntries: [address] },
   )
@@ -69,6 +71,7 @@ function openPipeauWith(change: Parameters<typeof catalogBeerWith>[0]) {
 
 describe('BeerPage', () => {
   beforeEach(() => {
+    keepLanguageChoice('fr')
     stubApi(ANSWERS)
   })
 
@@ -250,7 +253,7 @@ describe('BeerPage', () => {
   it('shows one format in large, and the others on demand', async () => {
     const { container } = open('/app/collection/la-factice-ambree')
     expect(await screen.findByRole('heading', { name: 'La Factice Ambrée' })).toHaveFocus()
-    expect(await screen.findByRole('link', { name: 'Ambrée' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Ambrée' })).toBeInTheDocument()
     expect(screen.getByText('Ambrée, 6 %')).toBeInTheDocument()
     expect(screen.getByText('Scannée le 14 décembre')).toBeInTheDocument()
     expect(screen.getByText('1,6 unité d’alcool')).toBeInTheDocument()
@@ -269,34 +272,94 @@ describe('BeerPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('leads from the color of my beer to my others that share it, and from its style to the guide', async () => {
-    open('/app/collection/pipeau')
-    const facts = within(await screen.findByRole('list', { name: 'Couleur et style' }))
-    expect(facts.getAllByRole('link').map((fact) => fact.getAttribute('href'))).toEqual([
-      '/app/collection?filters=blonde',
-      '/app/styles/lager',
-    ])
+  it.each([
+    {
+      fact: 'Blonde',
+      explained: /^Une bière faite avec des céréales séchées doucement/,
+      address: '/app/collection?filters=blonde',
+    },
+    {
+      fact: 'Lager',
+      explained: /^Une bière qui fermente au froid/,
+      address: '/app/collection?filters=lager',
+    },
+  ])('tells what $fact means over my beer, then leads to my others', async (shown) => {
+    const { container } = open('/app/collection/pipeau')
+    const facts = within(await screen.findByRole('list', { name: 'Couleur, style et degré' }))
+    await userEvent.click(facts.getByRole('button', { name: shown.fact }))
+    const sheet = within(screen.getByRole('dialog', { name: shown.fact }))
+    expect(sheet.getByText(shown.explained)).toBeVisible()
+    expect(sheet.getByRole('heading', { name: 'D’où ça vient' })).toBeVisible()
+    expect(sheet.getByRole('link', { name: 'Voir dans ma collection' })).toHaveAttribute(
+      'href',
+      shown.address,
+    )
+    expect(await axe(container)).toHaveNoViolations()
+    await userEvent.click(sheet.getByRole('button', { name: 'Fermer' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('only tells the facts of a beer that I do not have', async () => {
-    stubApi({ ...ANSWERS, 'GET /beers/postiche': () => Response.json(catalogBeerWith()) })
-    open('/app/collection/postiche')
-    expect(await screen.findByText('Ambrée, 7,8 %')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Ambrée' })).not.toBeInTheDocument()
-  })
-
-  it('leads from the style of a beer that I do not have to the guide', async () => {
+  it.each([
+    { fact: 'Ambrée', explained: /^Une bière cuivrée/ },
+    { fact: 'Triple', explained: /^Une bière blonde et forte/ },
+  ])('tells what $fact means over a beer that I do not have', async ({ fact, explained }) => {
     stubApi({
       ...ANSWERS,
       'GET /beers/postiche': () => Response.json(catalogBeerWith({ style: 'tripel' })),
     })
     open('/app/collection/postiche')
-    expect(await screen.findByRole('link', { name: 'Triple' })).toHaveAttribute(
-      'href',
-      '/app/styles/tripel',
-    )
-    expect(screen.getByText('Ambrée, triple, 7,8 %')).toBeInTheDocument()
+    expect(await screen.findByText('Ambrée, triple, 7,8 %')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: fact }))
+    const sheet = within(screen.getByRole('dialog', { name: fact }))
+    expect(sheet.getByText(explained)).toBeVisible()
+    expect(sheet.queryByRole('link')).not.toBeInTheDocument()
   })
+
+  it('tells what the strength means, then leads to the facts about alcohol', async () => {
+    open('/app/collection/la-factice-ambree')
+    await userEvent.click(await screen.findByRole('button', { name: /^6\s% d’alcool$/ }))
+    const sheet = within(screen.getByRole('dialog', { name: 'Le degré' }))
+    expect(sheet.getByText(/^C’est la part d’alcool dans la bière/)).toBeVisible()
+    expect(sheet.getByRole('heading', { name: 'Ce qui rend une bière forte' })).toBeVisible()
+    expect(sheet.getByRole('heading', { name: 'Sans alcool' })).toBeVisible()
+    expect(sheet.getByRole('link', { name: 'Repères sur l’alcool' })).toHaveAttribute(
+      'href',
+      '/app/tools',
+    )
+  })
+
+  it('tells where a taste comes from and where to find it', async () => {
+    const tasteProfile = {
+      members: 12,
+      bitter: 4,
+      sweet: null,
+      sour: null,
+      fruity: null,
+      roasted: null,
+    }
+    openPipeauWith({ tasteProfile })
+    await userEvent.click(await screen.findByRole('button', { name: 'Amère' }))
+    const sheet = within(screen.getByRole('dialog', { name: 'Le goût amer' }))
+    expect(sheet.getByText(/^Ce goût vient du houblon/)).toBeVisible()
+    expect(sheet.getByRole('heading', { name: 'Où le retrouver' })).toBeVisible()
+    expect(sheet.getByText(/^Surtout dans les IPA/)).toBeVisible()
+  })
+
+  it.each(['pipeau', 'la-factice-ambree'])(
+    'tells what a format changes in a sheet that closes, beside the formats of %s',
+    async (beer) => {
+      open(`/app/collection/${beer}`)
+      await userEvent.click(
+        await screen.findByRole('button', { name: 'En savoir plus : Les formats' }),
+      )
+      const sheet = within(screen.getByRole('dialog', { name: 'Les formats' }))
+      expect(sheet.getByText(/une odeur de putois/)).toBeVisible()
+      expect(sheet.getByRole('heading', { name: 'La quantité' })).toBeVisible()
+      expect(sheet.getByRole('heading', { name: 'D’où ça vient' })).toBeVisible()
+      await userEvent.click(sheet.getByRole('button', { name: 'Fermer' }))
+      expect(screen.queryByRole('dialog', { name: 'Les formats' })).not.toBeInTheDocument()
+    },
+  )
 
   it('shows the formats still to find among mine, the smallest first', async () => {
     stubApi({
@@ -452,7 +515,7 @@ describe('BeerPage', () => {
   it('lets me go back while the beer is loading', async () => {
     stubApi({ 'GET /me/collection': () => new Promise<Response>(() => undefined) })
     const { container, router } = open('/app/collection/pipeau')
-    expect(screen.getByRole('status', { name: 'Chargement' })).toBeInTheDocument()
+    expect(await screen.findByRole('status', { name: 'Chargement' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
     expect(router.state.location.pathname).toBe('/app/collection')

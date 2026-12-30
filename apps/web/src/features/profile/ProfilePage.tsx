@@ -5,19 +5,16 @@ import { filteredCollectionPath } from '@/features/collection/collectionView'
 import { useCollection } from '@/features/collection/useCollection'
 import { OutageScreen } from '@/features/outage/OutageScreen'
 import type { Profile, Tier } from '@/shared/api/client'
-import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
-import { averageRatingOf, countColors, countFormats, rankColors } from './collectionStatistics'
+import { countColors, rankColors } from './collectionStatistics'
 import { ColorPiles } from './ColorPiles'
 import { EmptyProfile } from './EmptyProfile'
 import { favoriteBeersOf } from './favoriteChoice'
 import { LoadingLevel, LoadingProfile } from './LoadingProfile'
 import { MemberSince } from './MemberSince'
-import { MyAverageRating } from './MyAverageRating'
 import { MyFavorites } from './MyFavorites'
-import { MyFormats } from './MyFormats'
+import { MyFigures } from './MyFigures'
 import { MyLevel } from './MyLevel'
-import { MyShelves } from './MyShelves'
 import { ProfileHeader } from './ProfileHeader'
 import styles from './ProfilePage.module.css'
 import { SentBeers } from './SentBeers'
@@ -37,12 +34,10 @@ function MyBeers({ collection, memberSince }: MyBeersProps) {
         colors={rankColors(countColors(beers))}
         pathOf={filteredCollectionPath}
       />
-      <FoamPanel>
-        <MyAverageRating average={averageRatingOf(beers)} />
-        <MyFormats formats={countFormats(beers)} />
+      <div className={styles.end}>
         <SentBeers />
         <MemberSince date={memberSince} />
-      </FoamPanel>
+      </div>
     </>
   )
 }
@@ -79,7 +74,7 @@ export function ProfilePage() {
         tier={collection.progress.tier}
         level={<MyLevel {...collection} profile={profile} />}
       >
-        <MyShelves />
+        <MyFigures beers={collection.beers} />
         {collection.beers.length === 0 ? (
           <EmptyProfile memberSince={memberSince} />
         ) : (

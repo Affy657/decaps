@@ -1,10 +1,8 @@
 .format,
-.friends,
 .install:not(:empty) {
   margin-top: var(--space-3);
 }
 
-.friends {
-  padding: 0 var(--page-gutter);
-  overflow: hidden;
+.owned {
+  padding-top: var(--space-2);
 }

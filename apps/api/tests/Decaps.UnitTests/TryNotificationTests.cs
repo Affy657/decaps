@@ -3,6 +3,7 @@ using Decaps.Application.Notifications;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Notifications;
 using static Decaps.UnitTests.SampleMembers;
 
 namespace Decaps.UnitTests;
@@ -34,10 +35,10 @@ public sealed class TryNotificationTests
 
     public static TheoryData<NotificationKind, Notification> Kinds => new()
     {
-        { NotificationKind.NewFollower, new Notification.NewFollower(Adrien.Username) },
-        { NotificationKind.CheerReceived, new Notification.CheerReceived(Adrien.Username, Blonde.Id, Blonde.Name) },
-        { NotificationKind.BeerReceived, new Notification.BeerReceived(Adrien.Username, Blonde.Id, Blonde.Name) },
-        { NotificationKind.BeerTasted, new Notification.BeerTasted(Adrien.Username, Blonde.Name) },
+        { NotificationKind.NewFollower, new Notification.NewFollower(NotificationSender.Of(Adrien)) },
+        { NotificationKind.CheerReceived, new Notification.CheerReceived(NotificationSender.Of(Adrien), Blonde.Id, Blonde.Name) },
+        { NotificationKind.BeerReceived, new Notification.BeerReceived(NotificationSender.Of(Adrien), Blonde.Id, Blonde.Name) },
+        { NotificationKind.BeerTasted, new Notification.BeerTasted(NotificationSender.Of(Adrien), Blonde.Id, Blonde.Name) },
         { NotificationKind.AdditionApproved, new Notification.AdditionApproved(Blonde.Id, Blonde.Name) },
         { NotificationKind.PhotoApproved, new Notification.PhotoApproved(Blonde.Id, Blonde.Name, IsInCatalog: true) },
         { NotificationKind.ChangeApproved, new Notification.ChangeApproved(Blonde.Id, Blonde.Name) },

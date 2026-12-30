@@ -37,10 +37,12 @@ const string ContractGenerator = "GetDocument.Insider";
 const string MigrateCommand = "migrate";
 const string EraseExpiredCommand = "erase-expired";
 const string ForgetAdminKeysCommand = "forget-admin-keys";
+const long HeaviestRequest = 1024 * 1024;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.TrackErrors(builder.Configuration);
+builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = HeaviestRequest);
 builder.Services.AddApiProblems();
 builder.Services.AddOpenApi(options => options
     .AddSchemaTransformer<EnumSchemas>()
@@ -73,6 +75,7 @@ builder.Services.AddScoped<ReadExtraPhoto>();
 builder.Services.AddScoped<RejectExtra>();
 builder.Services.AddScoped<ReplaceExtraPhoto>();
 builder.Services.AddScoped<CompleteEntry>();
+builder.Services.AddScoped<CreatePasskey>();
 builder.Services.AddScoped<CreateProfile>();
 builder.Services.AddScoped<EditProfile>();
 builder.Services.AddScoped<EraseExpired>();
@@ -83,9 +86,11 @@ builder.Services.AddScoped<GiveAssistantTokens>();
 builder.Services.AddScoped<GiveOpinion>();
 builder.Services.AddScoped<LookUpCode>();
 builder.Services.AddScoped<NewBeerLimit>();
+builder.Services.AddScoped<DeliverNotification>();
 builder.Services.AddScoped<NotifyMember>();
 builder.Services.AddScoped<NotifyOnceADay>();
 builder.Services.AddScoped<OpenGoogleSession>();
+builder.Services.AddScoped<OpenPasskeySession>();
 builder.Services.AddScoped<OpenSession>();
 builder.Services.AddScoped<PrivateBeta>();
 builder.Services.AddScoped<RaiseCheer>();
@@ -119,9 +124,11 @@ builder.Services.AddScoped<DecideReport>();
 builder.Services.AddScoped<ReadReportedPhoto>();
 builder.Services.AddScoped<SendLoginCode>();
 builder.Services.AddScoped<StartGoogleSignIn>();
+builder.Services.AddScoped<StartPasskeySignIn>();
 builder.Services.AddScoped<AlertAboutNewDevice>();
 builder.Services.AddScoped<TryNotification>();
 builder.Services.AddScoped<UndoFact>();
+builder.Services.AddScoped<WelcomeMember>();
 builder.Services.AddScoped<WelcomePerson>();
 
 if (Assembly.GetEntryAssembly()?.GetName().Name != ContractGenerator)
@@ -177,7 +184,10 @@ app.MapExtraAdminEndpoints();
 app.MapSignInEndpoints();
 app.MapOwnSessionEndpoints();
 app.MapGoogleEndpoints();
+app.MapPasskeySignInEndpoints();
+app.MapPasskeyEndpoints();
 app.MapDeviceEndpoints();
+app.MapNotificationEndpoints();
 app.MapNotificationTrialEndpoints();
 app.MapPhotoEndpoints();
 app.MapProfileEndpoints();

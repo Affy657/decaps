@@ -1,0 +1,8 @@
+.heading {
+  display: flex;
+  padding: var(--space-4) var(--page-gutter) 0;
+}
+
+.title {
+  font: var(--font-section);
+}

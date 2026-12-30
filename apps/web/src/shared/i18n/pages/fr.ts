@@ -1,10 +1,12 @@
-import { dayInSentenceIn } from '../days'
-import { browserNames, systemNames } from '../deviceNames'
-import type { NotificationTrial } from '@/shared/api/client'
-import type { BeerStyle } from '@/shared/domain/beer'
+import { dayInSentenceIn, momentIn } from '../days'
+import { browserNames, passkeyManagerNames, systemNames } from '../deviceNames'
+import type { NotificationTrial, PasskeyManager } from '@/shared/api/client'
+import type { BeerColor, BeerStyle } from '@/shared/domain/beer'
+import type { Flavor } from '@/shared/domain/taste'
 import { countOf, dateFormat, dayFormat, numberFormat, ofName, withFirst } from '../frenchWording'
 
 const dayInSentence = dayInSentenceIn('fr-FR')
+const whenIn = momentIn('fr-FR')
 const euroFormat = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
 const levelFormat = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1 })
 const weekFormat = new Intl.DateTimeFormat('fr-FR', {
@@ -15,6 +17,27 @@ const weekFormat = new Intl.DateTimeFormat('fr-FR', {
 const timeFormat = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short' })
 
 export const fr = {
+  notifications: {
+    periods: {
+      today: 'Aujourd’hui',
+      yesterday: 'Hier',
+      thisWeek: 'Cette semaine',
+      earlier: 'Avant',
+    },
+    when: (date: Date, now: Date) => withFirst(whenIn(date, now)),
+    isNew: 'Nouvelle',
+    happened: {
+      newFollower: 'te suit',
+      cheerReceived: 'a trinqué à ta découverte\u00a0:',
+      beerReceived: 't’envoie une bière\u00a0:',
+      beerTasted: 'a goûté ta bière\u00a0:',
+      additionApproved: 'Ton ajout est validé, merci\u00a0:',
+      photoApproved: 'Ta photo est validée, merci\u00a0:',
+      changeApproved: 'Ton info est sur la fiche, merci\u00a0:',
+    },
+    emptyTitle: 'Rien à signaler',
+    emptyText: 'Quand un ami te suit, trinque avec toi ou t’envoie une bière, ça s’affiche ici.',
+  },
   secondCheck: {
     security: 'Sécurité',
     code: 'Code de ton appli',
@@ -447,13 +470,41 @@ export const fr = {
       keep: 'Garder le blâme',
     },
   },
-  styleGuide: {
-    what: 'Ce que c’est',
+  guide: {
     origin: 'D’où ça vient',
-    yourBeers: 'Tes bières',
-    none: 'Tu n’en as pas dans ta collection.',
     seeInCollection: 'Voir dans ma collection',
-    otherStyles: 'Les autres styles',
+    colors: {
+      blonde: {
+        what: 'Une bière faite avec des céréales séchées doucement, qui gardent une couleur de paille ou d’or. C’est la couleur la plus courante, mais elle ne dit pas tout du goût\u00a0: une pils et une triple sont blondes toutes les deux, et elles ne se ressemblent pas.',
+        origin:
+          'En Europe centrale, presque toutes les bières étaient brunes avant 1840, car on séchait les céréales au-dessus d’un feu difficile à régler. De l’air chaud, sans flamme, les a gardées claires. En 1842, à Pilsen, aujourd’hui en Tchéquie, un brasseur bavarois en a tiré une lager dorée que l’on a ensuite copiée partout.',
+      },
+      white: {
+        what: 'Une bière de blé, souvent trouble. Elle est plutôt jaune pâle que blanche, et son voile vient du blé et de la levure. Elle est un peu acidulée, avec des notes d’agrumes et d’épices en Belgique, de banane et de clou de girofle en Allemagne.',
+        origin:
+          'D’Allemagne et de Belgique. En Bavière, on l’a appelée blanche parce qu’elle était plus pâle que les brunes. À Hoegaarden, en Belgique, la dernière brasserie qui en faisait a fermé en 1957. Pierre Celis, un laitier de la ville, l’a relancée en 1966.',
+      },
+      amber: {
+        what: 'Une bière cuivrée, entre la blonde et la brune. Ses céréales ont chauffé un peu plus fort, et une partie a souvent caramélisé, d’où un léger goût de caramel et de pain grillé. C’est une couleur, pas une recette\u00a0: une pale ale, une bière de garde ou une lager peuvent être ambrées.',
+        origin:
+          'De plusieurs pays. En 1841, près de Vienne, Anton Dreher a vendu une lager ambrée, grâce à une façon anglaise de sécher les céréales à l’air chaud. Dans le nord de la France, beaucoup de bières de garde sont ambrées aussi.',
+      },
+      red: {
+        what: 'Une bière aux reflets rouges, qui viennent de céréales caramélisées ou d’une petite part de céréales très grillées. Certaines sont douces, avec un goût de caramel, d’autres sont acides. Une bière aux cerises ou aux framboises peut aussi être rouge, à cause des fruits.',
+        origin:
+          'De Belgique et d’Irlande, surtout. En Flandre-Occidentale, des rouges acides vieillissent un an ou plus, souvent dans de grands fûts de chêne. Les rousses d’Irlande sont plus douces, et personne ne sait vraiment quand elles sont nées.',
+      },
+      brown: {
+        what: 'Une bière faite avec des céréales séchées plus fort ou grillées, qui rappellent le pain, la noisette, le caramel ou le chocolat. Brune ne veut pas dire forte, car une brune peut être plus légère qu’une blonde.',
+        origin:
+          'C’était la couleur la plus courante en Europe centrale avant les blondes. À Londres, on parlait déjà de «\u00a0brown ale\u00a0» à la fin du XVIIe siècle. Munich a gardé sa lager brune, la dunkel, un mot allemand qui veut dire «\u00a0foncé\u00a0».',
+      },
+      black: {
+        what: 'Une bière si foncée que la lumière passe à peine. Une petite part de céréales très grillées suffit à la colorer, et donne des notes de café ou de chocolat noir. Elle n’est pas plus forte pour autant\u00a0: beaucoup font autour de 5\u00a0%.',
+        origin:
+          'D’Angleterre, d’Irlande et d’Allemagne, surtout. En 1817, Daniel Wheeler a trouvé comment griller les céréales dans un tambour, comme le café, et les brasseurs de Londres s’en sont vite servis pour leur porter. L’Allemagne a sa lager noire, la schwarzbier.',
+      },
+    } satisfies Record<BeerColor, { what: string; origin: string }>,
     styles: {
       lager: {
         what: 'Une bière qui fermente au froid, puis qui repose au frais. C’est la famille la plus répandue dans le monde, et la pils en fait partie. Elle a en général un goût net, avec peu d’arômes de fruits.',
@@ -511,6 +562,60 @@ export const fr = {
           'On en buvait déjà en Bavière vers 1900, sous le nom de Radler, qui veut dire «\u00a0cycliste\u00a0». On raconte qu’un aubergiste l’a inventé pour des cyclistes près de Munich en 1922, mais des textes en parlent avant.',
       },
     } satisfies Record<BeerStyle, { what: string; origin: string }>,
+    strength: {
+      title: 'Le degré',
+      share: (degree: string) => `${degree} d’alcool`,
+      what: 'C’est la part d’alcool dans la bière. À 5\u00a0%, un litre contient 5\u00a0cl d’alcool pur.',
+      cause: 'Ce qui rend une bière forte',
+      sugar:
+        'L’alcool vient du sucre des céréales, que la levure transforme en fermentant. Plus il y a de sucre au départ, plus la bière peut être forte. Sa couleur n’y est pour rien.',
+      without: 'Sans alcool',
+      threshold:
+        'En France, une bière peut s’appeler «\u00a0sans alcool\u00a0» jusqu’à 1,2\u00a0%. Lis l’étiquette si tu n’en veux pas du tout. Pour en faire une, on enlève l’alcool à la fin, ou on empêche la levure d’en fabriquer.',
+    },
+    whereToFind: 'Où le retrouver',
+    flavors: {
+      bitter: {
+        title: 'Le goût amer',
+        what: 'Ce goût vient du houblon. Quand on le fait bouillir longtemps, ses résines se transforment et rendent la bière amère. Ajouté à la fin, il donne surtout des arômes.',
+        where:
+          'Surtout dans les IPA, et dans beaucoup de pils et de pale ales. Les stouts sont souvent amers aussi, à cause de leurs céréales très grillées.',
+      },
+      sweet: {
+        title: 'Le goût sucré',
+        what: 'En fermentant, la levure mange une bonne partie du sucre des céréales. Celui qui reste donne ce goût, et une bière plus ronde. L’amertume le cache, donc une bière amère paraît moins sucrée qu’elle ne l’est.',
+        where:
+          'Dans les panachés, dans beaucoup de bières aux fruits et dans certaines bières fortes. Les milk stouts ont aussi du lactose, un sucre du lait que la levure ne mange pas.',
+      },
+      sour: {
+        title: 'Le goût acide',
+        what: 'Ce goût vient de bactéries, de la même famille que celles du yaourt, qui changent une partie du sucre en acide. Des fruits acides, comme certaines cerises, peuvent en ajouter.',
+        where:
+          'Dans les lambics de la région de Bruxelles, les rouges de Flandre, et deux bières allemandes, la gose et la Berliner Weisse. Les blanches le sont un peu.',
+      },
+      fruity: {
+        title: 'Le goût fruité',
+        what: 'Ce goût ne vient pas toujours de fruits. Quand elle fermente au chaud, la levure fabrique des arômes de banane ou de pomme, et certains houblons sentent les agrumes ou les fruits tropicaux.',
+        where:
+          'Dans les blanches allemandes pour la banane, dans les IPA pour les agrumes, et dans les krieks pour la cerise, qui est vraiment dans la bière.',
+      },
+      roasted: {
+        title: 'Le goût grillé',
+        what: 'Ce goût vient des céréales. Plus on les chauffe, plus elles brunissent, comme du pain. Peu grillées, elles rappellent la noisette ou le caramel. Très grillées, elles rappellent le café et le chocolat noir.',
+        where:
+          'Surtout dans les stouts et les porters. Les brunes et certaines ambrées l’ont aussi, en plus doux, avec un goût de pain grillé ou de caramel.',
+      },
+    } satisfies Record<Flavor, { title: string; what: string; where: string }>,
+    formats: {
+      title: 'Les formats',
+      light:
+        'Le contenant joue sur le goût, à cause de la lumière. Elle abîme le houblon et donne à la bière une odeur de putois. La canette et le fût ne laissent rien passer. Le verre brun protège bien, le verre vert ou transparent presque pas.',
+      quantity: 'La quantité',
+      units:
+        'À degré égal, un plus grand format contient plus d’alcool. À 5\u00a0%, une 33\u00a0cl compte pour 1,3 unité, une 50\u00a0cl pour 2 et une 75\u00a0cl pour 3. Une 75\u00a0cl remplit trois verres de 25\u00a0cl, donc elle se partage bien.',
+      origin:
+        'La canette est arrivée bien après la bouteille. Une brasserie américaine, Krueger, a vendu les premières bières en canette en 1935.',
+    },
   },
   calculators: {
     title: 'Calculateurs',
@@ -656,8 +761,31 @@ export const fr = {
       },
     },
   },
+  passkeys: {
+    title: 'Passkeys',
+    info: 'Une passkey te connecte avec ton empreinte, ton visage ou le code de ton téléphone. Tu n’as plus besoin d’attendre un code par email.',
+    managers: {
+      ...passkeyManagerNames,
+      iCloudKeychain: 'Trousseau iCloud',
+      googlePasswordManager: 'Gestionnaire de mots de passe Google',
+      chromeOnMac: 'Chrome sur Mac',
+      microsoftPasswordManager: 'Gestionnaire de mots de passe Microsoft',
+    } satisfies Record<PasskeyManager, string>,
+    none: 'Tu n’en as pas encore.',
+    here: 'Sur cet appareil',
+    lastSignIn: (day: Date, now: Date) => `Dernière connexion : ${dayInSentence(day, now)}`,
+    neverUsed: 'Jamais utilisée',
+    createdOn: (date: Date) => `Créée le ${withFirst(dateFormat.format(date))}`,
+    delete: 'Supprimer',
+    deleteOne: (name: string) => `Supprimer ${name}`,
+    question: 'Supprimer cette passkey ?',
+    text: (name: string) =>
+      `Tu ne pourras plus te connecter avec elle (${name}). Tes appareils restent connectés.`,
+    keep: 'La garder',
+  },
   devices: {
-    info: 'Si tu ne reconnais pas un appareil, déconnecte-le, puis change le mot de passe de ta boîte mail ou de ton compte Google.',
+    title: 'Appareils connectés',
+    info: 'Si tu ne reconnais pas un appareil, déconnecte-le, puis change le mot de passe de ta boîte mail ou de ton compte Google. Supprime aussi les passkeys que tu ne reconnais pas.',
     systems: { ...systemNames, macOrIpad: 'Mac ou iPad' },
     browsers: browserNames,
     unknown: 'Appareil inconnu',
@@ -807,6 +935,10 @@ export const fr = {
             text: 'Quand tu suis un membre ou que tu trinques avec lui, on retient le jour et l’heure, pour ne pas le prévenir deux fois. C’est effacé au bout de deux jours au plus.',
           },
           {
+            name: 'Les notifications que tu reçois',
+            text: 'De qui, à quel sujet, quand, et si tu l’as vue, pour te les montrer dans l’appli même si ton téléphone ne les affiche pas. C’est effacé au bout de 30 jours, ou avec ton compte, celui du membre ou la bière concernée.',
+          },
+          {
             name: 'Les bières que tu envoies',
             text: 'À quel ami, quand, avec quel mot et le jour où il la goûte, jusqu’à la suppression de ton compte ou du sien.',
           },
@@ -841,6 +973,10 @@ export const fr = {
           {
             name: 'L’adresse de notification de ton téléphone',
             text: 'Si tu actives les notifications, jusqu’à ce que tu les coupes, que tu déconnectes ce téléphone ou que tu supprimes ton compte.',
+          },
+          {
+            name: 'Tes passkeys',
+            text: 'Si tu en crées, pour te connecter avec. On garde leur identifiant, leur clé publique, l’appli qui les range, le type et le navigateur de l’appareil qui les a créées, le jour de leur création et celui de leur dernière utilisation, jusqu’à ce que tu les supprimes ou que tu supprimes ton compte. Ton empreinte et ton visage ne quittent jamais ton téléphone.',
           },
           {
             name: 'Tes connexions et les codes envoyés',
@@ -912,7 +1048,7 @@ export const fr = {
       {
         title: 'Pas de publicité, pas de suivi',
         paragraphs: [
-          'Décaps’ n’utilise aucun outil de mesure d’audience ni de publicité. Le seul cookie sert à te garder connecté. Ton téléphone retient aussi quelques choix, comme la langue.',
+          'Décaps’ n’utilise aucun outil de mesure d’audience ni de publicité. Le seul cookie sert à te garder connecté. Ton téléphone retient aussi quelques choix, comme la langue. Il retient aussi la passkey qu’il a utilisée, même une fois déconnecté, jusqu’à ce que tu la supprimes ou que tu supprimes ton compte depuis ce téléphone.',
           'Il garde une copie de ton profil et de ta collection, pour te les montrer sans réseau. Il garde aussi, une semaine au plus, ta liste d’envies, tes Hors-série, ce que tu as vu de tes amis et les photos des membres. Tout s’efface quand tu te déconnectes ou que tu supprimes ton compte.',
           'Pour savoir ce qui sert, on garde seulement des totaux par semaine, comme le nombre de scans. Ils ne disent pas qui a fait quoi.',
         ],
@@ -973,6 +1109,7 @@ export const fr = {
       collection: 'Collection',
       activity: 'Actualité',
       friends: 'Amis',
+      receivedNotifications: 'Notifications reçues',
       profile: 'Profil',
       strikes: 'Blâmes',
       account: 'Compte',
@@ -1010,6 +1147,12 @@ export const fr = {
         suspended: 'Compte suspendu',
       },
       account: {
+        passkeyOffer: 'Passkey proposée',
+        passkeyOfferFailed: 'Passkey proposée, création en panne',
+        noPasskey: 'Aucune passkey',
+        tenPasskeys: 'Dix passkeys',
+        passkeyAlreadyHere: 'Passkey déjà sur le téléphone',
+        stuckPasskeys: 'Passkeys en panne',
         tenDevices: 'Dix appareils connectés',
         onlyDevice: 'Un seul appareil connecté',
         blockedMembers: 'Deux membres bloqués',
@@ -1119,9 +1262,6 @@ export const fr = {
         tooManyCorrections: 'Trop de changements proposés',
         correctionsBlocked: 'Changements bloqués',
         beerRemoved: 'Bière retirée du catalogue',
-        styleWithoutBeer: 'Style sans bière',
-        styleFull: 'Style très rempli',
-        styleFailure: 'Style, collection en panne',
       },
       activity: {
         empty: 'Aucune actualité',
@@ -1146,6 +1286,17 @@ export const fr = {
         nothingInCommon: 'Rien en commun',
         fewCommonRatings: 'Peu de notes en commun',
         commonBeersFailure: 'Bières en commun en panne',
+      },
+      receivedNotifications: {
+        someNew: 'Trois nouvelles sur la cloche',
+        manyNew: 'Plus de neuf nouvelles',
+        everyKind: 'Toutes les sortes',
+        hundred: 'Cent notifications, noms très longs',
+        unchecked: 'Notifications de bières en vérification',
+        empty: 'Aucune notification',
+        loading: 'Chargement des notifications',
+        failure: 'Panne des notifications',
+        fromMemory: 'Sans réseau, notifications gardées',
       },
       profile: {
         empty: 'Profil vide',
@@ -1175,6 +1326,9 @@ export const fr = {
         noMoreCodes: 'Plus de code disponible',
         emailNotSent: 'Email pas envoyé',
         usernameTaken: 'Pseudo déjà pris',
+        knownPasskey: 'Téléphone avec une passkey',
+        passkeyRefused: 'Passkey refusée',
+        unknownPasskey: 'Passkey supprimée',
         googleRefused: 'Google : refusé',
         googleNotInvited: 'Google : pas invité',
         googleAddressExcluded: 'Google : adresse exclue',

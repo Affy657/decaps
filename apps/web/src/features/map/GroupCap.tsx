@@ -1,12 +1,10 @@
 import { clsx } from 'clsx'
 import type { MouseEvent } from 'react'
-import { Cap } from '@/shared/components/Cap/Cap'
 import { countFound } from './foundBreweries'
 import styles from './GroupCap.module.css'
+import { GroupFace } from './GroupFace'
 import type { Group } from './groups'
 import type { MapPoint } from './projection'
-
-const UNKNOWN = '?'
 
 type GroupCapProps = {
   readonly group: Group
@@ -27,9 +25,7 @@ export function GroupCap({ group, place, label, isChosen, onChoose }: GroupCapPr
       aria-pressed={isChosen}
       onClick={onChoose}
     >
-      <span className={styles.cap}>
-        <Cap tone={found === 0 ? 'open' : 'brown'}>{found === 0 ? UNKNOWN : found}</Cap>
-      </span>
+      <GroupFace found={found} />
     </button>
   )
 }

@@ -1,7 +1,14 @@
 import { accountCases, strikeCases } from './accountCases'
 import { adminCases } from './adminCases'
 import { arrivalCases } from './arrivalCases'
-import { activityCases, appCases, collectionCases, friendsCases, profileCases } from './memberCases'
+import {
+  activityCases,
+  appCases,
+  collectionCases,
+  friendsCases,
+  notificationCases,
+  profileCases,
+} from './memberCases'
 import { canCases, scanCases, scanTroubleCases, unknownCodeCases } from './scanCases'
 import { toolsCases } from './toolsCases'
 import type { SimulatedCase } from './simulatedCase'
@@ -14,6 +21,7 @@ export const CASES = {
   collection: collectionCases,
   activity: activityCases,
   friends: friendsCases,
+  receivedNotifications: notificationCases,
   profile: profileCases,
   strikes: strikeCases,
   account: accountCases,

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { SAMPLE_COLLECTION } from './sampleCollection'
 
 const API_REQUEST = /^https?:\/\/[^/]+\/api\//
@@ -16,10 +16,13 @@ const STRIKES_REQUEST = /\/api\/me\/strikes$/
 const BREWERY_REQUEST = /\/api\/breweries\/[^/]+$/
 const BREWERIES_REQUEST = /\/api\/breweries$/
 const OWN_SESSIONS_REQUEST = /\/api\/me\/sessions$/
+const OWN_PASSKEYS_REQUEST = /\/api\/me\/passkeys$/
 const EXTRAS_REQUEST = /\/api\/me\/extras$/
 const WISHES_REQUEST = /\/api\/me\/wishes$/
 const SERIES_REQUEST = /\/api\/series$/
 const SENT_BEERS_REQUEST = /\/api\/me\/sent-beers$/
+const NOTIFICATIONS_REQUEST = /\/api\/me\/notifications$/
+const NEW_NOTIFICATIONS_REQUEST = /\/api\/me\/notifications\/new$/
 const RECIPIENTS_REQUEST = /\/api\/me\/collection\/[^/]+\/recipients$/
 const PUBLIC_BEER_REQUEST = /\/api\/beers\/[^/]+\/public$/
 export const PROFILE = {
@@ -259,6 +262,26 @@ const RECIPIENTS = [
   { ...MANON_WITH_BEER, username: 'Hugo', badgeColor: 'black', hasBeer: false, isSent: false },
 ]
 
+export const NOTIFICATION_KINDS = [
+  'beerTasted',
+  'beerReceived',
+  'newFollower',
+  'additionApproved',
+  'cheerReceived',
+  'photoApproved',
+  'changeApproved',
+]
+const { word: _word, rating: _rating, ...INES } = SENT_BY
+const { formats: _formats, rating: _lucasRating, ...LUCAS_SENDER } = CATALOG_BEER.friends[0]
+const NOTIFICATIONS = NOTIFICATION_KINDS.map((kind, place) => ({
+  id: `notification-${place}`,
+  kind,
+  sender: kind.endsWith('Approved') ? null : [LUCAS_SENDER, INES][place % 2],
+  beer: kind === 'newFollower' ? null : SENT_BEER,
+  receivedAt: `2026-12-${23 - place * 2}T12:00:00Z`,
+  isNew: place < 3,
+}))
+
 const PUBLIC_BEER = {
   name: CATALOG_BEER.name,
   style: CATALOG_BEER.style,
@@ -327,6 +350,20 @@ const OWN_SESSIONS = [
   isCurrent: place === 0,
 }))
 
+const OWN_PASSKEYS = [
+  { manager: 'iCloudKeychain', system: 'iphone', browser: 'safari' },
+  { manager: 'googlePasswordManager', system: 'android', browser: 'chrome' },
+  { manager: null, system: 'android', browser: 'samsungInternet' },
+].map(({ manager, system, browser }, place) => ({
+  manager,
+  system,
+  browser,
+  id: `passkey-${place}`,
+  credential: `passkey-${place}`,
+  createdAt: `2026-12-${20 - place}T12:00:00Z`,
+  lastUsedOn: manager === null ? null : `2026-12-${24 - place}`,
+}))
+
 const LONGEST_USERNAME = 'Maximilienne-Mirabel'
 const CHEERS = [
   { yours: true, others: ['Manon', 'Zoé'] },
@@ -367,10 +404,13 @@ export async function answerMember(page: Page): Promise<void> {
   await page.route(FOLLOWERS_REQUEST, (route) => route.fulfill({ json: FOLLOWERS }))
   await page.route(BLOCKED_REQUEST, (route) => route.fulfill({ json: FOLLOWERS }))
   await page.route(OWN_SESSIONS_REQUEST, (route) => route.fulfill({ json: OWN_SESSIONS }))
+  await page.route(OWN_PASSKEYS_REQUEST, (route) => route.fulfill({ json: OWN_PASSKEYS }))
   await page.route(EXTRAS_REQUEST, (route) => route.fulfill({ json: EXTRAS }))
   await page.route(WISHES_REQUEST, (route) => route.fulfill({ json: WISHES }))
   await page.route(SERIES_REQUEST, (route) => route.fulfill({ json: SERIES }))
   await page.route(SENT_BEERS_REQUEST, (route) => route.fulfill({ json: SENT_BEERS }))
+  await page.route(NOTIFICATIONS_REQUEST, (route) => route.fulfill({ json: NOTIFICATIONS }))
+  await page.route(NEW_NOTIFICATIONS_REQUEST, (route) => route.fulfill({ json: { count: 3 } }))
   await page.route(RECIPIENTS_REQUEST, (route) =>
     route.request().method() === 'POST'
       ? route.fulfill({ status: 204 })
@@ -388,6 +428,39 @@ export async function openSendingSheet(page: Page, address: string) {
 export async function openDisconnection(page: Page, address: string) {
   await openAsMember(page, address)
   await page.getByRole('button', { name: 'Déconnecter Android, Samsung Internet' }).click()
+}
+
+export async function openPasskeyDeletion(page: Page, address: string) {
+  await openAsMember(page, address)
+  await page.getByRole('button', { name: 'Supprimer Gestionnaire de mots de passe Google' }).click()
+}
+
+const giveFingerprintReader = (page: Page) =>
+  page.addInitScript(() => {
+    Object.assign(window, {
+      PublicKeyCredential: {
+        isUserVerifyingPlatformAuthenticatorAvailable: () => Promise.resolve(true),
+      },
+    })
+  })
+
+const keepOnPhone = (page: Page, name: string, value: string) =>
+  page.addInitScript(([key = '', kept = '']) => localStorage.setItem(key, kept), [name, value])
+
+export async function openWithKnownPasskey(page: Page, address: string) {
+  await giveFingerprintReader(page)
+  await keepOnPhone(page, 'passkey', 'passkey-0')
+  await openAsVisitor(page, address)
+  await expect(page.getByRole('button', { name: 'Utiliser ma passkey' })).toBeVisible()
+}
+
+export async function openPasskeyOffer(page: Page, address: string) {
+  await giveFingerprintReader(page)
+  await keepOnPhone(page, 'passkey-offer', 'due')
+  await answerMember(page)
+  await page.route(STRIKES_REQUEST, (route) => route.fulfill({ json: [] }))
+  await page.goto(address)
+  await expect(page.getByRole('dialog', { name: 'La prochaine fois, sans code ?' })).toBeVisible()
 }
 
 export async function openDisconnectionOfOthers(page: Page, address: string) {

@@ -1,13 +1,6 @@
 import { matchPath, parsePath } from 'react-router'
 import type { Profile } from '@/shared/api/client'
-import {
-  beerChangePath,
-  beerLinkPath,
-  beerPath,
-  PATHS,
-  seriesPath,
-  stylePath,
-} from '@/shared/paths'
+import { beerChangePath, beerLinkPath, beerPath, PATHS, seriesPath } from '@/shared/paths'
 import { casesOf, PLACES, type Place } from './cases'
 import type { SimulatedCase } from './simulatedCase'
 
@@ -41,7 +34,6 @@ const PAGES: readonly Page[] = [
   { name: 'beerChange', paths: [beerChangePath(':beer')] },
   { name: 'beer', paths: [under(beerPath(':beer'))] },
   { name: 'collection', paths: [PATHS.collection] },
-  { name: 'style', paths: [stylePath(':style')] },
   { name: 'wishes', paths: [PATHS.wishes] },
   { name: 'oneSeries', paths: [seriesPath(':series')] },
   { name: 'series', paths: [PATHS.series] },
@@ -50,6 +42,7 @@ const PAGES: readonly Page[] = [
   { name: 'friends', paths: [under(PATHS.friends)] },
   { name: 'memberCollection', paths: [`${PATHS.members}/:username/collection`] },
   { name: 'member', paths: [under(PATHS.members)] },
+  { name: 'notifications', paths: [PATHS.notifications] },
   { name: 'extras', paths: [PATHS.extras] },
   { name: 'sentBeers', paths: [PATHS.sentBeers] },
   { name: 'profile', paths: [under(PATHS.profile)] },

@@ -14,6 +14,12 @@ internal static class SamplePhotos
         .. new byte[weight],
     ];
 
+    public static byte[] JpegWithPlace(int width, int height)
+    {
+        var photo = Jpeg(width, height);
+        return [.. photo[..2], 0xFF, 0xE1, 0x00, 0x0D, .. "Exif\0\0place"u8, .. photo[2..]];
+    }
+
     public static byte[] LossyWebp(int width, int height) =>
         Webp("VP8 ", [0x00, 0x00, 0x00, 0x9D, 0x01, 0x2A, .. LittleEndian(width), .. LittleEndian(height)]);
 

@@ -21,8 +21,11 @@ const answerWith = (feed: readonly unknown[], sent: Partial<SentBeers> = {}) =>
 const SENT_BEERS = 'GET /me/sent-beers'
 const stubFeed = (answers: Parameters<typeof stubApi>[0]) =>
   stubApi({ [SENT_BEERS]: () => Response.json(sentBeersWith()), ...answers })
+const NEW_NOTIFICATIONS = 'GET /me/notifications/new'
 const newsRoutes = (requests: ReturnType<typeof stubApi>) =>
-  requests.map(({ route }) => route).filter((route) => route !== 'GET /me')
+  requests
+    .map(({ route }) => route)
+    .filter((route) => route !== 'GET /me' && route !== NEW_NOTIFICATIONS)
 const routesButSent = (requests: ReturnType<typeof stubApi>) =>
   newsRoutes(requests).filter((route) => route !== SENT_BEERS)
 const replying = (json: unknown) => () => Response.json(json)
@@ -127,12 +130,19 @@ describe('ActivityPage', () => {
       expect(await axe(container)).toHaveNoViolations()
     })
 
+    it('counts the glasses, mine with the others', async () => {
+      answerWith([sornette(true, ['AD', 'Zoé'])])
+      openFriends('/app/activity')
+      expect(await theButton()).toHaveTextContent('3')
+    })
+
     it('names nobody under a beer that has no cheer', async () => {
       answerWith([sornette(false, [])])
       openFriends('/app/activity')
       const button = await theButton()
       expect(button).toHaveAttribute('aria-pressed', 'false')
       expect(button).not.toHaveAccessibleDescription()
+      expect(button).toHaveTextContent('')
     })
 
     it('raises a glass at once, then takes it back', async () => {
@@ -254,15 +264,15 @@ describe('ActivityPage', () => {
     })
   })
 
-  it('folds a long day after six beers', async () => {
+  it('folds a long day after four beers', async () => {
     answerWith(Array.from({ length: 9 }, () => friendBeerWith({ addedAt: today })))
     openFriends('/app/activity')
-    const more = await screen.findByRole('button', { name: 'Voir les 3 autres' })
-    expect(screen.getAllByRole('listitem')).toHaveLength(6)
+    const more = await screen.findByRole('button', { name: 'Voir les 5 autres' })
+    expect(screen.getAllByRole('listitem')).toHaveLength(4)
     await userEvent.click(more)
     expect(screen.getAllByRole('listitem')).toHaveLength(9)
     expect(more).not.toBeInTheDocument()
-    expect(screen.getAllByRole('listitem').at(6)?.querySelector('a')).toHaveFocus()
+    expect(screen.getAllByRole('listitem').at(4)?.querySelector('a')).toHaveFocus()
   })
 
   it('reads the news again when the member comes back to the app', async () => {

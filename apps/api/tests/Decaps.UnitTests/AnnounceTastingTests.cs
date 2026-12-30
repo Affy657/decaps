@@ -3,6 +3,7 @@ using Decaps.Application.Friends;
 using Decaps.Application.Notifications;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Notifications;
 using static Decaps.UnitTests.SampleMembers;
 
 namespace Decaps.UnitTests;
@@ -29,12 +30,13 @@ public sealed class AnnounceTastingTests
         await AnnounceAsync(Lucas);
         await AnnounceAsync(Lucas);
 
-        var tasted = new Notification.BeerTasted(Lucas.Username, SampleBeers.Blonde.Name);
+        var tasted = new Notification.BeerTasted(NotificationSender.Of(Lucas), SampleBeers.Blonde.Id, SampleBeers.Blonde.Name);
         _devices.Pushed.Should().BeEquivalentTo(
         [
             new Pushed(PhoneOfAdrien, tasted, MemberLanguage.French),
             new Pushed(PhoneOfManon, tasted, MemberLanguage.French),
         ]);
+        _sentBeers.Received.Kept.Select(kept => kept.RecipientId).Should().BeEquivalentTo([Adrien.Id, Manon.Id]);
         _sentBeers.Sent.Should().OnlyContain(sent => sent.TastedAt == Now);
     }
 

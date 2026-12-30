@@ -1,5 +1,5 @@
 import { Zap } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import {
   factsOfExtra,
   picturedExtra,
@@ -20,7 +20,7 @@ import { fittingInCap, fittingWords } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { CountCap } from './CountCap'
-import styles from './OutcomeActions.module.css'
+import { OutcomeActions } from './OutcomeActions'
 import { OutcomeScreen } from './OutcomeScreen'
 import screenStyles from './OutcomeScreen.module.css'
 import stampStyles from './ScannedExtra.module.css'
@@ -39,26 +39,10 @@ function Stamp() {
   )
 }
 
-type ActionsProps = { readonly main: ReactNode; readonly onScanAgain: () => void }
-
-function Actions({ main, onScanAgain }: ActionsProps) {
-  const { newBeer } = useTexts()
-  return (
-    <>
-      <div className={styles.main}>{main}</div>
-      <div className={styles.others}>
-        <Button variant="secondary" onClick={onScanAgain}>
-          {newBeer.scanAnother}
-        </Button>
-      </div>
-    </>
-  )
-}
-
 function SeeExtras({ onScanAgain }: { readonly onScanAgain: () => void }) {
   const { extras } = useTexts()
   return (
-    <Actions
+    <OutcomeActions
       main={<ButtonLink to={PATHS.extras}>{extras.seeAll}</ButtonLink>}
       onScanAgain={onScanAgain}
     />
@@ -111,7 +95,7 @@ function ExtraToAdd({ extra, keep, onScanAgain }: ExtraToAddProps) {
       <div inert={keep.isPending}>
         <ExtraOpinionCard opinion={opinion} onChange={setOpinion} />
       </div>
-      <Actions
+      <OutcomeActions
         main={
           <Button fullWidth loading={keep.isPending} onClick={add}>
             {texts.extras.add}

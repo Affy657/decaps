@@ -47,7 +47,7 @@ The bubbles alone, on a beer without rays, as on the beer page. `behindPage` kee
 
 ### FoamCollar
 
-The foam that rises behind a beer just scanned: three rows of bumps, on a base.
+The foam that rises behind a beer just scanned: rows of puffs with beads of gas, running down in drips. Its height follows the scene, which needs `container-type: size`.
 
 ### FoamBand
 
@@ -71,7 +71,7 @@ The yellow corners that say where to aim, over the image of the camera. It darke
 
 ## Beers
 
-`BeerFrame`, in `features/beers`, picks the photo of a beer. Without any, it shows `BeerSilhouette`: the dark shape of the can, the bottle or the keg, with the first letters of the two main words of the name. `closureShapes` draws what closes it: a crimped crown, a swing top with its wire, a grooved screw cap or the tap of a keg, always inside the white outline. The cap of the app stays for a beer whose format is not known. A list uses it rather than `CrimpedFrame`. `formatCount` stacks a frame behind for each other format of the beer, two at most: the number is written beside.
+`BeerFrame`, in `features/beers`, picks the photo of a beer. Without any, it shows `BeerSilhouette`: the shape of the can, the bottle or the keg, in brown glass or in metal, with a label tinted in the color of the beer and the first letters of the two main words of the name. `closureShapes` draws what closes it: a crimped crown, a swing top with its wire, a grooved screw cap or the tap of a keg, always inside the white outline. The cap of the app stays for a beer whose format is not known. A list uses it rather than `CrimpedFrame`. `formatCount` stacks a frame behind for each other format of the beer, two at most: the number is written beside.
 
 `BeerForm`, in the same folder, is the page of a question about a beer: the title, the beer on the beer color, the fields on the foam and the button at the bottom.
 
@@ -136,7 +136,7 @@ The same look as a main or `secondary` button, for going to another address. A l
 
 ### Chip
 
-A choice among a few, that stays visible once made. `selected` is announced as a pressed button. `beerColor` adds a dot, and `filled` paints the whole chip. The text stays on one line: a row of chips wraps or scrolls.
+A choice among a few, that stays visible once made. `selected` is announced as a pressed button and draws a check. `beerColor` adds a dot, which leaves its place to the check. On the beer of the dark theme, a chip is dark: only the selected one is bright. The text stays on one line: a row of chips wraps or scrolls.
 
 ### ChipLink
 
@@ -152,7 +152,7 @@ The lamp of the phone, in the corner of a camera. It shows nothing when the phon
 
 ### IconButton
 
-An action that an icon is enough to understand. `ariaLabel` is required. `pressed` makes it a switch, for the heart, and short rays burst around it when it turns on, never when the screen arrives.
+An action that an icon is enough to understand. `ariaLabel` is required. `pressed` makes it a switch, for the heart, and short rays burst around it when it turns on, never when the screen arrives. `count` writes a number on its edge and fills the button, such as the filters at work in the collection.
 
 | Variant | Use |
 |---|---|
@@ -180,7 +180,7 @@ The list that it filters says how many items are left with `ResultCount`, from `
 
 ### SelectField
 
-One answer in a long list, such as the brewery of a beer. The phone opens its own picker, so the list can hold hundreds of names, and a name too long for the field ends with an ellipsis. `noneLabel` names the empty answer. For a few answers, use `Chip` or `ChoiceCard`, which show them all.
+One answer in a long list, such as the brewery of a beer. The phone opens its own picker, so the list can hold hundreds of names, and a name too long for the field ends with an ellipsis. `noneLabel` names the empty answer, and without it there is always one, such as the order of the collection. For a few answers, use `Chip` or `ChoiceCard`, which show them all.
 
 ### ChoiceCard
 
@@ -236,11 +236,11 @@ A wait with an unknown end, under a second or two. A list that loads fills its f
 
 ### PageHeader
 
-The title of a page, on its band of foam. Its buttons are as close to the top of the screen as the tabs of the bottom bar are to its edge, and so are those of the profile. `start` holds the back arrow, next to a smaller title, and the children are the actions on the right. A title too long shrinks until its longest word fits on a line and the whole title in about five, thanks to `fittingWords`. `detail` says one more thing after the title, smaller, such as the formats next to the beers, and goes under it when both do not fit. `info` adds an `InfoBubble` after the title.
+The title of a page, on its band of foam. Its buttons touch the top of the screen, under the bar of the phone, which has the same color, and so do those of the profile, of a beer and of a member. A button that floats over the camera or a scene keeps `--space-1` above it. `start` holds the back arrow, next to a smaller title, and the children are the actions on the right. A title too long shrinks until its longest word fits on a line and the whole title in about five, thanks to `fittingWords`. `detail` says one more thing after the title, smaller, such as the formats next to the beers: both shrink to hold on one line, thanks to `fittingOnOneLine`, and `detail` goes under the title only when they would be too small to read. `info` adds an `InfoBubble` after the title.
 
 ### SectionTabs
 
-The pages that share one tab of the bottom bar, two or three, under the title that they share. Each one keeps its address and is a link: the current one is on `accent`, and going from one to the other adds nothing to the history, so the back button leaves the section. The names share the width, in two lines at most.
+The pages of the friends, under the title that they share. Each one keeps its address and is a link: the current one is on `accent`, and going from one to the other adds nothing to the history, so the back button leaves the section. The names share the width, in two lines at most.
 
 ### Sheet
 

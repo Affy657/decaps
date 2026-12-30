@@ -1,0 +1,16 @@
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--chip-room);
+  scrollbar-width: none;
+}
+
+.buttons {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-3) var(--space-3);
+}

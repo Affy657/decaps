@@ -37,6 +37,7 @@ var services = new ServiceCollection()
     .RequireWebPageOnStart()
     .AddScoped<AnnounceApprovals>()
     .AddScoped<BatchPublication>()
+    .AddScoped<DeliverNotification>()
     .AddScoped<NotifyMember>()
     .AddScoped<QueueDownload>();
 
@@ -72,6 +73,7 @@ async Task<string> LoadAsync(string folder)
         await context.Database.MigrateAsync();
     }
 
-    var catalog = await CatalogSeeder.SyncAsync(context, folder, target, CancellationToken.None);
+    var at = provider.GetRequiredService<TimeProvider>().GetUtcNow();
+    var catalog = await CatalogSeeder.SyncAsync(context, folder, target, at, CancellationToken.None);
     return $"{catalog.Beers} beers, {catalog.Codes} codes";
 }

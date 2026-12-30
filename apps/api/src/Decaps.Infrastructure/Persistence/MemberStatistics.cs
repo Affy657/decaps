@@ -1,5 +1,6 @@
 using Decaps.Application.Friends;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Microsoft.EntityFrameworkCore;
 
@@ -43,6 +44,18 @@ internal static class MemberStatistics
                 [.. groupsOf[helper.Key.Value].Select(group => group.Described())],
                 groupsOf[helper.Key.Value].FirstOrDefault()?.BrandCount ?? 0,
                 helper.Value));
+    }
+
+    public static async Task<IReadOnlyDictionary<MemberId, Tier?>> ReadTiersAsync(
+        this DecapsDbContext context,
+        IEnumerable<MemberId> members,
+        CancellationToken cancellationToken)
+    {
+        var known = members.Distinct().ToList();
+        return known is []
+            ? new Dictionary<MemberId, Tier?>()
+            : (await context.ReadStatisticsAsync(known, cancellationToken))
+                .ToDictionary(member => member.Key, member => member.Value.Progress.Tier);
     }
 
     private sealed record OwnedGroup(

@@ -1,5 +1,6 @@
 using Decaps.Application.Notifications;
 using Decaps.Domain.Members;
+using Decaps.Domain.Notifications;
 
 namespace Decaps.UnitTests;
 

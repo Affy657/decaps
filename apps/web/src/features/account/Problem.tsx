@@ -4,12 +4,14 @@ import { vibrate } from '@/shared/feedback/vibrations'
 import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { NotificationsBlocked } from './deviceNotifications'
+import { PasskeyFailure } from './passkeyFailure'
 import styles from './Problem.module.css'
 import { UnreadablePhoto } from './squarePhoto'
 
 function textOf(error: Error, texts: Texts): string | undefined {
   if (error instanceof UnreadablePhoto) return texts.errors.invalidPhoto
   if (error instanceof NotificationsBlocked) return texts.notifications.blocked
+  if (error instanceof PasskeyFailure) return texts.passkeys.problems[error.problem]
   return problemText(error, texts)
 }
 

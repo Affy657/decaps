@@ -6,13 +6,14 @@ import cardStyles from '@/features/collection/BeerCard.module.css'
 import { useWishes } from '@/features/collection/useWishes'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
+import { Screen } from '@/features/friends/Screen'
 import { SearchedList } from '@/features/friends/SearchedList'
-import { SeriesScreen } from '@/features/series/SeriesScreen'
 import type { WishedBeer } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { beerPath, PATHS } from '@/shared/paths'
+import { useGoBack } from '@/shared/useGoBack'
 import { useListInSteps } from '@/shared/useListInSteps'
 import styles from './WishesPage.module.css'
 
@@ -62,7 +63,12 @@ export function WishesPage() {
   const texts = useTexts()
   const { common, wishes } = texts
   return (
-    <SeriesScreen info={{ ariaLabel: common.about(wishes.title), text: wishes.info }}>
+    <Screen
+      title={wishes.title}
+      info={{ ariaLabel: common.about(wishes.title), text: wishes.info }}
+      onBack={useGoBack(PATHS.series)}
+      aboveBar
+    >
       <Loaded query={useWishes()} loading={<FillingFrames count={LOADING_FRAMES} />}>
         {(wished) =>
           wished.length > 0 ? (
@@ -79,6 +85,6 @@ export function WishesPage() {
           )
         }
       </Loaded>
-    </SeriesScreen>
+    </Screen>
   )
 }

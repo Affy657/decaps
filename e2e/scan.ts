@@ -59,7 +59,7 @@ export async function scan(page: Page, answer: object) {
 export async function addScanned(page: Page, answer: object) {
   await scan(page, notOwned)
   await page.route(/\/api\/me\/scans$/, (route) => route.fulfill({ json: answer }))
-  await page.getByRole('button', { name: 'Ajouter à ma collection' }).click()
+  await page.getByRole('button', { name: 'Je l’ajoute' }).click()
 }
 
 export async function advanceSeries(page: Page) {
@@ -137,6 +137,7 @@ const askAboutLookAlike = (answer: object) => async (page: Page) => {
   await describeBeer(page)
   await answerSuggestions(page, [LOOK_ALIKE])
   await page.getByLabel('Nom de la bière').fill('Canular')
+  await expect(page.getByRole('button', { name: /^Canular Cerise/ })).toBeVisible()
   await page.getByRole('button', { name: 'Ajouter au catalogue' }).click()
   await expect(page.getByRole('dialog', { name: 'C’est celle-ci ?' })).toBeVisible()
 }
@@ -197,7 +198,7 @@ export async function sendCan(page: Page) {
 
 async function openAddition(page: Page, answer: object) {
   await scan(page, answer)
-  await expect(page.getByRole('button', { name: 'Ajouter à ma collection' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Je l’ajoute' })).toBeVisible()
 }
 
 export const openNotOwned = (page: Page) => openAddition(page, notOwned)

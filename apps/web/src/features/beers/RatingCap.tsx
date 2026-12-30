@@ -6,7 +6,7 @@ import styles from './RatingCap.module.css'
 
 type RatingCapProps = {
   readonly rating: Rating
-  readonly place: 'card' | 'row'
+  readonly place: 'card' | 'row' | 'line'
 }
 
 export function RatingCap({ rating, place }: RatingCapProps) {

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -45,13 +45,8 @@ const pixelsOf = (place: HTMLElement) =>
 
 const cap = (name: string) => screen.findByRole('button', { name })
 const heading = (name: string) => screen.findByRole('heading', { name, level: 2 })
-const listed = () => {
-  const tabs = within(screen.getByRole('navigation', { name: 'Séries' })).getAllByRole('link')
-  return screen
-    .getAllByRole('link')
-    .filter((link) => !tabs.includes(link))
-    .map((link) => [link.ariaLabel, link.getAttribute('href')])
-}
+const listed = () =>
+  screen.getAllByRole('link').map((link) => [link.ariaLabel, link.getAttribute('href')])
 
 describe('MapPage', () => {
   afterEach(() => vi.unstubAllGlobals())

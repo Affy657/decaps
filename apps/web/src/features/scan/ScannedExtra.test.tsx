@@ -114,7 +114,7 @@ describe('ScannedExtra', () => {
 
   it('scans another one', async () => {
     const { onScanAgain } = open(false)
-    await press('Scanner une autre')
+    await press('Scanner')
     expect(onScanAgain).toHaveBeenCalledOnce()
   })
 })

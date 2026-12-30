@@ -6,6 +6,7 @@ using Decaps.Domain.Breweries;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Extras;
 using Decaps.Domain.Members;
+using Decaps.Domain.Notifications;
 using Decaps.Domain.Photos;
 using Decaps.Domain.Reviews;
 using Decaps.Domain.Series;
@@ -32,6 +33,7 @@ internal static class DomainValues
         model.Properties<ChangeRequestId>().HaveConversion<ChangeRequestIdConverter>();
         model.Properties<CodeClaimId>().HaveConversion<CodeClaimIdConverter>();
         model.Properties<ReportId>().HaveConversion<ReportIdConverter>();
+        model.Properties<ReceivedNotificationId>().HaveConversion<ReceivedNotificationIdConverter>();
         model.Properties<StrikeId>().HaveConversion<StrikeIdConverter>();
         model.Properties<FeedbackId>().HaveConversion<FeedbackIdConverter>();
         model.Properties<FeedbackText>()
@@ -58,6 +60,10 @@ internal static class DomainValues
         model.Properties<ExtraAdditionId>().HaveConversion<ExtraAdditionIdConverter>();
         model.Properties<MemberId>().HaveConversion<MemberIdConverter>();
         model.Properties<LoginCodeId>().HaveConversion<LoginCodeIdConverter>();
+        model.Properties<PasskeyId>().HaveConversion<PasskeyIdConverter>();
+        model.Properties<CredentialId>()
+            .HaveConversion<CredentialIdConverter>()
+            .HaveMaxLength(CredentialId.MaximumLength);
         model.Properties<SignInAlertId>().HaveConversion<SignInAlertIdConverter>();
         model.Properties<ScanId>().HaveConversion<ScanIdConverter>();
         model.Properties<Rating>().HaveConversion<RatingConverter>().HavePrecision(2, 1);
@@ -154,6 +160,9 @@ internal static class DomainValues
 
     private sealed class ReportIdConverter() : ValueConverter<ReportId, Guid>(id => id.Value, value => new ReportId(value));
 
+    private sealed class ReceivedNotificationIdConverter()
+        : ValueConverter<ReceivedNotificationId, Guid>(id => id.Value, value => new ReceivedNotificationId(value));
+
     private sealed class StrikeIdConverter() : ValueConverter<StrikeId, Guid>(id => id.Value, value => new StrikeId(value));
 
     private sealed class FeedbackIdConverter()
@@ -175,6 +184,16 @@ internal static class DomainValues
 
     private sealed class LoginCodeIdConverter()
         : ValueConverter<LoginCodeId, Guid>(id => id.Value, value => new LoginCodeId(value));
+
+    private sealed class PasskeyIdConverter()
+        : ValueConverter<PasskeyId, Guid>(id => id.Value, value => new PasskeyId(value));
+
+    private sealed class CredentialIdConverter()
+        : ValueConverter<CredentialId, string>(credential => credential.Value, value => ToCredentialId(value))
+    {
+        private static CredentialId ToCredentialId(string value) =>
+            CredentialId.TryCreate(value, out var credential) ? credential : throw Corrupted("credential", value);
+    }
 
     private sealed class SignInAlertIdConverter()
         : ValueConverter<SignInAlertId, Guid>(id => id.Value, value => new SignInAlertId(value));

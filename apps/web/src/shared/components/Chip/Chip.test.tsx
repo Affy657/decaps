@@ -25,9 +25,21 @@ describe('Chip', () => {
     expect(onClick).toHaveBeenCalledOnce()
   })
 
-  it.each([true, false])('has no accessibility violation, filled: %s', async (filled) => {
+  it.each([undefined, 'blonde'] as const)('is checked once selected, color: %s', (beerColor) => {
+    const { container, rerender } = render(<Chip {...(beerColor && { beerColor })}>Blonde</Chip>)
+    expect(container.querySelector('svg')).toBeNull()
+    rerender(
+      <Chip selected {...(beerColor && { beerColor })}>
+        Blonde
+      </Chip>,
+    )
+    expect(container.querySelector('svg')).toBeInTheDocument()
+    expect(container.querySelector('i')).toBeNull()
+  })
+
+  it.each([true, false])('has no accessibility violation, selected: %s', async (selected) => {
     const { container } = render(
-      <Chip beerColor="blonde" filled={filled}>
+      <Chip beerColor="blonde" selected={selected}>
         Blonde
       </Chip>,
     )

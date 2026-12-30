@@ -6,7 +6,6 @@ import { readPendingCode } from '@/features/account/pendingCode'
 import { receiveVisitor } from '@/features/account/receiveVisitor'
 import { isSigningUp } from '@/features/account/signUp'
 import { CollectionPage } from '@/features/collection/CollectionPage'
-import { openStyle } from '@/features/styles/openStyle'
 import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import {
   beerChangePath,
@@ -17,7 +16,6 @@ import {
   PATHS,
   rightFormatPath,
   seriesPath,
-  stylePath,
 } from '@/shared/paths'
 import { AdminRoute } from './AdminRoute'
 import { BeerLinkRoute } from './BeerLinkRoute'
@@ -238,12 +236,6 @@ const memberRoutes: RouteObject[] = [
     }),
   },
   {
-    path: stylePath(':style'),
-    ...named(({ collection }) => collection.filterGroups.style),
-    loader: openStyle,
-    lazy: async () => ({ Component: (await import('@/features/styles/StylePage')).StylePage }),
-  },
-  {
     path: rightFormatPath(':beerId', ':format'),
     ...named(({ whichFormat }) => whichFormat.title),
     lazy: async () => ({
@@ -254,14 +246,14 @@ const memberRoutes: RouteObject[] = [
     path: PATHS.settings,
     ...named(({ settings }) => settings.title),
     lazy: async () => ({
-      Component: (await import('./pages/MemberSettingsPage')).MemberSettingsPage,
+      Component: (await import('./pages/settingsPages')).MemberSettingsPage,
     }),
   },
   {
     path: PATHS.devices,
     ...named(({ settings }) => settings.devices),
     loader: loadPageTexts,
-    lazy: async () => ({ Component: (await import('./pages/DevicesPage')).DevicesPage }),
+    lazy: async () => ({ Component: (await import('./pages/settingsPages')).DevicesPage }),
   },
   {
     path: PATHS.blockedMembers,
@@ -275,7 +267,7 @@ const memberRoutes: RouteObject[] = [
     path: PATHS.myData,
     ...named(({ settings }) => settings.myData),
     loader: loadPageTexts,
-    lazy: async () => ({ Component: (await import('./pages/MyDataPage')).MyDataPage }),
+    lazy: async () => ({ Component: (await import('./pages/settingsPages')).MyDataPage }),
   },
   {
     path: PATHS.feedback,
@@ -341,6 +333,14 @@ const memberRoutes: RouteObject[] = [
     path: PATHS.extras,
     ...named(({ extras }) => extras.title),
     lazy: async () => ({ Component: (await import('@/features/extras/ExtrasPage')).ExtrasPage }),
+  },
+  {
+    path: PATHS.notifications,
+    ...named(({ notifications }) => notifications.title),
+    loader: loadPageTexts,
+    lazy: async () => ({
+      Component: (await import('./pages/NotificationsPage')).NotificationsPage,
+    }),
   },
   {
     path: PATHS.sentBeers,
@@ -412,6 +412,7 @@ const memberRoutes: RouteObject[] = [
       {
         path: `${PATHS.collection}/:beerId`,
         ...named(({ beerPage }) => beerPage.title),
+        loader: loadPageTexts,
         lazy: async () => ({
           Component: (await import('@/features/collection/BeerPage')).BeerPage,
         }),

@@ -21,6 +21,8 @@ public sealed class AccountDeletionTests(PostgresApiFixture api) : IClassFixture
         using var tablet = await SignInAgainAndLeaveASignUpAsync(phone);
         using var device = new FakeDevice();
         await device.RegisterAsync(phone);
+        using var authenticator = new FakeAuthenticator();
+        await authenticator.RegisterAsync(phone);
         await FollowAsync(phone, other);
         await FollowAsync(other, phone);
         await CheerAsync(phone, other);

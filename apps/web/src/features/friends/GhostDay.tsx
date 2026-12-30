@@ -1,20 +1,23 @@
-import { FillingFrames } from '@/features/beers/FrameGrid'
+import { Card } from '@/shared/components/Card/Card'
+import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { GhostBadge } from './GhostBadge'
 import styles from './GhostDay.module.css'
 
 export function GhostDay({ beers }: { readonly beers: number }) {
   return (
-    <div>
-      <div className={styles.header}>
+    <Card className={styles.card}>
+      <div className={styles.line}>
         <GhostBadge />
-        <div className={styles.words}>
-          <span className={styles.title} />
-          <span className={styles.day} />
+        <span className={styles.words} />
+      </div>
+      {Array.from({ length: beers }, (_, place) => (
+        <div key={place} className={styles.line}>
+          <span className={styles.picture}>
+            <CrimpedFrame shape="portrait" look="filling" />
+          </span>
+          <span className={styles.words} />
         </div>
-      </div>
-      <div className={styles.beers}>
-        <FillingFrames count={beers} />
-      </div>
-    </div>
+      ))}
+    </Card>
   )
 }

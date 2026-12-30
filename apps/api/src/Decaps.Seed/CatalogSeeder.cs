@@ -18,6 +18,7 @@ public static class CatalogSeeder
         DecapsDbContext context,
         string catalogFolder,
         CatalogTarget target,
+        DateTimeOffset at,
         CancellationToken cancellationToken)
     {
         var breweryLines = await CatalogFile.ReadAsync<List<CatalogBrewery>>(Path.Combine(catalogFolder, BreweriesFile), cancellationToken);
@@ -35,7 +36,7 @@ public static class CatalogSeeder
         var extraCodes = extraLines.SelectMany(CatalogMapper.ToExtraCodes).ToList();
         RequireOneMeaning([.. codes.Select(code => code.Gtin), .. extraCodes.Select(code => code.Gtin)]);
         await RequireFreeCodesAsync(context, codes, extraCodes, cancellationToken);
-        var series = seriesLines.Select(CatalogMapper.ToSeries).ToList();
+        var series = seriesLines.Select(line => CatalogMapper.ToSeries(line, at)).ToList();
         if (target == CatalogTarget.Production)
         {
             RefuseInventedDrinks([.. codes.Select(code => code.Gtin), .. extraCodes.Select(code => code.Gtin)]);

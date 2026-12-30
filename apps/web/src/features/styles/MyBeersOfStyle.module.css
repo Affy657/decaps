@@ -1,7 +1,0 @@
-.latest {
-  display: grid;
-  grid-template-columns: var(--beer-columns);
-  gap: var(--space-5) var(--space-3);
-  padding-bottom: var(--space-2);
-  list-style: none;
-}

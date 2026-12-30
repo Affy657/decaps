@@ -23,7 +23,7 @@ export function KindField({ kind, readOnly, onChange }: KindFieldProps) {
         const Icon = ICONS[choice]
         return (
           <Chip key={choice} selected={choice === kind} onClick={() => choose(choice)}>
-            <Icon className={styles.icon} aria-hidden="true" />
+            {choice !== kind && <Icon className={styles.icon} aria-hidden="true" />}
             {identify.kinds[choice]}
           </Chip>
         )

@@ -4,6 +4,7 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="EFCore.NamingConventions" />
+    <PackageReference Include="Fido2" />
     <PackageReference Include="Google.Apis.Auth" />
     <PackageReference Include="Lib.Net.Http.WebPush" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">

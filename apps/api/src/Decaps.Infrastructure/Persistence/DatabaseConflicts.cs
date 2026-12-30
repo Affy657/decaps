@@ -24,6 +24,9 @@ internal static class DatabaseConflicts
         }
     }
 
+    public static bool LeadsToNothing(this DbUpdateException failure) =>
+        failure.InnerException is PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation };
+
     private static bool IsConflict(DbUpdateException failure) =>
         failure is DbUpdateConcurrencyException
         || (failure.InnerException is PostgresException conflict && IsConflict(conflict));

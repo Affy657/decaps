@@ -1,6 +1,7 @@
 import { Search } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
+import { NotificationBell } from '@/features/notifications/NotificationBell'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { SectionTabs } from '@/shared/components/SectionTabs/SectionTabs'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -29,6 +30,7 @@ export function FriendsScreen({ aside, children }: FriendsScreenProps) {
             onClick={() => void navigate(PATHS.findFriend)}
           />
           <ShareMyLink />
+          <NotificationBell />
         </>
       }
     >

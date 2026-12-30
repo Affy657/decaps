@@ -37,7 +37,7 @@ test('a member rates the beer that they scanned, then adds it all in one press',
   await page.locator('[data-star="4"]').click()
   await page.getByRole('button', { name: 'Aimer cette bière' }).click()
   const addition = page.waitForRequest(/\/api\/me\/scans$/)
-  await page.getByRole('button', { name: 'Ajouter à ma collection' }).click()
+  await page.getByRole('button', { name: 'Je l’ajoute' }).click()
   expect((await addition).postDataJSON()).toMatchObject({ opinion: { rating: 4, liked: true } })
   await expect(page.getByRole('heading', { name: 'Ajoutée !' })).toBeVisible()
   await expect(page.getByRole('slider', { name: 'Ta note' })).toHaveValue('4')
@@ -182,7 +182,7 @@ for (const [height, width] of [
     await expect(page.getByRole('heading', { name: 'Nouvelle bière' })).toBeInViewport({
       ratio: 0.8,
     })
-    await expect(page.getByRole('button', { name: 'Ajouter à ma collection' })).toBeInViewport({
+    await expect(page.getByRole('button', { name: 'Je l’ajoute' })).toBeInViewport({
       ratio: 0.8,
     })
   })

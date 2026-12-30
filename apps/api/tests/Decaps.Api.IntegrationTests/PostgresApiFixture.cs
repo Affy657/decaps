@@ -74,6 +74,14 @@ public sealed class PostgresApiFixture(PostgresServer server) : IAsyncLifetime
     public HttpClient CreateClient() =>
         Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
+    public WebApplicationFactory<Program> StartOnTheNetwork()
+    {
+        var factory = Factory.WithWebHostBuilder(_ => { });
+        factory.UseKestrel(0);
+        factory.StartServer();
+        return factory;
+    }
+
     public HttpClient CreateClientWithSession(string token)
     {
         var client = CreateClient();
@@ -282,6 +290,12 @@ public sealed class PostgresApiFixture(PostgresServer server) : IAsyncLifetime
         });
         return addition;
     }
+
+    public Task<Beer?> FindBeerAsync(BeerId id) => InDatabaseAsync(context =>
+        context.Beers.SingleOrDefaultAsync(beer => beer.Id == id, TestContext.Current.CancellationToken));
+
+    public Task<BeerCode?> FindCodeAsync(Gtin gtin) => InDatabaseAsync(context =>
+        context.BeerCodes.SingleOrDefaultAsync(code => code.Gtin == gtin, TestContext.Current.CancellationToken));
 
     public async Task<Gtin> AddCodeAsync(BeerId beer)
     {

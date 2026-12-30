@@ -36,7 +36,7 @@ These words are the ones of the interface, in its two languages. The other words
 | Limite d'ajouts | Limit of additions | How many new beers a collection takes in a while | Quota, blocage |
 | Note | Rating | From 0.5 to 5 stars. With the taste and the heart, it makes an `Opinion` in the code | Avis |
 | Goûts en commun | Shared tastes | How close the ratings of two members are, on the beers that both rated | Compatibilité, match |
-| Style | Style | The family of a beer, one of eleven, such as IPA or stout. The guide tells what each one is | Type, genre |
+| Style | Style | The family of a beer, one of eleven, such as IPA or stout. Its sheet tells what it is | Type, genre |
 | Goût | Taste | What a beer tastes like: five flavors, each from 1 to 5 | Saveur, profil |
 | Aimer | Like | The heart on a beer | Liker |
 | Trinquer | Raise a glass | The two glasses under a friend's new beer in the activity. A `Cheer` in the code | Santé, liker, réagir |
@@ -63,13 +63,14 @@ These words are the ones of the interface, in its two languages. The other words
 | Adresse exclue | Exclusion | The address of an account deleted during its suspension, which cannot sign up again for a year | Liste noire |
 | (not displayed) | Mailbox | Where several written forms of an address arrive, such as with a `+tag` | Alias |
 | Nouveautés | What's new | What each version of the app brought, for the members | Changelog, notes de version |
-| Notification | Notification | A message that the phone shows while the app is closed | Alerte, push |
+| Notification | Notification | What another member did that concerns you, or the approval of what you sent. The phone shows it if you turned them on, and the app keeps it for 30 days, as a `ReceivedNotification` in the code | Alerte, push |
 | Outils | Tools | The area for what helps around beer, without being in a collection | Utilitaires |
 | Jeu des capsules | Cap game | The game that waits for the network with the member | Mini-jeu, easter egg |
 | Calculateur | Calculator | A page of the tools that works out a figure from what the member types | Simulateur, outil |
 | Bière bue | Drink | An amount of beer and its strength, in a calculator | Conso, verre |
 | Repère | Fact | A figure or an advice about alcohol, with its official source | Conseil, règle |
 | Appareil connecté | Signed-in device | A phone or a computer where an account is open. A `Session` in the code, where a `Device` is a phone that receives notifications | Session |
+| Passkey | Passkey | A key that the phone keeps, and uses to sign in once it has checked its owner | Clé d’accès, clé de sécurité |
 | Déconnecter | Disconnect | Close the account on another device, from the settings | Révoquer, bannir |
 | Deuxième vérification | Second check | The code of an authenticator app that opens the admin, on top of the sign-in. Its `AdminKey` is what the app and the server share | Double authentification, 2FA, TOTP |
 | Code de secours | Recovery code | Opens the admin once, in place of the code of the app, when the phone is lost | Code de récupération, backup code |

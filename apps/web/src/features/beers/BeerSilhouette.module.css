@@ -39,17 +39,28 @@
   stroke: currentcolor;
 }
 
-.container {
-  fill: var(--color-darkest);
+.glass {
+  fill: var(--color-brown-glass);
+}
+
+.metal {
+  fill: var(--color-metal);
+}
+
+.label {
+  fill: var(--label-color);
+  stroke: var(--color-darkest);
+  stroke-width: 1.4;
 }
 
 .lines {
   fill: none;
-  stroke: var(--color-on-cap);
+  stroke: var(--color-darkest);
 }
 
 .closure {
-  fill: var(--color-on-cap);
+  fill: var(--label-color);
+  stroke: var(--color-darkest);
 }
 
 .grooves {
@@ -62,8 +73,15 @@
 
   position: relative;
   top: calc(var(--label-offset) * var(--drawing-unit));
-  color: var(--color-on-cap);
+  color: var(--color-darkest);
   font-family: var(--font-family-title);
   font-size: calc(var(--label-letter) * var(--drawing-unit));
   line-height: 1;
+  -webkit-text-stroke: var(--initials-outline) var(--color-outline);
+  paint-order: stroke fill;
+}
+
+.onDark {
+  color: var(--color-on-dark-badge);
+  -webkit-text-stroke: 0;
 }

@@ -1105,6 +1105,72 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("members", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Members.Passkey", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Browser")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("browser");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CredentialId")
+                        .IsRequired()
+                        .HasMaxLength(1364)
+                        .HasColumnType("character varying(1364)")
+                        .HasColumnName("credential_id");
+
+                    b.Property<DateTimeOffset?>("LastChallengeAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_challenge_at");
+
+                    b.Property<DateOnly?>("LastUsedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("last_used_on");
+
+                    b.Property<string>("Manager")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("manager");
+
+                    b.Property<Guid>("MemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("member_id");
+
+                    b.Property<string>("PublicKey")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)")
+                        .HasColumnName("public_key");
+
+                    b.Property<long>("SignCount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("sign_count");
+
+                    b.Property<string>("System")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("system");
+
+                    b.HasKey("Id")
+                        .HasName("pk_passkeys");
+
+                    b.HasIndex("CredentialId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_passkeys_credential_id");
+
+                    b.HasIndex("MemberId")
+                        .HasDatabaseName("ix_passkeys_member_id");
+
+                    b.ToTable("passkeys", (string)null);
+                });
+
             modelBuilder.Entity("Decaps.Domain.Members.ProfilePhoto", b =>
                 {
                     b.Property<string>("Name")
@@ -1263,6 +1329,53 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_strikes_member_id");
 
                     b.ToTable("strikes", (string)null);
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Notifications.ReceivedNotification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("BeerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("beer_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("kind");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
+
+                    b.Property<Guid>("RecipientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipient_id");
+
+                    b.Property<DateTimeOffset?>("SeenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("seen_at");
+
+                    b.Property<Guid?>("SenderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sender_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_received_notifications");
+
+                    b.HasIndex("BeerId")
+                        .HasDatabaseName("ix_received_notifications_beer_id");
+
+                    b.HasIndex("SenderId")
+                        .HasDatabaseName("ix_received_notifications_sender_id");
+
+                    b.HasIndex("RecipientId", "ReceivedAt")
+                        .HasDatabaseName("ix_received_notifications_recipient_id_received_at");
+
+                    b.ToTable("received_notifications", (string)null);
                 });
 
             modelBuilder.Entity("Decaps.Domain.Notifications.SentNotification", b =>
@@ -1595,6 +1708,12 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("BeerId")
                         .HasColumnType("uuid")
                         .HasColumnName("beer_id");
+
+                    b.Property<DateTimeOffset>("JoinedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("joined_at")
+                        .HasDefaultValueSql("now()");
 
                     b.Property<int>("Place")
                         .HasColumnType("integer")
@@ -1947,6 +2066,16 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_follows_members_follower_id");
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Members.Passkey", b =>
+                {
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_passkeys_members_member_id");
+                });
+
             modelBuilder.Entity("Decaps.Domain.Members.ProfilePhoto", b =>
                 {
                     b.HasOne("Decaps.Domain.Members.Member", null)
@@ -1983,6 +2112,28 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_strikes_members_member_id");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Notifications.ReceivedNotification", b =>
+                {
+                    b.HasOne("Decaps.Domain.Beers.Beer", null)
+                        .WithMany()
+                        .HasForeignKey("BeerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_received_notifications_beers_beer_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("RecipientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_received_notifications_members_recipient_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_received_notifications_members_sender_id");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Notifications.SentNotification", b =>

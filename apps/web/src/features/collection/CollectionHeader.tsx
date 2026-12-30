@@ -11,10 +11,17 @@ export type CollectionHeaderProps = {
   readonly title: string
   readonly detail?: string
   readonly onBack?: () => void
+  readonly tools?: ReactNode
   readonly children?: ReactNode
 }
 
-export function CollectionHeader({ title, detail, onBack, children }: CollectionHeaderProps) {
+export function CollectionHeader({
+  title,
+  detail,
+  onBack,
+  tools,
+  children,
+}: CollectionHeaderProps) {
   const texts = useTexts()
   const { headerRef, awayHeight, comeBack } = useLeavingHeader()
   return (
@@ -37,7 +44,9 @@ export function CollectionHeader({ title, detail, onBack, children }: Collection
             />
           )
         }
-      />
+      >
+        {tools}
+      </PageHeader>
       {children}
     </header>
   )

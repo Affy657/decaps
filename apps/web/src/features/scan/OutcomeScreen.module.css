@@ -4,6 +4,7 @@
 
 .screen {
   --main-action-position: sticky;
+  --main-action-backdrop: block;
   --reveal-level-at: 2200ms;
   --reveal-words-at: var(--reveal-details-at);
 
@@ -34,16 +35,6 @@
   --stage-min-height: var(--short-stage-min-height);
 }
 
-@media (max-height: 43rem) {
-  .screen {
-    --main-action-backdrop: block;
-  }
-
-  .short {
-    --stage-min-height: var(--shortest-stage-min-height);
-  }
-}
-
 .stage {
   position: relative;
   container-type: size;
@@ -51,7 +42,7 @@
 
 .title {
   position: absolute;
-  top: calc(var(--safe-top) + var(--space-3));
+  top: calc(var(--safe-top) + var(--space-1));
   right: var(--space-3);
   left: calc(var(--space-3) * 2 + var(--round-button-size));
   display: grid;
@@ -88,7 +79,7 @@
 
 .corner {
   position: absolute;
-  top: calc(var(--safe-top) + var(--space-3));
+  top: calc(var(--safe-top) + var(--space-1));
   left: var(--space-3);
   z-index: var(--layer-content);
 }

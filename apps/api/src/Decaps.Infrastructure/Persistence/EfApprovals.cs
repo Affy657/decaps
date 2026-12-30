@@ -1,6 +1,7 @@
 using Decaps.Application.Notifications;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
+using Decaps.Domain.Notifications;
 using Decaps.Domain.Reviews;
 using Decaps.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;

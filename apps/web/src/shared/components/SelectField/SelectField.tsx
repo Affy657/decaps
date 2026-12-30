@@ -7,7 +7,7 @@ export type SelectFieldProps<Choice extends string> = {
   readonly label: string
   readonly choices: readonly Choice[]
   readonly value: Choice | null
-  readonly noneLabel: string
+  readonly noneLabel?: string
   readonly nameOf: (choice: Choice) => string
   readonly onChange: (choice: Choice | null) => void
 }
@@ -31,7 +31,7 @@ export function SelectField<Choice extends string>({
             value={value ?? ''}
             onChange={(event) => choose(event.target.value)}
           >
-            <option value="">{noneLabel}</option>
+            {noneLabel !== undefined && <option value="">{noneLabel}</option>}
             {choices.map((choice) => (
               <option key={choice} value={choice}>
                 {nameOf(choice)}

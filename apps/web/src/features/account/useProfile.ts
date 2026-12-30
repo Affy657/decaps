@@ -23,6 +23,8 @@ import {
 } from './accountApi'
 import { isProfile } from './copiedProfile'
 import { leaveNotifications } from './deviceNotifications'
+import { forgetAnyKnownPasskey } from './knownPasskey'
+import { expectPasskeyOffer } from './passkeyOffer'
 import { forgetSignUp } from './signUp'
 import { squarePhoto } from './squarePhoto'
 
@@ -64,6 +66,7 @@ export function useCreateProfile() {
     mutationFn: (profile: NewProfile) => createProfile(profile),
     onSuccess: (profile) => {
       forgetSignUp()
+      expectPasskeyOffer()
       forgetLastMember(queryClient)
       showProfile(queryClient, profile)
     },
@@ -129,4 +132,8 @@ function useLeave(leave: () => Promise<void>) {
 
 export const useSignOut = () => useLeave(closeSession)
 
-export const useDeleteAccount = () => useLeave(deleteAccount)
+export const useDeleteAccount = () =>
+  useLeave(async () => {
+    await deleteAccount()
+    forgetAnyKnownPasskey()
+  })

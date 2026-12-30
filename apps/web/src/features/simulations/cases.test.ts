@@ -35,7 +35,17 @@ describe('the simulated cases', () => {
   })
 
   it.each([
-    ['/app/collection', 'empty', 'huge', 'loading', 'failure', 'fromMemory', 'overflowing'],
+    [
+      '/app/collection',
+      'empty',
+      'huge',
+      'loading',
+      'failure',
+      'fromMemory',
+      'overflowing',
+      'passkeyOffer',
+      'passkeyOfferFailed',
+    ],
     ['/app/wishes', 'wishes', 'noWish', 'manyWishes', 'wishesFromMemory', 'wishesFailure'],
     [
       '/app/collection/postiche/change',
@@ -43,7 +53,6 @@ describe('the simulated cases', () => {
       'tooManyCorrections',
       'correctionsBlocked',
     ],
-    ['/app/styles/ipa', 'styleWithoutBeer', 'styleFull', 'styleFailure'],
     [
       '/app/series',
       'series',
@@ -69,7 +78,26 @@ describe('the simulated cases', () => {
     ['/app/friends', 'alone', 'podium', 'crowd', 'fromMemory'],
     ['/app/friends/followers', 'alone', 'podium', 'crowd', 'fromMemory'],
     ['/app/members/Lucas/collection', 'collectionFromMemory', 'uncheckedBeers'],
-    ['/app/settings/devices', 'tenDevices', 'onlyDevice', 'stuckDevice'],
+    [
+      '/app/notifications',
+      'everyKind',
+      'hundred',
+      'unchecked',
+      'empty',
+      'loading',
+      'failure',
+      'fromMemory',
+    ],
+    [
+      '/app/settings/devices',
+      'noPasskey',
+      'tenPasskeys',
+      'passkeyAlreadyHere',
+      'stuckPasskeys',
+      'tenDevices',
+      'onlyDevice',
+      'stuckDevice',
+    ],
     [
       '/app/tools/unit-price',
       'comparedPrices',

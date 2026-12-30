@@ -12,11 +12,11 @@ import {
   memberPath,
   PATHS,
   seriesPath,
-  stylePath,
 } from '@/shared/paths'
 import { beerKey } from '@/features/collection/useBeer'
 import { WISHES_KEY } from '@/features/collection/useWishes'
 import { MAPPED_BREWERIES_KEY } from '@/features/map/useMappedBreweries'
+import { RECEIVED_NOTIFICATIONS_KEY } from '@/features/notifications/useReceivedNotifications'
 import { SERIES_KEY } from '@/features/series/useSeries'
 import { FEED_KEY, LEADERBOARD_KEY, memberCollectionKey, profileKey } from '@/shared/api/friendKeys'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
@@ -64,6 +64,12 @@ import {
   UNCHECKED_BEERS,
   UNCHECKED_FEED,
 } from './sampleFriends'
+import { collectionUntilPhoto, collectionWith } from './sampleCollections'
+import {
+  EVERY_NOTIFICATION,
+  MANY_NOTIFICATIONS,
+  UNCHECKED_NOTIFICATIONS,
+} from './sampleNotifications'
 import { PHOTO } from './sampleReviews'
 import { caseAt } from './simulatedCase'
 import { daysFromNow } from './daysFromNow'
@@ -71,7 +77,6 @@ import { daysFromNow } from './daysFromNow'
 const FORBIDDEN = 403
 const NOT_FOUND = 404
 const TOO_MANY = 429
-const OPENED_STYLE = 'ipa'
 const FEW_BEERS = LUCAS_BEERS.slice(0, 2)
 
 const LAST_NIGHT = new Date().setHours(-3, 20)
@@ -79,15 +84,11 @@ const COPIED_COLLECTION = { ...COLLECTION, beers: COLLECTION.beers.map(toCollect
 
 const fromLastNight = (key: QueryKey, data: unknown) => ({ key, data, readAt: LAST_NIGHT })
 
-const collectionWith = (beer: OwnedBeer) => ({ ...COLLECTION, beers: [beer, ...COLLECTION.beers] })
-
-const inOpenedStyle = (beer: OwnedBeer): OwnedBeer => ({ ...beer, style: OPENED_STYLE })
-
 const missingFacts = (answers: SimulatedAnswers) =>
   caseAt(
     beerPath(NEARLY_EMPTY.id),
     {
-      'GET /me/collection': answering(collectionWith(NEARLY_EMPTY)),
+      'GET /me/collection': collectionUntilPhoto(NEARLY_EMPTY),
       'GET /beers/{beer}': answering(catalogBeerOf(NEARLY_EMPTY)),
       ...answers,
     },
@@ -197,7 +198,7 @@ export const collectionCases = {
     'GET /series': answering(MANY_SERIES),
     'GET /me/collection': answering(HUGE_COLLECTION),
   }),
-  noSuchSeries: caseAt(`${PATHS.series}?search=licorne`, {
+  noSuchSeries: caseAt(`${PATHS.series}?category=theme&search=licorne`, {
     'GET /series': answering(MANY_SERIES),
   }),
   seriesFromMemory: caseAt(
@@ -236,25 +237,14 @@ export const collectionCases = {
   ),
   breweriesFailure: caseAt(PATHS.breweries, { 'GET /breweries': BROKEN }),
   photoMissing: caseAt(beerPath(NEVER_PHOTOGRAPHED.id), {
-    'GET /me/collection': [
-      answering(collectionWith(NEVER_PHOTOGRAPHED)),
-      answering(
-        collectionWith({
-          ...NEVER_PHOTOGRAPHED,
-          ownPhotos: [{ format: 'bottle33', address: PHOTO }],
-          missingPhotos: [],
-        }),
-      ),
-    ],
+    'GET /me/collection': collectionUntilPhoto(NEVER_PHOTOGRAPHED),
     'GET /beers/{beer}': answering(catalogBeerOf(NEVER_PHOTOGRAPHED)),
   }),
   formatPhotoMissing: caseAt(beerPath(PHOTOGRAPHED_IN_ONE_FORMAT.id), {
-    'GET /me/collection': answering(
-      collectionWith({
-        ...PHOTOGRAPHED_IN_ONE_FORMAT,
-        ownPhotos: [{ format: 'can50', address: PHOTO }],
-      }),
-    ),
+    'GET /me/collection': collectionUntilPhoto({
+      ...PHOTOGRAPHED_IN_ONE_FORMAT,
+      ownPhotos: [{ format: 'can50', address: PHOTO }],
+    }),
     'GET /beers/{beer}': answering(catalogBeerOf(PHOTOGRAPHED_IN_ONE_FORMAT)),
   }),
   factsMissing: missingFacts({}),
@@ -269,16 +259,6 @@ export const collectionCases = {
   beerRemoved: caseAt(beerPath(CATALOG_BEER.id), {
     'GET /beers/{beer}': refusing(NOT_FOUND, 'unknownBeer'),
   }),
-  styleWithoutBeer: caseAt(stylePath(OPENED_STYLE), {
-    'GET /me/collection': answering(EMPTY_COLLECTION),
-  }),
-  styleFull: caseAt(stylePath(OPENED_STYLE), {
-    'GET /me/collection': answering({
-      ...HUGE_COLLECTION,
-      beers: HUGE_COLLECTION.beers.map(inOpenedStyle),
-    }),
-  }),
-  styleFailure: caseAt(stylePath(OPENED_STYLE), { 'GET /me/collection': BROKEN }),
 }
 
 export const activityCases = {
@@ -293,6 +273,37 @@ export const activityCases = {
     { isOffline: true, remembered: [fromLastNight(FEED_KEY, FEED.slice(1))] },
   ),
   unchecked: caseAt(PATHS.activity, { 'GET /me/feed': answering(UNCHECKED_FEED) }),
+}
+
+const countingNew = (count: number): SimulatedAnswers => ({
+  'GET /me/notifications/new': [answering({ count }), answering({ count: 0 })],
+})
+
+export const notificationCases = {
+  someNew: caseAt(PATHS.activity, {
+    ...countingNew(3),
+    'GET /me/notifications': answering(EVERY_NOTIFICATION),
+  }),
+  manyNew: caseAt(PATHS.activity, {
+    ...countingNew(MANY_NOTIFICATIONS.length),
+    'GET /me/notifications': answering(MANY_NOTIFICATIONS),
+  }),
+  everyKind: caseAt(PATHS.notifications),
+  hundred: caseAt(PATHS.notifications, { 'GET /me/notifications': answering(MANY_NOTIFICATIONS) }),
+  unchecked: caseAt(PATHS.notifications, {
+    'GET /me/notifications': answering(UNCHECKED_NOTIFICATIONS),
+  }),
+  empty: caseAt(PATHS.notifications, { 'GET /me/notifications': answering([]) }),
+  loading: caseAt(PATHS.notifications, { 'GET /me/notifications': SILENT }),
+  failure: caseAt(PATHS.notifications, { 'GET /me/notifications': BROKEN }),
+  fromMemory: caseAt(
+    PATHS.notifications,
+    {},
+    {
+      isOffline: true,
+      remembered: [fromLastNight(RECEIVED_NOTIFICATIONS_KEY, EVERY_NOTIFICATION.slice(3))],
+    },
+  ),
 }
 
 export const friendsCases = {

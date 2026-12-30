@@ -22,6 +22,7 @@
   --p-foam-300: #ebcf9c;
   --p-foam-400: #d3ae72;
   --p-cream: #ffe9c2;
+  --p-metal: #d9dde0;
   --p-stout-500: #5a2c16;
   --p-stout-300: #9a6238;
   --p-stout-400: #7a4526;
@@ -109,11 +110,15 @@
   --color-bubble-shine: light-dark(var(--p-white), rgb(235 207 156 / 40%));
   --color-foam-middle: color-mix(in srgb, var(--color-foam) 52%, var(--color-foam-shade));
   --color-foam-shade: light-dark(var(--p-foam-200), var(--p-foam-400));
+  --color-foam-bead: color-mix(in srgb, var(--p-white) 55%, transparent);
+  --color-foam-shine: var(--p-white);
   --color-foam-shadow: light-dark(var(--p-amber-900), var(--p-stout-1000));
 
   --color-surface: var(--color-foam);
   --color-surface-raised: var(--p-white);
   --color-pill: var(--color-surface-raised);
+  --color-chip: light-dark(var(--p-white), var(--p-stout-800));
+  --color-on-chip: light-dark(var(--p-ink), var(--p-cream));
   --color-text: var(--p-ink);
   --color-text-muted: var(--p-ink-600);
   --color-line: light-dark(var(--p-foam-200), var(--p-foam-400));
@@ -126,6 +131,8 @@
   --color-dark-notice: var(--p-ink);
   --color-darkest: var(--p-ink);
   --color-highlight: var(--p-yellow-500);
+  --color-untouched: light-dark(var(--p-foam-50), var(--p-ink-600));
+  --color-on-untouched: light-dark(var(--p-ink), var(--p-cream));
   --color-bar: light-dark(var(--p-white), var(--p-stout-800));
   --color-separator: light-dark(rgb(120 52 0 / 30%), rgb(255 233 194 / 24%));
   --color-veil: light-dark(rgb(255 247 227 / 30%), rgb(235 207 156 / 15%));
@@ -140,6 +147,8 @@
   --color-on-dark-badge: var(--p-white);
   --color-cap: var(--p-bottle);
   --color-on-cap: var(--p-yellow-500);
+  --color-brown-glass: var(--p-bottle);
+  --color-metal: var(--p-metal);
   --color-format: var(--p-amber-400);
   --color-star: var(--p-yellow-500);
   --color-heart: var(--p-red-500);
@@ -165,6 +174,7 @@
 
   --font-family: 'Rubik Variable', system-ui, sans-serif;
   --font-family-title: 'Titan One', 'Arial Black', sans-serif;
+  --font-size-detail-least: calc(0.875 * var(--phone-rem));
   --font-size-least: calc(1 * var(--phone-rem));
   --font-size-sm: 0.875rem;
   --font-size-cap-xs: clamp(calc(0.6875 * var(--phone-rem)), 3.4vw, calc(0.875 * var(--phone-rem)));
@@ -322,8 +332,7 @@
   --star-size: calc(2.375 * var(--phone-rem));
   --star-target: calc(3 * var(--phone-rem));
   --stage-min-height: calc(22 * var(--phone-rem));
-  --short-stage-min-height: calc(17 * var(--phone-rem));
-  --shortest-stage-min-height: calc(13.5 * var(--phone-rem));
+  --short-stage-min-height: min(42dvh, calc(19.5 * var(--phone-rem)));
   --aim-width: min(77vw, calc(20 * var(--phone-rem)));
   --aim-beer-min-height: 40dvh;
   --reviewed-photo-height: min(38dvh, calc(26 * var(--phone-rem)));
@@ -373,9 +382,10 @@
   --level-badge-size: calc(5 * var(--phone-rem));
   --path-badge-size: calc(4 * var(--phone-rem));
   --path-line-width: calc(0.5 * var(--phone-rem));
-  --own-average-cap-size: calc(5.5 * var(--phone-rem));
+  --figure-line: calc(0.125 * var(--phone-rem));
+  --figures-height: calc(6.75 * var(--phone-rem));
   --own-pile-width: min(calc(2.75 * var(--phone-rem)), 11.5vw);
-  --own-band-height: calc(5 * var(--phone-rem));
+  --own-band-height: calc(4.75 * var(--phone-rem));
   --lone-favorite-width: 42%;
   --map-height: clamp(calc(15 * var(--phone-rem)), 56svh, calc(34 * var(--phone-rem)));
   --group-cap-size: calc(2.625 * var(--phone-rem));
@@ -386,14 +396,20 @@
   --crate-mark-size: calc(1.5 * var(--phone-rem));
   --crate-title-letter: 0.7;
   --crate-place-width: calc(2.875 * var(--phone-rem));
+  --shelf-crate-width: min(64%, calc(17 * var(--phone-rem)));
+  --shelf-crate-height: calc(6.6 * var(--phone-rem));
+  --shelf-beer-height: calc(7.4 * var(--phone-rem));
+  --shelf-place-width: calc(4 * var(--phone-rem));
+  --shelf-map-height: calc(11 * var(--phone-rem));
   --shelf-room: calc(15 * var(--phone-rem));
   --header-room: calc(10 * var(--phone-rem));
   --result-room: calc(13 * var(--phone-rem));
   --chip-room: calc(5 * var(--phone-rem));
   --shelf-frame-width: min(calc(3.75 * var(--phone-rem)), 14.5vw);
   --suggestion-frame-width: calc(2.75 * var(--phone-rem));
+  --new-count-cap-size: calc(1.5625 * var(--phone-rem));
+  --new-mark-size: calc(0.6875 * var(--phone-rem));
   --count-cap-size: calc(2.375 * var(--phone-rem));
-  --format-width: min(calc(6 * var(--phone-rem)), 24.5vw);
   --follow-width: calc(7.75 * var(--phone-rem));
   --follow-narrow-width: calc(6.25 * var(--phone-rem));
   --row-frame-width: clamp(calc(3.5 * var(--phone-rem)), 17.5vw, calc(4.25 * var(--phone-rem)));
@@ -401,14 +417,16 @@
   --option-cap-size: calc(2 * var(--phone-rem));
   --toggle-width: calc(3.75 * var(--phone-rem));
   --app-icon-size: calc(5 * var(--phone-rem));
-  --cheer-width: calc(4.75 * var(--phone-rem));
   --glasses-width: calc(2.625 * var(--phone-rem));
   --formats-icon-size: calc(1.25 * var(--phone-rem));
   --heart-size: calc(2.125 * var(--phone-rem));
   --game-heart-size: calc(1.75 * var(--phone-rem));
   --game-ground-height: 26%;
   --game-foam-width: calc(30 * var(--phone-rem));
+  --button-count-size: calc(1.5 * var(--phone-rem));
+  --button-count-outline: calc(0.125 * var(--phone-rem));
   --count-badge-size: calc(1.875 * var(--phone-rem));
+  --initials-outline: calc(0.1875 * var(--phone-rem));
   --badge-outline: calc(0.1875 * var(--phone-rem));
   --badge-overhang: calc(-0.5625 * var(--phone-rem));
   --beer-frame-width: calc(11.25 * var(--phone-rem));
@@ -419,7 +437,8 @@
   --friend-width: 5rem;
   --fact-width: calc(7.5 * var(--phone-rem));
   --recipient-row-height: calc(7.25 * var(--phone-rem));
-  --sent-photo-width: clamp(calc(4.25 * var(--phone-rem)), 21.5vw, calc(5.25 * var(--phone-rem)));
+  --notification-lines: 4;
+  --notified-photo-width: calc(3.125 * var(--phone-rem));
   --progress-height: calc(0.75 * var(--phone-rem));
   --badge-size-lg: clamp(calc(6 * var(--phone-rem)), 17dvh, calc(9.125 * var(--phone-rem)));
   --badge-initial-size: clamp(calc(2.5 * var(--phone-rem)), 7.5dvh, calc(4 * var(--phone-rem)));
@@ -440,6 +459,7 @@
 
   --title-letter: 0.66;
   --title-lines: 5;
+  --detail-share: 0.5625;
   --cap-words-share: 0.8;
   --name-lines: 3;
   --two-name-lines: 2.4em;
@@ -467,6 +487,8 @@
   --color-accent: var(--p-bottle);
   --color-danger-on-beer: var(--color-danger);
   --color-on-accent: var(--p-yellow-500);
+  --color-chip: var(--color-surface-raised);
+  --color-on-chip: var(--color-text);
   --color-ring: var(--p-ink);
   --shadow-focus: 0 0 0 calc(0.1875 * var(--phone-rem)) var(--color-ring);
   --color-on-beer: var(--p-ink);

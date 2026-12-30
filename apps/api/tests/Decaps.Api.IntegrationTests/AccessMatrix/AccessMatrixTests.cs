@@ -62,6 +62,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             publicKey = Base64Url.EncodeToString([4, .. new byte[64]]),
             secret = Base64Url.EncodeToString(new byte[16]),
         },
+        ["PUT /me/notifications/seen"] = new { until = "2026-12-30T12:00:00Z" },
         ["POST /me/extras"] = SampleForms.Extra(SampleCodes.Next().Value, "Turbo Mouette Citron"),
         ["PUT /me/extras/{extra}"] = new { rating = 4.5, liked = true },
         ["PUT /me/favorites"] = new { beers = new[] { PostgresApiFixture.Blonde.Value } },
@@ -178,7 +179,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         foreach (var (method, path) in RequestsFor(route, beer, code, photo, contribution))
         {
             using var request = new HttpRequestMessage(method, path);
-            request.Content = await BodyForAsync(route, beer, follower) is { } body ? ContentOf(body) : null;
+            request.Content = await BodyForAsync(route, beer, follower, client) is { } body ? ContentOf(body) : null;
             using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
             AnswerOf(route, response).Should().Be(
@@ -241,7 +242,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         return code.Value;
     }
 
-    private async Task<object?> BodyForAsync(string route, BeerId beer, string follower)
+    private async Task<object?> BodyForAsync(string route, BeerId beer, string follower, HttpClient caller)
     {
         var email = $"{Guid.CreateVersion7():N}@example.com";
         var request = new { email, language = "french", invitation = PostgresApiFixture.Invitation };
@@ -264,6 +265,20 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
 
             case "POST /auth/google/sessions":
                 return await ReceiveFromGoogleAsync();
+
+            case "POST /auth/passkeys/sessions":
+                using (var member = await api.CreateMemberClientAsync())
+                using (var authenticator = new FakeAuthenticator())
+                {
+                    await authenticator.RegisterAsync(member);
+                    return await authenticator.SignInAsync(member);
+                }
+
+            case "POST /me/passkeys":
+                using (var authenticator = new FakeAuthenticator())
+                {
+                    return await authenticator.CreateAsync(caller);
+                }
 
             case RecipientsRoute:
                 return new { recipients = new[] { follower }, word = "loved" };
@@ -312,10 +327,18 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             "fact" => (await api.FillAsync(beer)).Value,
             "feedback" => (await api.AddFeedbackAsync()).Value,
             "strike" => _received.Value,
+            "passkey" when person == Author => await AddPasskeyAsync(client),
             "session" when person == Author => (await client.ReadAsync<OwnSessionResponse[]>("/me/sessions"))[0].Id,
             "username" when IsAboutOneOff(route) => await AddOneOffMemberAsync(),
             _ => Guid.Empty,
         };
+
+    private static async Task<Guid> AddPasskeyAsync(HttpClient client)
+    {
+        using var authenticator = new FakeAuthenticator();
+        await authenticator.RegisterAsync(client);
+        return (await client.ReadAsync<PasskeyResponse[]>("/me/passkeys"))[0].Id;
+    }
 
     private static bool IsAboutOneOff(string route) =>
         route.Contains("{strike}", StringComparison.Ordinal) || route.Contains(BlockRoutes, StringComparison.Ordinal);
@@ -371,7 +394,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
                 "beer" => beer.Value.ToString(),
                 "gtin" => code,
                 "photo" => photo.Value,
-                "addition" or "extraAddition" or "brewery" or "claim" or "changeRequest" or "report" or "fact" or "feedback" or "strike" or "session" => contribution.ToString(),
+                "addition" or "extraAddition" or "brewery" or "claim" or "changeRequest" or "report" or "fact" or "feedback" or "strike" or "session" or "passkey" => contribution.ToString(),
                 "profilePhoto" => contribution.ToString("N"),
                 "username" when IsAboutOneOff(route) => _oneOff,
                 var name => ParameterValues[name],

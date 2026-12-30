@@ -48,6 +48,13 @@ const confirm = async () =>
 
 const place = () => ({ address: window.location.pathname, position: window.history.state.idx })
 
+async function mergeBothChosen() {
+  await choose(/^Factice Gardée/)
+  await screen.findByRole('heading', { name: 'Fusionner avec' })
+  await choose(/^Factice Doublon/)
+  await confirm()
+}
+
 describe('leaving a merge', () => {
   afterEach(() => vi.unstubAllGlobals())
 
@@ -82,19 +89,13 @@ describe('leaving a merge', () => {
   it('returns to the reviews when both beers were chosen on the way', async () => {
     const router = open(REVIEWS)
     await goTo(router, '/app/admin/merge')
-    await choose(/^Factice Gardée/)
-    await screen.findByRole('heading', { name: 'Fusionner avec' })
-    await choose(/^Factice Doublon/)
-    await confirm()
+    await mergeBothChosen()
     await waitFor(() => expect(place()).toEqual({ address: REVIEWS, position: 0 }))
   })
 
   it('leaves nothing of the merge behind when a link led straight to it', async () => {
     open('/app/admin/merge')
-    await choose(/^Factice Gardée/)
-    await screen.findByRole('heading', { name: 'Fusionner avec' })
-    await choose(/^Factice Doublon/)
-    await confirm()
+    await mergeBothChosen()
     await waitFor(() => expect(place()).toEqual({ address: REVIEWS, position: 0 }))
   })
 })

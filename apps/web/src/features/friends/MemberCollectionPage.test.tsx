@@ -37,7 +37,7 @@ describe('MemberCollectionPage', () => {
     expect(
       screen.getByRole('heading', { name: 'Collection de Lucas', level: 1 }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Toutes 2' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Toutes' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -55,7 +55,7 @@ describe('MemberCollectionPage', () => {
     openFriends(ADDRESS)
     await userEvent.click(await screen.findByRole('button', { name: 'Blondes 1' }))
     expect(shownBeers()).toEqual(['Postiche Blonde'])
-    await userEvent.click(screen.getByRole('button', { name: 'Toutes 2' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Toutes' }))
     await userEvent.click(screen.getByRole('button', { name: 'Chercher une bière' }))
     await userEvent.type(screen.getByRole('searchbox'), 'cerise')
     expect(shownBeers()).toEqual(['Canular Cerise'])
@@ -64,7 +64,7 @@ describe('MemberCollectionPage', () => {
   it('filters by the rating of the member, whose hearts stay private', async () => {
     answerWith([CHERRY, BLONDE])
     openFriends(ADDRESS)
-    await userEvent.click(await screen.findByRole('button', { name: 'Filtrer' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Trier et filtrer' }))
     const ratings = within(screen.getByRole('group', { name: 'Sa note' }))
     expect(ratings.getAllByRole('button').map(({ textContent }) => textContent)).toEqual([
       '4 étoiles et plus',

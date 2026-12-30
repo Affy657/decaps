@@ -1,12 +1,15 @@
+import { SIMULATED_PASSKEY } from '@/features/account/knownPasskey'
 import type { OwnStrike, Profile } from '@/shared/api/client'
 import { PATHS } from '@/shared/paths'
-import { answering, BROKEN } from '@/shared/simulation/simulation'
+import { answering, BROKEN, onceSent, refusing } from '@/shared/simulation/simulation'
 import { daysFromNow } from './daysFromNow'
 import { EMPTY_COLLECTION, HUGE_COLLECTION } from './sampleBeers'
 import { CROWD_BLOCKED } from './sampleFriends'
+import { TEN_PASSKEYS } from './samplePasskeys'
 import { ONLY_SESSION, TEN_SESSIONS, THREE_SESSIONS } from './sampleSessions'
 import { caseAt } from './simulatedCase'
 
+const BAD_REQUEST = 400
 const SUSPENSION_DAYS = 30
 const STRIKE_DAYS = 180
 
@@ -50,7 +53,26 @@ export const strikeCases = {
   })),
 }
 
+const passkeyHere = { kept: { passkey: SIMULATED_PASSKEY } }
+const passkeyOffered = { kept: { 'passkey-offer': 'due' } }
+const passkeyNotCreated = { 'POST /me/passkeys': refusing(BAD_REQUEST, 'passkeyRefused') }
+
 export const accountCases = {
+  passkeyOffer: caseAt(PATHS.collection, {}, passkeyOffered),
+  passkeyOfferFailed: caseAt(PATHS.collection, passkeyNotCreated, passkeyOffered),
+  noPasskey: caseAt(PATHS.devices, {
+    'GET /me/passkeys': onceSent(
+      'POST /me/passkeys',
+      answering([]),
+      answering(TEN_PASSKEYS.slice(0, 1)),
+    ),
+  }),
+  tenPasskeys: caseAt(PATHS.devices, { 'GET /me/passkeys': answering(TEN_PASSKEYS) }, passkeyHere),
+  passkeyAlreadyHere: caseAt(PATHS.devices, {}, passkeyHere),
+  stuckPasskeys: caseAt(PATHS.devices, {
+    ...passkeyNotCreated,
+    'DELETE /me/passkeys/{passkey}': BROKEN,
+  }),
   tenDevices: caseAt(PATHS.devices, { 'GET /me/sessions': answering(TEN_SESSIONS) }),
   onlyDevice: caseAt(PATHS.devices, { 'GET /me/sessions': answering(ONLY_SESSION) }),
   stuckDevice: caseAt(PATHS.devices, {

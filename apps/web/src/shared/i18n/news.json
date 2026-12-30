@@ -1,6 +1,64 @@
 {
   "versions": [
     {
+      "version": "0.45.0",
+      "date": "2026-12-30",
+      "added": [
+        {
+          "fr": "Retrouve tes notifications dans l’appli : la cloche garde celles des 30 derniers jours.",
+          "en": "Find your notifications in the app: the bell keeps the ones of the last 30 days."
+        },
+        {
+          "fr": "Tu peux créer une passkey pour te connecter avec ton empreinte, ton visage ou le code de ton téléphone, sans attendre un email. Tu retrouves tes passkeys dans les réglages, avec tes appareils.",
+          "en": "You can create a passkey to sign in with your fingerprint, your face or the code of your phone, without waiting for an email. You will find your passkeys in the settings, with your devices."
+        },
+        {
+          "fr": "Touche un goût ou le degré sur la fiche d’une bière pour savoir d’où il vient.",
+          "en": "Touch a taste or the strength on the page of a beer to learn where it comes from."
+        }
+      ],
+      "changed": [
+        {
+          "fr": "L’actualité de tes potes se lit carte par carte : une ligne par bière, sa note et le nombre de verres levés.",
+          "en": "The activity of your friends now reads card by card: one line per beer, its rating and how many glasses were raised."
+        },
+        {
+          "fr": "Ta collection respire : une seule rangée de couleurs, et un seul bouton pour trier et filtrer.",
+          "en": "Your collection breathes: one row of colors, and one button to sort and filter."
+        },
+        {
+          "fr": "Titres et boutons remontent tout en haut : plus de place pour tes bières.",
+          "en": "Titles and buttons move right up to the top: more room for your beers."
+        },
+        {
+          "fr": "Ton profil commence par tes chiffres : bières, formats, moyenne et hors-série sur une seule carte.",
+          "en": "Your profile starts with your figures: beers, formats, average and oddities on a single card."
+        },
+        {
+          "fr": "Après un scan, la canette est plus grande, posée sur une vraie mousse. Ta note et ton XP d’abord, tes amis ensuite.",
+          "en": "After a scan, the can is bigger and sits on real foam. Your rating and your XP first, your friends next."
+        },
+        {
+          "fr": "Tes séries sont rangées sur des étagères, avec tes envies et la carte des brasseries juste en dessous.",
+          "en": "Your series now stand on shelves, with your wish list and the map of breweries right below."
+        },
+        {
+          "fr": "Une bière sans photo porte maintenant une étiquette de sa couleur.",
+          "en": "A beer without a photo now wears a label in its own color."
+        },
+        {
+          "fr": "Touche la couleur ou le style d’une bière, ou le « i » à côté de ses formats, pour savoir ce que ça change et d’où ça vient.",
+          "en": "Touch the color or the style of a beer, or the “i” beside its formats, to learn what it changes and where it comes from."
+        }
+      ],
+      "fixed": [
+        {
+          "fr": "Quand tu touches une notification, tu arrives sur la bonne page, et elle est à jour même si elle était déjà ouverte.",
+          "en": "Tapping a notification takes you to the right page, up to date even when it was already open."
+        }
+      ]
+    },
+    {
       "version": "0.44.0",
       "date": "2026-12-30",
       "added": [
