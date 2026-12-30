@@ -9,6 +9,8 @@ type ManifestIcon = { src: string; sizes: string; purpose?: string }
 const HEAVIEST_FIRST_LOAD = 200_000
 const AFTER_RETRIES_MS = 15_000
 const MOST_KEPT_FILES = 150
+const ICON_OF_THE_COLLECTION = 'sliders-horizontal'
+const ICON_OF_THE_TASTES = 'candy'
 const PUBLIC_ADDRESS: string = JSON.parse(
   readFileSync('apps/api/src/Decaps.Api/appsettings.json', 'utf8'),
 ).App.PublicUrl
@@ -404,9 +406,9 @@ test.describe('without the service worker, which would bring the app back', () =
     })
     await openAsMember(page, '/app/collection')
     await page.waitForLoadState('networkidle')
-    const code = (await Promise.all(scripts.map((script) => script.text()))).join('\n')
-    expect(code.includes('sliders-horizontal')).toBe(true)
-    expect(code.includes('party-popper')).toBe(false)
+    const code = (await Promise.all(scripts.map((script) => script.text()))).join('')
+    expect(code.includes(ICON_OF_THE_COLLECTION)).toBe(true)
+    expect(code.includes(ICON_OF_THE_TASTES)).toBe(false)
   })
 
   test('what only the other screens use waits for them', async ({ page }) => {
