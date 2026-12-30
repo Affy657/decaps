@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
+import { keepLanguageChoice } from '@/shared/i18n/languages'
 import type { MemberExtra } from '@/shared/api/client'
 import { heldAnswer, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { openFriends } from './openFriends'
@@ -19,7 +20,10 @@ const answerWith = (extras: readonly MemberExtra[] | Promise<Response>) =>
   })
 
 describe('MemberExtrasPage', () => {
-  beforeEach(() => localStorage.clear())
+  beforeEach(() => {
+    localStorage.clear()
+    keepLanguageChoice('fr')
+  })
   afterEach(() => vi.unstubAllGlobals())
 
   it('shows the cans of the member with their ratings, and nothing to change', async () => {

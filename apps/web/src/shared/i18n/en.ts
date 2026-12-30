@@ -529,19 +529,6 @@ export const en: Texts = {
     loading: 'Their collection is on its way.',
     emptyTitle: 'No beer yet',
   },
-  memberExtras: {
-    screen: 'Oddities of a member',
-    title: (name) => `${name}’s oddities`,
-    loading: 'Their oddities are on their way.',
-  },
-  memberSeries: {
-    screen: 'Albums of a member',
-    title: (name) => `${name}’s albums`,
-    one: 'Album of a member',
-    crate: (name) => `${name}’s crate`,
-    emptyTitle: 'No album yet',
-    emptyText: 'Not a single one started so far.',
-  },
   activity: {
     title: 'Activity',
     uncapped: (count) => `uncapped ${beersCount(count)}`,

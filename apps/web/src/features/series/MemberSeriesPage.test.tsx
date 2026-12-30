@@ -1,10 +1,12 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { memberBeerWith, profileWith } from '@/features/friends/testFriends'
 import type { MemberBeer, Series } from '@/shared/api/client'
+import { keepLanguageChoice } from '@/shared/i18n/languages'
+import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import { memberSeriesPath, PATHS } from '@/shared/paths'
 import { refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
@@ -45,8 +47,16 @@ function openAt(address: string, series: readonly Series[], answer = answering(L
   })
   const router = createMemoryRouter(
     [
-      { path: `${PATHS.members}/:username/series`, Component: MemberSeriesPage },
-      { path: `${PATHS.members}/:username/series/:seriesId`, Component: MemberOneSeriesPage },
+      {
+        path: `${PATHS.members}/:username/series`,
+        loader: loadPageTexts,
+        Component: MemberSeriesPage,
+      },
+      {
+        path: `${PATHS.members}/:username/series/:seriesId`,
+        loader: loadPageTexts,
+        Component: MemberOneSeriesPage,
+      },
       { path: `${PATHS.members}/:username`, element: 'Profile of Lucas' },
     ],
     { initialEntries: [address] },
@@ -60,6 +70,7 @@ const cratesIn = (name: string) =>
     .map(({ ariaLabel }) => ariaLabel)
 
 describe('MemberSeriesPage', () => {
+  beforeEach(() => keepLanguageChoice('fr'))
   afterEach(() => vi.unstubAllGlobals())
 
   it('shows only the series that the member has started, without the formats', async () => {

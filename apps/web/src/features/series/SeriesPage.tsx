@@ -29,18 +29,16 @@ function whatRemains({ found, places, isComplete }: FilledSeries, { series }: Te
 
 type BeersProps = {
   readonly series: FilledSeries
-  readonly username: string | undefined
+  readonly heading: string | undefined
 }
 
-function Beers({ series, username }: BeersProps) {
+function Beers({ series, heading }: BeersProps) {
   const texts = useTexts()
   const { data: wishes = [] } = useWishes()
   const { places, found } = series
   return (
     <FoundBeers
-      heading={
-        username === undefined ? whatRemains(series, texts) : texts.memberSeries.crate(username)
-      }
+      heading={heading ?? whatRemains(series, texts)}
       count={texts.series.outOf(found, places.length)}
       ratio={found / places.length}
     >
@@ -70,10 +68,10 @@ function GoneSeries() {
 
 type OneSeriesProps = {
   readonly seriesId: string | undefined
-  readonly username?: string
+  readonly member?: { readonly username: string; readonly crate: string }
 }
 
-export function OneSeries({ seriesId, username }: OneSeriesProps) {
+export function OneSeries({ seriesId, member }: OneSeriesProps) {
   const { series: texts, story } = useTexts()
   const known = useSeries().data?.find(({ id }) => id === seriesId)
   const showSeries: LoadedSeriesProps['children'] = (_, collection) =>
@@ -81,7 +79,7 @@ export function OneSeries({ seriesId, username }: OneSeriesProps) {
       <GoneSeries />
     ) : (
       <>
-        <Beers series={fillSeries(known, collection)} username={username} />
+        <Beers series={fillSeries(known, collection)} heading={member?.crate} />
         {known.story !== null && (
           <FoamPanel>
             <StoryCard story={known.story} title={texts.why} />
@@ -93,12 +91,12 @@ export function OneSeries({ seriesId, username }: OneSeriesProps) {
     <Screen
       title={known === undefined ? texts.one : story.tell(known.title)}
       titleRef={focusOnMount}
-      onBack={useGoBack(shelvesPath(username))}
+      onBack={useGoBack(shelvesPath(member?.username))}
     >
-      {username === undefined ? (
+      {member === undefined ? (
         <LoadedSeries>{showSeries}</LoadedSeries>
       ) : (
-        <LoadedMemberSeries username={username}>{showSeries}</LoadedMemberSeries>
+        <LoadedMemberSeries username={member.username}>{showSeries}</LoadedMemberSeries>
       )}
     </Screen>
   )

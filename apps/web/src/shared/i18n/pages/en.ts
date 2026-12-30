@@ -809,6 +809,16 @@ export const en: PageTexts = {
       `Your account stays open here. You will have to sign in again on ${countOf(count, 'other device', 'other devices')}.`,
     keepOthers: 'Keep them signed in',
   },
+  memberExtras: {
+    title: (name) => `${name}’s oddities`,
+    loading: 'Their oddities are on their way.',
+  },
+  memberSeries: {
+    title: (name) => `${name}’s albums`,
+    crate: (name) => `${name}’s crate`,
+    emptyTitle: 'No album yet',
+    emptyText: 'Not a single one started so far.',
+  },
   blockedMembers: {
     info: 'A blocked member no longer finds you in the app, and you no longer find them. If you unblock them, you can follow each other again.',
     unblock: 'Unblock',

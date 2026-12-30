@@ -818,6 +818,16 @@ export const fr = {
       `Ton compte reste ouvert ici. Il faudra se connecter à nouveau sur ${countOf(count, 'autre appareil', 'autres appareils')}.`,
     keepOthers: 'Les garder connectés',
   },
+  memberExtras: {
+    title: (name: string) => `Hors-\u2060série ${ofName(name)}`,
+    loading: 'Ses hors-\u2060série arrivent.',
+  },
+  memberSeries: {
+    title: (name: string) => `Albums ${ofName(name)}`,
+    crate: (name: string) => `La caisse ${ofName(name)}`,
+    emptyTitle: 'Pas encore d’album',
+    emptyText: 'Pas un seul de commencé pour l’instant.',
+  },
   blockedMembers: {
     info: 'Un membre bloqué ne te trouve plus dans l’appli, et tu ne le trouves plus non plus. Si tu le débloques, vous pourrez de nouveau vous suivre.',
     unblock: 'Débloquer',

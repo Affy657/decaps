@@ -9,6 +9,7 @@ import { MemoryNotice } from '@/features/collection/MemoryNotice'
 import { EXTRA_SHELF } from '@/features/extras/extraShelf'
 import { FramedExtra } from '@/features/extras/FramedExtra'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
+import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { memberPath } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
@@ -26,7 +27,8 @@ type MemberCansProps = {
 }
 
 function MemberCans({ username, extras }: MemberCansProps) {
-  const { collection, extras: words, memberExtras } = useTexts()
+  const { collection, extras: words } = useTexts()
+  const { memberExtras } = usePageTexts()
   const goBack = useGoBack(memberPath(username))
   const title = memberExtras.title(username)
   const labelOf = ({ name, rating }: CollectedBeer) =>

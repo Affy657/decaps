@@ -524,19 +524,6 @@ export const fr = {
     loading: 'Sa collection arrive.',
     emptyTitle: 'Pas encore de bière',
   },
-  memberExtras: {
-    screen: 'Hors-\u2060série d’un membre',
-    title: (name: string) => `Hors-\u2060série ${ofName(name)}`,
-    loading: 'Ses hors-\u2060série arrivent.',
-  },
-  memberSeries: {
-    screen: 'Albums d’un membre',
-    title: (name: string) => `Albums ${ofName(name)}`,
-    one: 'Album d’un membre',
-    crate: (name: string) => `La caisse ${ofName(name)}`,
-    emptyTitle: 'Pas encore d’album',
-    emptyText: 'Pas un seul de commencé pour l’instant.',
-  },
   activity: {
     title: 'Actualité',
     uncapped: (count: number) => `a décapsulé ${beersCount(count)}`,

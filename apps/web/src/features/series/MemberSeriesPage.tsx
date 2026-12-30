@@ -6,7 +6,7 @@ import { MemberGate } from '@/features/friends/MemberGate'
 import { Screen } from '@/features/friends/Screen'
 import type { Series } from '@/shared/api/client'
 import { focusOnMount } from '@/shared/focusOnMount'
-import { useTexts } from '@/shared/i18n/useTexts'
+import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { memberPath } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { CategoryPage } from './CategoryPage'
@@ -22,7 +22,7 @@ type StartedSeriesProps = {
 }
 
 function StartedSeries({ username, series, collection }: StartedSeriesProps) {
-  const { memberSeries } = useTexts()
+  const { memberSeries } = usePageTexts()
   const crates = useCrates(series, collection, username).filter(
     ({ category }) => category !== 'formats',
   )
@@ -39,7 +39,7 @@ function StartedSeries({ username, series, collection }: StartedSeriesProps) {
 }
 
 function MemberShelves({ username }: { readonly username: string }) {
-  const { memberSeries } = useTexts()
+  const { memberSeries } = usePageTexts()
   const { category } = useArrangement()
   const goBack = useGoBack(memberPath(username))
   if (category !== null && category !== 'formats') {

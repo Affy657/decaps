@@ -23,7 +23,11 @@ const PAGES = [
   { path: `${PATHS.members}/:username`, element: <MemberPage seriesFigure="Their series" /> },
   { path: `${PATHS.members}/:username/comparison/beers`, Component: CommonBeersPage },
   { path: `${PATHS.members}/:username/collection`, Component: MemberCollectionPage },
-  { path: `${PATHS.members}/:username/extras`, Component: MemberExtrasPage },
+  {
+    path: `${PATHS.members}/:username/extras`,
+    loader: loadPageTexts,
+    Component: MemberExtrasPage,
+  },
   { path: `${PATHS.collection}/:beerId`, element: 'A beer' },
   { path: PATHS.blockedMembers, loader: loadPageTexts, Component: BlockedMembersPage },
   { path: PATHS.activity, Component: ActivityPage },
