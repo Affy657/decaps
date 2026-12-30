@@ -45,7 +45,9 @@ These words are the ones of the interface, in its two languages. The other words
 | Série | Series | A list of precise beers that go together, to complete. A `BeerSeries` in the API, and each of its beers has a `Place` | Collection, défi, set |
 | Catégorie | Category | What a series is about: `Brand`, `Style`, `Region` or `Theme`, shown as Marques, Styles, Voyages and Thèmes. A `SeriesCategory` in the API | Type, famille |
 | Favoris | Favorites | The 4 beers highlighted on the profile | Top |
-| Classement | Leaderboard | The different beers, between you and your friends | Rang |
+| Classement | Leaderboard | The different beers, between you and your friends, or between all the members in the world leaderboard | Rang |
+| Abonnements | Following | The members that you follow | Amis, suivis |
+| Abonnés | Followers | The members who follow you | Fans |
 | Membre depuis | Member since | The sign-up date | Arrivé sur l'appli |
 | Statistiques | Statistics | The figures of a profile | Stats |
 | XP | XP | What an addition to the collection or a contribution to the catalog earns | Points |

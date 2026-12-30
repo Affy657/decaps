@@ -1,0 +1,48 @@
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2-5);
+  padding: var(--space-3) var(--page-gutter) 0;
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: calc(4 * var(--phone-rem));
+  padding: var(--space-2) var(--space-3-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-hard);
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+  transition: scale var(--duration-pop) var(--ease-pop);
+}
+
+.tile:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
+.tile:active {
+  scale: 0.97;
+  transition: scale var(--duration-fast) var(--ease-standard);
+}
+
+.icon {
+  flex: none;
+  width: var(--space-8);
+  height: var(--space-8);
+}
+
+@media (max-width: 22rem) {
+  .tile {
+    gap: var(--space-2);
+    padding-inline: var(--space-2-5);
+  }
+
+  .icon {
+    width: var(--space-6);
+    height: var(--space-6);
+  }
+}

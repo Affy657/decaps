@@ -26,6 +26,8 @@ public sealed class Member
 
     public ProfilePhoto? Photo { get; private set; }
 
+    public bool IsInWorldLeaderboard { get; private set; } = true;
+
     public DateTimeOffset AdultConfirmedAt { get; private init; }
 
     public DateTimeOffset? AdditionsBlockedAt { get; }
@@ -59,8 +61,10 @@ public sealed class Member
         Username username,
         BadgeColor badgeColor,
         MemberLanguage language,
-        ProfileDescription description) =>
-        (Username, BadgeColor, Language, Description) = (username, badgeColor, language, description);
+        ProfileDescription description,
+        bool isInWorldLeaderboard) =>
+        (Username, BadgeColor, Language, Description, IsInWorldLeaderboard) =
+            (username, badgeColor, language, description, isInWorldLeaderboard);
 
     public void Answer(Standing standing) =>
         (AdditionsBlockedUntil, SuspendedAt) = (standing.AdditionsBlockedUntil, standing.SuspendedAt);

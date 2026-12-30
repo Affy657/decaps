@@ -31,7 +31,7 @@ export function LoadingProfile() {
       </div>
       <div className={styles.piles} aria-hidden="true">
         {BEER_COLORS.map((color) => (
-          <PileOfCaps key={color} ghost caps={[color, color]} />
+          <PileOfCaps key={color} ghost color={color} capCount={2} />
         ))}
       </div>
     </>

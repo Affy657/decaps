@@ -18,7 +18,13 @@ import { WISHES_KEY } from '@/features/collection/useWishes'
 import { MAPPED_BREWERIES_KEY } from '@/features/map/useMappedBreweries'
 import { RECEIVED_NOTIFICATIONS_KEY } from '@/features/notifications/useReceivedNotifications'
 import { SERIES_KEY } from '@/features/series/useSeries'
-import { FEED_KEY, LEADERBOARD_KEY, memberCollectionKey, profileKey } from '@/shared/api/friendKeys'
+import {
+  FEED_KEY,
+  LEADERBOARD_KEY,
+  memberCollectionKey,
+  profileKey,
+  WORLD_KEY,
+} from '@/shared/api/friendKeys'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
 import { answering, BROKEN, DONE, refusing, SILENT } from '@/shared/simulation/simulation'
 import { STRIKES_KNOWN } from '@/shared/strikesKnown'
@@ -63,6 +69,8 @@ import {
   TASTED,
   UNCHECKED_BEERS,
   UNCHECKED_FEED,
+  WORLD,
+  worldAround,
 } from './sampleFriends'
 import { collectionUntilPhoto, collectionWith } from './sampleCollections'
 import {
@@ -314,6 +322,12 @@ export const friendsCases = {
   podium: caseAt(PATHS.friends, ({ username }) => ({
     'GET /me/leaderboard': answering([...PODIUM_FRIENDS, myPile(username)]),
   })),
+  firstInTheWorld: caseAt(PATHS.friends, ({ username }) => ({
+    'GET /me/leaderboard/world': answering(worldAround(username, 1)),
+  })),
+  outOfTheWorld: caseAt(PATHS.friends, { 'GET /me/leaderboard/world': answering(WORLD) }),
+  emptyWorld: caseAt(PATHS.friends, { 'GET /me/leaderboard/world': answering([]) }),
+  worldFailure: caseAt(PATHS.friends, { 'GET /me/leaderboard/world': BROKEN }),
   crowd: caseAt(PATHS.friends, ({ username }) => ({
     'GET /me/leaderboard': answering([...CROWD_OF_FRIENDS, myPile(username)]),
     'GET /me/following': answering(CROWD_FOLLOWED),
@@ -322,7 +336,10 @@ export const friendsCases = {
   fromMemory: caseAt(
     PATHS.friends,
     {},
-    { isOffline: true, remembered: [fromLastNight(LEADERBOARD_KEY, PODIUM_FRIENDS)] },
+    {
+      isOffline: true,
+      remembered: [fromLastNight(LEADERBOARD_KEY, PODIUM_FRIENDS), fromLastNight(WORLD_KEY, WORLD)],
+    },
   ),
   collectionFromMemory: caseAt(
     memberCollectionPath(LUCAS.username),

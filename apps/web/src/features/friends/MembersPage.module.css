@@ -1,3 +1,7 @@
+.counts {
+  padding: var(--space-3) var(--page-gutter) 0;
+}
+
 .icon {
   width: var(--cap-icon-size);
   height: var(--cap-icon-size);

@@ -101,6 +101,16 @@ const piles = many(FRIENDS, (place) => ({
   beerCount: 12_345 - place * 7,
   colors,
 }))
+const worldPlaceAt = (place: number) => ({
+  ...memberAt(place),
+  username: place === 12_345 ? PROFILE.username : usernameAt(place),
+  isYou: place === 12_345,
+  beerCount: 23_456 - place,
+  colors,
+  place: place + 1,
+  rank: place + 1,
+})
+const world = [...many(100, worldPlaceAt), ...[12_344, 12_345, 12_346].map(worldPlaceAt)]
 const describe = (place: number) => ({
   beerId: `beer-${place}`,
   beerName: nameAt(place),
@@ -199,6 +209,7 @@ const ANSWERS: Record<string, unknown> = {
   '/api/me/blocked-members': members,
   '/api/members': members.slice(0, 20),
   '/api/me/leaderboard': piles,
+  '/api/me/leaderboard/world': world,
   '/api/me/feed': feed,
   '/api/me/additions': many(50, (place) => ({
     id: `addition-${place}`,
@@ -435,11 +446,6 @@ async function openGame(page: Page, address: string): Promise<void> {
   await openAtExtremes(page, address)
 }
 
-async function openPiles(page: Page, address: string): Promise<void> {
-  await page.addInitScript(() => localStorage.setItem('leaderboard-view', 'piles'))
-  await openAtExtremes(page, address)
-}
-
 async function openCanEntry(page: Page) {
   await addUnknownBeer(page)
   await page.getByRole('button', { name: 'Boisson énergisante' }).click()
@@ -470,8 +476,9 @@ export const EXTREME_SCREENS = [
     '/app/extras',
     '/app/extras?layout=list',
     '/app/friends',
-    '/app/friends?leaderboard=whole',
+    '/app/friends?leaderboard=whole&world=whole',
     '/app/friends/following',
+    '/app/friends/followers',
     '/app/friends/search',
     '/app/profile',
     '/app/profile/edit',
@@ -490,7 +497,6 @@ export const EXTREME_SCREENS = [
     name: address,
     open: openToVisitorAtExtremes,
   })),
-  { address: '/app/friends', name: 'all the piles', open: openPiles },
   { address: '/app/game', name: 'a huge record', open: openGame },
   {
     address: `/app/collection/beer-0/formats/${BEER_FORMATS[0]}/photo`,

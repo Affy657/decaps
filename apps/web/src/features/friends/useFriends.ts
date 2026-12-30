@@ -11,6 +11,7 @@ import {
   memberCollectionKey,
   profileKey,
   PROFILES_KEY,
+  WORLD_KEY,
 } from '@/shared/api/friendKeys'
 import { keptOnPhone } from '@/shared/api/keptAnswers'
 import {
@@ -23,6 +24,7 @@ import {
   readMember,
   readMemberCollection,
   readSentBeers,
+  readWorldLeaderboard,
   searchMembers,
   takeCheerBack,
   unfollow,
@@ -31,6 +33,7 @@ import { toMemberCollection } from './memberCollection'
 
 const CHEERS_KEY = [...FRIENDS_KEY, 'cheers']
 const LISTS_KEY = [...FRIENDS_KEY, 'lists']
+const FOLLOWING_KEY = [...LISTS_KEY, 'following']
 const SHORTEST_USERNAME = 2
 
 type Followable = Pick<MemberSummary, 'username' | 'followed'>
@@ -44,6 +47,10 @@ export function useLeaderboard() {
     ...keptOnPhone,
     refetchOnWindowFocus: 'always',
   })
+}
+
+export function useWorldLeaderboard() {
+  return useQuery({ queryKey: WORLD_KEY, queryFn: readWorldLeaderboard, ...keptOnPhone })
 }
 
 export function useFeed() {
@@ -65,7 +72,7 @@ export function useSentBeers() {
 }
 
 export function useFollowing() {
-  return useQuery({ queryKey: [...LISTS_KEY, 'following'], queryFn: readFollowing, ...keptOnPhone })
+  return useQuery({ queryKey: FOLLOWING_KEY, queryFn: readFollowing, ...keptOnPhone })
 }
 
 export function useFollowers() {
@@ -155,10 +162,9 @@ export function useToggleFollow({ username, followed }: Followable) {
         queryKey: FRIENDS_KEY,
         refetchType: isReading ? 'active' : 'none',
       })
-      void queryClient.refetchQueries(
-        { queryKey: LEADERBOARD_KEY, type: 'active' },
-        { cancelRefetch: false },
-      )
+      for (const queryKey of followed ? [LEADERBOARD_KEY] : [LEADERBOARD_KEY, FOLLOWING_KEY]) {
+        void queryClient.refetchQueries({ queryKey, type: 'active' }, { cancelRefetch: false })
+      }
       return refreshed
     },
   })

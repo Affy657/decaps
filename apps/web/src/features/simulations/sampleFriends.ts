@@ -10,6 +10,7 @@ import type {
   SentBeers,
   SentBy,
   Tier,
+  WorldPlace,
 } from '@/shared/api/client'
 import { daysFromNow } from './daysFromNow'
 import { CATALOG_BEER, COLLECTION, INES, LONG_USERNAME } from './sampleBeers'
@@ -43,6 +44,42 @@ export const CROWD_OF_FRIENDS: Pile[] = Array.from({ length: CROWD }, (_, place)
     400 - place * 15,
   ),
 )
+
+const FIRST_OF_THE_WORLD = 100
+const MOST_BEERS = 412
+
+const worldPlaceOf = (place: number): WorldPlace => {
+  const beerCount = Math.max(1, MOST_BEERS - place * 3)
+  return {
+    ...pileOf(
+      place % 9 === 0 ? `${LONG_USERNAME.slice(0, 16)}${place}` : `Membre${place}`,
+      place,
+      beerCount,
+    ),
+    colors: [
+      { color: 'blonde', beerCount: Math.ceil(beerCount / 2) },
+      { color: 'amber', beerCount: Math.floor(beerCount / 2) },
+    ],
+    place,
+    rank: place,
+  }
+}
+
+export const WORLD: WorldPlace[] = Array.from({ length: FIRST_OF_THE_WORLD }, (_, place) =>
+  worldPlaceOf(place + 1),
+)
+
+export const worldAround = (username: string, mine: number): WorldPlace[] => [
+  ...WORLD.filter(({ place }) => place < mine - 1),
+  ...[mine - 1, mine, mine + 1]
+    .filter((place) => place > 0)
+    .map((place) =>
+      place === mine
+        ? Object.assign(worldPlaceOf(place), { username, isYou: true })
+        : worldPlaceOf(place),
+    ),
+  ...WORLD.filter(({ place }) => place > mine + 1),
+]
 
 const summaryOf = ({ isYou: _isYou, colors: _colors, ...member }: Pile): MemberSummary => ({
   ...member,

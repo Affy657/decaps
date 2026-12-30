@@ -38,7 +38,7 @@ test('a notification shows on the phone, then opens its page in the app', async 
   context,
 }) => {
   await context.grantPermissions(['notifications'])
-  await openAsMember(page, '/app/friends')
+  await openAsMember(page, '/app/activity')
   await receiveNotification(page, {
     title: 'Lucas te suit',
     lang: 'fr',

@@ -1073,6 +1073,12 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(64)")
                         .HasColumnName("email_hash");
 
+                    b.Property<bool>("IsInWorldLeaderboard")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_in_world_leaderboard");
+
                     b.Property<string>("Language")
                         .IsRequired()
                         .HasMaxLength(120)

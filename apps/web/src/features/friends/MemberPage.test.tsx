@@ -167,7 +167,6 @@ describe('MemberPage', () => {
     openFriends('/app/members/Lucas')
     const piles = await screen.findByRole('list', { name: '3 bières' })
     expect(piles.querySelectorAll(`.${pileStyles['pile']}[aria-hidden="true"]`)).toHaveLength(6)
-    expect(piles.querySelectorAll(`.${pileStyles['falling']}`)).toHaveLength(0)
   })
 
   it('leads to the collection of the member', async () => {
@@ -351,14 +350,14 @@ describe('MemberPage', () => {
   })
 
   it('blocks a member after a question, then leaves for my friends without them', async () => {
-    const friends = [pileWith()]
+    const friends = [pileWith(), pileWith({ username: 'Adrien', isYou: true, beerCount: 1 })]
     const requests = stubApi({
       'GET /me': () => Response.json(SAMPLE_PROFILE),
       'GET /me/leaderboard': () => Response.json(friends),
       'GET /me/followers': () => Response.json([]),
       'GET /members/Lucas': () => Response.json(profileWith()),
       'PUT /me/blocked-members/Lucas': () => {
-        friends.splice(0)
+        friends.shift()
         return new Response(null, { status: 204 })
       },
     })
@@ -371,7 +370,7 @@ describe('MemberPage', () => {
     expect(requests.map(({ route }) => route)).not.toContain('PUT /me/blocked-members/Lucas')
     await userEvent.click(sheet.getByRole('button', { name: 'Bloquer' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/friends'))
-    expect(await screen.findByRole('heading', { name: 'Amis', level: 1 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Classement', level: 1 })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /^Lucas/ })).not.toBeInTheDocument()
   })
 

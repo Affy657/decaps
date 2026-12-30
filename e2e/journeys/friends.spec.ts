@@ -24,7 +24,7 @@ test('a member follows a friend, sees them in the leaderboard, the activity and 
 
   await page.getByRole('button', { name: 'Retour' }).click()
   await expect(page.getByRole('link', { name: `${friend}, 1 bière` })).toBeVisible()
-  await page.getByRole('link', { name: 'Actualité' }).click()
+  await page.goto('/app/activity')
   const cheer = page.getByRole('button', { name: `Trinquer avec ${friend}, ${BEER}` })
   await cheer.click()
   await expect(cheer).toHaveAttribute('aria-pressed', 'true')
@@ -63,7 +63,7 @@ test('a member follows a friend, sees them in the leaderboard, the activity and 
   await page.goto(`/app/members/${friend}`)
   await page.getByRole('button', { name: `Bloquer ${friend}` }).click()
   await page.getByRole('button', { name: 'Bloquer', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Amis', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Classement', level: 1 })).toBeVisible()
   await expect(page.getByRole('link', { name: new RegExp(`^${friend}`) })).toHaveCount(0)
   await page.goto(`/app/members/${friend}`)
   await expect(page.getByRole('heading', { name: 'Ce membre n’existe pas' })).toBeVisible()

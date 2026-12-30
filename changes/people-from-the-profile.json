@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**Who you follow and who follows you open from your profile**, with their two counts, and the friends page starts with your ranks.",
+  "news": {
+    "fr": "Tes abonnements et tes abonnés s’ouvrent depuis ton profil, et la page Amis commence par tes deux places au classement.",
+    "en": "Who you follow and who follows you now open from your profile, and the friends page starts with your two ranks."
+  }
+}

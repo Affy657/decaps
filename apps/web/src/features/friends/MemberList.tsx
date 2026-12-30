@@ -1,6 +1,9 @@
+import { ChevronRight } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import type { MemberSummary } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
+import { Card } from '@/shared/components/Card/Card'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { fittingWords } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -16,7 +19,9 @@ type MemberRowProps = {
 
 function MemberRow({ member, place }: MemberRowProps) {
   const texts = useTexts()
-  const { username, beerCount } = member
+  const { username, beerCount, followed } = member
+  const [wasToFollow, setWasToFollow] = useState(!followed)
+  if (!followed && !wasToFollow) setWasToFollow(true)
   return (
     <NearbyItem name={username} place={place} className={styles.row}>
       <Link
@@ -31,30 +36,23 @@ function MemberRow({ member, place }: MemberRowProps) {
           </span>
           <span className={styles.count}>{texts.collection.beers(beerCount)}</span>
         </span>
+        {!wasToFollow && <ChevronRight className={styles.chevron} aria-hidden="true" />}
       </Link>
-      <FollowButton member={member} place="row" />
+      {wasToFollow && <FollowButton member={member} place="row" />}
     </NearbyItem>
   )
 }
 
-type MembersProps = {
-  readonly members: readonly MemberSummary[]
-}
-
-export function MemberRows({ members }: MembersProps) {
-  return (
-    <ul className={styles.rows}>
-      {members.map((member, place) => (
-        <MemberRow key={member.username} member={member} place={place} />
-      ))}
-    </ul>
-  )
-}
-
-export function MemberList({ members }: MembersProps) {
+export function MemberList({ members }: { readonly members: readonly MemberSummary[] }) {
   return (
     <div className={styles.list}>
-      <MemberRows members={members} />
+      <Card className={styles.card}>
+        <ul className={styles.rows}>
+          {members.map((member, place) => (
+            <MemberRow key={member.username} member={member} place={place} />
+          ))}
+        </ul>
+      </Card>
     </div>
   )
 }

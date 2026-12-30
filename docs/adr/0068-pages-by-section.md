@@ -16,10 +16,10 @@ Each new feature found its place on a page that existed already. The profile end
 | Collection | What do I have? | The collection |
 | Séries | What am I missing? | The series, the breweries, the wish list |
 | Scanner | What is this one? | The scan |
-| Amis | What are the others drinking? | The activity, the leaderboard |
+| Amis | What are the others drinking? | The activity, the leaderboard of the friends and of the world |
 | Profil | Where am I? | The level, the favorites, the figures, the cans that are not beers |
 
-- **The friends share one title**, and a row of names under it goes from one page to the other, with `SectionTabs`. The series lead to the wish list and to the breweries by two shelves and two buttons, since Adrien took their row of names away on 2026-12-30.
+- **No page has a row of names under its title.** Adrien took away the one of the series, then the one of the friends, on 2026-12-30. The series lead to the wish list and to the breweries by two shelves and two buttons, the activity leads to the leaderboard by two tiles, and the profile leads to who follows whom by two counts.
 - **Every page keeps its address**, so a notification, a link or a shortcut made before still opens it.
 - **The first page of the friends is the activity**, since it is the one that changes every day.
 - **What is rarely opened lives in the settings**, such as the tools.

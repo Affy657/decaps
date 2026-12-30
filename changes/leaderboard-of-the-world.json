@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**A leaderboard of the world**, next to the one of your friends, both on one page: the first places, and yours between your neighbors. It counts different beers, never drinks, and the settings let you leave it.",
+  "news": {
+    "fr": "Un classement mondial rejoint celui de tes potes. Il compte les bières différentes, jamais les verres. Pas envie d’y être ? Un bouton dans les réglages.",
+    "en": "A world leaderboard joins the one of your friends. It counts different beers, never drinks. Rather stay out of it? There is a switch in the settings."
+  }
+}

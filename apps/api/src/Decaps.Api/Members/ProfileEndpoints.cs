@@ -116,7 +116,12 @@ public static class ProfileEndpoints
         }
 
         ProfileDescription? description = body.Description is null ? null : written;
-        var changes = new ProfileChanges(username, body.BadgeColor, body.Language, description);
+        var changes = new ProfileChanges(
+            username,
+            body.BadgeColor,
+            body.Language,
+            description,
+            body.InWorldLeaderboard);
         return await editProfile.ExecuteAsync(user.GetMemberId(), changes, cancellationToken)
             is EditProfileResult.Edited edited
             ? TypedResults.Ok(ProfileResponse.From(edited.Member, admins, time.GetUtcNow()))

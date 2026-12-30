@@ -33,57 +33,10 @@
   stroke: var(--color-ghost-line);
 }
 
-.standing,
-.falling {
+.standing {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   overflow: visible;
-}
-
-.falling {
-  pointer-events: none;
-  transform: translateY(var(--cap-top));
-  animation: fall var(--reveal-falling-cap) var(--ease-leave)
-    calc(var(--caps-below) * var(--reveal-next-cap)) backwards;
-}
-
-@keyframes fall {
-  from {
-    transform: translateY(calc(var(--cap-top) - 100dvh));
-  }
-}
-
-.loose {
-  pointer-events: auto;
-}
-
-.swaying {
-  animation: sway var(--duration-sway) var(--ease-sway);
-  rotate: var(--cap-tilt);
-  translate: var(--cap-slide) var(--cap-lift);
-}
-
-@keyframes sway {
-  0% {
-    rotate: var(--cap-tilt-before);
-    translate: var(--cap-slide-before) 0;
-  }
-
-  18% {
-    translate: calc(var(--cap-slide) + var(--cap-swing)) var(--cap-lift);
-  }
-
-  42% {
-    translate: calc(var(--cap-slide) - 0.55 * var(--cap-swing)) var(--cap-lift);
-  }
-
-  64% {
-    translate: calc(var(--cap-slide) + 0.28 * var(--cap-swing)) var(--cap-lift);
-  }
-
-  84% {
-    translate: calc(var(--cap-slide) - 0.12 * var(--cap-swing)) var(--cap-lift);
-  }
 }

@@ -121,6 +121,6 @@ test('the admin suspends an account at once, reads the member and gives it back'
   await removal.getByRole('button', { name: 'Retirer' }).click()
   await expect(admin.getByText('Aucun blâme.')).toBeVisible()
   await page.goto('/app/friends')
-  await expect(page.getByRole('heading', { name: 'Amis', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Classement', level: 1 })).toBeVisible()
   await office.close()
 })

@@ -80,6 +80,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0072](0072-notifications-in-the-app.md) | Notifications stay in the app for 30 days | Accepted |
 | [0073](0073-a-finished-series-stays-finished.md) | A finished series stays finished | Accepted, its display comes later |
 | [0074](0074-a-beer-written-ahead-is-found-by-its-first-scan.md) | A beer written ahead is found by its first scan | Accepted |
+| [0075](0075-a-leaderboard-of-the-world.md) | A leaderboard of the world | Accepted |
 
 ## Format
 

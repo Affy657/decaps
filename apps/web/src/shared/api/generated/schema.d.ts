@@ -740,6 +740,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/leaderboard/world": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadWorldLeaderboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/feed": {
         parameters: {
             query?: never;
@@ -2540,6 +2556,7 @@ export interface components {
             /** @enum {unknown} */
             language?: "french" | "english";
             description?: null | string;
+            inWorldLeaderboard?: null | boolean;
         };
         ProfileResponse: {
             username: string;
@@ -2549,6 +2566,7 @@ export interface components {
             language: components["schemas"]["MemberLanguage"];
             /** Format: date-time */
             memberSince: string;
+            inWorldLeaderboard: boolean;
             additionsBlocked: boolean;
             /** Format: date-time */
             additionsBlockedUntil: null | string;
@@ -2960,6 +2978,20 @@ export interface components {
             color: null | components["schemas"]["BeerColor"];
             format: null | components["schemas"]["BeerFormat"];
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+        };
+        WorldPlaceResponse: {
+            /** Format: int32 */
+            place: number;
+            /** Format: int32 */
+            rank: number;
+            username: string;
+            badgeColor: components["schemas"]["BadgeColor"];
+            tier: null | components["schemas"]["Tier"];
+            photo: null | string;
+            isYou: boolean;
+            /** Format: int32 */
+            beerCount: number;
+            colors: components["schemas"]["ColorCountResponse"][];
         };
     };
     responses: never;
@@ -5249,6 +5281,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PileResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadWorldLeaderboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorldPlaceResponse"][];
                 };
             };
             /** @description Unauthorized */

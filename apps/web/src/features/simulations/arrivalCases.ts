@@ -6,7 +6,7 @@ import { beerLinkPath, PATHS, profileLinkPath } from '@/shared/paths'
 import { answering, onceSent, refusing } from '@/shared/simulation/simulation'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
 import { CATALOG_BEER, EMPTY_COLLECTION } from './sampleBeers'
-import { LUCAS, myPile, PUBLIC_BEER } from './sampleFriends'
+import { LUCAS, myPile, PUBLIC_BEER, WORLD } from './sampleFriends'
 import { caseAt, type SimulatedCase } from './simulatedCase'
 
 type Kept = Readonly<Record<string, string | null>>
@@ -37,6 +37,7 @@ const newMemberAnswers = (profile: Profile): SimulatedAnswers => ({
   'GET /me/collection': answering(EMPTY_COLLECTION),
   'GET /me/feed': answering([]),
   'GET /me/leaderboard': answering([myPile(profile.username)]),
+  'GET /me/leaderboard/world': answering(WORLD),
   'GET /me/followers': answering([]),
   'GET /me/following': answering([]),
 })

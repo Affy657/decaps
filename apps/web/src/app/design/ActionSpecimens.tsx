@@ -8,7 +8,6 @@ import { ChipLink } from '@/shared/components/Chip/ChipLink'
 import { GhostChip } from '@/shared/components/Chip/GhostChip'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { WithInfo } from '@/shared/components/WithInfo/WithInfo'
-import { SectionTabs } from '@/shared/components/SectionTabs/SectionTabs'
 import { BEER_COLORS, type BeerColor } from '@/shared/domain/beer'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -154,29 +153,6 @@ function WithInfoSpecimen() {
   )
 }
 
-function SectionTabsSpecimen() {
-  const { friends, map, series, wishes } = useTexts()
-  return (
-    <Specimen name="SectionTabs">
-      <SectionTabs
-        ariaLabel={friends.title}
-        tabs={[
-          { to: '/design', name: friends.leaderboard },
-          { to: '/', name: series.title },
-        ]}
-      />
-      <SectionTabs
-        ariaLabel={series.title}
-        tabs={[
-          { to: '/', name: series.title },
-          { to: '/design', name: map.title },
-          { to: '/legal', name: wishes.card },
-        ]}
-      />
-    </Specimen>
-  )
-}
-
 export function ActionSpecimens() {
   const texts = useTexts()
   const { design } = usePageTexts()
@@ -198,7 +174,6 @@ export function ActionSpecimens() {
       <GhostChipSpecimen />
       <IconButtonSpecimen />
       <WithInfoSpecimen />
-      <SectionTabsSpecimen />
     </>
   )
 }

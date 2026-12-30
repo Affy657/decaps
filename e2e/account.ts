@@ -8,7 +8,8 @@ const MEMBER_COLLECTION_REQUEST = /\/api\/members\/Lucas\/collection$/
 const PUBLIC_PROFILE_REQUEST = /\/api\/profiles\/lucas$/
 const COLLECTION_REQUEST = /\/api\/me\/collection$/
 const LEADERBOARD_REQUEST = /\/api\/me\/leaderboard$/
-const FOLLOWERS_REQUEST = /\/api\/me\/followers$/
+const WORLD_REQUEST = /\/api\/me\/leaderboard\/world$/
+const PEOPLE_REQUEST = /\/api\/me\/(following|followers)$/
 const BLOCKED_REQUEST = /\/api\/me\/blocked-members$/
 const FEED_REQUEST = /\/api\/me\/feed$/
 const BEER_REQUEST = /\/api\/beers\/[^/]+$/
@@ -36,6 +37,7 @@ export const PROFILE = {
   additionsBlockedUntil: null,
   deletionAt: null,
   isAdmin: false,
+  inWorldLeaderboard: true,
 }
 
 const PUBLIC_PROFILE = {
@@ -318,6 +320,19 @@ const PILES = Array.from({ length: 16 }, (_, place) => ({
   colors: [{ color: 'blonde', beerCount: 160 - place * 10 }],
 }))
 
+const worldPlaceAt = (place: number) => ({
+  ...PILES[place % MY_PLACE],
+  username: place === 127 ? 'Adrien' : `Monde${place}`,
+  isYou: place === 127,
+  beerCount: 400 - place * 3,
+  place: place + 1,
+  rank: place + 1,
+})
+const WORLD = [
+  ...Array.from({ length: 100 }, (_, place) => worldPlaceAt(place)),
+  ...[126, 127, 128].map(worldPlaceAt),
+]
+
 const FOLLOWERS = [
   {
     username: 'Lucie',
@@ -401,7 +416,8 @@ export async function answerMember(page: Page): Promise<void> {
   await page.route(BREWERY_REQUEST, (route) => route.fulfill({ json: BREWERY }))
   await page.route(LEADERBOARD_REQUEST, (route) => route.fulfill({ json: PILES }))
   await page.route(FEED_REQUEST, (route) => route.fulfill({ json: FEED }))
-  await page.route(FOLLOWERS_REQUEST, (route) => route.fulfill({ json: FOLLOWERS }))
+  await page.route(WORLD_REQUEST, (route) => route.fulfill({ json: WORLD }))
+  await page.route(PEOPLE_REQUEST, (route) => route.fulfill({ json: FOLLOWERS }))
   await page.route(BLOCKED_REQUEST, (route) => route.fulfill({ json: FOLLOWERS }))
   await page.route(OWN_SESSIONS_REQUEST, (route) => route.fulfill({ json: OWN_SESSIONS }))
   await page.route(OWN_PASSKEYS_REQUEST, (route) => route.fulfill({ json: OWN_PASSKEYS }))
@@ -507,11 +523,6 @@ export async function openSuspended(page: Page, address: string): Promise<void> 
   )
   await page.goto(address)
   await page.getByText(/^Faux ajout/).waitFor()
-}
-
-export async function openAllPiles(page: Page, address: string): Promise<void> {
-  await page.addInitScript(() => localStorage.setItem('leaderboard-view', 'piles'))
-  await openAsMember(page, address)
 }
 
 export async function openAsMember(page: Page, address: string): Promise<void> {

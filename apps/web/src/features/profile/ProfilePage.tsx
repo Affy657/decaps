@@ -44,16 +44,18 @@ function MyBeers({ collection, memberSince }: MyBeersProps) {
 
 type ProfileScreenProps = {
   readonly profile: Profile
+  readonly people: ReactNode
   readonly tier?: Tier | null
   readonly level?: ReactNode
   readonly children: ReactNode
 }
 
-function ProfileScreen({ profile, tier = null, level, children }: ProfileScreenProps) {
+function ProfileScreen({ profile, people, tier = null, level, children }: ProfileScreenProps) {
   return (
     <main className={styles.page}>
       <Bubbles moving behindPage />
       <ProfileHeader profile={profile} tier={tier}>
+        {people}
         {level}
       </ProfileHeader>
       <div className={styles.content}>{children}</div>
@@ -61,7 +63,7 @@ function ProfileScreen({ profile, tier = null, level, children }: ProfileScreenP
   )
 }
 
-export function ProfilePage() {
+export function ProfilePage({ children }: { readonly children?: ReactNode }) {
   const { data: profile } = useProfile()
   const { collection, problem, retry } = useCollection()
   if (!profile) return null
@@ -71,6 +73,7 @@ export function ProfilePage() {
     return (
       <ProfileScreen
         profile={profile}
+        people={children}
         tier={collection.progress.tier}
         level={<MyLevel {...collection} profile={profile} />}
       >
@@ -85,13 +88,13 @@ export function ProfilePage() {
   }
   if (problem !== null) {
     return (
-      <ProfileScreen profile={profile}>
+      <ProfileScreen profile={profile} people={children}>
         <OutageScreen problem={problem} onRetry={retry} />
       </ProfileScreen>
     )
   }
   return (
-    <ProfileScreen profile={profile} level={<LoadingLevel />}>
+    <ProfileScreen profile={profile} people={children} level={<LoadingLevel />}>
       <LoadingProfile />
     </ProfileScreen>
   )
