@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
+import { countFound, findBreweries } from '@/features/map/foundBreweries'
 import type { MappedBrewery, WishedBeer } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { NearbyItem } from '@/shared/nearby/NearbyItem'
@@ -45,17 +46,19 @@ type SeriesShelvesProps = BreweriesProps & {
 export function SeriesShelves({ crates, wishes, breweries, collection }: SeriesShelvesProps) {
   const texts = useTexts()
   const shelves = countByCategory(crates)
+  const found = countFound(findBreweries(breweries, collection))
   const infoOf = (category: CrateCategory, place: number) => {
     if (category === 'formats') return texts.series.formatsInfo
     return place === 0 ? texts.series.info : undefined
   }
   return (
     <ul className={styles.shelves}>
-      {shelves.map(({ category, count }, place) => (
+      {shelves.map(({ category, complete }, place) => (
         <NearbyItem key={category} name={`shelf-${category}`} place={place}>
           <Shelf
             title={texts.series.categoryNames[category]}
-            count={count}
+            count={complete}
+            achievement={texts.series.completed(complete)}
             to={categoryPath(category)}
             info={infoOf(category, place)}
           >
@@ -83,7 +86,12 @@ export function SeriesShelves({ crates, wishes, breweries, collection }: SeriesS
       )}
       {breweries.length > 0 && (
         <NearbyItem name="shelf-breweries" place={Infinity}>
-          <Shelf title={texts.map.title} count={breweries.length} to={PATHS.breweries}>
+          <Shelf
+            title={texts.map.title}
+            count={found}
+            achievement={texts.map.discovered(found)}
+            to={PATHS.breweries}
+          >
             <Breweries breweries={breweries} collection={collection} />
           </Shelf>
         </NearbyItem>

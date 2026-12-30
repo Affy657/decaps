@@ -25,7 +25,20 @@
 }
 
 .count {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
   font: var(--font-label);
+}
+
+.check {
+  width: var(--space-4);
+  height: var(--space-4);
+  padding: var(--figure-line);
+  border-radius: var(--radius-full);
+  background: var(--badge-green);
+  color: var(--color-on-dark-badge);
+  stroke-width: 4;
 }
 
 .chevron {

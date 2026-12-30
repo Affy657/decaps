@@ -16,7 +16,6 @@ import { LoadedSeries } from './LoadedSeries'
 import { SeriesShelves } from './SeriesShelves'
 import { useArrangement } from './useArrangement'
 import { useCrates } from './useCrates'
-import { useSeries } from './useSeries'
 
 const MISSING_FRAMES = 3
 
@@ -74,13 +73,9 @@ function Shortcuts() {
 export function AllSeriesPage() {
   const { series: texts } = useTexts()
   const { category } = useArrangement()
-  const { data: series = [] } = useSeries()
   if (category !== null) return <CategoryPage category={category} />
   return (
-    <Screen
-      title={series.length === 0 ? texts.title : texts.count(series.length)}
-      aside={<Shortcuts />}
-    >
+    <Screen title={texts.title} aside={<Shortcuts />}>
       <LoadedSeries>
         {(loaded, collection) => <EverySeries series={loaded} collection={collection} />}
       </LoadedSeries>

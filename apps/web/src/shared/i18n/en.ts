@@ -1072,7 +1072,6 @@ export const en: Texts = {
   },
   series: {
     title: 'Series',
-    count: (count) => countOf(count, 'series', 'series').replace(/ (?=s)/, '\u00a0'),
     one: 'Series',
     info: 'A series gathers beers that belong together: every version of one beer, a brewery, a theme. A beer counts as soon as it is in your collection, whatever its format.',
     formatsInfo:
@@ -1080,6 +1079,7 @@ export const en: Texts = {
     outOf: (count: number, total: number) => `${count} of ${total}`,
     name: (title: string, count: string) => `${title}, ${count}`,
     complete: 'complete',
+    completed: (count: number) => countOf(count, 'complete', 'complete'),
     everyFormat: 'every format',
     full: 'Full crate!',
     remaining: (count: number) => (count > 1 ? `Only ${count} to go` : 'Just one to go'),
@@ -1119,6 +1119,7 @@ export const en: Texts = {
     outOf: (count: number, total: number) => `${count} of ${total}`,
     found: (count: number, total: number) =>
       `${count} of ${countOf(total, 'brewery', 'breweries')}`,
+    discovered: (count: number) => countOf(count, 'found', 'found'),
     around: (city: string) => `Around ${city}`,
     countries: (count: number) => `${count} countries`,
     group: (name: string, count: string) => `${name}, ${count}`,
