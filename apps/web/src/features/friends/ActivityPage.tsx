@@ -21,7 +21,7 @@ function LoadingFeed() {
   return (
     <>
       <output className={styles.loading}>{texts.activity.loading}</output>
-      <div className={styles.days} aria-hidden="true">
+      <div className={styles.cards} aria-hidden="true">
         {GHOST_DAYS.map((beers) => (
           <GhostDay key={beers} beers={beers} />
         ))}
@@ -55,20 +55,17 @@ export function ActivityPage() {
         <Loaded query={feed} loading={<LoadingFeed />}>
           {(beers) => (
             <>
-              {sent.data !== undefined && (
-                <Loaded query={sent} loading={<LoadingFeed />}>
-                  {(sentBeers) => <SentBeerCards sentBeers={sentBeers} />}
-                </Loaded>
-              )}
-              {beers.length === 0 ? (
-                <EmptyFeed />
-              ) : (
-                <div className={styles.days}>
-                  {groupFeed(beers).map((group) => (
-                    <FeedDay key={group.key} group={group} today={today} />
-                  ))}
-                </div>
-              )}
+              <div className={styles.cards}>
+                {sent.data !== undefined && (
+                  <Loaded query={sent} loading={<LoadingFeed />}>
+                    {(sentBeers) => <SentBeerCards sentBeers={sentBeers} />}
+                  </Loaded>
+                )}
+                {groupFeed(beers).map((group) => (
+                  <FeedDay key={group.key} group={group} today={today} />
+                ))}
+              </div>
+              {beers.length === 0 && <EmptyFeed />}
             </>
           )}
         </Loaded>
