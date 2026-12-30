@@ -10,7 +10,5 @@ public sealed record Pile(
     Tier? Tier,
     PhotoName? Photo,
     bool IsYou,
-    IReadOnlyList<ColorCount> Colors)
-{
-    public int BeerCount => Colors.Sum(color => color.Beers);
-}
+    IReadOnlyList<ColorCount> Colors,
+    Scores Scores);

@@ -2850,6 +2850,15 @@
           "FriendEndpoints"
         ],
         "operationId": "ReadWorldLeaderboard",
+        "parameters": [
+          {
+            "name": "by",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -2860,6 +2869,46 @@
                   "items": {
                     "$ref": "#/components/schemas/WorldPlaceResponse"
                   }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/leaderboard/world/ranks": {
+      "get": {
+        "tags": [
+          "FriendEndpoints"
+        ],
+        "operationId": "ReadWorldRanks",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorldRanksResponse"
                 }
               }
             }
@@ -11477,7 +11526,8 @@
           "photo",
           "isYou",
           "beerCount",
-          "colors"
+          "colors",
+          "scores"
         ],
         "type": "object",
         "properties": {
@@ -11515,6 +11565,9 @@
             "items": {
               "$ref": "#/components/schemas/ColorCountResponse"
             }
+          },
+          "scores": {
+            "$ref": "#/components/schemas/ScoresResponse"
           }
         }
       },
@@ -12647,6 +12700,53 @@
           }
         }
       },
+      "ScoresResponse": {
+        "required": [
+          "beers",
+          "formats",
+          "level",
+          "series",
+          "breweries",
+          "countries",
+          "styles",
+          "discoveries"
+        ],
+        "type": "object",
+        "properties": {
+          "beers": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "formats": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "level": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "series": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "breweries": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "countries": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "styles": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "discoveries": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "SecondCheckCodeBody": {
         "required": [
           "code"
@@ -13466,7 +13566,8 @@
           "photo",
           "isYou",
           "beerCount",
-          "colors"
+          "colors",
+          "scores"
         ],
         "type": "object",
         "properties": {
@@ -13512,6 +13613,80 @@
             "items": {
               "$ref": "#/components/schemas/ColorCountResponse"
             }
+          },
+          "scores": {
+            "$ref": "#/components/schemas/ScoresResponse"
+          }
+        }
+      },
+      "WorldRanksResponse": {
+        "required": [
+          "beers",
+          "formats",
+          "level",
+          "series",
+          "breweries",
+          "countries",
+          "styles",
+          "discoveries"
+        ],
+        "type": "object",
+        "properties": {
+          "beers": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "formats": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "level": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "series": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "breweries": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "countries": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "styles": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "discoveries": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       }

@@ -16,6 +16,45 @@ const weekFormat = new Intl.DateTimeFormat('en-US', {
 const timeFormat = new Intl.DateTimeFormat('en-US', { timeStyle: 'short' })
 
 export const en: PageTexts = {
+  leaderboard: {
+    sortBy: 'Rank by',
+    sortedBy: (statistic) => `Rank by: ${statistic}`,
+    statistics: {
+      beers: 'Beers',
+      formats: 'Formats',
+      level: 'Level',
+      series: 'Albums',
+      breweries: 'Breweries',
+      countries: 'Countries',
+      styles: 'Styles',
+      discoveries: 'Never seen',
+    },
+    scores: {
+      beers: (count) => countOf(count, 'beer', 'beers'),
+      formats: (count) => countOf(count, 'format', 'formats'),
+      level: (level) => `level ${level}`,
+      series: (count) => countOf(count, 'complete album', 'complete albums'),
+      breweries: (count) => countOf(count, 'brewery', 'breweries'),
+      countries: (count) => countOf(count, 'country', 'countries'),
+      styles: (count) => countOf(count, 'style', 'styles'),
+      discoveries: (count) => countOf(count, 'beer never seen before', 'beers never seen before'),
+    },
+    ranked: (name, score, rank) => `${name}, ${score}, ${rank} place`,
+    rules: {
+      beers: 'Each beer counts only once, even if you scan it again.',
+      formats:
+        'The can and the bottle of the same beer count as two formats. If you scan the same format again, it doesn’t count twice.',
+      level:
+        'Your level goes up when you find a new beer or a new format, and when you complete the catalog.',
+      series: 'An album counts once you have found all of its beers.',
+      breweries: 'A brewery counts as soon as you have one of its beers.',
+      countries: 'A country counts as soon as you have a beer from one of its breweries.',
+      styles: 'A style counts as soon as you have a beer of that style.',
+      discoveries: 'This counts the beers that you scanned before every other member.',
+    },
+    worldRule: (rule) =>
+      `${rule} Every member sees your username here. If that bothers you, you can leave the leaderboard in the settings.`,
+  },
   welcomeTour: {
     skip: 'Skip',
     next: 'Next',
@@ -1423,6 +1462,7 @@ export const en: PageTexts = {
       friends: {
         alone: 'No friends',
         podium: 'Three on the leaderboard',
+        byStatistic: 'Leaderboard by formats',
         risingRank: 'You climb the leaderboard',
         firstInTheWorld: 'First in the world',
         outOfTheWorld: 'Out of the world leaderboard',

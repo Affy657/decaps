@@ -1,4 +1,4 @@
-# 0081 Joke about what is not a beer
+# 0083 Joke about what is not a beer
 
 - Status: Accepted
 - Date: 2026-12-30

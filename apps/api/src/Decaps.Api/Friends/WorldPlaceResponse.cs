@@ -14,7 +14,8 @@ public sealed record WorldPlaceResponse(
     string? Photo,
     bool IsYou,
     int BeerCount,
-    IReadOnlyList<ColorCountResponse> Colors)
+    IReadOnlyList<ColorCountResponse> Colors,
+    ScoresResponse Scores)
 {
     public static WorldPlaceResponse From(WorldPlace place) => new(
         place.Place,
@@ -24,6 +25,7 @@ public sealed record WorldPlaceResponse(
         place.Pile.Tier,
         ProfilePhotoEndpoints.AddressOf(place.Pile.Photo),
         place.Pile.IsYou,
-        place.Pile.BeerCount,
-        [.. place.Pile.Colors.Select(ColorCountResponse.From)]);
+        place.Pile.Scores.Beers,
+        [.. place.Pile.Colors.Select(ColorCountResponse.From)],
+        ScoresResponse.From(place.Pile.Scores));
 }

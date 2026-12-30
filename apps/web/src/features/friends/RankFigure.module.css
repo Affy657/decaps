@@ -5,11 +5,3 @@
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
 }
-
-.rank {
-  font: var(--font-heading-sm);
-}
-
-.suffix {
-  font-size: var(--font-size-suffix);
-}

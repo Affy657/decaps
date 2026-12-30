@@ -23,7 +23,7 @@ public sealed class ReadLeaderboardTests
         var ranked = await new ReadLeaderboard(friends)
             .ExecuteAsync(new MemberId(Guid.CreateVersion7()), TestContext.Current.CancellationToken);
 
-        ranked.Select(pile => (pile.Username.Value, pile.BeerCount))
+        ranked.Select(pile => (pile.Username.Value, pile.Scores.Beers))
             .Should().Equal(("Zoé", 3), ("Lucas", 2), ("Manon", 2));
     }
 
@@ -36,6 +36,7 @@ public sealed class ReadLeaderboardTests
             Tier: null,
             Photo: null,
             IsYou: false,
-            [new ColorCount(BeerColor.Blonde, blondes), new ColorCount(BeerColor.Brown, browns)]);
+            [new ColorCount(BeerColor.Blonde, blondes), new ColorCount(BeerColor.Brown, browns)],
+            new Scores(blondes + browns, 0, 0, 0, 0, 0, 0, 0));
     }
 }

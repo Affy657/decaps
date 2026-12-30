@@ -10,6 +10,8 @@ public sealed record CollectionStatistics(IReadOnlyList<BeerGroup> Groups, int B
 
     public int FormatCount => Groups.Sum(group => group.Formats);
 
+    public int StyleCount => CountFirstTimes().Styles.Count;
+
     public Progress Progress => Progress.From(BeerCount, FormatCount, CountFirstTimes(), Help);
 
     public IReadOnlyList<ColorCount> Colors { get; } =

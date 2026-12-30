@@ -484,10 +484,6 @@ export const en: Texts = {
     nobodyInTheWorld: 'The podium is still free.',
     seeAll: 'See all',
     seeAllOf: (title) => `See all: ${title}`,
-    ranked: (name, count, rank) => `${name}, ${beersCount(count)}, ${rank} place`,
-    leaderboardRule: 'Each beer counts only once, even if you scan it again.',
-    worldLeaderboardRule:
-      'Each beer counts only once, even if you scan it again. Every member sees your username here. If that bothers you, you can leave the leaderboard in the settings.',
     you: 'You',
     following: () => 'following',
     followers: (count) => (count === 1 ? 'follower' : 'followers'),

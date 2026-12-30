@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { WorldPlace } from '@/shared/api/client'
-import { firstHiddenPosition, foldRanking, isAfterGap, rankPiles } from './ranking'
+import { firstHiddenPosition, foldRanking, isAfterGap, myRankAmong, rankPiles } from './ranking'
 import { pileWith } from './testFriends'
 
 const rankingOf = (length: number, mine: number | null = null): readonly WorldPlace[] =>
@@ -8,6 +8,7 @@ const rankingOf = (length: number, mine: number | null = null): readonly WorldPl
     Array.from({ length }, (_, position) =>
       pileWith({ isYou: position + 1 === mine, beerCount: 100 - position }),
     ),
+    'beers',
   )
 
 const placesOf = (places: readonly WorldPlace[]) => places.map(({ place }) => place)
@@ -15,12 +16,37 @@ const placesOf = (places: readonly WorldPlace[]) => places.map(({ place }) => pl
 describe('rankPiles', () => {
   it('gives the same rank to equal piles, and skips the next one', () => {
     const piles = [9, 7, 7, 2].map((beerCount) => pileWith({ beerCount }))
-    expect(rankPiles(piles).map(({ place, rank }) => [place, rank])).toEqual([
+    expect(rankPiles(piles, 'beers').map(({ place, rank }) => [place, rank])).toEqual([
       [1, 1],
       [2, 2],
       [3, 2],
       [4, 4],
     ])
+  })
+
+  it('follows the chosen statistic, and keeps the order of the beers between equal members', () => {
+    const piles = [
+      pileWith({ username: 'Inès', beerCount: 63, scores: { series: 1 } }),
+      pileWith({ username: 'Lucas', beerCount: 47, scores: { series: 4 } }),
+      pileWith({ username: 'Théo', beerCount: 12, scores: { series: 1 } }),
+    ]
+    expect(
+      rankPiles(piles, 'series').map(({ username, place, rank }) => [username, place, rank]),
+    ).toEqual([
+      ['Lucas', 1, 1],
+      ['Inès', 2, 2],
+      ['Théo', 3, 2],
+    ])
+  })
+})
+
+describe('myRankAmong', () => {
+  it('gives my rank in a statistic', () => {
+    const piles = [
+      pileWith({ beerCount: 63, scores: { styles: 2 } }),
+      pileWith({ isYou: true, beerCount: 47, scores: { styles: 9 } }),
+    ]
+    expect([myRankAmong(piles, 'beers'), myRankAmong(piles, 'styles')]).toEqual([2, 1])
   })
 })
 

@@ -214,8 +214,8 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
 
         (await ReadAsync<PileResponse[]>(_adrien, "/me/leaderboard")).Should().BeEquivalentTo(
             [
-                new PileResponse(Lucas, BadgeColor.Amber, Tier: null, Photo: null, IsYou: false, 1, [new ColorCountResponse(BeerColor.Blonde, 1)]),
-                new PileResponse(Adrien, BadgeColor.Amber, Tier: null, Photo: null, IsYou: true, 0, []),
+                new PileResponse(Lucas, BadgeColor.Amber, Tier: null, Photo: null, IsYou: false, 1, [new ColorCountResponse(BeerColor.Blonde, 1)], new ScoresResponse(1, 1, 2, 0, 0, 0, 1, 0)),
+                new PileResponse(Adrien, BadgeColor.Amber, Tier: null, Photo: null, IsYou: true, 0, [], new ScoresResponse(0, 0, 0, 0, 0, 0, 0, 0)),
             ],
             options => options.WithStrictOrdering());
     }
