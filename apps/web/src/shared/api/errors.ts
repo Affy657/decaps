@@ -41,6 +41,9 @@ const API_ERROR_CODES = [
   'recipientUnavailable',
   'tooManySentBeers',
   'tooManyCalls',
+  'passkeyRefused',
+  'unknownPasskey',
+  'tooManyPasskeys',
 ] as const
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number]
 

@@ -18,7 +18,7 @@ test('the admin signs in, then sets the second check up', async ({ page }) => {
   forgetVisits()
   forgetAdminKeys()
   const profileNeeded = await openSession(request, ADMIN_EMAIL)
-  if (profileNeeded) await createProfile(request, newName('Admin'))
+  if (profileNeeded) await createProfile(request, newName('Patron'))
   await setSecondCheckUp(page)
   await request.storageState({ path: ADMIN_STATE })
 })

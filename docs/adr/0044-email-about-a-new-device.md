@@ -11,6 +11,7 @@ The settings list the signed-in devices, see [0040](0040-signed-in-devices.md), 
 
 **A sign-in on a new device sends an email, when the member is still signed in on another one.**
 
+- **No email for a sign-in with a passkey**: no address comes with it, see [0071](0071-sign-in-with-a-passkey.md).
 - **No email for the first device**: at the creation of the account, and after signing out everywhere, there is nobody to warn elsewhere.
 - **No email during the first day of the account**: this is when a member signs in everywhere, and an app installed on an iPhone does not share the session of Safari. On the day the beta opens, these emails would use up the limit.
 - **No email for a browser that was already signed in**: it still holds the session of this member.

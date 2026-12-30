@@ -32,6 +32,14 @@ function likePipeau() {
   return { queryClient, like, statuses }
 }
 
+async function refuseLike(status: number, code: string) {
+  stubApi({ [LIKE]: refusal(status, code) })
+  const liking = likePipeau()
+  liking.like()
+  await waitFor(() => expect(liking.statuses()).toEqual(['error']))
+  return liking
+}
+
 describe('hasUnsavedWork', () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
@@ -67,19 +75,13 @@ describe('hasUnsavedWork', () => {
   })
 
   it('has some while a refused change of the collection waits to be sent again', async () => {
-    stubApi({ [LIKE]: refusal(500, 'unexpected') })
-    const { queryClient, like, statuses } = likePipeau()
-    like()
-    await waitFor(() => expect(statuses()).toEqual(['error']))
+    const { queryClient } = await refuseLike(500, 'unexpected')
     await vi.advanceTimersByTimeAsync(10_000)
     expect(hasUnsavedWork(queryClient)).toBe(true)
   })
 
   it('has none left once the refused change is saved', async () => {
-    stubApi({ [LIKE]: refusal(500, 'unexpected') })
-    const { queryClient, like, statuses } = likePipeau()
-    like()
-    await waitFor(() => expect(statuses()).toEqual(['error']))
+    const { queryClient, like, statuses } = await refuseLike(500, 'unexpected')
     stubApi({ [LIKE]: () => new Response(null, { status: 204 }) })
     like()
     await waitFor(() => expect(statuses()).toEqual(['error', 'success']))
@@ -88,10 +90,7 @@ describe('hasUnsavedWork', () => {
   })
 
   it('has none for a beer that has left the collection', async () => {
-    stubApi({ [LIKE]: refusal(404, 'unknownBeer') })
-    const { queryClient, like, statuses } = likePipeau()
-    like()
-    await waitFor(() => expect(statuses()).toEqual(['error']))
+    const { queryClient } = await refuseLike(404, 'unknownBeer')
     expect(hasUnsavedWork(queryClient)).toBe(false)
   })
 })

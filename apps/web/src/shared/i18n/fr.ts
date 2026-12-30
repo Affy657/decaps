@@ -161,6 +161,10 @@ const errors: Record<ApiErrorCode, string> = {
   tooManySentBeers:
     'C’est 20 envois par jour, même pour les plus généreux. Choisis moins d’amis, ou réessaie plus tard.',
   tooManyCalls: 'Le serveur est tout essoufflé. Attends quelques secondes, puis réessaie.',
+  passkeyRefused: 'La passkey n’a pas marché. Réessaie, ou reçois un code par email.',
+  unknownPasskey: 'Cette passkey n’ouvre plus aucun compte. Reçois plutôt un code par email.',
+  tooManyPasskeys:
+    'Tu as 10 passkeys, on ne peut pas en garder plus. Supprimes-en une pour en ajouter une autre.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {

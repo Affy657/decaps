@@ -19,10 +19,13 @@ internal sealed class InMemoryAccounts : ILoginCodeStore, IMemberStore, ISession
 
     public InMemoryUsage Usage { get; } = new();
 
-    public WelcomePerson WelcomePerson(SentAlerts alerts, DateTimeOffset now)
+    public WelcomePerson WelcomePerson(SentAlerts alerts, DateTimeOffset now) =>
+        new(this, this, this, WelcomeMember(alerts, now), new FixedTime(now));
+
+    public WelcomeMember WelcomeMember(SentAlerts alerts, DateTimeOffset now)
     {
         var time = new FixedTime(now);
-        return new WelcomePerson(this, this, this, this, Usage, new AlertAboutNewDevice(alerts, time), time);
+        return new WelcomeMember(this, this, Usage, new AlertAboutNewDevice(alerts, time), time);
     }
 
     public EmailHash Hash(EmailAddress email) => new($"hash of {email.Value}");

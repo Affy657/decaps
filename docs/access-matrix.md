@@ -74,6 +74,8 @@ No session opens `POST /mcp`, not even the one of the admin: it takes the token 
 | `GET /auth/google` | yes | yes | yes | yes | yes |
 | `GET /auth/google/return` | yes | yes | yes | yes | yes |
 | `POST /auth/google/sessions` | yes | yes | yes | yes | yes |
+| `POST /auth/passkeys/challenges` | yes | yes | yes | yes | yes |
+| `POST /auth/passkeys/sessions` | yes | yes | yes | yes | yes |
 | `POST /me` | 401 | 401 | 401 | 401 | 401 |
 
 ## Account
@@ -92,6 +94,10 @@ No session opens `POST /mcp`, not even the one of the admin: it takes the token 
 | `GET /me/sessions` | 401 | yes | 403 | yes | yes |
 | `DELETE /me/sessions` | 401 | yes | 403 | yes | yes |
 | `DELETE /me/sessions/{session}` | 401 | 404 | 403 | yes | 404 |
+| `GET /me/passkeys` | 401 | yes | 403 | yes | yes |
+| `POST /me/passkeys/challenges` | 401 | yes | 403 | yes | yes |
+| `POST /me/passkeys` | 401 | yes | 403 | yes | yes |
+| `DELETE /me/passkeys/{passkey}` | 401 | 404 | 403 | yes | 404 |
 | `POST /me/feedback` | 401 | yes | yes | yes | yes |
 | `GET /me/strikes` | 401 | yes | yes | yes | yes |
 | `PUT /me/strikes/{strike}/acknowledgement` | 401 | 404 | 403 | yes | 404 |

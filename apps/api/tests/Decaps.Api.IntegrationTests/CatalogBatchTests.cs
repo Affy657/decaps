@@ -102,13 +102,13 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
 
         summary.Should().Be("1 breweries saved, 1 beers completed, 1 infos told, 1 photos published, "
             + "1 duplicates merged, 2 additions approved, 1 rejected");
-        var stored = (await FindBeerAsync(beer))!;
+        var stored = (await api.FindBeerAsync(beer))!;
         stored.Name.Should().Be("Canular Cerise");
         stored.Color.Should().Be(BeerColor.Red);
         api.Photos.Photos.Keys.Should().Contain(stored.PhotoOf(BeerFormat.Bottle33)!.Value.InCatalog(PhotoSize.Small));
-        (await FindBeerAsync(duplicate.BeerId.Value)).Should().BeNull();
-        (await FindBeerAsync(unwanted.BeerId!.Value)).Should().BeNull();
-        (await FindCodeAsync(added.Gtin)).Should().Be(BeerCode.Of(added.Gtin, beer, BeerFormat.Bottle33, 33));
+        (await api.FindBeerAsync(duplicate.BeerId.Value)).Should().BeNull();
+        (await api.FindBeerAsync(unwanted.BeerId!.Value)).Should().BeNull();
+        (await api.FindCodeAsync(added.Gtin)).Should().Be(BeerCode.Of(added.Gtin, beer, BeerFormat.Bottle33, 33));
         (await FindInfoAsync(beer)).Should().Be(new BeerInfo
         {
             BeerId = beer,
@@ -161,7 +161,7 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
 
         await publish.Should().ThrowAsync<InvalidDataException>().WithMessage($"Nothing published, NotFound: {missing}");
 
-        (await FindBeerAsync(added.BeerId!.Value))!.Name.Should().Be("canular");
+        (await api.FindBeerAsync(added.BeerId!.Value))!.Name.Should().Be("canular");
         (await FindBreweryAsync(brewery)).Should().BeNull();
         (await StatusAsync(added)).Should().Equal(ReviewStatus.ToCheck);
     }
@@ -177,7 +177,7 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
             duplicates: [new { beer = duplicate.BeerId.Value.Value, kept = PostgresApiFixture.Blonde.Value }]));
 
         (await StatusAsync(newCode)).Should().Equal(ReviewStatus.Approved);
-        (await FindCodeAsync(newCode.Gtin))!.BeerId.Should().Be(PostgresApiFixture.Blonde);
+        (await api.FindCodeAsync(newCode.Gtin))!.BeerId.Should().Be(PostgresApiFixture.Blonde);
     }
 
     [Fact]
@@ -202,7 +202,7 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
 
         await publish.Should().ThrowAsync<InvalidDataException>().WithMessage($"Nothing published, NotFound: {beer.Value}");
 
-        (await FindBeerAsync(beer)).Should().NotBeNull();
+        (await api.FindBeerAsync(beer)).Should().NotBeNull();
     }
 
     [Theory]
@@ -422,17 +422,11 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
             .SingleAsync(TestContext.Current.CancellationToken));
     }
 
-    private Task<Beer?> FindBeerAsync(BeerId id) => api.InDatabaseAsync(context =>
-        context.Beers.AsNoTracking().SingleOrDefaultAsync(beer => beer.Id == id, TestContext.Current.CancellationToken));
-
     private Task<BeerInfo?> FindInfoAsync(BeerId beer) => api.InDatabaseAsync(context =>
         context.BeerInfos.AsNoTracking().SingleOrDefaultAsync(info => info.BeerId == beer, TestContext.Current.CancellationToken));
 
     private Task<Brewery?> FindBreweryAsync(Guid id) => api.InDatabaseAsync(context =>
         context.Breweries.AsNoTracking().SingleOrDefaultAsync(brewery => brewery.Id == new BreweryId(id), TestContext.Current.CancellationToken));
-
-    private Task<BeerCode?> FindCodeAsync(Gtin gtin) => api.InDatabaseAsync(context =>
-        context.BeerCodes.AsNoTracking().SingleOrDefaultAsync(code => code.Gtin == gtin, TestContext.Current.CancellationToken));
 
     private async Task<IEnumerable<ReviewStatus>> StatusAsync(params Addition[] additions)
     {

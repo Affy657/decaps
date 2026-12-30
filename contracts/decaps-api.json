@@ -884,6 +884,244 @@
         }
       }
     },
+    "/auth/passkeys/challenges": {
+      "post": {
+        "tags": [
+          "PasskeySignInEndpoints"
+        ],
+        "operationId": "StartPasskeySignIn",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyChallengeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/passkeys/sessions": {
+      "post": {
+        "tags": [
+          "PasskeySignInEndpoints"
+        ],
+        "operationId": "OpenPasskeySession",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeySessionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/passkeys": {
+      "get": {
+        "tags": [
+          "PasskeyEndpoints"
+        ],
+        "operationId": "ReadPasskeys",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PasskeyResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "PasskeyEndpoints"
+        ],
+        "operationId": "CreatePasskey",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/passkeys/challenges": {
+      "post": {
+        "tags": [
+          "PasskeyEndpoints"
+        ],
+        "operationId": "StartPasskeyCreation",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewPasskeyResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/passkeys/{passkey}": {
+      "delete": {
+        "tags": [
+          "PasskeyEndpoints"
+        ],
+        "operationId": "RemovePasskey",
+        "parameters": [
+          {
+            "name": "passkey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/push-key": {
       "get": {
         "tags": [
@@ -8852,7 +9090,10 @@
           "beerInUse",
           "codeTaken",
           "onlyOneAlcoholFree",
-          "tooManyCorrections"
+          "tooManyCorrections",
+          "passkeyRefused",
+          "unknownPasskey",
+          "tooManyPasskeys"
         ]
       },
       "ExperienceGainsResponse": {
@@ -9946,6 +10187,32 @@
           }
         }
       },
+      "NewPasskeyResponse": {
+        "required": [
+          "challenge",
+          "memberHandle",
+          "username",
+          "knownCredentials"
+        ],
+        "type": "object",
+        "properties": {
+          "challenge": {
+            "type": "string"
+          },
+          "memberHandle": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "knownCredentials": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "NewProfileBody": {
         "required": [
           "username",
@@ -10423,6 +10690,136 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "PasskeyBody": {
+        "required": [
+          "credential",
+          "clientData",
+          "attestation"
+        ],
+        "type": "object",
+        "properties": {
+          "credential": {
+            "type": "string"
+          },
+          "clientData": {
+            "type": "string"
+          },
+          "attestation": {
+            "type": "string"
+          }
+        }
+      },
+      "PasskeyChallengeResponse": {
+        "required": [
+          "challenge"
+        ],
+        "type": "object",
+        "properties": {
+          "challenge": {
+            "type": "string"
+          }
+        }
+      },
+      "PasskeyManager": {
+        "enum": [
+          "iCloudKeychain",
+          "googlePasswordManager",
+          "chromeOnMac",
+          "windowsHello",
+          "microsoftPasswordManager",
+          "onePassword",
+          "bitwarden",
+          "dashlane",
+          "samsungPass",
+          "protonPass",
+          "keePassXc"
+        ]
+      },
+      "PasskeyResponse": {
+        "required": [
+          "id",
+          "manager",
+          "system",
+          "browser",
+          "createdAt",
+          "lastUsedOn"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "manager": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PasskeyManager"
+              }
+            ]
+          },
+          "system": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DeviceSystem"
+              }
+            ]
+          },
+          "browser": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Browser"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUsedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        }
+      },
+      "PasskeySessionBody": {
+        "required": [
+          "credential",
+          "clientData",
+          "authenticatorData",
+          "signature",
+          "memberHandle"
+        ],
+        "type": "object",
+        "properties": {
+          "credential": {
+            "type": "string"
+          },
+          "clientData": {
+            "type": "string"
+          },
+          "authenticatorData": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string"
+          },
+          "memberHandle": {
+            "type": "string"
           }
         }
       },
@@ -12366,6 +12763,12 @@
     },
     {
       "name": "GoogleEndpoints"
+    },
+    {
+      "name": "PasskeySignInEndpoints"
+    },
+    {
+      "name": "PasskeyEndpoints"
     },
     {
       "name": "DeviceEndpoints"
