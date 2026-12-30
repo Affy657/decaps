@@ -18,17 +18,28 @@ import styles from './GamePage.module.css'
 import { keepRecord, readRecord } from './record'
 import { capCountOf, FIRST_CAP, LIVES, type Round } from './round'
 import { StackingBoard } from './StackingBoard'
+import { WantedCaps } from './WantedCaps'
 
 type Ending = {
-  readonly tallest: number
+  readonly capCount: number
   readonly record: number
+}
+
+type Shown = Pick<Round, 'lives' | 'queue' | 'gone' | 'settled'> & {
+  readonly capCount: number
 }
 
 type Waiting = 'ready' | 'paused' | null
 
 const FULL_LIVES = Array.from({ length: LIVES }, (_, place) => place)
 const FOAM_TILES = [1, 2, 3, 4, 5]
-const NEW_ROUND = { capCount: FIRST_CAP, tallest: FIRST_CAP, lives: LIVES }
+const NEW_ROUND: Shown = {
+  capCount: FIRST_CAP,
+  lives: LIVES,
+  queue: [],
+  gone: null,
+  settled: 0,
+}
 
 function Lives({ lives }: { readonly lives: number }) {
   const { game: texts } = usePageTexts()
@@ -48,10 +59,10 @@ type GameOverProps = Ending & {
   readonly onLeave: () => void
 }
 
-function GameOver({ tallest, record, onPlay, onLeave }: GameOverProps) {
+function GameOver({ capCount, record, onPlay, onLeave }: GameOverProps) {
   const { game: texts } = usePageTexts()
   const title = useRef<HTMLHeadingElement>(null)
-  const isRecord = tallest > record
+  const isRecord = capCount > record
 
   useEffect(() => title.current?.focus(), [])
 
@@ -62,7 +73,7 @@ function GameOver({ tallest, record, onPlay, onLeave }: GameOverProps) {
           {isRecord ? texts.newRecord : texts.over}
         </h2>
         <p className={styles.result}>
-          {texts.result(tallest)}
+          {texts.result(capCount)}
           {!isRecord && ` ${texts.record(record)}`}
         </p>
         <div className={styles.actions}>
@@ -90,12 +101,13 @@ export function GamePage() {
   const [ending, setEnding] = useState<Ending | null>(null)
 
   const count = (round: Round) => {
-    const { tallest, lives } = round
-    if (tallest > readRecord()) keepRecord(tallest)
-    setScore({ capCount: capCountOf(round), tallest, lives })
+    const { lives, queue, gone, settled } = round
+    const capCount = capCountOf(round)
+    if (capCount > readRecord()) keepRecord(capCount)
+    setScore({ capCount, lives, queue, gone, settled })
   }
   const end = () => {
-    setEnding({ tallest: score.tallest, record })
+    setEnding({ capCount: score.capCount, record })
     void findNetwork()
   }
   const playAgain = () => {
@@ -139,6 +151,7 @@ export function GamePage() {
         >
           <Lives lives={score.lives} />
         </PageHeader>
+        <WantedCaps queue={score.queue} gone={score.gone} settled={score.settled} />
         {isNetworkBack && (
           <Button className={styles.network} onClick={goBack}>
             {texts.networkBack}

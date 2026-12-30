@@ -50,6 +50,19 @@ describe('the sounds', () => {
     expect(speaker?.state).toBe('suspended')
   })
 
+  it('plays a clink higher when asked to', async () => {
+    tapScreen()
+    await vi.runAllTimersAsync()
+    app.playSound('clink')
+    app.playSound('clink', 1.5)
+    const [speaker] = speakers.opened
+    const heard = (speaker?.tones ?? []).map((tone) =>
+      Number(tone.setValueAtTime.mock.calls[0]?.[0]),
+    )
+    expect(heard).toHaveLength(6)
+    expect(heard.slice(3)).toEqual(heard.slice(0, 3).map((tone) => tone * 1.5))
+  })
+
   it('does not cut a sound that starts during another one', async () => {
     tapScreen()
     await vi.runAllTimersAsync()

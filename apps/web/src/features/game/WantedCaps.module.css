@@ -1,0 +1,60 @@
+.queue {
+  position: relative;
+  width: var(--game-queue-width);
+  height: var(--game-queue-height);
+  margin-top: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-foam);
+  box-shadow: var(--shadow-hard);
+}
+
+.cap {
+  position: absolute;
+  top: calc(50% - var(--game-queue-cap) / 2);
+  left: 0;
+  width: var(--game-queue-cap);
+  height: var(--game-queue-cap);
+  overflow: visible;
+  transform: translateX(calc(var(--game-queue-next) + var(--place) * var(--game-queue-step)));
+  transition:
+    transform var(--duration-move) var(--ease-land),
+    opacity var(--duration-move);
+}
+
+.cap[data-place='0'] {
+  transform: translateX(var(--game-queue-start)) scale(var(--game-queue-first-scale));
+}
+
+.cap[data-place='-1'] {
+  opacity: 0;
+}
+
+.edge {
+  fill: var(--color-darkest);
+}
+
+.face {
+  fill: var(--beer-blonde);
+}
+
+.mark {
+  fill: var(--color-darkest);
+  fill-rule: evenodd;
+}
+
+.cap[data-color='white'] .face {
+  fill: var(--beer-white);
+}
+
+.cap[data-color='amber'] .face {
+  fill: var(--beer-amber);
+}
+
+.cap[data-color='black'] .face {
+  fill: var(--beer-black);
+}
+
+.cap[data-color='black'] .mark {
+  fill: var(--beer-white);
+}

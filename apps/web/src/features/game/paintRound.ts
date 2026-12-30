@@ -5,10 +5,9 @@ import {
   SIDE_CAP,
   SIDE_CAP_WIDTH,
 } from '@/shared/components/Cap/capShapes'
-import { paintGift, paintLastingGifts } from './paintGift'
+import { MARKS } from './marks'
 import { pathOf } from './pathOf'
 import {
-  BONUS_CAPS,
   FIRST_CAP,
   heightOf,
   isInSight,
@@ -19,13 +18,13 @@ import {
   type Round,
   type Score,
 } from './round'
-import { isGift, type Gift } from './surprises'
+import { DROP_SECONDS, type Drop } from './splash'
 
 export type Paints = Readonly<
-  Record<CapColor | 'outline' | 'line' | 'text' | 'bonus' | 'shadow' | 'font', string>
+  Record<CapColor | 'outline' | 'line' | 'text' | 'alert' | 'shadow' | 'font', string>
 >
 
-export type Words = Readonly<Record<'spared' | 'beaten' | 'record' | 'shower' | Gift, string>>
+export type Words = Readonly<Record<Score['kind'] | 'record', string>>
 
 type Look = {
   readonly paints: Paints
@@ -104,37 +103,11 @@ function paintSides(pen: CanvasRenderingContext2D, round: Round, paints: Paints)
   }
 }
 
-function paintCross(pen: CanvasRenderingContext2D, paints: Paints) {
-  pen.strokeStyle = paints.outline
-  pen.lineWidth = 13
-  pen.lineCap = 'round'
-  pen.beginPath()
-  pen.moveTo(-19, -19)
-  pen.lineTo(19, 19)
-  pen.moveTo(19, -19)
-  pen.lineTo(-19, 19)
-  pen.stroke()
-}
-
-function paintBonus(pen: CanvasRenderingContext2D, paints: Paints, turn: number) {
-  pen.rotate(-turn)
-  pen.fillStyle = paints.bonus
-  pen.font = `46px ${paints.font}`
-  pen.textAlign = 'center'
-  pen.textBaseline = 'middle'
-  pen.fillText(`+${BONUS_CAPS}`, -2, 4)
-}
-
 function paintFalling(
   pen: CanvasRenderingContext2D,
-  cap: FallingCap,
+  { x, y, turn, color }: FallingCap,
   { capWidth, paints }: { readonly capWidth: number; readonly paints: Paints },
 ) {
-  const { x, y, turn, kind, color } = cap
-  if (isGift(kind)) {
-    paintGift(pen, cap, { gift: kind, capWidth, paints })
-    return
-  }
   const size = (capWidth * 0.86) / CAP_SHAPE_SIZE
   const half = CAP_SHAPE_SIZE / 2
   const edge = pathOf(CRIMPED_EDGE)
@@ -152,9 +125,20 @@ function paintFalling(
   fillEdge(0, paints.outline)
   pen.fillStyle = paints[color]
   pen.fill(pathOf(CRIMPED_FACE))
-  pen.translate(half, half)
-  if (kind === 'trap') paintCross(pen, paints)
-  if (kind === 'bonus') paintBonus(pen, paints, turn)
+  pen.fillStyle = color === 'black' ? paints.white : paints.dark
+  pen.fill(pathOf(MARKS[color]), 'evenodd')
+  pen.restore()
+}
+
+function paintDrops(pen: CanvasRenderingContext2D, drops: readonly Drop[], paints: Paints) {
+  pen.save()
+  pen.fillStyle = paints.white
+  for (const { x, y, size, age } of drops) {
+    pen.globalAlpha = Math.min(1, (DROP_SECONDS - age) * 4)
+    pen.beginPath()
+    pen.arc(x, y, size, 0, Math.PI * 2)
+    pen.fill()
+  }
   pen.restore()
 }
 
@@ -179,20 +163,13 @@ function paintRecordLine(pen: CanvasRenderingContext2D, round: Round, { paints, 
   pen.restore()
 }
 
-function textOf(gain: Score['gain'], words: Words): string {
-  if (gain === 'record') return words.beaten
-  if (gain === 0) return words.spared
-  if (typeof gain === 'string') return words[gain]
-  return gain > 0 ? `+${gain}` : String(gain)
-}
-
 function paintScore(
   pen: CanvasRenderingContext2D,
-  { x, y, age, gain }: Score,
+  { x, y, age, kind }: Score,
   { board, look }: { readonly board: Board; readonly look: Look },
 ) {
   const { paints, words } = look
-  const text = textOf(gain, words)
+  const text = words[kind]
   const reach = text.length * LETTER_WIDTH + RECORD_MARGIN
   const middle = Math.max(board.left + reach, Math.min(board.left + board.playWidth - reach, x))
   const height = y - age * 60
@@ -204,7 +181,7 @@ function paintScore(
   pen.lineWidth = 10
   pen.strokeStyle = paints.outline
   pen.strokeText(text, middle, height)
-  pen.fillStyle = typeof gain === 'number' && gain < 0 ? paints.trap : paints.dark
+  pen.fillStyle = kind === 'wrong' ? paints.alert : paints.dark
   pen.fillText(text, middle, height)
   pen.restore()
 }
@@ -217,8 +194,8 @@ export function paintRound(pen: CanvasRenderingContext2D, round: Round, look: Lo
   pen.translate(Math.sin(round.shake * SHAKE_SWINGS) * round.shake * SHAKE_REACH, 0)
   if (look.showsRecord) paintRecordLine(pen, round, look)
   paintSides(pen, round, paints)
-  paintLastingGifts(pen, round, paints)
   for (const cap of round.falling) paintFalling(pen, cap, { capWidth, paints })
+  paintDrops(pen, round.drops, paints)
   for (const score of round.scores) paintScore(pen, score, { board: round.board, look })
   pen.restore()
 }

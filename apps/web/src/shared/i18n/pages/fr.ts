@@ -1167,15 +1167,15 @@ export const fr = {
     lives: (lives: number) =>
       lives === 0 ? 'Il ne te reste plus de vie' : `Il te reste ${countOf(lives, 'vie', 'vies')}`,
     board: 'Des capsules tombent sur ta pile',
-    ready: 'Empile tout\u00a0!',
+    ready: 'Attrape la bonne\u00a0!',
     paused: 'Pause',
-    spared: 'Ouf',
-    surprises: {
-      magnet: 'Aimant\u00a0!',
-      slow: 'Ralenti\u00a0!',
-      heart: 'Une vie\u00a0!',
-      shower: 'Averse\u00a0!',
+    wanted: {
+      blonde: 'Attrape la blonde',
+      white: 'Attrape la blanche',
+      amber: 'Attrape l’ambrée',
+      black: 'Attrape la noire',
     },
+    wrong: 'Pas celle-là',
     beaten: 'Record\u00a0!',
     recordLine: (record: number) => `Record ${numberFormat.format(record)}`,
     networkBack: 'Le réseau est revenu',
