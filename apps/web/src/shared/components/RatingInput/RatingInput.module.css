@@ -1,6 +1,7 @@
 .rating {
   --cap-font-size: var(--font-size-title-sm);
   --cap-size: var(--rating-cap-size);
+  --cap-overhang: calc(var(--cap-size) / 2);
   --cap-over-finger: clamp(
     -1 * var(--cap-overhang),
     calc(var(--finger-x) - var(--cap-size) / 2),
@@ -11,17 +12,6 @@
   display: flex;
   align-items: center;
   min-width: 0;
-}
-
-.resting {
-  --cap-overhang: var(--space-2);
-
-  width: 100%;
-  padding-inline-end: calc(var(--cap-size) - var(--cap-overhang));
-}
-
-.floating {
-  --cap-overhang: calc(var(--cap-size) / 2);
 }
 
 .slide {
@@ -51,8 +41,10 @@
   position: absolute;
   z-index: var(--layer-content);
   top: calc(50% - var(--cap-size) / 2);
-  left: calc(100% + var(--cap-overhang) - var(--cap-size));
+  left: var(--cap-over-finger);
   rotate: 8deg;
+  scale: 0;
+  visibility: hidden;
   pointer-events: none;
   transition:
     top var(--duration-move) var(--ease-land),
@@ -61,15 +53,8 @@
     visibility var(--duration-toggle);
 }
 
-.floating .cap {
-  left: var(--cap-over-finger);
-  scale: 0;
-  visibility: hidden;
-}
-
 .pressed .cap {
   top: calc(50% - var(--cap-size) / 2 - var(--rating-cap-lift));
-  left: var(--cap-over-finger);
   scale: 1;
   visibility: visible;
   transition:

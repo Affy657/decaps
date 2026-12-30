@@ -40,37 +40,33 @@ function Friend({ friend }: { readonly friend: FriendWithBeer }) {
 
 const FRIENDS_IN_ROW = 8
 
-type FriendsWithBeerProps = {
-  readonly title: string
-  readonly friends: readonly FriendWithBeer[]
+type FriendsProps = { readonly friends: readonly FriendWithBeer[] }
+
+export function FriendsRow({ titleId, friends }: FriendsProps & { readonly titleId: string }) {
+  return (
+    <ul className={rowStyles.friends} aria-labelledby={titleId}>
+      {friends.slice(0, FRIENDS_IN_ROW).map((friend) => (
+        <Friend key={friend.username} friend={friend} />
+      ))}
+    </ul>
+  )
 }
 
-export function FriendsWithBeer({ title, friends }: FriendsWithBeerProps) {
-  const id = useId()
+type TitledFriendsProps = FriendsProps & { readonly title: string }
+
+function SeeAllFriends({ title, friends }: TitledFriendsProps) {
   const texts = useTexts()
   const [isOpen, setIsOpen] = useState(false)
-  if (friends.length === 0) return null
+  if (friends.length <= FRIENDS_IN_ROW) return null
   return (
-    <section className={styles.section}>
-      <div className={styles.heading}>
-        <h2 id={id} className={styles.title}>
-          {title}
-        </h2>
-        {friends.length > FRIENDS_IN_ROW && (
-          <Button
-            variant="ghost"
-            aria-label={texts.friends.seeAllOf(title)}
-            onClick={() => setIsOpen(true)}
-          >
-            {texts.friends.seeAll}
-          </Button>
-        )}
-      </div>
-      <ul className={rowStyles.friends} aria-labelledby={id}>
-        {friends.slice(0, FRIENDS_IN_ROW).map((friend) => (
-          <Friend key={friend.username} friend={friend} />
-        ))}
-      </ul>
+    <>
+      <Button
+        variant="ghost"
+        aria-label={texts.friends.seeAllOf(title)}
+        onClick={() => setIsOpen(true)}
+      >
+        {texts.friends.seeAll}
+      </Button>
       <Sheet
         open={isOpen}
         title={title}
@@ -83,6 +79,32 @@ export function FriendsWithBeer({ title, friends }: FriendsWithBeerProps) {
           ))}
         </ul>
       </Sheet>
+    </>
+  )
+}
+
+export function FriendsHeading({
+  id,
+  title,
+  friends,
+}: TitledFriendsProps & { readonly id: string }) {
+  return (
+    <div className={styles.heading}>
+      <h2 id={id} className={styles.title}>
+        {title}
+      </h2>
+      <SeeAllFriends title={title} friends={friends} />
+    </div>
+  )
+}
+
+export function FriendsWithBeer({ title, friends }: TitledFriendsProps) {
+  const id = useId()
+  if (friends.length === 0) return null
+  return (
+    <section className={styles.section}>
+      <FriendsHeading id={id} title={title} friends={friends} />
+      <FriendsRow titleId={id} friends={friends} />
     </section>
   )
 }

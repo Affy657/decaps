@@ -22,16 +22,12 @@
 .beer {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: var(--beer-photo-share) minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
   max-width: var(--page-max-width);
   margin: calc(-1 * var(--space-8)) auto 0;
   padding-inline: var(--page-gutter);
-}
-
-.beer > :last-child {
-  padding-top: var(--space-10);
 }
 
 .picture {
@@ -59,13 +55,18 @@
   --frame-width: 100%;
 
   position: relative;
-  width: var(--beer-frame-width);
-  margin: calc(-1 * var(--space-8)) auto 0;
+  max-width: var(--beer-frame-width);
+  padding-top: var(--space-10);
+}
+
+.onlyFormat {
+  padding-top: var(--space-2);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
 }
 
 .foam {
   position: relative;
-  padding-top: var(--space-4);
 }
 
 @keyframes stand-up {

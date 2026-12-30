@@ -27,8 +27,13 @@ async function openNearlyEmpty(page: Page, address: string) {
 
 const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
 
-const openQuestion = (fact: string) => async (page: Page, address: string) => {
+async function openWhatIsMissing(page: Page, address: string) {
   await openNearlyEmpty(page, address)
+  await page.getByRole('button', { name: /^Il manque son degré/ }).click()
+}
+
+const openQuestion = (fact: string) => async (page: Page, address: string) => {
+  await openWhatIsMissing(page, address)
   await press(page, fact)
   await page.getByRole('dialog').waitFor()
 }
@@ -42,6 +47,7 @@ async function sendStrength(page: Page, address: string) {
 
 export const MISSING_INFO_SCREENS = [
   { address: PAGE, name: 'a page almost empty', open: openNearlyEmpty },
+  { address: PAGE, name: 'all that it misses', open: openWhatIsMissing },
   { address: PAGE, name: 'its missing strength', open: openQuestion('Son degré') },
   { address: PAGE, name: 'its missing style', open: openQuestion('Son style') },
   { address: PAGE, name: 'the warning before its strength leaves', open: sendStrength },

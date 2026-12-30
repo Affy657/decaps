@@ -1,5 +1,3 @@
-import { useRef } from 'react'
-import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
 import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
 import { RatingInput } from '@/shared/components/RatingInput/RatingInput'
@@ -18,22 +16,12 @@ type OpinionProps = {
 
 export function Opinion({ rating, onRate, taste, onDescribe }: OpinionProps) {
   const { beer, beerPage, common } = useTexts()
-  const rangeRef = useRef<HTMLInputElement>(null)
-  const removeRating = () => {
-    onRate(null)
-    rangeRef.current?.focus()
-  }
   return (
     <section className={styles.section}>
       <div className={styles.heading}>
         <InfoBubble ariaLabel={common.about(beerPage.rate)} text={beerPage.rateHint}>
           <h2 className={styles.title}>{beerPage.rate}</h2>
         </InfoBubble>
-        {rating !== null && (
-          <Button variant="ghost" onClick={removeRating}>
-            {beerPage.removeRating}
-          </Button>
-        )}
       </div>
       <Card className={styles.card}>
         <div className={styles.stars}>
@@ -42,9 +30,7 @@ export function Opinion({ rating, onRate, taste, onDescribe }: OpinionProps) {
             ariaLabel={beer.ratingLabel}
             formatValue={beer.ratingValue}
             formatCap={beer.ratingCap}
-            capAtRest
             onChange={onRate}
-            rangeRef={rangeRef}
           />
         </div>
         <TasteNote taste={taste} onDescribe={onDescribe} />

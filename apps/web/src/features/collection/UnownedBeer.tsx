@@ -1,17 +1,15 @@
 import { ScanBarcode } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { withShownName } from '@/features/beers/shownName'
-import { TasteBars } from '@/features/beers/TasteBars'
 import type { CatalogBeer } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
+import { AboutBeer } from './AboutBeer'
 import { BeerMenu } from './BeerMenu'
-import { BeerOrigin } from './BeerOrigin'
 import { BeerPanel } from './BeerPanel'
 import { BeerStage } from './BeerStage'
 import { CompletedBy } from './CompletedBy'
-import { EveryMember } from './EveryMember'
-import { FriendsWithBeer } from './FriendsWithBeer'
+import { OtherMembers } from './OtherMembers'
 import { PanelLink } from './PanelLink'
 import { SentByFriends } from './SentByFriends'
 import { ShareBeer } from './ShareBeer'
@@ -48,15 +46,18 @@ export function UnownedBeer({ beer: known, notice }: UnownedBeerProps) {
   const onStage = useFormatsOnStage(formatsOfFriends(friends))
   return (
     <BeerPanel
-      beer={beer}
       notice={notice}
-      info={
-        known.name === null
-          ? { ariaLabel: common.about(beer.name.toLowerCase()), text: beerPage.unchecked }
-          : undefined
-      }
       stage={
-        <BeerStage beer={beer} onStage={onStage} formatsTitle={beerPage.friendsFormats}>
+        <BeerStage
+          beer={beer}
+          onStage={onStage}
+          formatsTitle={beerPage.friendsFormats}
+          info={
+            known.name === null
+              ? { ariaLabel: common.about(beer.name.toLowerCase()), text: beerPage.unchecked }
+              : undefined
+          }
+        >
           {beer.isChecked && <ShareMenu beer={beer} />}
         </BeerStage>
       }
@@ -71,10 +72,14 @@ export function UnownedBeer({ beer: known, notice }: UnownedBeerProps) {
           detail={beerPage.scanToRate}
         />
       </div>
-      <FriendsWithBeer title={beerPage.atFriends} friends={friends} />
-      <EveryMember totals={beer.totals} />
-      {tasteProfile !== null && <TasteBars profile={tasteProfile} />}
-      <BeerOrigin info={beer.info} />
+      <OtherMembers friendsTitle={beerPage.atFriends} friends={friends} totals={beer.totals} />
+      <AboutBeer
+        beer={beer}
+        reader="member"
+        format={onStage.shown?.format}
+        tasteProfile={tasteProfile}
+        info={beer.info}
+      />
       <CompletedBy members={beer.completedBy} />
     </BeerPanel>
   )

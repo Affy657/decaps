@@ -6,6 +6,7 @@ import { BeerPicture } from '@/features/beers/BeerPicture'
 import { OpenedBeer } from '@/features/beers/OpenedBeer'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { FoamEdge } from '@/shared/components/Foam/FoamEdge'
+import type { Explanation } from '@/shared/components/InfoBubble/InfoBubble'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -13,16 +14,13 @@ import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { amberAtTop } from '@/shared/topOfScreen'
 import styles from './BeerStage.module.css'
+import { BeerTitle, type TitledBeer } from './BeerTitle'
 import { FormatChoice } from './FormatChoice'
-import { FormatCount } from './FormatCount'
-import { FormatFigures } from './FormatFigures'
+import { formatName } from './formatName'
 import { ownedPlaces, type FormatPlace } from './formatPlaces'
 import type { FormatsOnStage } from './shownFormats'
 
-type StagedBeer = BeerFrameProps['beer'] & {
-  readonly id?: string
-  readonly alcoholByVolume: number | null
-}
+type StagedBeer = BeerFrameProps['beer'] & TitledBeer & { readonly id?: string }
 
 function BeerWithoutFormat({ beer }: { readonly beer: StagedBeer }) {
   return (
@@ -40,6 +38,7 @@ type BeerStageProps = {
   readonly formatsTitle: string
   readonly places?: readonly FormatPlace[]
   readonly backTo?: string
+  readonly info?: Explanation | undefined
   readonly children?: ReactNode
 }
 
@@ -49,6 +48,7 @@ export function BeerStage({
   formatsTitle,
   places,
   backTo = PATHS.collection,
+  info,
   children,
 }: BeerStageProps) {
   const texts = useTexts()
@@ -67,10 +67,10 @@ export function BeerStage({
         />
         <div className={styles.tools}>{children}</div>
       </div>
-      {shown === undefined ? (
-        <BeerWithoutFormat beer={beer} />
-      ) : (
-        <div className={styles.beer}>
+      <div className={styles.beer}>
+        {shown === undefined ? (
+          <BeerWithoutFormat beer={beer} />
+        ) : (
           <OpenedBeer beer={beer.id}>
             <div className={styles.picture}>
               <div key={shown.format} className={styles.standing}>
@@ -78,8 +78,11 @@ export function BeerStage({
               </div>
             </div>
           </OpenedBeer>
-          <FormatFigures shown={shown} alcoholByVolume={beer.alcoholByVolume} />
-        </div>
+        )}
+        <BeerTitle beer={beer} shown={shown} info={info} />
+      </div>
+      {shown !== undefined && choices.length === 1 && (
+        <p className={styles.onlyFormat}>{formatName(shown.format, texts)}</p>
       )}
       {shown !== undefined && choices.length > 1 && (
         <FormatChoice
@@ -89,7 +92,6 @@ export function BeerStage({
           onChoose={onChoose}
         />
       )}
-      {places !== undefined && places.length > 1 && <FormatCount places={places} />}
       <div className={styles.foam}>
         <FoamEdge />
       </div>

@@ -1,13 +1,12 @@
 import { factsOf, type DescribedBeer } from '@/features/beers/beerFacts'
+import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { WithInfo, type Explanation } from '@/shared/components/InfoBubble/InfoBubble'
 import { fittingWords } from '@/shared/fittingWords'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './BeerTitle.module.css'
-import { OwnedBeerFacts } from './OwnedBeerFacts'
-import { StyleLink } from './StyleLink'
-
-export type TitledBeer = DescribedBeer & { readonly name: string }
+import { formatInSentence } from './formatName'
+import type { ShownFormat } from './shownFormats'
 
 function BeerFacts({ beer }: { readonly beer: DescribedBeer }) {
   const { color } = beer
@@ -18,41 +17,50 @@ function BeerFacts({ beer }: { readonly beer: DescribedBeer }) {
       {color !== null && (
         <i className={styles.color} style={{ '--beer-color': `var(--beer-${color})` }} />
       )}
-      {facts}
+      <span>{facts}</span>
     </p>
   )
 }
 
-function GuidedBeerFacts({ beer }: { readonly beer: DescribedBeer }) {
-  const { style } = beer
-  if (style === null) return <BeerFacts beer={beer} />
+function Scanned({ shown: { format, addedAt, correctionPath } }: { readonly shown: ShownFormat }) {
+  const texts = useTexts()
   return (
-    <div className={styles.guided}>
-      <BeerFacts beer={{ ...beer, style: null }} />
-      <StyleLink style={style} />
-    </div>
+    <>
+      {addedAt !== undefined && (
+        <p className={styles.scanned}>{texts.beerPage.scannedOn(new Date(addedAt))}</p>
+      )}
+      {correctionPath !== undefined && (
+        <ButtonLink
+          variant="ghost"
+          to={correctionPath}
+          ariaLabel={texts.rightFormat.changeOf(formatInSentence(format, texts))}
+        >
+          {texts.rightFormat.change}
+        </ButtonLink>
+      )}
+    </>
   )
 }
 
-const FACTS = { owner: OwnedBeerFacts, member: GuidedBeerFacts, visitor: BeerFacts }
+export type TitledBeer = DescribedBeer & { readonly name: string }
 
-export type BeerTitleProps = {
+type BeerTitleProps = {
   readonly beer: TitledBeer
-  readonly reader?: keyof typeof FACTS | undefined
+  readonly shown?: ShownFormat | undefined
   readonly info?: Explanation | undefined
 }
 
-export function BeerTitle({ beer, reader = 'member', info }: BeerTitleProps) {
+export function BeerTitle({ beer, shown, info }: BeerTitleProps) {
   const { name } = beer
-  const Facts = FACTS[reader]
   return (
-    <>
+    <div className={styles.words}>
       <WithInfo info={info}>
         <h1 ref={focusOnMount} tabIndex={-1} className={styles.name} style={fittingWords(name)}>
           {name}
         </h1>
       </WithInfo>
-      <Facts beer={beer} />
-    </>
+      <BeerFacts beer={beer} />
+      {shown !== undefined && <Scanned shown={shown} />}
+    </div>
   )
 }
