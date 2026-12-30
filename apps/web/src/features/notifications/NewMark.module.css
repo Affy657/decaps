@@ -1,0 +1,8 @@
+.mark {
+  display: block;
+  flex: none;
+  width: var(--new-mark-size);
+  height: var(--new-mark-size);
+  border-radius: var(--radius-full);
+  background: var(--color-alert);
+}
