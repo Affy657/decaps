@@ -18,3 +18,14 @@ export function matchesSearch(search: string): (name: string) => boolean {
   const words = plain(search).split(/\s+/)
   return (name) => words.every((word) => plain(name).includes(word))
 }
+
+export function startsWords(typed: string): (name: string) => 'first' | 'later' | null {
+  const starts = wordsOf(typed)
+  const [firstStart] = starts
+  return (name) => {
+    const words = wordsOf(name)
+    if (firstStart === undefined) return null
+    if (!starts.every((start) => words.some((word) => word.startsWith(start)))) return null
+    return words[0]?.startsWith(firstStart) === true ? 'first' : 'later'
+  }
+}
