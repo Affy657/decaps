@@ -88,7 +88,7 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 |---|---|---|
 | Band | At the top, under the title | Flat cream, with a slow wave of about 3 px as its lower edge |
 | Panel | At the bottom, for the detail or a question | Cream with a row of bumps on top, 13 to 31 px in radius |
-| Collar | After a scan or a level gained, behind the beer and settling on it | Four rows of round puffs, 16 to 37 px in radius, each with its own edge, rising in the middle, with beads of gas. It runs down in drips over the beer. Drawn again on 2026-12-30, because Adrien wanted it closer to real beer |
+| Collar | After a scan, behind the beer and settling on it | Four rows of round puffs, 16 to 37 px in radius, each with its own edge, rising in the middle, with beads of gas. It runs down in drips over the beer. Drawn again on 2026-12-30, because Adrien wanted it closer to real beer |
 | Bank | On the home screen, in front of the beers | The same three rows, across the full width |
 | Spill | On the error page, running out of a tilted bottle | The same three rows, along a slope |
 | Filling | In a frame, while loading | Small bumps on top of the beer that rises |
@@ -102,8 +102,8 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 
 ## Motion
 
-- **After an addition**, about 2 seconds: the cap shakes, pops, foam sprays and swells, the beer sticks on, the cap falls back and becomes "47e bière".
-- **A level gained**: the big cap falls from the top of the screen, turning. As it lands, a burst of caps flies out of it, and four small caps come out from behind it, then settle in front. When the level gives a new ring, the badge of the member falls in its place, with the ring on.
+- **A new beer**, as soon as it is read, about 2 seconds: the cap shakes, pops, foam sprays and swells, the beer sticks on, the cap falls back and becomes "47e bière".
+- **A level gained**: the big cap slaps down on its card. As it lands, a burst of caps flies out of it, and four small caps come out from behind it, then settle in front. When the level gives a new ring, the badge of the member falls in its place, with the ring on.
 - **An album completed**: a burst of caps flies out of the very words "Album complete!", then falls off the bottom. On a small phone, the page first scrolls just enough to show them.
 - **A beer that you already have, a new format**: the round cap and the format tag fall from the top of the screen, turning.
 - **A bubble that is touched** bursts into six drops, and rises again from the bottom later. The finger may land next to it, since the bubbles are small. A bubble hidden by the page, or under a button, is left alone.
@@ -220,7 +220,7 @@ Thirteen more were built without a drawing, from the blocks of the other screens
 | The home | Google first, white with the outline of the main button, then the code by email as a small button, and the passkey behind them. A phone that knows a passkey puts it first, in the color of the main button. Chosen by Adrien on 2026-12-30 over two equal buttons side by side |
 | The welcome tour | Four pages between the new profile and the app: scan, albums, friends, levels. A picture made of real components on the beer, a title, one sentence and four dots on the foam. "Suivant", a swipe or the back button of the phone turn the page, and "Passer" is always there. The page that waited opens at the end, then the offer of a passkey. Only a new member sees it. Chosen by Adrien on 2026-12-30 over bubbles on the real screens and a card of first steps |
 | "Pas la bonne ?" | Opened after a scan. Asks which beer it is, with the names of the catalog. A known beer takes its place in the collection at once |
-| "Nouvelle bière" | Opened by the scan of a beer that is not in the collection. Takes the rating, the heart and the taste, and shows the XP to earn on one line. "Je l'ajoute" saves it all. The ratings of the friends come below. When nobody picked the format of the code, "Quel format ?" is asked above the stars |
+| "Nouvelle bière" | Opened by the scan of a beer that is not in the collection. Takes the rating, the heart and the taste, and celebrates it with its XP. "Ajouter la bière" saves it all and opens its page. The ratings of the friends come below. When nobody picked the format of the code, "Quel format ?" is asked above the stars |
 | "Nouveau format" | The same, for a beer that the member has in another format, shown behind. "Déjà en canette 50 cl", under its facts, says which one, and the rating already given can change. The same button adds the format |
 | "Ceci n'est pas une bière" | Opened by the scan of an energy drink. The large tilted can of a scanned beer, with a red cap and a lightning bolt, the stars and the heart. Chosen by Adrien on 2026-12-29 over a can in a golden frame |
 | "Bloquer" | A sheet opened from the profile of a member, next to the report. Says what the block changes, then asks |

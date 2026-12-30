@@ -3,15 +3,17 @@ import { ActionsMenu } from '@/features/collection/ActionsMenu'
 import styles from '@/features/collection/ActionsMenu.module.css'
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
+import type { BeerFormat } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { beerPath } from '@/shared/paths'
 import { isOwned, type BeerAnswer } from './beerAnswer'
 
-type Correction = 'wrongBeer' | 'wrongFormat'
+export type Correction = 'wrongBeer' | 'wrongFormat'
 
 type ScannedBeerMenuProps = {
   readonly beer: { readonly id: string; readonly name: string }
   readonly answer: BeerAnswer
+  readonly format: BeerFormat | null
   readonly isNeverSeen: boolean
   readonly onCorrect: (correction: Correction) => void
 }
@@ -19,11 +21,17 @@ type ScannedBeerMenuProps = {
 const isWrittenByMember = (answer: BeerAnswer, isNeverSeen: boolean) =>
   isNeverSeen && !(answer.outcome === 'newBeer' && answer.discovered)
 
-export function ScannedBeerMenu({ beer, answer, isNeverSeen, onCorrect }: ScannedBeerMenuProps) {
+export function ScannedBeerMenu({
+  beer,
+  answer,
+  format,
+  isNeverSeen,
+  onCorrect,
+}: ScannedBeerMenuProps) {
   const { newBeer, rightFormat, wrongBeer } = useTexts()
   const [isOpen, setIsOpen] = useState(false)
   const isAdded = isOwned(answer)
-  const canCorrect = answer.format !== null && !isWrittenByMember(answer, isNeverSeen)
+  const canCorrect = format !== null && !isWrittenByMember(answer, isNeverSeen)
   if (!canCorrect && isAdded) return null
   const leaveFor = (correction: Correction) => () => {
     setIsOpen(false)

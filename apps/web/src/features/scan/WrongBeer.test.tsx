@@ -7,6 +7,7 @@ import { toGtin } from '@/shared/domain/gtin'
 import { heldAnswer, refusal, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { withRouter } from '@/shared/test/withRouter'
+import type { Addition } from './useScan'
 import { WrongBeer } from './WrongBeer'
 
 vi.mock('@/features/identify/additionApi')
@@ -24,18 +25,22 @@ const CERISE = {
   catalogPhoto: null,
   isToFind: false,
 } as const
+const RATED_CAN: Addition = {
+  format: 'can50',
+  opinion: { rating: 4, liked: true, taste: { bitter: 3 } },
+}
 const noContent = () => new Response(null, { status: 204 })
 
 const onBack = vi.fn()
 const onScanAgain = vi.fn()
 
-function renderPage(isOwned = true) {
+function renderPage(toAdd: Addition | null = null) {
   if (GTIN === null) throw new Error('The sample code is wrong.')
   const { screen: page } = withRouter(
     <WrongBeer
       gtin={GTIN}
       beer={DISPUTED}
-      isOwned={isOwned}
+      toAdd={toAdd}
       onBack={onBack}
       onScanAgain={onScanAgain}
     />,
@@ -89,24 +94,24 @@ describe('WrongBeer', () => {
     expect(requests).toEqual([{ route: CLAIMS, body: { name: 'Bobard Triple' } }])
   })
 
-  it('adds the beer of the code before it disputes it, when the member does not have it', async () => {
+  it('adds the beer of the code, with its rating, before it disputes it, when the member does not have it', async () => {
     const requests = stubApi({
       [SCANS]: () => Response.json({ outcome: 'newBeer' }),
       [CLAIMS]: noContent,
     })
-    renderPage(false)
+    renderPage(RATED_CAN)
     await typeName('Bobard Triple')
     await press('Envoyer')
     expect(await screen.findByRole('heading', { name: 'C’est noté' })).toBeInTheDocument()
     expect(requests.map(({ route }) => route)).toEqual([SCANS, CLAIMS])
-    expect(requests[0]?.body).toMatchObject({ gtin: '02000000000015', format: null })
+    expect(requests[0]?.body).toMatchObject({ gtin: '02000000000015', ...RATED_CAN })
   })
 
   it('says that the limit is reached, and disputes nothing', async () => {
     const requests = stubApi({
       [SCANS]: () => Response.json({ outcome: 'limitReached', scannedBeer: null, waitSeconds: 60 }),
     })
-    renderPage(false)
+    renderPage(RATED_CAN)
     await typeName('Bobard Triple')
     await press('Envoyer')
     expect(await screen.findByRole('alert')).toHaveTextContent('Tu pourras l’ajouter dans 1 min')

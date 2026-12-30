@@ -10,15 +10,15 @@ import { isOwned, type BeerAnswer } from './beerAnswer'
 import { BeerWords } from './BeerWords'
 import { OutcomeScreen } from './OutcomeScreen'
 import { sceneOf } from './scene'
-import { ScannedBeerMenu } from './ScannedBeerMenu'
-import type { Setback } from './setback'
+import { ScannedBeerMenu, type Correction } from './ScannedBeerMenu'
+import { waitsForNetwork, type Setback } from './setback'
 import { Spray } from './Spray'
 import { StagedBeer } from './StagedBeer'
 import type { Addition as AdditionToSend } from './useScan'
 import { WrongBeer } from './WrongBeer'
 import { WrongFormat } from './WrongFormat'
 
-type Panel = 'wrongBeer' | 'wrongFormat'
+type Panel = { readonly correction: Correction; readonly addition: AdditionToSend }
 
 type BesideProps = {
   readonly panel: Panel
@@ -32,10 +32,11 @@ function Beside({ panel, gtin, answer, onBack, onScanAgain }: BesideProps) {
   const texts = useTexts()
   const beer = 'beer' in answer ? answer.beer : withShownName(answer.catalogBeer, texts)
   const back = { gtin, onBack, onScanAgain }
-  if (panel === 'wrongFormat' && isOwned(answer)) {
+  if (panel.correction === 'wrongFormat' && isOwned(answer)) {
     return <WrongFormat {...back} beerName={beer.name} format={answer.format} />
   }
-  return <WrongBeer {...back} beer={beer} isOwned={answer.outcome !== 'notOwned'} />
+  const toAdd = answer.outcome === 'notOwned' ? panel.addition : null
+  return <WrongBeer {...back} beer={beer} toAdd={toAdd} />
 }
 
 function moodOf(isSending: boolean, isRefused: boolean) {
@@ -62,15 +63,13 @@ function Step({ answer, setback, isNeverSeen, onAdd, onOpen, ...step }: StepProp
   const [chosenFormat, setChosenFormat] = useState<BeerFormat | null>(null)
   const opinion = useOpinion('beer' in answer ? answer.beer : null, !isOwned(answer))
   const { title, beer, cap, otherFormat, uncapping, ...effects } = sceneOf(
-    { answer, setback, isNeverSeen },
+    { answer, chosenFormat, setback, isNeverSeen },
     texts,
   )
   const { outcome } = answer
   const format = answer.format ?? chosenFormat
-  const add = (chosen: BeerFormat) => {
-    const { rating, liked, taste, isChanged } = opinion
-    onAdd({ format: chosen, opinion: isChanged ? { rating, liked, taste } : null })
-  }
+  const { rating, liked, taste, isChanged } = opinion
+  const addition = { format, opinion: isChanged ? { rating, liked, taste } : null }
   return (
     <OutcomeScreen
       {...effects}
@@ -94,7 +93,15 @@ function Step({ answer, setback, isNeverSeen, onAdd, onOpen, ...step }: StepProp
         </>
       }
       menu={
-        <ScannedBeerMenu beer={beer} answer={answer} isNeverSeen={isNeverSeen} onCorrect={onOpen} />
+        <div inert={isSending || waitsForNetwork(setback)}>
+          <ScannedBeerMenu
+            beer={beer}
+            answer={answer}
+            format={format}
+            isNeverSeen={isNeverSeen}
+            onCorrect={(correction) => onOpen({ correction, addition })}
+          />
+        </div>
       }
       words={<BeerWords beer={beer} />}
     >
@@ -109,7 +116,7 @@ function Step({ answer, setback, isNeverSeen, onAdd, onOpen, ...step }: StepProp
           isNeverSeen={isNeverSeen}
           isSending={isSending}
           onChooseFormat={setChosenFormat}
-          onAdd={add}
+          onAdd={() => onAdd(addition)}
           onScanAgain={onScanAgain}
         />
       )}

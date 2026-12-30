@@ -10,6 +10,7 @@ import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { Corrected } from './Corrected'
 import { AdditionLimitError, useDispute } from './useDispute'
+import type { Addition } from './useScan'
 
 type DisputedBeer = { readonly id: string; readonly name: string }
 
@@ -50,18 +51,18 @@ function Sent({ right, ...corrected }: SentProps) {
 type WrongBeerProps = {
   readonly gtin: Gtin
   readonly beer: DisputedBeer
-  readonly isOwned: boolean
+  readonly toAdd: Addition | null
   readonly onBack: () => void
   readonly onScanAgain: () => void
 }
 
-export function WrongBeer({ gtin, beer, isOwned, onBack, onScanAgain }: WrongBeerProps) {
+export function WrongBeer({ gtin, beer, toAdd, onBack, onScanAgain }: WrongBeerProps) {
   const texts = useTexts()
   const { common, wrongBeer } = texts
   const sendRef = useRef<HTMLButtonElement>(null)
   const [right, setRight] = useState(UNNAMED)
   const [isChecked, setIsChecked] = useState(false)
-  const dispute = useDispute(gtin, isOwned)
+  const dispute = useDispute(gtin, toAdd)
   const nameProblem = problemOfName(right, beer, texts)
 
   if (dispute.isSuccess) return <Sent gtin={gtin} right={right} onScanAgain={onScanAgain} />

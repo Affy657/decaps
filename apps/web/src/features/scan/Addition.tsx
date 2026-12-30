@@ -12,7 +12,7 @@ import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './Addition.module.css'
 import { AtFriends } from './AtFriends'
-import { beerIdOf, isOwned, type AdditionStep } from './beerAnswer'
+import { beerIdOf, bringsNothing, isOwned, type AdditionStep } from './beerAnswer'
 import { Gains } from './Gains'
 import { LevelGained } from './LevelGained'
 import { NextAddition } from './LimitReached'
@@ -20,7 +20,7 @@ import { OpinionCard } from './OpinionCard'
 import { OutcomeActions } from './OutcomeActions'
 import screenStyles from './OutcomeScreen.module.css'
 import { AdditionProblem } from './ScanProblem'
-import type { Setback } from './setback'
+import { waitsForNetwork, type Setback } from './setback'
 import type { AnswerTo } from './useScan'
 
 function ownedFormats({ beer: { formats } }: AnswerTo<'otherFormatOwned'>, texts: Texts): string {
@@ -87,12 +87,9 @@ type AdditionProps = {
   readonly isNeverSeen: boolean
   readonly isSending: boolean
   readonly onChooseFormat: (format: BeerFormat | null) => void
-  readonly onAdd: (format: BeerFormat) => void
+  readonly onAdd: () => void
   readonly onScanAgain: () => void
 }
-
-const waitsForNetwork = (setback: Setback | null) =>
-  setback?.kind === 'problem' && setback.problem === 'offline'
 
 export function Addition({
   answer,
@@ -110,20 +107,21 @@ export function Addition({
   const [isChecked, setIsChecked] = useState(false)
   const add = () => {
     if (format !== null) {
-      onAdd(format)
+      onAdd()
       return
     }
     vibrate('refused')
     setIsChecked(true)
     formatRef.current?.focus()
   }
+  const bringsMore = setback === null && !bringsNothing(answer, format)
   const sending = { answer, isSending, onAdd: add, onScanAgain }
   return (
     <>
       {answer.outcome === 'otherFormatOwned' && (
         <p className={styles.owned}>{ownedFormats(answer, texts)}</p>
       )}
-      {setback === null && <LevelGained answer={answer} />}
+      {bringsMore && <LevelGained answer={answer} />}
       <div inert={isSending || waitsForNetwork(setback)}>
         {answer.format === null && (
           <div className={styles.format}>
@@ -141,7 +139,7 @@ export function Addition({
       {isOwned(answer) && <UnsavedChange />}
       {setback === null ? (
         <>
-          <Gains answer={answer} format={format} />
+          {bringsMore && <Gains answer={answer} />}
           <Celebration answer={answer} isNeverSeen={isNeverSeen} />
           <AtFriends answer={answer} />
           <Actions {...sending} />

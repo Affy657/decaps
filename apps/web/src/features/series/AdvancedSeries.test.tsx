@@ -1,5 +1,5 @@
 import { QueryClient } from '@tanstack/react-query'
-import { act, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -85,14 +85,11 @@ describe('AdvancedSeries', () => {
     expect(screen.queryByRole('list')).not.toBeInTheDocument()
   })
 
-  it('asks for nothing, and pushes nothing when the series arrive too late', async () => {
-    const requests = stubApi({})
+  it('names the series that arrive after the scan', async () => {
+    stubApi({})
     const client = renderAfterAdding(undefined)
-    await act(async () => {
-      client.setQueryData(SERIES_KEY, [seriesOf('second', ['new', 'a'])])
-      await new Promise((resolve) => setTimeout(resolve, 5))
-    })
     expect(screen.queryByRole('list')).not.toBeInTheDocument()
-    expect(requests).toEqual([])
+    client.setQueryData(SERIES_KEY, [seriesOf('second', ['new', 'a'])])
+    expect(await screen.findByRole('list', { name: 'Ton album avance' })).toBeInTheDocument()
   })
 })

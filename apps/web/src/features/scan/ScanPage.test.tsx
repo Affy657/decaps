@@ -156,9 +156,10 @@ type Visit = {
   readonly language?: Language
   readonly from?: string
   readonly asksForSeries?: boolean
+  readonly opening?: Promise<unknown>
 }
 
-function renderPage({ language, from = '/', asksForSeries = false }: Visit = {}) {
+function renderPage({ language, from = '/', asksForSeries = false, opening }: Visit = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   client.setQueryData(PROFILE_KEY, SAMPLE_PROFILE)
   if (!asksForSeries) client.setQueryData(SERIES_KEY, [])
@@ -166,7 +167,11 @@ function renderPage({ language, from = '/', asksForSeries = false }: Visit = {})
     [
       { path: '/', Component: ScanPage },
       { path: '/app/collection', element: 'The collection' },
-      { path: '/app/collection/:beerId', element: 'The page of the beer' },
+      {
+        path: '/app/collection/:beerId',
+        loader: async () => (await opening) ?? null,
+        element: 'The page of the beer',
+      },
       { path: '/app/collection/:beerId/formats/:format/photo', element: 'The photo of the beer' },
       { path: '/app/members/:username', element: 'A member' },
     ],
@@ -205,8 +210,8 @@ async function typeCode(digits = '2000000000015') {
   await press('Valider le code')
 }
 
-function renderEmptyCollection() {
-  const page = renderPage()
+function renderEmptyCollection(visit?: Visit) {
+  const page = renderPage(visit)
   page.client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
   return page
 }
@@ -734,6 +739,59 @@ describe('ScanPage', () => {
     expect(titles.filter((title) => title !== 'Nouvelle bière')).toEqual([])
   })
 
+  it('does not celebrate again when a second try adds the beer', async () => {
+    const pageOfBeer = heldAnswer()
+    readCode()
+    stubApi({
+      [LOOK_UP]: () => Response.json(notOwned),
+      [SCANS]: refusal(500, 'unexpected'),
+    })
+    const { client } = renderEmptyCollection({ opening: pageOfBeer.promise })
+    await add()
+    await screen.findByRole('heading', { name: 'On a tout renversé' })
+    answerWith(200, newBeer, SCANS)
+    await press('Réessayer')
+    await waitFor(() => expect(keptBeers(client)).toEqual(['factice']))
+    expect(screen.getByRole('button', { name: 'Réessayer' })).toHaveAttribute('aria-busy', 'true')
+    expect(screen.queryByRole('heading', { name: 'Nouvelle bière' })).not.toBeInTheDocument()
+    pageOfBeer.release(Response.json(null))
+    expect(await findPageOfBeer()).toBeInTheDocument()
+  })
+
+  it('keeps the menu of the beer out of reach while the addition leaves', async () => {
+    readCode()
+    stubApi({ [LOOK_UP]: () => Response.json(notOwned), [SCANS]: () => heldAnswer().promise })
+    renderPage()
+    await add()
+    expect(screen.getByRole('button', { name: 'Plus d’actions' }).closest('[inert]')).not.toBeNull()
+  })
+
+  it('promises nothing for a format that the member already has', async () => {
+    readCode()
+    answerWith(200, {
+      ...otherFormatOwned,
+      beer: ownedBeer({
+        ...FACTICE,
+        formats: [
+          {
+            format: 'can50',
+            volumeCentiliters: 50,
+            addedAt: '2026-11-12T20:00:00Z',
+            correctableCode: null,
+          },
+        ],
+      }),
+      format: null,
+      nextProgress: NEW_LEVEL,
+    })
+    renderPage()
+    expect(await screen.findByText('Tu passes au niveau 6')).toBeInTheDocument()
+    expect(screen.getByText('2')).toBeInTheDocument()
+    await chooseCan()
+    expect(screen.queryByText('Tu passes au niveau 6')).not.toBeInTheDocument()
+    expect(screen.queryByText('2')).not.toBeInTheDocument()
+  })
+
   it('leaves a scanned beer for the collection, without adding it', async () => {
     readCode()
     const requests = answerAddition(newBeer)
@@ -997,6 +1055,12 @@ describe('ScanPage', () => {
     await screen.findByRole('heading', { name: 'Nouvelle bière' })
     await press('Plus d’actions')
     expect(screen.queryByRole('button', { name: 'Pas la bonne ?' })).not.toBeInTheDocument()
+    await userEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Fermer' }),
+    )
+    await chooseCan()
+    await correct('Pas la bonne ?')
+    expect(screen.getByRole('heading', { name: 'Pas la bonne ?' })).toHaveFocus()
   })
 
   it('keeps the rating given before a dispute that is given up', async () => {

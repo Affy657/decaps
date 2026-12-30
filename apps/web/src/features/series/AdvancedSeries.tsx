@@ -1,16 +1,14 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { ChevronRight, Package, PackageCheck } from 'lucide-react'
-import { useMemo, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import type { Collection } from '@/features/collection/collectedBeer'
-import { COLLECTION_KEY } from '@/features/collection/collectionCache'
+import { useCollectionQuery } from '@/features/collection/useCollection'
 import type { Series } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { seriesPath } from '@/shared/paths'
 import styles from './AdvancedSeries.module.css'
 import { AlbumFull } from './AlbumFull'
-import { advancedBy, type Advance } from './filledSeries'
-import { SERIES_KEY } from './useSeries'
+import { advancedBy, seriesWith, type Advance } from './filledSeries'
+import { useSeries } from './useSeries'
 
 const MOST_SHOWN = 3
 
@@ -45,25 +43,18 @@ function Row({ seriesId, isOwned, children }: RowProps) {
   )
 }
 
-function useAdvancedSeries(beerId: string): readonly Advance[] {
-  const queryClient = useQueryClient()
-  return useMemo(() => {
-    const series = queryClient.getQueryData<readonly Series[]>(SERIES_KEY) ?? []
-    const collection = queryClient.getQueryData<Collection>(COLLECTION_KEY)
-    if (collection === undefined) return []
-    return advancedBy(beerId, series, collection.beers).slice(0, MOST_SHOWN)
-  }, [beerId, queryClient])
-}
-
 type AdvancedSeriesProps = {
   readonly beerId: string
   readonly isOwned: boolean
 }
 
-export function AdvancedSeries({ beerId, isOwned }: AdvancedSeriesProps) {
+type AdvancesProps = AdvancedSeriesProps & { readonly series: readonly Series[] }
+
+function Advances({ beerId, isOwned, series }: AdvancesProps) {
   const { series: texts } = useTexts()
-  const advanced = useAdvancedSeries(beerId)
-  if (advanced.length === 0) return null
+  const { data: collection } = useCollectionQuery()
+  if (collection === undefined) return null
+  const advanced = advancedBy(beerId, series, collection.beers).slice(0, MOST_SHOWN)
   return (
     <ul className={styles.list} aria-label={texts.advanced(advanced.length)}>
       {advanced.map((one) => (
@@ -75,4 +66,10 @@ export function AdvancedSeries({ beerId, isOwned }: AdvancedSeriesProps) {
       ))}
     </ul>
   )
+}
+
+export function AdvancedSeries({ beerId, isOwned }: AdvancedSeriesProps) {
+  const { data: series = [] } = useSeries()
+  const holding = seriesWith(beerId, series)
+  return holding.length > 0 && <Advances beerId={beerId} isOwned={isOwned} series={holding} />
 }

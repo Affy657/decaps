@@ -88,6 +88,9 @@ function renderNewBeer(
   return onScanAgain
 }
 
+const writesOf = (requests: ReturnType<typeof stubApi>) =>
+  requests.filter(({ route }) => !route.startsWith('GET '))
+
 describe('Addition', () => {
   afterEach(() => vi.unstubAllGlobals())
 
@@ -196,7 +199,7 @@ describe('Addition', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Envoyer' }))
     await userEvent.click(screen.getByRole('button', { name: 'J’ai vérifié, j’envoie' }))
     expect(await screen.findByText('Merci, on vérifie ça.')).toBeInTheDocument()
-    expect(requests).toEqual([
+    expect(writesOf(requests)).toEqual([
       {
         route: 'POST /beers/pipeau/change-requests',
         body: { corrections: [{ field: 'color', value: 'amber' }] },
@@ -245,7 +248,7 @@ describe('Addition', () => {
       'aria-valuetext',
       '3 sur 5',
     )
-    expect(requests).toHaveLength(2)
+    expect(writesOf(requests)).toHaveLength(2)
   })
 
   it('says when the taste is not saved', async () => {

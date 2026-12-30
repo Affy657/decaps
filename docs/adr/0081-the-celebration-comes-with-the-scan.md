@@ -17,7 +17,7 @@ The screen that a scan opens is the celebration. There is no other one.
 - `GET /codes/{gtin}` therefore tells everything that the press will bring: the rank of the beer, the level after it, the cap gained, and whether nobody has it yet.
 - A level gained is a card of that screen, not a screen of its own. The series that would move on are rows of that screen.
 - A limit, a failure or a lost network still answers on the screen and keeps the opinion.
-- A beer read wrong is disputed before it is added. The phone then adds it and disputes it in one go, because only a member who has a beer can dispute its code.
+- A beer read wrong is disputed before it is added. The phone then adds it with its opinion and disputes it in one go, because only a member who has a beer can dispute its code. When the right beer is only a name, the wrong one stays in the collection until the admin decides, as it did before. A code without a format asks for it first.
 - An unknown code keeps its photo and its form. Its celebration comes once they are sent, and the beer is then already added.
 
 ## Alternatives ruled out

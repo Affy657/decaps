@@ -95,7 +95,7 @@ export function useScan(onAdded: (beerId: string) => void) {
     onSuccess: collect,
   })
   const latest = resultOf(data, error, isPaused)
-  const beerToAdd = variables?.isAddition === true ? lookedUp : null
+  const news = hasAdded(variables, data) ? null : latest
   if (isPaused && !isOffline(previous)) setPrevious(latest)
 
   useEffect(() => () => dropWaitingScans(queryClient), [queryClient])
@@ -137,9 +137,9 @@ export function useScan(onAdded: (beerId: string) => void) {
 
   return {
     request: variables ?? null,
-    result: added ?? latest ?? previous,
-    beerToAdd,
-    isSendingAgain: hasAdded(variables, data) || (latest === null && previous !== null),
+    result: added ?? news ?? previous,
+    beerToAdd: variables?.isAddition === true ? lookedUp : null,
+    isSendingAgain: news === null && previous !== null,
     record,
     forget,
     keep: (addition: AdditionAnswer) => collect(toScanAnswer(addition)),

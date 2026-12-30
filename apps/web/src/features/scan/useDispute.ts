@@ -4,6 +4,7 @@ import type { Addition } from '@/features/identify/additionApi'
 import { checkAnswer, dataOf } from '@/shared/api/answers'
 import { apiClient } from '@/shared/api/client'
 import type { Gtin } from '@/shared/domain/gtin'
+import type { Addition as ToAdd } from './useScan'
 
 export class AdditionLimitError extends Error {
   readonly waitSeconds: number
@@ -15,18 +16,18 @@ export class AdditionLimitError extends Error {
   }
 }
 
-async function addDisputed(gtin: Gtin): Promise<void> {
-  const body = { scanId: crypto.randomUUID(), gtin, format: null }
+async function addDisputed(gtin: Gtin, toAdd: ToAdd): Promise<void> {
+  const body = { scanId: crypto.randomUUID(), gtin, ...toAdd }
   const answer = dataOf(await apiClient.POST('/me/scans', { body }))
   if (answer.outcome === 'limitReached') throw new AdditionLimitError(answer.waitSeconds)
 }
 
-export function useDispute(gtin: Gtin, isOwned: boolean) {
+export function useDispute(gtin: Gtin, toAdd: ToAdd | null) {
   const queryClient = useQueryClient()
   return useMutation({
     networkMode: 'always',
     mutationFn: async (rightBeer: Addition['beer']) => {
-      if (!isOwned) await addDisputed(gtin)
+      if (toAdd !== null) await addDisputed(gtin, toAdd)
       checkAnswer(
         await apiClient.POST('/codes/{gtin}/claims', {
           params: { path: { gtin } },

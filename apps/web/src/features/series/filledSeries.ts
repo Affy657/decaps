@@ -52,6 +52,9 @@ export type Advance = Pick<Series, 'id' | 'title'> & {
   readonly total: number
 }
 
+export const seriesWith = (beerId: string, series: readonly Series[]): readonly Series[] =>
+  series.filter(({ beers }) => beers.some(({ id }) => id === beerId))
+
 export function advancedBy(
   beerId: string,
   series: readonly Series[],
@@ -59,7 +62,6 @@ export function advancedBy(
 ): readonly Advance[] {
   const owned = new Set([...collection.map(({ id }) => id), beerId])
   return series
-    .filter(({ beers }) => beers.some(({ id }) => id === beerId))
     .map(({ id, title, beers }) => ({
       id,
       title,
