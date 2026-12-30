@@ -7753,6 +7753,7 @@
           "friends",
           "totals",
           "isChecked",
+          "isToFind",
           "tasteProfile",
           "info",
           "cheers",
@@ -7837,6 +7838,9 @@
             "$ref": "#/components/schemas/BeerTotalsResponse"
           },
           "isChecked": {
+            "type": "boolean"
+          },
+          "isToFind": {
             "type": "boolean"
           },
           "tasteProfile": {

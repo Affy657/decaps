@@ -10,6 +10,7 @@ public sealed record BeerAmongFriends(
     IReadOnlyList<FriendWithBeer> Friends,
     BeerTotals Totals,
     bool IsChecked,
+    bool IsToFind,
     bool IsHidden,
     TasteProfile? TasteProfile,
     DescribedInfo? Info,

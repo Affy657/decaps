@@ -167,6 +167,19 @@ public sealed class BeerWrittenAheadTests(PostgresApiFixture api) : IClassFixtur
     }
 
     [Fact]
+    public async Task Says_on_its_page_that_nobody_found_it_yet()
+    {
+        (await IsToFindAsync()).Should().BeTrue();
+
+        await FindAsync(_adrien);
+
+        (await IsToFindAsync()).Should().BeFalse();
+
+        async Task<bool> IsToFindAsync() =>
+            (await _lucas.ReadAsync<BeerResponse>($"/api/beers/{_beer.Value}")).IsToFind;
+    }
+
+    [Fact]
     public async Task Can_be_another_beer_than_the_one_we_expected()
     {
         await FindAsync(_adrien);

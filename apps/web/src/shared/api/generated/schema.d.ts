@@ -1856,6 +1856,7 @@ export interface components {
             friends: components["schemas"]["FriendWithBeerResponse"][];
             totals: components["schemas"]["BeerTotalsResponse"];
             isChecked: boolean;
+            isToFind: boolean;
             tasteProfile: null | components["schemas"]["TasteProfileResponse"];
             info: null | components["schemas"]["BeerInfoResponse"];
             cheers: string[];

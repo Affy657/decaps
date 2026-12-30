@@ -149,6 +149,7 @@ export const CATALOG_BEER = {
   ],
   totals: { memberCount: 48, ratingCount: 41, averageRating: 4.1, likeCount: 23 },
   isChecked: true,
+  isToFind: false,
   tasteProfile: { members: 12, bitter: 1.4, sweet: 3.6, sour: 4.2, fruity: 4.8, roasted: null },
   info: {
     brewery: { id: BREWERY.id, name: BREWERY.name, country: BREWERY.country },

@@ -250,6 +250,7 @@ export const CATALOG_BEER: CatalogBeer & { readonly name: string } = {
   friends: FRIENDS,
   totals: { memberCount: 48, ratingCount: 41, averageRating: 4.1, likeCount: 23 },
   isChecked: true,
+  isToFind: false,
   tasteProfile: { members: 12, bitter: 3.4, sweet: 2.6, sour: 1.2, fruity: 2.8, roasted: 3.9 },
   info: {
     brewery: { id: 'factice', name: 'Brasserie de la Factice', country: 'be' },
