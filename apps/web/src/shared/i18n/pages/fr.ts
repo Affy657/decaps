@@ -1101,6 +1101,7 @@ export const fr = {
     place: 'Sujet',
     everyPage: 'Voir les autres pages',
     thisPage: 'Revenir à cette page',
+    brownBar: 'Barre du bas brune',
     places: {
       scan: 'Bière trouvée',
       unknownCode: 'Code inconnu',
