@@ -49,7 +49,7 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | Sending a beer | A member sends a beer that they have to the friends who follow them (2026-12-25), with one of four ready-made words. Once per friend and per beer, 20 a day at most, without XP. The friend finds it in their activity, on the beer page and when they scan it, and the sender is told once the friend adds it. See [decision 0031](adr/0031-send-a-beer-to-a-friend.md). |
 | A member's profile | **Their statistics, favorites and full collection** (2026-12-25), with their ratings, then their formats, their series and their cans that are not beers (2026-12-30), see [decision 0078](adr/0078-every-collection-of-a-member-is-open.md). Their hearts, the tastes they noted and the photos they took stay theirs. No location. |
 | The totals of a beer | The average rating, the hearts and the members who have it, for everyone, even without an account by a link (2026-12-25). Never a name. The hearts are counted from three members, and visitors see the average from three ratings. One member alone is not counted on the page. |
-| Leaderboard | You and your friends, by number of different beers. The same one for the whole world (2026-12-30), which a member can leave from the settings. |
+| Leaderboard | You and your friends, by number of different beers, or by one of seven other statistics (2026-12-30): formats, level, albums, breweries, countries, styles, and the beers that nobody had before. The same one for the whole world, which a member can leave from the settings. See [decision 0081](adr/0081-leaderboards-by-statistic.md). |
 | Comparison | On the profile of a member: your statistics next to theirs, and **how many beers you both have**, which leads to their list with both ratings. **Shared tastes** (2026-12-25): from 3 beers rated by both, a percentage of agreement, 100% for the same ratings and 25 points less for each star apart on average, and the beer that divides you the most. |
 | Profile picture | A photo, or a colored badge with the initial. |
 | Ratings | From 0.5 to 5 stars, and a heart, on the beers of your own collection. |
@@ -93,7 +93,7 @@ Approved on 2026-12-23. The values will be adjusted with usage.
 - **Each level costs 10 XP more than the previous one.** Level 1 takes 10 XP, level 10 takes 550, level 20 takes 2,100.
 - **A badge wears a ring from some levels on**, and friends see it everywhere: copper at 3, silver at 6, gold at 10, ruby at 15, emerald at 20, brewer at 30.
 - **Deleting** a beer or a format removes its XP. A first time then goes to the next beer that has it. The XP earned by helping the catalog stays.
-- **Both leaderboards**, friends and world, always count different beers, never drinks nor XP.
+- **Both leaderboards**, friends and world, open on the different beers. None of their statistics counts drinks: scanning the same format again changes nothing.
 
 ### Unknown beers, abuse and corrections
 
@@ -175,7 +175,7 @@ We found none that fully embraces the Pokédex-like collection angle (a research
 | Unknown code | Photo of the beer or of the can, then its name and its format. A can joins the oddities at once, with the joke |
 | QR code of a member | Their profile. Any other QR code is ignored, since a beer often carries one |
 
-**A scan never adds a beer by itself**, so that you can check in a shop what you already have. The scan opens the celebration itself, with the rating, the taste and the XP: "Add the beer" saves it all at once, then the page of the beer opens, for a new beer as for a new format, see [0081](adr/0081-the-celebration-comes-with-the-scan.md). Chosen by Adrien on 2026-12-25 over an addition to undo and over two modes on the scan screen. See [0030](adr/0030-a-scan-reads-a-button-adds.md).
+**A scan never adds a beer by itself**, so that you can check in a shop what you already have. The scan opens the celebration itself, with the rating, the taste and the XP: "Add the beer" saves it all at once, then the page of the beer opens, for a new beer as for a new format, see [0082](adr/0082-the-celebration-comes-with-the-scan.md). Chosen by Adrien on 2026-12-25 over an addition to undo and over two modes on the scan screen. See [0030](adr/0030-a-scan-reads-a-button-adds.md).
 
 **Barcodes in a PWA**
 - Formats read: EAN-13, EAN-8, UPC, and the **GS1 Digital Link** QR code, which holds the same number. The QR code of a profile or of an invitation is read too, when it leads to the address of the app itself.

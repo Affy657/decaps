@@ -14,6 +14,7 @@ import { takePhoto } from './beerPhoto'
 import { showToCamera } from './camera'
 import { SAMPLE_COLLECTION } from './sampleCollection'
 import { addUnknownBeer, answerCode, answerSuggestions, CODE, notOwned } from './scan'
+import { scoresOf } from './scores'
 
 const LONGEST_NAME = 160
 const LONGEST_TYPED_TEXT = 80
@@ -110,6 +111,7 @@ const piles = many(FRIENDS, (place) => ({
   isYou: place === 90,
   beerCount: 12_345 - place * 7,
   colors,
+  scores: scoresOf(12_345 - place * 7),
 }))
 const worldPlaceAt = (place: number) => ({
   ...memberAt(place),
@@ -117,6 +119,7 @@ const worldPlaceAt = (place: number) => ({
   isYou: place === 12_345,
   beerCount: 23_456 - place,
   colors,
+  scores: scoresOf(23_456 - place),
   place: place + 1,
   rank: place + 1,
 })
@@ -221,6 +224,7 @@ const ANSWERS: Record<string, unknown> = {
   '/api/members': members.slice(0, 20),
   '/api/me/leaderboard': piles,
   '/api/me/leaderboard/world': world,
+  '/api/me/leaderboard/world/ranks': scoresOf(12_345),
   '/api/me/feed': feed,
   '/api/me/additions': many(50, (place) => ({
     id: `addition-${place}`,
@@ -494,6 +498,8 @@ export const EXTREME_SCREENS = [
     '/app/friends?places=whole',
     '/app/friends/world',
     '/app/friends/world?places=whole',
+    '/app/friends?by=discoveries',
+    '/app/friends/world?by=discoveries',
     '/app/friends/following',
     '/app/friends/followers',
     '/app/friends/search',
@@ -572,6 +578,11 @@ export const EXTREME_SCREENS = [
     address: '/app/tools/unit-price',
     name: 'a beer with a long name',
     open: openThen('Choisir dans ma collection', /^La Très Véritable/),
+  },
+  {
+    address: '/app/friends/world',
+    name: 'my rank in every statistic',
+    open: openThen('Classer par : Bières'),
   },
   { address: '/app/profile', name: 'my level', open: openThen(/^Niveau \d/) },
   { address: '/app/profile', name: 'my formats', open: openThen(/formats$/) },

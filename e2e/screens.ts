@@ -86,6 +86,8 @@ export const SCREENS = [
     '/app/extras?layout=list',
     '/app/friends',
     '/app/friends/world',
+    '/app/friends?by=formats',
+    '/app/friends/world?by=series',
     '/app/friends/search',
     '/app/profile',
     '/app/profile/edit',
@@ -183,6 +185,11 @@ export const SCREENS = [
     address: '/app/collection/la-factice-ambree',
     name: 'what the formats change',
     open: openThen('En savoir plus : Les formats'),
+  },
+  {
+    address: '/app/friends',
+    name: 'what a leaderboard can rank',
+    open: openThen('Classer par : Bières'),
   },
   {
     address: '/app/friends/world',

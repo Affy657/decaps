@@ -3,8 +3,44 @@
   --cap-size: var(--pile-badge-size);
 
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
-  text-align: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.mine {
+  display: flex;
+  flex: 1 1 min-content;
+  flex-flow: row-reverse wrap;
+  align-content: flex-start;
+  justify-content: flex-end;
+  gap: var(--space-10) var(--space-3);
+  height: calc(var(--pile-badge-size) + 2 * var(--space-2));
+  margin: calc(-1 * var(--space-2));
+  padding: var(--space-2);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.mine > :first-child {
+  align-content: center;
+  min-height: var(--pile-badge-size);
+}
+
+.sortBy {
+  display: grid;
+  align-items: center;
+  min-height: var(--pile-badge-size);
+  font: var(--font-label);
+}
+
+.ghostWords {
+  width: var(--ghost-chip-width);
+}
+
+@media (max-width: 22rem) {
+  .card {
+    gap: var(--space-2);
+  }
 }

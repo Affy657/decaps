@@ -804,6 +804,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/leaderboard/world/ranks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadWorldRanks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/feed": {
         parameters: {
             query?: never;
@@ -2634,6 +2650,7 @@ export interface components {
             /** Format: int32 */
             beerCount: number;
             colors: components["schemas"]["ColorCountResponse"][];
+            scores: components["schemas"]["ScoresResponse"];
         };
         ProfileChangesBody: {
             username?: null | string;
@@ -2888,6 +2905,24 @@ export interface components {
             volumeCentiliters: null | number;
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
         };
+        ScoresResponse: {
+            /** Format: int32 */
+            beers: number;
+            /** Format: int32 */
+            formats: number;
+            /** Format: int32 */
+            level: number;
+            /** Format: int32 */
+            series: number;
+            /** Format: int32 */
+            breweries: number;
+            /** Format: int32 */
+            countries: number;
+            /** Format: int32 */
+            styles: number;
+            /** Format: int32 */
+            discoveries: number;
+        };
         SecondCheckCodeBody: {
             code: string;
         };
@@ -3098,6 +3133,25 @@ export interface components {
             /** Format: int32 */
             beerCount: number;
             colors: components["schemas"]["ColorCountResponse"][];
+            scores: components["schemas"]["ScoresResponse"];
+        };
+        WorldRanksResponse: {
+            /** Format: int32 */
+            beers: null | number;
+            /** Format: int32 */
+            formats: null | number;
+            /** Format: int32 */
+            level: null | number;
+            /** Format: int32 */
+            series: null | number;
+            /** Format: int32 */
+            breweries: null | number;
+            /** Format: int32 */
+            countries: null | number;
+            /** Format: int32 */
+            styles: null | number;
+            /** Format: int32 */
+            discoveries: null | number;
         };
     };
     responses: never;
@@ -5550,7 +5604,9 @@ export interface operations {
     };
     ReadWorldLeaderboard: {
         parameters: {
-            query?: never;
+            query?: {
+                by?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -5564,6 +5620,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorldPlaceResponse"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadWorldRanks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorldRanksResponse"];
                 };
             };
             /** @description Unauthorized */

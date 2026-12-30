@@ -14,6 +14,12 @@ const linesOf = (text: Locator) =>
     (element) => element.clientHeight / Number.parseFloat(getComputedStyle(element).lineHeight),
   )
 
+const edgesOf = (element: Locator) =>
+  element.evaluate((shown) => {
+    const { left, right, top, bottom } = shown.getBoundingClientRect()
+    return { left, right, top, bottom }
+  })
+
 test.use({
   viewport: { width: 320, height: 568 },
   contextOptions: { reducedMotion: 'reduce' },
@@ -90,6 +96,19 @@ for (const width of [320, 360, 393]) {
           size: Number.parseFloat(getComputedStyle(element.firstElementChild ?? element).fontSize),
         }))
         expect(words.height).toBeLessThan(2 * words.size)
+      }
+    })
+
+    test('my rank and the chosen statistic share one line', async ({ page }) => {
+      for (const statistic of ['formats', 'breweries', 'discoveries']) {
+        await openAtExtremes(page, `/app/friends/world?by=${statistic}`)
+        const button = page.getByRole('button', { name: /^Classer par/ })
+        const rank = page.getByText('au monde')
+        await expect(rank).toBeVisible()
+        const [words, pill] = await Promise.all([edgesOf(rank), edgesOf(button)])
+        expect(words.right).toBeLessThan(pill.left)
+        expect(words.top).toBeLessThan(pill.bottom)
+        expect(pill.right).toBeLessThan(width)
       }
     })
 

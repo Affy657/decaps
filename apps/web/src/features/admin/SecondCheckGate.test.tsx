@@ -26,11 +26,12 @@ const ClosedAdmin = () => (
 function openGate(first: SecondCheck, answers: Parameters<typeof stubApi>[0] = {}) {
   keepLanguageChoice('fr')
   let state = first
-  const opening = (answer: () => Response | Promise<Response>) => async () => {
-    const response = await answer()
-    if (response.ok) state = secondCheckWith()
-    return response
-  }
+  const opening =
+    (answer: (request: Request) => Response | Promise<Response>) => async (request: Request) => {
+      const response = await answer(request)
+      if (response.ok) state = secondCheckWith()
+      return response
+    }
   const requests = stubApi({
     'GET /admin/second-check': () => Response.json(state),
     'POST /admin/second-check/key': () => Response.json(KEY),

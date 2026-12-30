@@ -6,7 +6,7 @@ import { readPendingCode } from '@/features/account/pendingCode'
 import { receiveVisitor } from '@/features/account/receiveVisitor'
 import { isSigningUp } from '@/features/account/signUp'
 import { CollectionPage } from '@/features/collection/CollectionPage'
-import { loadPageTexts } from '@/shared/i18n/pageTexts'
+import { loadPageTexts, textsReadOnce } from '@/shared/i18n/pageTexts'
 import {
   beerChangePath,
   beerPhotoPath,
@@ -495,6 +495,7 @@ const memberRoutes: RouteObject[] = [
       {
         path: PATHS.friends,
         ...named(({ friends }) => friends.friendsLeaderboard),
+        ...textsReadOnce,
         lazy: async () => ({
           Component: (await import('@/features/friends/friendsPages')).FriendsLeaderboardPage,
         }),
@@ -502,6 +503,7 @@ const memberRoutes: RouteObject[] = [
       {
         path: PATHS.worldLeaderboard,
         ...named(({ friends }) => friends.worldLeaderboard),
+        ...textsReadOnce,
         lazy: async () => ({
           Component: (await import('@/features/friends/friendsPages')).WorldLeaderboardPage,
         }),

@@ -1,6 +1,6 @@
 # 0075 A leaderboard of the world
 
-- Status: Accepted
+- Status: Accepted, completed by [0081](0081-leaderboards-by-statistic.md), which ranks by other statistics too, the level included
 - Date: 2026-12-30
 
 ## Context

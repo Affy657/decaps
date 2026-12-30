@@ -59,7 +59,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0051](0051-count-what-gets-used-without-names.md) | Count what gets used, by week and without names | Accepted |
 | [0052](0052-one-good-photo-checked-on-the-phone.md) | One good photo, guided and checked on the phone | Accepted |
 | [0053](0053-a-wish-list-that-empties-itself.md) | A wish list that empties itself | Accepted |
-| [0054](0054-one-press-adds-the-beer-and-its-opinion.md) | One press adds the beer and its opinion | Accepted, completed by 0081 |
+| [0054](0054-one-press-adds-the-beer-and-its-opinion.md) | One press adds the beer and its opinion | Accepted, completed by 0082 |
 | [0055](0055-one-photo-per-format.md) | One photo for each format of a beer | Accepted |
 | [0056](0056-block-a-member.md) | A block hides two members from each other | Accepted |
 | [0057](0057-claude-repairs-the-catalog-after-a-yes.md) | Claude repairs the catalog after a yes in the chat | Accepted, the yes replaced by a proof in 0065 |
@@ -80,13 +80,14 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0072](0072-notifications-in-the-app.md) | Notifications stay in the app for 30 days | Accepted |
 | [0073](0073-a-finished-series-stays-finished.md) | A finished series stays finished | Accepted, its display comes later |
 | [0074](0074-a-beer-written-ahead-is-found-by-its-first-scan.md) | A beer written ahead is found by its first scan | Accepted |
-| [0075](0075-a-leaderboard-of-the-world.md) | A leaderboard of the world | Accepted |
+| [0075](0075-a-leaderboard-of-the-world.md) | A leaderboard of the world | Accepted, completed by 0082 |
 | [0076](0076-mute-a-kind-of-notification.md) | Mute a kind of notification | Accepted |
 | [0077](0077-a-wall-of-breweries.md) | A wall of breweries, and a page of its own for the map | Accepted, completed by 0080 |
 | [0078](0078-every-collection-of-a-member-is-open.md) | Every collection of a member is open to the others | Accepted |
 | [0079](0079-the-icon-of-the-app-counts-what-is-new.md) | The icon of the app counts what is new | Accepted |
 | [0080](0080-the-logo-of-a-brewery.md) | The logo of a brewery, on its beer mat | Accepted |
-| [0081](0081-the-celebration-comes-with-the-scan.md) | The celebration comes with the scan | Accepted |
+| [0081](0081-leaderboards-by-statistic.md) | Leaderboards by statistic | Accepted |
+| [0082](0082-the-celebration-comes-with-the-scan.md) | The celebration comes with the scan | Accepted |
 
 ## Format
 

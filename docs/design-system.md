@@ -166,6 +166,10 @@ An action that an icon is enough to understand. `ariaLabel` is required. `presse
 | `danger` | removes one item of a list |
 | `test` | the blue flask that only the admin sees, to test a case. Never for a member |
 
+### IconDisc
+
+A round brown disc that holds an icon, in front of the name of a tile or of a row: the tools of the profile and the statistics of a leaderboard. `isUrgent` turns it red. It is a drawing: the name next to it says what it means.
+
 ### WithInfo
 
 A small "i" after a title, for those who want to know more. It opens an `InfoSheet` that carries the name of what it explains, over the page or over the sheet around it, which stays open. `Sheet` and `PageHeader` take it through `info`. Without it, the screen must still be clear: an error, a confirmation or a consequence that cannot be undone is never hidden there.

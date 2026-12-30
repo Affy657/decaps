@@ -11,6 +11,7 @@ import type {
   MemberProfile,
   MemberSummary,
 } from '@/shared/api/client'
+import type { Statistic } from '@/shared/domain/statistic'
 import { useTexts } from '@/shared/i18n/useTexts'
 import {
   FEED_KEY,
@@ -20,7 +21,8 @@ import {
   memberExtrasKey,
   profileKey,
   PROFILES_KEY,
-  WORLD_KEY,
+  WORLD_RANKS_KEY,
+  worldKey,
 } from '@/shared/api/friendKeys'
 import { keptOnPhone } from '@/shared/api/keptAnswers'
 import {
@@ -35,6 +37,7 @@ import {
   readMemberExtras,
   readSentBeers,
   readWorldLeaderboard,
+  readWorldRanks,
   searchMembers,
   takeCheerBack,
   unfollow,
@@ -59,8 +62,16 @@ export function useLeaderboard() {
   })
 }
 
-export function useWorldLeaderboard() {
-  return useQuery({ queryKey: WORLD_KEY, queryFn: readWorldLeaderboard, ...keptOnPhone })
+export function useWorldLeaderboard(statistic: Statistic) {
+  return useQuery({
+    queryKey: worldKey(statistic),
+    queryFn: () => readWorldLeaderboard(statistic),
+    ...keptOnPhone,
+  })
+}
+
+export function useWorldRanks(enabled: boolean) {
+  return useQuery({ queryKey: WORLD_RANKS_KEY, queryFn: readWorldRanks, enabled })
 }
 
 export function useFeed() {

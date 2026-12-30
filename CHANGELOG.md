@@ -2,6 +2,12 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.53.2] - 2026-12-30
+
+### Changed
+
+- **A new cap game**: caps fall in rows, and a queue at the top shows which color to catch, with the next ones. The surprises are gone, and the record starts again.
+
 ## [0.53.1] - 2026-12-30
 
 ### Changed

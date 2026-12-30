@@ -23,13 +23,15 @@ internal static class MemberPiles
             })
             .ToListAsync(cancellationToken);
         var statistics = await context.ReadStatisticsAsync(owners.ConvertAll(owner => owner.Id), cancellationToken);
+        var scores = await context.ReadScoresAsync(statistics, cancellationToken);
         return owners.ConvertAll(owner => new OwnedPile(owner.Id, new Pile(
             owner.Username,
             owner.BadgeColor,
             statistics[owner.Id].Progress.Tier,
             owner.Photo,
             owner.Id == reader,
-            statistics[owner.Id].Colors)));
+            statistics[owner.Id].Colors,
+            scores[owner.Id])));
     }
 
     public sealed record OwnedPile(MemberId Owner, Pile Pile);
