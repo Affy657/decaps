@@ -24,13 +24,16 @@ public sealed class EfDeviceStore(DecapsDbContext context) : IDeviceStore
     public Task ForgetAsync(IReadOnlyCollection<PushAddress> addresses, CancellationToken cancellationToken) =>
         context.Devices.Where(device => addresses.Contains(device.Address)).ExecuteDeleteAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<Device>> ReadAsync(
+    public async Task<IReadOnlyList<ReachedDevice>> ReadAsync(
         MemberId member,
         DateTimeOffset now,
         CancellationToken cancellationToken) =>
         await context.Devices.AsNoTracking()
-            .Where(device => context.Sessions.Any(session =>
-                session.TokenHash == device.SessionHash && session.MemberId == member && session.ExpiresAt > now)
-                && context.ShownMembers().Any(reached => reached.Id == member))
+            .Join(
+                context.Sessions.Where(session => session.MemberId == member && session.ExpiresAt > now),
+                device => device.SessionHash,
+                session => session.TokenHash,
+                (device, session) => new ReachedDevice(device, session.System))
+            .Where(_ => context.ShownMembers().Any(reached => reached.Id == member))
             .ToListAsync(cancellationToken);
 }

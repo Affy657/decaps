@@ -9,5 +9,6 @@ public interface IPushSender
         Device device,
         Notification notification,
         MemberLanguage language,
+        int? newCount,
         CancellationToken cancellationToken);
 }
