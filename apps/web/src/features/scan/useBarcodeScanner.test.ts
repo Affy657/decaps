@@ -446,6 +446,28 @@ describe('useBarcodeScanner', () => {
     expect(result.current.status).toBe('stopped')
   })
 
+  it.each([
+    ['moves again', () => undefined],
+    [
+      'refuses to move',
+      () => {
+        throw new Error('Too late')
+      },
+    ],
+  ])('stays stopped when the picture %s too late', async (_, answer) => {
+    detectInOrder(...steady(VALID_CODE))
+    const resuming = heldAnswer()
+    const play = vi
+      .fn<() => Promise<void>>()
+      .mockResolvedValueOnce(undefined)
+      .mockReturnValueOnce(resuming.promise.then(answer))
+    const result = await readOneCode(fakeVideo({ play }))
+    act(() => result.current.scan())
+    act(() => result.current.stop())
+    await act(async () => resuming.release(new Response()))
+    expect(result.current.status).toBe('stopped')
+  })
+
   it('explains that the camera needs https', async () => {
     detectInOrder()
     Reflect.deleteProperty(navigator, 'mediaDevices')
