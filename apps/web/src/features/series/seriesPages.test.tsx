@@ -57,8 +57,7 @@ const IN_SEVERAL_FORMATS = [
   collected({ id: 'd' }),
 ]
 
-function openAt(
-  address: string,
+function answerWith(
   answer: () => Response,
   owned: readonly string[] | readonly OwnedBeer[],
   breweries = [breweryIn('Lille', 'Fable'), breweryIn('Lyon', 'Leurre')],
@@ -74,6 +73,9 @@ function openAt(
     'GET /me/wishes': () => Response.json([shownBeerOf('b')]),
     'GET /breweries': () => Response.json(breweries),
   })
+}
+
+function openPage(address: string) {
   const router = createMemoryRouter(
     [
       { path: PATHS.series, Component: AllSeriesPage },
@@ -85,6 +87,15 @@ function openAt(
     { initialEntries: [address] },
   )
   return render(withApp(<RouterProvider router={router} />))
+}
+
+function openAt(
+  address: string,
+  answer: () => Response,
+  owned: readonly string[] | readonly OwnedBeer[],
+) {
+  answerWith(answer, owned)
+  return openPage(address)
 }
 
 describe('AllSeriesPage', () => {
@@ -170,7 +181,8 @@ describe('AllSeriesPage', () => {
 
   it('stops the shelf of the breweries at eight', async () => {
     const many = Array.from({ length: 12 }, (_, place) => breweryIn('Lille', `Fable ${place}`))
-    openAt(PATHS.series, answering([TRIO]), [], many)
+    answerWith(answering([TRIO]), [], many)
+    openPage(PATHS.series)
     expect(await screen.findByRole('list', { name: 'Brasseries' })).toBeInTheDocument()
     expect(cratesIn('Brasseries')).toHaveLength(8)
   })
