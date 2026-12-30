@@ -460,7 +460,7 @@ async function openComparedPrices(page: Page, address: string): Promise<void> {
 }
 
 async function openGame(page: Page, address: string): Promise<void> {
-  await page.addInitScript(() => localStorage.setItem('cap-pile-record', '99999'))
+  await page.addInitScript(() => localStorage.setItem('cap-queue-record', '99999'))
   await openAtExtremes(page, address)
 }
 

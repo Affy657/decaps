@@ -2,7 +2,16 @@ import { playSound } from '@/shared/feedback/sounds'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { wantsLessMotion } from '@/shared/lessMotion'
 import { paintRound, type Paints, type Words } from './paintRound'
-import { advance, aimAt, boardOf, fitTo, startRound, type Round, type RoundEvent } from './round'
+import {
+  advance,
+  aimAt,
+  boardOf,
+  FIRST_CAP,
+  fitTo,
+  startRound,
+  type Round,
+  type RoundEvent,
+} from './round'
 
 type Game = {
   readonly words: Words
@@ -20,21 +29,19 @@ const KEY_STEP = 0.8
 const SLIDE_GAIN = 1.4
 const CLINKS_OF_THE_END = [0, 140, 260, 420]
 const END_MS = 950
+const RISING_NOTES = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3]
+const LOW_NOTE = 0.6
 
-const FEEDBACKS: Readonly<Record<RoundEvent, () => void>> = {
-  caught: () => {
+const FEEDBACKS: Readonly<Record<RoundEvent, (round: Round) => void>> = {
+  caught: ({ pile }) => {
+    const caughtBefore = pile.length - FIRST_CAP - 1
     vibrate('tap')
-    playSound('clink')
+    playSound('clink', RISING_NOTES[caughtBefore % RISING_NOTES.length])
   },
   beaten: () => vibrate('success'),
-  gift: () => {
-    vibrate('success')
-    playSound('clink')
-  },
-  shower: () => vibrate('shake'),
-  trapped: () => {
+  wrong: () => {
     vibrate('refused')
-    playSound('clink')
+    playSound('clink', LOW_NOTE)
   },
   missed: () => vibrate('removed'),
   collapsed: () => vibrate('refused'),
@@ -47,15 +54,12 @@ function paintsOf(canvas: HTMLCanvasElement): Paints {
     blonde: token('--beer-blonde'),
     white: token('--beer-white'),
     amber: token('--beer-amber'),
-    red: token('--beer-red'),
-    brown: token('--beer-brown'),
     black: token('--beer-black'),
-    trap: token('--color-alert'),
+    alert: token('--color-alert'),
     dark: token('--color-darkest'),
     outline: token('--color-outline'),
     line: token('--color-side-line'),
     text: style.color,
-    bonus: token('--color-on-cap'),
     font: token('--font-family-title'),
     shadow: style.outlineColor,
   }
@@ -83,7 +87,7 @@ export function playRound(canvas: HTMLCanvasElement, game: Game): () => void {
   const listeners = new AbortController()
   const { signal } = listeners
   const timers: ReturnType<typeof setTimeout>[] = []
-  let round = startRound(sizeUp(canvas, pen), record)
+  let round = startRound(sizeUp(canvas, pen), { record, random: Math.random })
   let isStarted = startsAtOnce
   let finger: { readonly id: number; readonly x: number } | null = null
   let shownAt = performance.now()
@@ -106,7 +110,7 @@ export function playRound(canvas: HTMLCanvasElement, game: Game): () => void {
   const move = (seconds: number) => {
     round = advance(round, seconds, Math.random)
     if (round.events.length === 0) return
-    for (const event of round.events) FEEDBACKS[event]()
+    for (const event of round.events) FEEDBACKS[event](round)
     onChange(round)
     if (round.events.includes('collapsed')) end()
   }
@@ -114,13 +118,14 @@ export function playRound(canvas: HTMLCanvasElement, game: Game): () => void {
     frame = null
     if (isStarted) move(Math.min(LONGEST_FRAME, (now - shownAt) / 1000))
     shownAt = now
-    paintRound(pen, isCalm ? { ...round, shake: 0 } : round, {
+    paintRound(pen, isCalm ? { ...round, shake: 0, drops: [] } : round, {
       paints,
       words,
       showsRecord: isStarted,
     })
     if (isStarted && !isOver(round)) paintSoon()
   }
+  onChange(round)
   paintSoon()
 
   const pointAt = (x: number) => {
