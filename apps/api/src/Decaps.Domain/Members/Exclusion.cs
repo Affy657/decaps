@@ -10,8 +10,15 @@ public sealed class Exclusion
 
     public EmailHash EmailHash { get; private init; }
 
+    public EmailHash? MailboxHash { get; private init; }
+
     public DateTimeOffset EndsAt { get; private init; }
 
     public static Exclusion Of(Member deleted, DateTimeOffset at) =>
-        new() { EmailHash = deleted.EmailHash, EndsAt = at.AddYears(Years) };
+        new()
+        {
+            EmailHash = deleted.EmailHash,
+            MailboxHash = deleted.MailboxHash,
+            EndsAt = at.AddYears(Years),
+        };
 }

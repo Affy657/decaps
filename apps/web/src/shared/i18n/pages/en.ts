@@ -821,7 +821,7 @@ export const en: PageTexts = {
           },
           {
             name: 'The fingerprint of your email, if your account is deleted during a suspension',
-            text: 'We keep it for a year, to refuse a new sign-up with this address. It does not allow anyone to find the address.',
+            text: 'We keep it for a year, to refuse a new sign-up with this address or one of its variants. It does not allow anyone to find the address.',
           },
           {
             name: 'The feedback you send',
@@ -833,7 +833,7 @@ export const en: PageTexts = {
           },
           {
             name: 'Your sessions and the codes we sent',
-            text: 'For security, and to count how many members come back. For each signed-in device, we keep its type, its browser, the day it signed in and the day of its last visit, until you disconnect it. Otherwise, this is erased the night after 180 days. You can see them in the settings. The codes and the date of the alerts about a new device are erased within two days. With Google, your address is encrypted while you sign in, then erased the following night at the latest.',
+            text: 'For security, and to count how many members come back. For each signed-in device, we keep its type, its browser, the day it signed in and the day of its last visit, until you disconnect it. Otherwise, this is erased the night after 180 days. You can see them in the settings. With a code, we also keep the fingerprint of your internet address, so that nobody else can use up your requests. The codes, this fingerprint and the date of the alerts about a new device are erased within two days. With Google, your address is encrypted while you sign in, then erased the following night at the latest.',
           },
         ],
       },

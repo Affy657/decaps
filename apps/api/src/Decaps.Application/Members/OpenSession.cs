@@ -11,12 +11,14 @@ public sealed class OpenSession(
     public async Task<OpenSessionResult> ExecuteAsync(
         EmailAddress address,
         LoginDigits digits,
+        string? screenKey,
         ArrivingBrowser browser,
         CancellationToken cancellationToken)
     {
         var now = time.GetUtcNow();
         var email = hasher.Hash(address);
-        var attempt = await codes.TakeAttemptAsync(email, now, cancellationToken);
+        ScreenHash? screen = screenKey is null ? null : ScreenHash.Of(screenKey);
+        var attempt = await codes.TakeAttemptAsync(email, screen, now, cancellationToken);
         if (attempt is null)
         {
             return new OpenSessionResult.ExpiredCode();

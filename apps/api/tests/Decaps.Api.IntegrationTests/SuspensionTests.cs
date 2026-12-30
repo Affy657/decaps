@@ -154,6 +154,24 @@ public sealed class SuspensionTests(PostgresApiFixture api) : IClassFixture<Post
         (await SignInAsync(email)).Should().Be((HttpStatusCode.Forbidden, ErrorCode.AddressExcluded));
     }
 
+    [Fact]
+    public async Task Refuses_another_account_of_the_same_mailbox_from_the_suspension_to_the_end_of_the_exclusion()
+    {
+        var mailbox = $"lucas{Guid.CreateVersion7():N}";
+        await JoinByEmailAsync($"lu.cas.{mailbox[5..]}@gmail.com");
+        (await SignInAsync($"{mailbox}+free@gmail.com")).Status.Should().Be(HttpStatusCode.OK);
+        await StrikeAsync(isSerious: true);
+
+        (await SignInAsync($"{mailbox}+suspended@gmail.com")).Should()
+            .Be((HttpStatusCode.Forbidden, ErrorCode.AddressExcluded));
+        using var deleted = await _lucas.DeleteAsync(new Uri("/me", UriKind.Relative), Cancelled);
+        deleted.EnsureSuccessStatusCode();
+
+        (await SignInAsync($"{mailbox}@googlemail.com")).Should()
+            .Be((HttpStatusCode.Forbidden, ErrorCode.AddressExcluded));
+        (await SignInAsync($"{mailbox}@example.com")).Status.Should().Be(HttpStatusCode.OK);
+    }
+
     private static DateTimeOffset InThirtyDays => TimeProvider.System.GetUtcNow().AddDays(30);
 
     private async Task ExpectSuspendedAsync()
@@ -166,9 +184,9 @@ public sealed class SuspensionTests(PostgresApiFixture api) : IClassFixture<Post
         (await ReadAdditionsAsync()).DeletionAt.Should().BeCloseTo(InThirtyDays, TimeSpan.FromMinutes(1));
     }
 
-    private async Task<string> JoinByEmailAsync()
+    private async Task<string> JoinByEmailAsync(string? address = null)
     {
-        var email = $"{Guid.CreateVersion7():N}@example.com";
+        var email = address ?? $"{Guid.CreateVersion7():N}@example.com";
         _username = $"L{Guid.CreateVersion7():N}"[..12];
         _lucas.Dispose();
         _lucas = api.CreateClient();

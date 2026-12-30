@@ -405,6 +405,65 @@ public sealed class SignInEndpointsTests(PostgresApiFixture api) : IClassFixture
         await ShouldRefuseAsync(refused, HttpStatusCode.Unauthorized, "signUpExpired");
     }
 
+    [Fact]
+    public async Task Keeps_the_code_of_a_screen_when_another_one_guesses_or_asks_for_the_same_address()
+    {
+        using var phone = api.CreateClient();
+        using var stranger = api.CreateClient();
+        using var asked = await AskCodeAsync(phone, screen: "phone");
+        var code = api.Codes.For(_email);
+        await MakeSentCodesOlderAsync();
+        using var askedElsewhere = await AskCodeAsync(stranger, screen: "stranger");
+        for (var guess = 0; guess < 6; guess++)
+        {
+            foreach (var screen in new[] { null, "stranger" })
+            {
+                using var guessed = await OpenAsync(stranger, WrongCode(), screen: screen);
+                guessed.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            }
+        }
+
+        using var stolen = await OpenAsync(stranger, code);
+        await ShouldRefuseAsync(stolen, HttpStatusCode.BadRequest, "expiredCode");
+        using var opened = await OpenAsync(phone, code, screen: "phone");
+        opened.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Sends_a_code_even_after_someone_elsewhere_used_up_theirs_for_the_address()
+    {
+        using var phone = CreateClientFrom("203.0.113.7");
+        using var stranger = CreateClientFrom("198.51.100.4");
+        using var asked = await AskCodeAsync(stranger);
+        using var tooSoon = await AskCodeAsync(stranger);
+        await ShouldRefuseAsync(tooSoon, HttpStatusCode.TooManyRequests, "tooManyCodes");
+
+        using var sent = await AskCodeAsync(phone);
+
+        sent.StatusCode.Should().Be(HttpStatusCode.Accepted);
+        api.Codes.CountFor(_email).Should().Be(2);
+    }
+
+    [Fact]
+    public async Task Refuses_a_screen_that_is_not_a_hash()
+    {
+        using var phone = api.CreateClient();
+
+        using var refused = await phone.PostAsJsonAsync(
+            Address("/auth/codes"),
+            new { email = _email, language = "french", screen = "phone" },
+            Cancelled);
+
+        await ShouldRefuseAsync(refused, HttpStatusCode.BadRequest, "unexpected");
+    }
+
+    private HttpClient CreateClientFrom(string visitor)
+    {
+        var client = api.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Forwarded-For", $"{visitor}, 192.0.2.1");
+        return client;
+    }
+
     private static CancellationToken Cancelled => TestContext.Current.CancellationToken;
 
     private static Uri Address(string path) => new(path, UriKind.Relative);
@@ -440,14 +499,28 @@ public sealed class SignInEndpointsTests(PostgresApiFixture api) : IClassFixture
     private Task<HttpResponseMessage> AskCodeAsync(
         HttpClient client,
         string? invitation = PostgresApiFixture.Invitation,
-        string? email = null) =>
+        string? email = null,
+        string? screen = null) =>
         client.PostAsJsonAsync(
             Address("/auth/codes"),
-            new { email = email ?? _email, language = "french", invitation },
+            new
+            {
+                email = email ?? _email,
+                language = "french",
+                invitation,
+                screen = screen is null ? null : ScreenHash.Of(screen).Value,
+            },
             Cancelled);
 
-    private Task<HttpResponseMessage> OpenAsync(HttpClient client, string? code, string? email = null) =>
-        client.PostAsJsonAsync(Address("/auth/sessions"), new { email = email ?? _email, code }, Cancelled);
+    private Task<HttpResponseMessage> OpenAsync(
+        HttpClient client,
+        string? code,
+        string? email = null,
+        string? screen = null) =>
+        client.PostAsJsonAsync(
+            Address("/auth/sessions"),
+            new { email = email ?? _email, code, screenKey = screen },
+            Cancelled);
 
     private async Task<bool> SignInAsync(
         HttpClient client,

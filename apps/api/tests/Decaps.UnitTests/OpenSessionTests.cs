@@ -109,6 +109,21 @@ public sealed class OpenSessionTests
     }
 
     [Fact]
+    public async Task Gives_each_screen_its_own_code_and_attempts()
+    {
+        Keep("111111", sentAt: Now.AddMinutes(-2), screen: "phone");
+        Keep("222222", sentAt: Now.AddMinutes(-1), screen: "stranger");
+        for (var mistake = 0; mistake < 5; mistake++)
+        {
+            await OpenAsync("333333", "stranger");
+        }
+
+        (await OpenAsync("111111", "stranger")).Should().BeOfType<OpenSessionResult.ExpiredCode>();
+        (await OpenAsync("111111")).Should().BeOfType<OpenSessionResult.ExpiredCode>();
+        (await OpenAsync("111111", "phone")).Should().BeOfType<OpenSessionResult.ProfileNeeded>();
+    }
+
+    [Fact]
     public async Task Refuses_a_code_that_never_left_by_email()
     {
         Keep("123456", isEmailed: false);
@@ -124,16 +139,26 @@ public sealed class OpenSessionTests
         (await OpenAsync("123456")).Should().BeOfType<OpenSessionResult.ExpiredCode>();
     }
 
-    private void Keep(string value, DateTimeOffset? sentAt = null, bool isEmailed = true) =>
-        _accounts.Codes.Add(LoginCode.Send(_hash, _accounts.Hash(_hash, Digits(value)), sentAt ?? Now, isEmailed));
+    private void Keep(string value, DateTimeOffset? sentAt = null, bool isEmailed = true, string? screen = null) =>
+        _accounts.Codes.Add(LoginCode.Send(
+            _hash,
+            _accounts.Hash(_hash, Digits(value)),
+            sentAt ?? Now,
+            isEmailed,
+            origin: new LoginCodeOrigin(screen is null ? null : ScreenHash.Of(screen), Visitor: null)));
 
-    private Task<OpenSessionResult> OpenAsync(string value) =>
+    private Task<OpenSessionResult> OpenAsync(string value, string? screenKey = null) =>
         new OpenSession(
                 _accounts,
                 _accounts.WelcomePerson(new SentAlerts(), Now),
                 _accounts,
                 new FixedTime(Now))
-            .ExecuteAsync(_email, Digits(value), new ArrivingBrowser(Phone, PreviousSession: null), TestContext.Current.CancellationToken);
+            .ExecuteAsync(
+                _email,
+                Digits(value),
+                screenKey,
+                new ArrivingBrowser(Phone, PreviousSession: null),
+                TestContext.Current.CancellationToken);
 
     private static LoginDigits Digits(string value)
     {
