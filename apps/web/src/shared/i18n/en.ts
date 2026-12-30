@@ -938,12 +938,14 @@ export const en: Texts = {
     arrange: 'Display and sort',
     search: 'Find a beer',
     closeSearch: 'Close the search',
-    filter: 'Filter',
-    activeFilters: (count) => `Filter, ${countOf(count, 'active filter', 'active filters')}`,
+    arrangeAndFilter: (count) =>
+      count === 0
+        ? 'Sort and filter'
+        : `Sort and filter, ${countOf(count, 'active filter', 'active filters')}`,
     fromMemory: (readAt, now) =>
       `From memory: ${englishDay(readAt, now)} at ${timeFormat.format(readAt)}`,
     colors: 'Colors',
-    all: (count) => `All ${count}`,
+    all: 'All',
     colorGroups,
     layout: 'Display',
     layouts: { cards: 'Cards', list: 'List' },

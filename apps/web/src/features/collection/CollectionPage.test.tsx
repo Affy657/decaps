@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -44,6 +44,9 @@ function open(address = '/app/collection') {
 
 const shownBeers = () =>
   screen.queryAllByRole('link').map((link) => link.getAttribute('aria-label')?.split(',')[0])
+
+const sortBy = (order: string) =>
+  userEvent.selectOptions(screen.getByRole('combobox', { name: 'Trier par' }), order)
 
 describe('CollectionPage', () => {
   beforeEach(() => {
@@ -116,16 +119,16 @@ describe('CollectionPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Rouges 1' }))
     expect(shownBeers()).toEqual(['Rouge Test'])
     expect(router.state.location.search).toBe('?layout=cards&order=newest&filters=red')
-    await userEvent.click(screen.getByRole('button', { name: 'Toutes 2' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Toutes' }))
     expect(shownBeers()).toHaveLength(2)
   })
 
   it('sorts and changes the layout from the sheet', async () => {
     open()
-    await userEvent.click(screen.getByRole('button', { name: 'Affichage et tri' }))
-    await userEvent.click(screen.getByRole('radio', { name: 'Degré le plus fort' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Trier et filtrer' }))
+    await sortBy('Degré le plus fort')
     expect(shownBeers()).toEqual(['Rouge Test', 'Blonde Test'])
-    await userEvent.click(screen.getByRole('radio', { name: 'Degré le plus léger' }))
+    await sortBy('Degré le plus léger')
     expect(shownBeers()).toEqual(['Blonde Test', 'Rouge Test'])
     await userEvent.click(screen.getByRole('radio', { name: 'Liste' }))
     expect(screen.getByText('Rouge')).toBeInTheDocument()
@@ -133,10 +136,12 @@ describe('CollectionPage', () => {
 
   it('keeps both choices when two taps follow each other closely', async () => {
     const { router } = open()
-    await userEvent.click(screen.getByRole('button', { name: 'Affichage et tri' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Trier et filtrer' }))
     act(() => {
       screen.getByRole('radio', { name: 'Liste' }).click()
-      screen.getByRole('radio', { name: 'Nom, de A à Z' }).click()
+      fireEvent.change(screen.getByRole('combobox', { name: 'Trier par' }), {
+        target: { value: 'name' },
+      })
     })
     expect(router.state.location.search).toBe('?layout=list&order=name')
     await userEvent.click(screen.getByRole('button', { name: 'Fermer' }))
@@ -149,9 +154,9 @@ describe('CollectionPage', () => {
 
   it('remembers the layout and the order, not the filters', async () => {
     const { unmount } = open('/app/collection?filters=red')
-    await userEvent.click(screen.getByRole('button', { name: /^Affichage et tri/ }))
+    await userEvent.click(screen.getByRole('button', { name: /^Trier et filtrer/ }))
     await userEvent.click(screen.getByRole('radio', { name: 'Liste' }))
-    await userEvent.click(screen.getByRole('radio', { name: 'Nom, de A à Z' }))
+    await sortBy('Nom, de A à Z')
     unmount()
     open()
     expect(screen.getByText('Blonde')).toBeInTheDocument()
@@ -170,7 +175,7 @@ describe('CollectionPage', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(refuse)
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(refuse)
     open()
-    await userEvent.click(screen.getByRole('button', { name: 'Affichage et tri' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Trier et filtrer' }))
     await userEvent.click(screen.getByRole('radio', { name: 'Liste' }))
     expect(screen.getByText('Rouge')).toBeInTheDocument()
   })
@@ -178,7 +183,7 @@ describe('CollectionPage', () => {
   it('goes back to the cards after the list was remembered', async () => {
     localStorage.setItem('collection-view', 'layout=list&order=name')
     open()
-    await userEvent.click(screen.getByRole('button', { name: 'Affichage et tri' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Trier et filtrer' }))
     await userEvent.click(screen.getByRole('radio', { name: 'Cartes' }))
     expect(screen.queryByText('Blonde, 1 format')).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Fermer' }))
@@ -190,20 +195,31 @@ describe('CollectionPage', () => {
     expect(screen.getByRole('button', { name: 'Rouges 0' })).toHaveAttribute('aria-pressed', 'true')
   })
 
+  it('writes how many filters are active on their button', () => {
+    open('/app/collection?filters=red,liked')
+    expect(
+      screen.getByRole('button', { name: 'Trier et filtrer, 2 filtres actifs' }),
+    ).toHaveTextContent('2')
+  })
+
   it('counts the result in the filter sheet and names the active filters', async () => {
     open()
-    await userEvent.click(screen.getByRole('button', { name: 'Filtrer' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Trier et filtrer' }))
     const sheet = within(screen.getByRole('dialog'))
     await userEvent.click(sheet.getByRole('button', { name: 'Aimées' }))
     await userEvent.click(sheet.getByRole('button', { name: 'Voir 1 bière' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Filtrer, 1 filtre actif' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Toutes 1' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Trier et filtrer, 1 filtre actif' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Toutes' })).toBeInTheDocument()
   })
 
   it('clears every filter from the sheet, which stays open', async () => {
     open('/app/collection?filters=red,liked')
-    await userEvent.click(screen.getByRole('button', { name: 'Filtrer, 2 filtres actifs' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Trier et filtrer, 2 filtres actifs' }),
+    )
     const sheet = within(screen.getByRole('dialog'))
     await userEvent.click(sheet.getByRole('button', { name: 'Tout effacer' }))
     expect(sheet.getByRole('button', { name: 'Voir 2 bières' })).toBeInTheDocument()
@@ -273,7 +289,9 @@ describe('CollectionPage', () => {
 
   it('searches among the filtered beers, and clears both at once', async () => {
     open('/app/collection?filters=blonde&search=rouge')
-    expect(screen.getByRole('button', { name: 'Filtrer, 1 filtre actif' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Trier et filtrer, 1 filtre actif' }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Aucune bière à l’horizon' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Tout effacer' }))
     expect(shownBeers()).toHaveLength(2)
@@ -298,7 +316,7 @@ describe('CollectionPage', () => {
 
   it('names a chosen format in the filter sheet, which can drop it too', async () => {
     open('/app/collection?filters=bottle75')
-    await userEvent.click(screen.getByRole('button', { name: 'Filtrer, 1 filtre actif' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Trier et filtrer, 1 filtre actif' }))
     const sheet = within(screen.getByRole('dialog'))
     const formats = within(sheet.getByRole('group', { name: 'Format' }))
     await userEvent.click(formats.getByRole('button', { name: 'Bouteille 75 cl', pressed: true }))
@@ -309,7 +327,7 @@ describe('CollectionPage', () => {
   it('offers the styles of the collection as filters', async () => {
     collect([BLONDE, { ...RED, style: 'ipa' }])
     open()
-    await userEvent.click(screen.getByRole('button', { name: 'Filtrer' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Trier et filtrer' }))
     const styles = within(screen.getByRole('group', { name: 'Style' }))
     expect(styles.getAllByRole('button').map((chip) => chip.textContent)).toEqual(['Lager', 'IPA'])
     await userEvent.click(styles.getByRole('button', { name: 'IPA' }))
@@ -319,7 +337,7 @@ describe('CollectionPage', () => {
   it('filters the beers without alcohol', async () => {
     collect([BLONDE, beerWith({ id: 'sober', name: 'Sobre Test', alcoholByVolume: 0 })])
     open()
-    await userEvent.click(screen.getByRole('button', { name: 'Filtrer' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Trier et filtrer' }))
     const strengths = within(screen.getByRole('group', { name: 'Degré' }))
     await userEvent.click(strengths.getByRole('button', { name: 'Sans alcool' }))
     await userEvent.click(screen.getByRole('button', { name: 'Voir 1 bière' }))
@@ -328,7 +346,7 @@ describe('CollectionPage', () => {
 
   it('offers the sizes of the collection as filters, and no other', async () => {
     open()
-    await userEvent.click(screen.getByRole('button', { name: 'Filtrer' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Trier et filtrer' }))
     const sizes = within(screen.getByRole('group', { name: 'Taille' }))
     expect(sizes.getAllByRole('button').map(({ textContent }) => textContent)).toEqual([
       '33 cl',
@@ -341,7 +359,7 @@ describe('CollectionPage', () => {
 
   it('filters by units of alcohol, whatever the format that holds them', async () => {
     open()
-    await userEvent.click(screen.getByRole('button', { name: 'Filtrer' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Trier et filtrer' }))
     const units = within(screen.getByRole('group', { name: 'Unités d’alcool' }))
     await userEvent.click(units.getByRole('button', { name: 'Plus de 2 unités' }))
     await userEvent.click(screen.getByRole('button', { name: 'Voir 1 bière' }))
@@ -351,7 +369,7 @@ describe('CollectionPage', () => {
   it('leaves the styles out when no beer has one yet', async () => {
     collect([{ ...BLONDE, style: null }])
     open()
-    await userEvent.click(screen.getByRole('button', { name: 'Filtrer' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Trier et filtrer' }))
     expect(screen.queryByRole('group', { name: 'Style' })).not.toBeInTheDocument()
   })
 
@@ -359,7 +377,7 @@ describe('CollectionPage', () => {
     collect([])
     open()
     expect(screen.getByRole('heading', { name: 'Ça sonne creux ici' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Filtrer' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Trier et filtrer' })).not.toBeInTheDocument()
   })
 
   it('says that it is loading', () => {
@@ -396,12 +414,9 @@ describe('CollectionPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('has accessible sheets', async () => {
+  it('has an accessible sheet', async () => {
     const { container } = open()
-    await userEvent.click(screen.getByRole('button', { name: 'Affichage et tri' }))
-    expect(await axe(container)).toHaveNoViolations()
-    await userEvent.click(screen.getByRole('button', { name: 'Fermer' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Filtrer' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Trier et filtrer' }))
     expect(await axe(container)).toHaveNoViolations()
   })
 })

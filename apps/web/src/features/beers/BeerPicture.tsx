@@ -24,7 +24,11 @@ export function BeerPicture({ beer, format }: BeerPictureProps) {
     return <img ref={watch} loading="lazy" className={styles.photo} src={cutOut} alt={alt} />
   }
   const fallback =
-    format === null ? <BrandCap /> : <BeerSilhouette name={beer.name} format={format} />
+    format === null ? (
+      <BrandCap />
+    ) : (
+      <BeerSilhouette name={beer.name} color={beer.color} format={format} />
+    )
   const ownPhoto = ownPhotoOf(beer, format)
   if (ownPhoto !== undefined) {
     return (

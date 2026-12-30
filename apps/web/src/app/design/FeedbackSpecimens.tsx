@@ -1,4 +1,4 @@
-import { ChevronLeft, Funnel } from 'lucide-react'
+import { ChevronLeft, SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import { photoOf } from '@/features/beers/beerPhotos'
 import { Badge } from '@/shared/components/Badge/Badge'
@@ -36,7 +36,11 @@ function PageHeaderSpecimen() {
     <Specimen name="PageHeader">
       <div className={styles.screenTop}>
         <PageHeader title={design.sampleMember}>
-          <IconButton icon={Funnel} ariaLabel={texts.collection.filter} variant="highlighted" />
+          <IconButton
+            icon={SlidersHorizontal}
+            ariaLabel={texts.collection.arrange}
+            variant="highlighted"
+          />
         </PageHeader>
       </div>
       <div className={styles.screenTop}>

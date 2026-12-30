@@ -1,6 +1,6 @@
 import { clsx } from 'clsx'
 import type { ReactNode, Ref } from 'react'
-import { fittingWords } from '../../fittingWords'
+import { fittingOnOneLine, fittingWords } from '../../fittingWords'
 import { FoamBand } from '../Foam/FoamBand'
 import { WithInfo, type Explanation } from '../InfoBubble/InfoBubble'
 import { foamAtTop } from '../../topOfScreen'
@@ -21,12 +21,14 @@ export function PageHeader({ title, titleRef, detail, info, start, children }: P
       <FoamBand />
       <div className={styles.content}>
         {start}
-        <div className={styles.heading}>
+        <div
+          className={styles.heading}
+          style={detail === undefined ? fittingWords(title) : fittingOnOneLine(title, detail)}
+        >
           <WithInfo info={info}>
             <h1
               ref={titleRef}
               tabIndex={-1}
-              style={fittingWords(title)}
               className={clsx(styles.title, start !== undefined && styles.afterStart)}
             >
               {title}

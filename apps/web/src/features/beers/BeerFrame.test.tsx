@@ -6,6 +6,8 @@ import { BeerFrame } from './BeerFrame'
 import type { PicturedBeer } from './beerPhotos'
 import { BeerPicture } from './BeerPicture'
 
+type UncoloredBeer = Omit<PicturedBeer, 'color'>
+
 const OWN_PHOTO = '/api/me/collection/canular/formats/bottle33/photo'
 const OWN_PHOTOS = [{ format: 'bottle33' as const, address: OWN_PHOTO }]
 const CATALOG_PHOTO = { small: '/api/photos/canular/small', large: '/api/photos/canular/large' }
@@ -22,12 +24,14 @@ describe.each([
   {
     name: 'BeerFrame',
     size: 'small' as const,
-    show: (beer: PicturedBeer) => <BeerFrame beer={{ ...beer, color: null }} format="bottle33" />,
+    show: (beer: UncoloredBeer) => <BeerFrame beer={{ ...beer, color: null }} format="bottle33" />,
   },
   {
     name: 'BeerPicture',
     size: 'large' as const,
-    show: (beer: PicturedBeer) => <BeerPicture beer={beer} format="bottle33" />,
+    show: (beer: UncoloredBeer) => (
+      <BeerPicture beer={{ ...beer, color: null }} format="bottle33" />
+    ),
   },
 ])('$name', ({ show, size }) => {
   it('shows the photo of the catalog, in the size of its place', () => {

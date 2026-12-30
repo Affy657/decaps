@@ -21,6 +21,7 @@ const ownPhotosOf = ({ format, ownPhoto }: Extra) =>
   ownPhoto === null ? [] : [{ format, address: ownPhoto }]
 
 export const picturedExtra = (extra: Extra) => ({
+  color: null,
   name: extra.name,
   catalogPhoto: extra.catalogPhoto,
   catalogPhotos: photosOf(extra),
@@ -30,7 +31,6 @@ export const picturedExtra = (extra: Extra) => ({
 export const onShelf = ({ extra, addedAt, rating, liked }: CollectedExtra): CollectedBeer => ({
   id: extra.id,
   ...picturedExtra(extra),
-  color: null,
   style: null,
   alcoholByVolume: null,
   missingPhotos: [],

@@ -1,4 +1,5 @@
 import type { CatalogPhoto, FormatPhoto, OwnPhoto } from '@/shared/api/client'
+import type { BeerColor } from '@/shared/domain/beer'
 import type { BeerFormat } from '@/shared/domain/format'
 
 const PHOTO_URLS = import.meta.glob<string>('./sample-photos/*.webp', {
@@ -11,6 +12,7 @@ type PhotographedBeer = { readonly name: string; readonly format: BeerFormat }
 
 export type PicturedBeer = {
   readonly name: string
+  readonly color: BeerColor | null
   readonly catalogPhoto: CatalogPhoto | null
   readonly catalogPhotos?: readonly FormatPhoto[]
   readonly ownPhotos?: readonly OwnPhoto[]
@@ -33,7 +35,7 @@ const photoOfFormat = <TPhoto extends { readonly format: BeerFormat }>(
 ) => photos?.find((photo) => photo.format === format)
 
 export function cutOutOf(
-  { name, catalogPhoto, catalogPhotos }: PicturedBeer,
+  { name, catalogPhoto, catalogPhotos }: Omit<PicturedBeer, 'color'>,
   format: BeerFormat | null,
   size: keyof CatalogPhoto,
 ): string | undefined {
@@ -43,7 +45,7 @@ export function cutOutOf(
 }
 
 export function ownPhotoOf(
-  { ownPhotos }: PicturedBeer,
+  { ownPhotos }: Pick<PicturedBeer, 'ownPhotos'>,
   format: BeerFormat | null,
 ): string | undefined {
   return format === null ? undefined : photoOfFormat(ownPhotos, format)?.address

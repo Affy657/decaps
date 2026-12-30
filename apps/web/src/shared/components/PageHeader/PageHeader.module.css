@@ -34,7 +34,11 @@
 
 .detail {
   color: var(--color-text-muted);
-  font-size: var(--font-size-lg);
+  font-size: clamp(
+    var(--font-size-detail-least),
+    var(--fitting-size) * var(--detail-share),
+    var(--font-size-lg)
+  );
   font-weight: var(--font-weight-heavy);
 }
 

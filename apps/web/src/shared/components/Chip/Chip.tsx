@@ -1,4 +1,5 @@
 import { clsx } from 'clsx'
+import { Check } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { BeerColor } from '../../domain/beer'
 import { vibrate } from '../../feedback/vibrations'
@@ -7,20 +8,12 @@ import styles from './Chip.module.css'
 type ChipProps = {
   readonly selected?: boolean
   readonly beerColor?: BeerColor
-  readonly filled?: boolean
   readonly ariaLabel?: string
   readonly onClick?: () => void
   readonly children: ReactNode
 }
 
-export function Chip({
-  selected = false,
-  beerColor,
-  filled = false,
-  ariaLabel,
-  onClick,
-  children,
-}: ChipProps) {
+export function Chip({ selected = false, beerColor, ariaLabel, onClick, children }: ChipProps) {
   const colorStyle =
     beerColor === undefined ? undefined : { '--chip-color': `var(--beer-${beerColor})` }
 
@@ -35,15 +28,11 @@ export function Chip({
       aria-label={ariaLabel}
       aria-pressed={selected}
       onClick={tap}
-      className={clsx(
-        styles.chip,
-        filled && styles.filled,
-        filled && beerColor !== undefined && styles[beerColor],
-        selected && styles.selected,
-      )}
+      className={clsx(styles.chip, selected && styles.selected)}
       style={colorStyle}
     >
-      {beerColor !== undefined && !filled && <i className={styles.dot} />}
+      {selected && <Check className={styles.check} aria-hidden="true" />}
+      {!selected && beerColor !== undefined && <i className={styles.dot} />}
       {children}
     </button>
   )
