@@ -16,6 +16,7 @@ export type PicturedBeer = {
   readonly catalogPhoto: CatalogPhoto | null
   readonly catalogPhotos?: readonly FormatPhoto[]
   readonly ownPhotos?: readonly OwnPhoto[]
+  readonly isToFind?: boolean
 }
 
 const COMBINING_MARKS = /\p{Mn}/gu

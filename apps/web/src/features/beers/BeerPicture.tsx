@@ -6,6 +6,7 @@ import { cutOutOf, ownPhotoOf, type PicturedBeer } from './beerPhotos'
 import styles from './BeerPicture.module.css'
 import { BeerSilhouette } from './BeerSilhouette'
 import { BrandCap } from './BrandCap'
+import { OutlinedFrame } from './OutlinedFrame'
 
 type BeerPictureProps = {
   readonly beer: PicturedBeer
@@ -20,6 +21,9 @@ export function BeerPicture({ beer, format }: BeerPictureProps) {
     format === null
       ? beer.name
       : texts.beer.photo(texts.beer.formatKinds[FORMAT_KINDS[format]], beer.name)
+  if (beer.isToFind === true) {
+    return <OutlinedFrame format={format} isToFind look="strongGhost" />
+  }
   if (cutOut !== undefined && !isBroken) {
     return <img ref={watch} loading="lazy" className={styles.photo} src={cutOut} alt={alt} />
   }

@@ -18,6 +18,7 @@ const PIPEAU: PublicBeer = {
   catalogPhotos: [],
   formats: ['bottle33', 'can50'],
   totals: { memberCount: 48, ratingCount: 41, averageRating: 4.1, likeCount: 23 },
+  isToFind: false,
   tasteProfile: { members: 12, bitter: 4, sweet: null, sour: null, fruity: 2, roasted: null },
 }
 
@@ -49,6 +50,24 @@ describe('the link of a beer', () => {
     expect(screen.getByRole('link', { name: 'Ouvrir Décaps’' })).toHaveAttribute('href', '/')
     expect(screen.queryByRole('button', { name: 'Plus d’actions' })).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('says what is still to learn about a beer that nobody found yet', async () => {
+    stubBeer(() =>
+      Response.json({
+        ...PIPEAU,
+        color: null,
+        alcoholByVolume: null,
+        formats: [],
+        totals: { memberCount: 0, ratingCount: 0, averageRating: null, likeCount: null },
+        tasteProfile: null,
+        isToFind: true,
+      }),
+    )
+    openLink()
+    expect(await screen.findByRole('region', { name: 'Encore un mystère' })).toHaveTextContent(
+      'Photo?Couleur?Style?Degré?',
+    )
   })
 
   it('only tells the style, since the guide is for the members', async () => {

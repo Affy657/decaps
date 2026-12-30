@@ -153,19 +153,27 @@ const suggestionOf = ({
   color,
   alcoholByVolume,
   catalogPhoto,
-}: Omit<BeerSuggestion, 'alcoholFree'>): BeerSuggestion => ({
+}: Omit<BeerSuggestion, 'alcoholFree' | 'isToFind'>): BeerSuggestion => ({
   id,
   name,
   color,
   alcoholByVolume,
   alcoholFree: false,
   catalogPhoto,
+  isToFind: false,
 })
 export const LOOK_ALIKE: BeerSuggestion = suggestionOf(FACTICE)
 export const LOOK_ALIKES: readonly BeerSuggestion[] = [
   LOOK_ALIKE,
   suggestionOf(CATALOG_BEER),
-  { ...suggestionOf(CATALOG_BEER), id: 'pipeau-interminable', name: LONG_NAME, color: null },
+  {
+    ...suggestionOf(CATALOG_BEER),
+    id: 'pipeau-interminable',
+    name: LONG_NAME,
+    color: null,
+    alcoholByVolume: null,
+    isToFind: true,
+  },
 ]
 export const ALCOHOL_FREE_TWIN: BeerSuggestion = {
   ...LOOK_ALIKE,

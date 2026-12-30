@@ -240,6 +240,13 @@ describe('AllSeriesPage', () => {
 describe('SeriesPage', () => {
   afterEach(() => vi.unstubAllGlobals())
 
+  it('puts a question mark on the beers that nobody found yet, and on no other', async () => {
+    const beers = [shownBeerOf('a'), shownBeerOf('b'), { ...shownBeerOf('c'), isToFind: true }]
+    openAt(seriesPath('trio'), answering([{ ...TRIO, beers }]), ['a'])
+    expect(await screen.findByRole('link', { name: 'Bière c, à trouver' })).toHaveTextContent('?')
+    expect(screen.getAllByText('?')).toHaveLength(1)
+  })
+
   it('shows the beers found and those to find in the order of the series', async () => {
     const { container } = openAt(seriesPath('trio'), answering([TRIO]), ['a'])
     expect(await screen.findByRole('heading', { name: 'Les 8,6' })).toHaveFocus()

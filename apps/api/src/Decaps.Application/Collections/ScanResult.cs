@@ -26,7 +26,7 @@ public abstract record ScanResult
         OwnedBeers Collection,
         IReadOnlyList<SentBy> SentBy) : ScanResult
     {
-        public BeerTraits NewTraits => Collection.NewTraitsWith(Beer.Beer);
+        public BeerTraits NewTraits => Collection.NewTraitsWith(Beer.SeenTraits);
 
         public int EarnedExperience => Progress.ExperienceOf(NewTraits);
     }

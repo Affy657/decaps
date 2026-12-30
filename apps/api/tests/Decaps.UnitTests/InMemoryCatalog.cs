@@ -56,7 +56,12 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
         Task.FromResult(_beers.Find(known => known.Id == beer));
 
     public Task<bool> IsToFindAsync(BeerId beer, CancellationToken cancellationToken) =>
-        Task.FromResult(WrittenAhead.Contains(beer) && !_additions.Exists(addition => addition.BeerId == beer));
+        Task.FromResult(IsToFind(beer));
+
+    public Task<IReadOnlySet<BeerId>> ReadToFindAsync(
+        IReadOnlyCollection<BeerId> among,
+        CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlySet<BeerId>>(among.Where(IsToFind).ToHashSet());
 
     public Task<IReadOnlyList<Beer>> ReadAllAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Beer>>([.. _beers.OrderBy(beer => beer.Name, StringComparer.Ordinal)]);
@@ -155,4 +160,7 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
         CancellationToken cancellationToken) =>
         Task.FromResult(_additions
             .Find(addition => addition.MemberId == member && addition.BeerId == beer && addition.Format == format)?.Photo);
+
+    private bool IsToFind(BeerId beer) =>
+        WrittenAhead.Contains(beer) && !_additions.Exists(addition => addition.BeerId == beer);
 }

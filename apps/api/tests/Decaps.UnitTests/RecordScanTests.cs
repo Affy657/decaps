@@ -316,6 +316,18 @@ public sealed class RecordScanTests
     }
 
     [Fact]
+    public async Task Says_nothing_of_a_beer_to_find_once_the_limit_is_reached()
+    {
+        _claims.Claimed = SampleBeers.Blonde with { Id = new BeerId(Guid.CreateVersion7()) };
+        _catalog.WrittenAhead.Add(_claims.Claimed.Id);
+        ReachTheLimit();
+
+        var silent = new ScanResult.LimitReached(Scanned: null, TimeSpan.FromMinutes(10));
+        (await ScanAsync(CanCode)).Should().Be(silent);
+        (await ScanAsync(UnsortedCode)).Should().Be(silent);
+    }
+
+    [Fact]
     public async Task Asks_for_the_format_of_a_beer_already_there_once_the_limit_is_reached()
     {
         await CollectAsync(CanCode);

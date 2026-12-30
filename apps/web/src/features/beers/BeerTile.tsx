@@ -1,5 +1,4 @@
-import styles from './BeerTile.module.css'
-import { OpenedBeer } from './OpenedBeer'
+import { NamedPicture } from './NamedPicture'
 import { RatedFrame, type RatedFrameProps } from './RatedFrame'
 
 type BeerTileProps = RatedFrameProps & {
@@ -8,11 +7,8 @@ type BeerTileProps = RatedFrameProps & {
 
 export function BeerTile({ opens, ...frame }: BeerTileProps) {
   return (
-    <span aria-hidden="true">
-      <OpenedBeer beer={opens}>
-        <RatedFrame {...frame} />
-      </OpenedBeer>
-      <span className={styles.name}>{frame.beer.name}</span>
-    </span>
+    <NamedPicture name={frame.beer.name} opens={opens}>
+      <RatedFrame {...frame} />
+    </NamedPicture>
   )
 }

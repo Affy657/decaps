@@ -97,6 +97,15 @@ export const LOOK_ALIKE = {
   alcoholByVolume: 4.5,
   alcoholFree: false,
   catalogPhoto: null,
+  isToFind: false,
+}
+const SUGGESTED_TO_FIND = {
+  ...LOOK_ALIKE,
+  id: 'calembour',
+  name: 'Canular Mystère',
+  color: null,
+  alcoholByVolume: null,
+  isToFind: true,
 }
 
 export const answerSuggestions = (page: Page, beers: readonly object[]) =>
@@ -144,6 +153,13 @@ const askAboutLookAlike = (answer: object) => async (page: Page) => {
 
 export const openLookAlike = askAboutLookAlike(unknownCode)
 export const openFirstLookAlike = askAboutLookAlike({ ...unknownCode, isFirstAddition: true })
+
+export async function suggestBeers(page: Page) {
+  await openEntry(page)
+  await answerSuggestions(page, [LOOK_ALIKE, SUGGESTED_TO_FIND])
+  await page.getByLabel('Nom de la bière').fill('Canular')
+  await expect(page.getByRole('button', { name: 'Canular Mystère' })).toBeVisible()
+}
 
 export async function chooseSuggestion(page: Page) {
   await openEntry(page)

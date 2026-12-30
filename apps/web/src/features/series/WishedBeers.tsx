@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
-import { BeerTile } from '@/features/beers/BeerTile'
 import { withShownName } from '@/features/beers/shownName'
+import { WishTile } from '@/features/beers/WishTile'
 import cardStyles from '@/features/collection/BeerCard.module.css'
 import type { WishedBeer } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -18,7 +18,7 @@ export function WishedBeers({ wishes }: { readonly wishes: readonly WishedBeer[]
         return (
           <li key={beer.id}>
             <Link className={cardStyles.card} to={beerPath(beer.id)} aria-label={beer.name}>
-              <BeerTile beer={beer} format={beer.format} rating={null} opens={beer.id} />
+              <WishTile beer={beer} />
             </Link>
           </li>
         )
