@@ -5,7 +5,6 @@ import { Link } from 'react-router'
 import type { CollectedBeer, Collection } from '@/features/collection/collectedBeer'
 import { COLLECTION_KEY } from '@/features/collection/collectionCache'
 import type { Series } from '@/shared/api/client'
-import { Card } from '@/shared/components/Card/Card'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { seriesPath } from '@/shared/paths'
 import styles from './AdvancedSeries.module.css'
@@ -45,14 +44,12 @@ export function AdvancedSeries({ beer }: { readonly beer: CollectedBeer }) {
   const advanced = useAdvancedSeries(beer)
   if (advanced.length === 0) return null
   return (
-    <Card className={styles.card}>
-      <ul className={styles.list} aria-label={texts.advanced(advanced.length)}>
-        {advanced.map((one) => (
-          <li key={one.id}>
-            <Advance series={one} />
-          </li>
-        ))}
-      </ul>
-    </Card>
+    <ul className={styles.list} aria-label={texts.advanced(advanced.length)}>
+      {advanced.map((one) => (
+        <li key={one.id}>
+          <Advance series={one} />
+        </li>
+      ))}
+    </ul>
   )
 }

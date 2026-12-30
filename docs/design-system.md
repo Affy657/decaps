@@ -47,7 +47,7 @@ The bubbles alone, on a beer without rays, as on the beer page. `behindPage` kee
 
 ### FoamCollar
 
-The foam that rises behind a beer just scanned: three rows of bumps, on a base.
+The foam that rises behind a beer just scanned: rows of puffs with beads of gas, running down in drips. Its height follows the scene, which needs `container-type: size`.
 
 ### FoamBand
 

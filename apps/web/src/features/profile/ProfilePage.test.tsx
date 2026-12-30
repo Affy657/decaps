@@ -248,7 +248,7 @@ describe('ProfilePage', () => {
     answerWith({})
     const { container } = openProfile()
     const level = await screen.findByRole('button', {
-      name: 'Niveau 5, 120 XP, encore 20 XP, capsule Argent au niveau 6',
+      name: 'Niveau 5, 120 XP, encore 20\u00a0XP, capsule Argent au niveau 6',
     })
     expect(within(level).getByRole('progressbar')).toHaveValue(60)
     await userEvent.click(level)
@@ -295,7 +295,7 @@ describe('ProfilePage', () => {
     const path = within(screen.getByRole('list', { name: 'Tes capsules' }))
     expect(path.getAllByRole('listitem').map((step) => step.textContent)).toEqual([
       'ACuivreNiveau 3',
-      'AArgentNiveau 6encore 20 XP',
+      'AArgentNiveau 6encore 20\u00a0XP',
       'OrNiveau 10',
       'RubisNiveau 15',
       'ÉmeraudeNiveau 20',
@@ -336,7 +336,7 @@ describe('ProfilePage', () => {
     answerWith({ tiers })
     openProfile()
     await userEvent.click(
-      await screen.findByRole('button', { name: 'Niveau 5, 120 XP, encore 20 XP' }),
+      await screen.findByRole('button', { name: 'Niveau 5, 120 XP, encore 20\u00a0XP' }),
     )
     const path = within(screen.getByRole('list', { name: 'Tes capsules' }))
     expect(path.getAllByRole('img', { name: 'Gagnée' })).toHaveLength(tiers.length)

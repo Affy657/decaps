@@ -136,7 +136,7 @@ describe('WrongBeer', () => {
     await press('Envoyer')
     expect(await screen.findByRole('link', { name: 'Voir ma collection' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
-    await press('Scanner une autre')
+    await press('Scanner')
     expect(onScanAgain).toHaveBeenCalledOnce()
   })
 })

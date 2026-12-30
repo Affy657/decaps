@@ -5,6 +5,28 @@
   margin-top: var(--space-4);
 }
 
+.inCard {
+  gap: 0;
+  margin-top: 0;
+}
+
+.inCard .senders {
+  gap: 0;
+}
+
+.line {
+  --cap-size: var(--row-cap-size);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+}
+
+.line + .line {
+  border-top: 2px dashed var(--color-line);
+}
+
 .senders {
   display: grid;
   gap: var(--space-3);
