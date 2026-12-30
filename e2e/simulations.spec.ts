@@ -105,7 +105,12 @@ const visitOf = (page: Page) => page.evaluate(() => JSON.stringify(window.histor
 const isStill = (page: Page) =>
   page.evaluate(
     () =>
-      [...document.images].every((image) => image.complete || !image.checkVisibility()) &&
+      [...document.images].every((image) => {
+        const { top, right, bottom, left } = image.getBoundingClientRect()
+        const isOnScreen =
+          bottom > 0 && right > 0 && top < window.innerHeight && left < window.innerWidth
+        return image.complete || !isOnScreen || !image.checkVisibility()
+      }) &&
       document
         .getAnimations()
         .every(
