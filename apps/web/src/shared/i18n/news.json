@@ -1,6 +1,26 @@
 {
   "versions": [
     {
+      "version": "0.48.3",
+      "date": "2026-12-30",
+      "added": [],
+      "changed": [
+        {
+          "fr": "À côté de chaque catégorie, tu vois maintenant combien de séries tu as complétées.",
+          "en": "Next to each category, you now see how many series you have completed."
+        },
+        {
+          "fr": "Les bières que personne n’a encore trouvées gardent leur mystère, avec un point d’interrogation.",
+          "en": "The beers that nobody has found yet keep their mystery, with a question mark."
+        },
+        {
+          "fr": "Le classement entre amis et le classement mondial ont chacun leur page. On peut enfin perdre à deux endroits différents.",
+          "en": "The friends leaderboard and the world leaderboard now have a page each. At last, two separate places to lose."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.48.2",
       "date": "2026-12-30",
       "added": [],
