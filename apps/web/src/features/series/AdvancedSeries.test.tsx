@@ -1,5 +1,5 @@
 import { QueryClient } from '@tanstack/react-query'
-import { act, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -11,10 +11,10 @@ import { stubApi } from '@/shared/test/answers'
 import { withClient } from '@/shared/test/withApp'
 import { withTexts } from '@/shared/test/withTexts'
 import { AdvancedSeries } from './AdvancedSeries'
-import { ownedBeerOf, seriesOf } from './testSeries'
+import { seriesOf } from './testSeries'
 import { SERIES_KEY } from './useSeries'
 
-function renderAfterAdding(series: readonly Series[] | undefined) {
+function renderAfterAdding(series: readonly Series[] | undefined, isOwned = true) {
   const client = new QueryClient()
   const { beers, ...rest } = collectionOf(ownedBeer({ id: 'owned' }))
   client.setQueryData(COLLECTION_KEY, { ...rest, beers: beers.map(toCollectedBeer) })
@@ -25,7 +25,7 @@ function renderAfterAdding(series: readonly Series[] | undefined) {
       <Client>
         {withTexts(
           <main>
-            <AdvancedSeries beer={ownedBeerOf('new')} />
+            <AdvancedSeries beerId="new" isOwned={isOwned} />
           </main>,
         )}
       </Client>
@@ -55,6 +55,12 @@ describe('AdvancedSeries', () => {
     expect(await axe(document.body)).toHaveNoViolations()
   })
 
+  it('leads nowhere before the beer is added', () => {
+    renderAfterAdding([seriesOf('second', ['new', 'a'])], false)
+    expect(screen.getByRole('listitem')).toHaveTextContent('Série second 1 sur 2')
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+
   it('names three series at most', () => {
     renderAfterAdding([
       seriesOf('fifth', ['new', 'a', 'b', 'c', 'd']),
@@ -79,14 +85,11 @@ describe('AdvancedSeries', () => {
     expect(screen.queryByRole('list')).not.toBeInTheDocument()
   })
 
-  it('asks for nothing, and pushes nothing when the series arrive too late', async () => {
-    const requests = stubApi({})
+  it('names the series that arrive after the scan', async () => {
+    stubApi({})
     const client = renderAfterAdding(undefined)
-    await act(async () => {
-      client.setQueryData(SERIES_KEY, [seriesOf('second', ['new', 'a'])])
-      await new Promise((resolve) => setTimeout(resolve, 5))
-    })
     expect(screen.queryByRole('list')).not.toBeInTheDocument()
-    expect(requests).toEqual([])
+    client.setQueryData(SERIES_KEY, [seriesOf('second', ['new', 'a'])])
+    expect(await screen.findByRole('list', { name: 'Ton album avance' })).toBeInTheDocument()
   })
 })

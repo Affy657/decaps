@@ -13,6 +13,7 @@ These words are the ones of the interface, in its two languages. The other words
 | Collection | Collection | The beers you have added | Rayon, frigo |
 | De mémoire | From memory | A screen as the phone last read it, shown when the server cannot be reached. A `Copy` in the code for the collection and the profile, a `KeptAnswer` for the others | Hors ligne, cache |
 | Hors-série | Oddity | A can that is not a beer, kept on a shelf of its own, without XP. An `Extra` in the code | Intrus, soda, erreur |
+| (not displayed) | Other product | What a member scans for fun, such as a book or a shampoo. The app jokes about it and keeps nothing. An `OtherProduct` in the code | Intrus, erreur |
 | Format | Format | The container and its volume | Variante |
 | Format connu | Known format | A format that a checked barcode of the beer has, or that the member has. The missing ones are « à trouver » | Format existant |
 | Unité d'alcool | Unit of alcohol | 10 g of pure alcohol, the French standard glass, counted for each format of a beer | Verre, dose |

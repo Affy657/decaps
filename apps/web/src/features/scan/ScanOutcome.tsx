@@ -1,14 +1,29 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { AddBeer } from '@/features/identify/AddBeer'
 import type { Gtin } from '@/shared/domain/gtin'
+import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import { showsBeer } from './beerAnswer'
 import { LimitReached } from './LimitReached'
+import { otherProductOf } from './otherProduct'
+import type { OtherProductScreenProps } from './OtherProductScreen'
 import { PackRefused } from './PackRefused'
 import { ScannedBeerScreen } from './ScannedBeerScreen'
 import { ScannedExtra } from './ScannedExtra'
 import { ScanProblem } from './ScanProblem'
 import { shownAnswer, type Setback, type ShownAnswer } from './setback'
-import { isToAdd, type useScan } from './useScan'
+import type { useScan } from './useScan'
+
+const OtherProductScreen = lazy(async () => {
+  const [{ OtherProductScreen: Screen }, { otherProducts }] = await Promise.all([
+    import('./OtherProductScreen'),
+    loadPageTexts(),
+  ])
+  return {
+    default: (props: Omit<OtherProductScreenProps, 'texts'>) => (
+      <Screen {...props} texts={otherProducts} />
+    ),
+  }
+})
 
 type ScanOutcomeProps = {
   readonly scan: ReturnType<typeof useScan>
@@ -18,7 +33,7 @@ type ScanOutcomeProps = {
 
 type UnknownCodeProps = ScanOutcomeProps & { readonly isFirstAddition: boolean }
 
-function UnknownCode({ scan, isFirstAddition, onIdentify, onScanAgain }: UnknownCodeProps) {
+function BeerEntry({ scan, isFirstAddition, onIdentify, onScanAgain }: UnknownCodeProps) {
   useEffect(onIdentify, [onIdentify])
   if (scan.request === null) return null
   const { gtin, scanId } = scan.request
@@ -31,6 +46,23 @@ function UnknownCode({ scan, isFirstAddition, onIdentify, onScanAgain }: Unknown
       onAdded={scan.settle}
       onCancel={onScanAgain}
     />
+  )
+}
+
+function UnknownCode(props: UnknownCodeProps) {
+  const { scan, onScanAgain } = props
+  const [isBeer, setIsBeer] = useState(false)
+  const product = scan.request === null ? null : otherProductOf(scan.request.gtin)
+  if (scan.request === null || product === null || isBeer) return <BeerEntry {...props} />
+  return (
+    <Suspense fallback={null}>
+      <OtherProductScreen
+        product={product}
+        scanId={scan.request.scanId}
+        onBeer={() => setIsBeer(true)}
+        onScanAgain={onScanAgain}
+      />
+    </Suspense>
   )
 }
 
@@ -48,7 +80,6 @@ function Answered({ gtin, answer, setback, isNeverSeen, ...outcome }: AnsweredPr
       <ScannedBeerScreen
         gtin={gtin}
         answer={answer}
-        beerToAdd={isToAdd(answer) ? answer : scan.beerToAdd}
         setback={setback}
         isNeverSeen={isNeverSeen}
         isSending={scan.isSendingAgain}

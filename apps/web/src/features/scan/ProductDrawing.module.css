@@ -1,0 +1,43 @@
+.drawing {
+  display: block;
+  width: auto;
+  height: var(--product-height);
+  overflow: visible;
+  filter: drop-shadow(var(--shadow-hard-lg));
+}
+
+.body {
+  fill: var(--color-darkest);
+}
+
+.outline {
+  fill: var(--color-outline);
+  stroke: var(--color-outline);
+  stroke-linejoin: round;
+  stroke-width: 15;
+}
+
+.details {
+  fill: none;
+  stroke: var(--color-highlight);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 6;
+}
+
+.filled {
+  fill: var(--color-highlight);
+  stroke: none;
+}
+
+.engraved {
+  stroke: var(--color-darkest);
+}
+
+.thick {
+  stroke-width: 15;
+}
+
+.dashed {
+  stroke-dasharray: 3 10;
+}

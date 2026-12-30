@@ -7,20 +7,14 @@ import { expectSound, playSound } from '@/shared/feedback/sounds'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { animationsLast, startAnimation } from '@/shared/test/animation'
 import { withApp } from '@/shared/test/withApp'
-import { LevelUp } from './LevelUp'
+import { LevelGained } from './LevelGained'
+import { LEVEL_GAINED } from './testAdditions'
 import { StagedBeer } from './StagedBeer'
 
 vi.mock('@/shared/feedback/sounds')
 vi.mock('@/shared/feedback/vibrations')
 
 const BEER = beerWith({ formats: [formatWith('can50')] })
-const PROGRESS = {
-  experience: 210,
-  level: 6,
-  levelProgress: 0,
-  remainingExperience: 70,
-  tier: null,
-}
 
 function play(scene: ReactElement, piece: string, duration = '1s') {
   animationsLast(duration)
@@ -92,11 +86,8 @@ describe('what is heard and felt after a scan', () => {
   })
 
   it('celebrates a level when its cap touches down', () => {
-    play(
-      <LevelUp beerId={BEER.id} progress={PROGRESS} gainedTier={null} onScanAgain={vi.fn()} />,
-      '.levelCap',
-    )
-    vi.advanceTimersByTime(690)
+    play(<LevelGained answer={LEVEL_GAINED} />, '.levelCap')
+    vi.advanceTimersByTime(540)
     expect(sounds()).toEqual([])
     vi.advanceTimersByTime(20)
     expect(sounds()).toEqual(['pschitt'])

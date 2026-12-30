@@ -6,10 +6,9 @@ import styles from './EarnedExperience.module.css'
 type EarnedExperienceProps = {
   readonly experience: number
   readonly progress: Progress
-  readonly isEarned: boolean
 }
 
-export function EarnedExperience({ experience, progress, isEarned }: EarnedExperienceProps) {
+export function EarnedExperience({ experience, progress }: EarnedExperienceProps) {
   const { newBeer } = useTexts()
   return (
     <div className={styles.words}>
@@ -18,11 +17,7 @@ export function EarnedExperience({ experience, progress, isEarned }: EarnedExper
         {newBeer.remaining(progress.remainingExperience)}
       </p>
       <p className={styles.earned}>
-        {isEarned ? (
-          <CountingNumber from={0} to={experience} write={newBeer.earned} />
-        ) : (
-          newBeer.earned(experience)
-        )}
+        <CountingNumber from={0} to={experience} write={newBeer.earned} />
       </p>
     </div>
   )

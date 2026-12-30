@@ -51,6 +51,9 @@ function resultOf(
 const isOffline = (result: ScanResult | null) =>
   result?.kind === 'failed' && result.problem === 'offline'
 
+const hasAdded = (scan: CodeScan | undefined, answer: ScanAnswer | undefined) =>
+  scan?.isAddition === true && answer !== undefined && 'beer' in answer
+
 export const isToAdd = (answer: ScanAnswer): answer is BeerToAdd =>
   answer.outcome === 'notOwned' || answer.outcome === 'otherFormatOwned'
 
@@ -71,7 +74,7 @@ async function answerTo({ isAddition, ...request }: CodeScan): Promise<ScanAnswe
   return toScanAnswer(dataOf(await (isAddition ? recordScan(request) : lookUp(request.gtin))))
 }
 
-export function useScan() {
+export function useScan(onAdded: (beerId: string) => void) {
   const queryClient = useQueryClient()
   const [added, setAdded] = useState<ScanResult | null>(null)
   const [previous, setPrevious] = useState<ScanResult | null>(null)
@@ -92,6 +95,7 @@ export function useScan() {
     onSuccess: collect,
   })
   const latest = resultOf(data, error, isPaused)
+  const news = hasAdded(variables, data) ? null : latest
   if (isPaused && !isOffline(previous)) setPrevious(latest)
 
   useEffect(() => () => dropWaitingScans(queryClient), [queryClient])
@@ -101,9 +105,10 @@ export function useScan() {
       mutate(request, {
         onSuccess: (answer) => {
           if (isToAdd(answer)) setLookedUp(answer)
+          else if (request.isAddition && 'beer' in answer) onAdded(answer.beer.id)
         },
       }),
-    [mutate],
+    [mutate, onAdded],
   )
   const record = useCallback(
     (gtin: Gtin) => {
@@ -132,9 +137,9 @@ export function useScan() {
 
   return {
     request: variables ?? null,
-    result: added ?? latest ?? previous,
+    result: added ?? news ?? previous,
     beerToAdd: variables?.isAddition === true ? lookedUp : null,
-    isSendingAgain: latest === null && previous !== null,
+    isSendingAgain: news === null && previous !== null,
     record,
     forget,
     keep: (addition: AdditionAnswer) => collect(toScanAnswer(addition)),

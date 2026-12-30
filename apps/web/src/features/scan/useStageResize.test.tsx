@@ -7,10 +7,8 @@ const animate = vi.fn(() => ({ cancel }))
 let stageHeight = 0
 let resize = () => undefined as void
 
-type StageProps = { readonly step: string; readonly waitsForCap?: boolean }
-
-function Stage({ step, waitsForCap = false }: StageProps) {
-  return <div ref={useStageResize(step, waitsForCap)} />
+function Stage({ step }: { readonly step: string }) {
+  return <div ref={useStageResize(step)} />
 }
 
 function showStage(height: number) {
@@ -50,16 +48,7 @@ describe('useStageResize', () => {
     rerender(<Stage step="added" />)
     expect(animate).toHaveBeenCalledExactlyOnceWith(
       { height: ['500px', '260px'] },
-      expect.objectContaining({ delay: 0 }),
-    )
-  })
-
-  it('waits for the cap to pop before it shrinks', () => {
-    const { rerender } = showStage(500)
-    rerender(<Stage step="added" waitsForCap />)
-    expect(animate).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ delay: 1500 }),
+      expect.objectContaining({ duration: 420 }),
     )
   })
 

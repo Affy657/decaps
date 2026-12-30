@@ -69,6 +69,10 @@
   rotate: -6deg;
 }
 
+.chosen {
+  --landing-at: 0ms;
+}
+
 @keyframes uncap {
   0% {
     transform: translate(31cqw, -23.9cqh) scale(0);

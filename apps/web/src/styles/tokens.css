@@ -365,6 +365,7 @@
   --empty-picture-height: calc(10 * var(--phone-rem));
   --barcode-height: calc(6.5 * var(--phone-rem));
   --cap-icon-size: calc(3.25 * var(--phone-rem));
+  --level-stage-size: calc(6 * var(--phone-rem));
   --cap-size-min: calc(6.5 * var(--phone-rem));
   --cap-corner: calc(-2.25 * var(--phone-rem));
   --cap-below-right: calc(-1.75 * var(--phone-rem));
@@ -465,6 +466,7 @@
   --badge-overhang: calc(-0.5625 * var(--phone-rem));
   --beer-frame-width: calc(11.25 * var(--phone-rem));
   --beer-photo-share: 0.46;
+  --product-height: min(calc(17 * var(--phone-rem)), 36dvh);
   --beer-photo-height: min(calc(17.5 * var(--phone-rem)), 40dvh);
   --rating-cap-size: min(calc(5.25 * var(--phone-rem)), 23cqi);
   --rating-cap-lift: calc(4.625 * var(--phone-rem));

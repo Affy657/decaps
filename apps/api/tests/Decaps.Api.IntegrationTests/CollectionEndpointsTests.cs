@@ -172,13 +172,24 @@ public sealed class CollectionEndpointsTests(PostgresApiFixture api) : IClassFix
         missing.RootElement.GetProperty("newTraits").GetProperty("style").GetString().Should().Be("abbey");
         missing.RootElement.GetProperty("experienceGains").GetProperty("newBeer").GetInt32().Should().Be(10);
         missing.RootElement.GetProperty("progress").GetProperty("experience").GetInt32().Should().Be(0);
+        missing.RootElement.GetProperty("discovered").GetBoolean().Should().BeFalse();
+        missing.RootElement.GetProperty("beerCount").GetInt32().Should().Be(1);
 
-        await OutcomeAsync(PostgresApiFixture.CanCode);
+        using var added = await ScanAsync(PostgresApiFixture.CanCode);
+
+        ShouldMatch(missing, added, "nextProgress", "progress");
+        ShouldMatch(missing, added, "gainedTier", "gainedTier");
 
         using var other = await LookUpAsync(PostgresApiFixture.KnownCode);
         other.RootElement.GetProperty("earnedExperience").GetInt32().Should().Be(5);
         other.RootElement.GetProperty("progress").GetProperty("experience").GetInt32().Should().Be(35);
+        other.RootElement.GetProperty("nextProgress").GetProperty("experience").GetInt32().Should().Be(40);
+        other.RootElement.GetProperty("gainedTier").ValueKind.Should().Be(JsonValueKind.Null);
     }
+
+    private static void ShouldMatch(JsonDocument announced, JsonDocument added, string before, string after) =>
+        announced.RootElement.GetProperty(before).GetRawText()
+            .Should().Be(added.RootElement.GetProperty(after).GetRawText());
 
     [Fact]
     public async Task Adds_the_beer_and_its_opinion_in_one_call()

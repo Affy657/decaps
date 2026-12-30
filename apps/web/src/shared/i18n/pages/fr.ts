@@ -46,7 +46,7 @@ export const fr = {
       formats:
         'La canette et la bouteille d’une même bière comptent pour deux formats. Si tu rescannes le même format, il ne compte pas deux fois.',
       level:
-        'Ton niveau monte quand tu trouves une nouvelle bière ou un nouveau format, et quand tu complètes le catalogue.',
+        'Ton niveau monte quand tu trouves une nouvelle bière ou un nouveau format, et quand tu ajoutes une info au catalogue.',
       series: 'Un album compte dès que tu as trouvé toutes ses bières.',
       breweries: 'Une brasserie compte dès que tu as une de ses bières.',
       countries: 'Un pays compte dès que tu as une bière d’une de ses brasseries.',
@@ -80,6 +80,63 @@ export const fr = {
       },
     },
     albums: { full: 'Les Factice', started: 'Tour de Bretagne' },
+  },
+  otherProducts: {
+    isBeer: 'Si, c’est une bière',
+    kinds: {
+      book: {
+        drawing: 'Un livre, barré',
+        title: 'Bonne lecture\u00a0!',
+        phrases: [
+          'Ça se lit bien, mais ça se boit mal.',
+          'À moins que ce soit une BD, ça manque de bulles.',
+        ],
+      },
+      toothpaste: {
+        drawing: 'Un tube de dentifrice, barré',
+        title: 'Fraîcheur garantie',
+        phrases: ['Ça mousse, d’accord. Mais non.', 'Goût menthe, houblon absent.'],
+      },
+      shampoo: {
+        drawing: 'Un flacon de shampoing, barré',
+        title: 'Ça va mousser',
+        phrases: [
+          'On a dit un col de mousse, pas un casque.',
+          'Pour cheveux secs, gras ou houblonnés\u00a0?',
+        ],
+      },
+      toiletPaper: {
+        drawing: 'Un rouleau de papier toilette, barré',
+        title: 'Triple épaisseur',
+        phrases: ['Et zéro degré.', 'Toujours utile, mais on ne le collectionne pas.'],
+      },
+      pasta: {
+        drawing: 'Un paquet de pâtes, barré',
+        title: 'Al dente',
+        phrases: [
+          'C’est du blé, pas de l’orge. Tu chauffes.',
+          'Onze minutes de cuisson, et toujours pas de bière.',
+        ],
+      },
+      petFood: {
+        drawing: 'Une boîte de pâtée pour chat, barrée',
+        title: 'À la gamelle\u00a0!',
+        phrases: ['Repose ça, c’est son dîner.'],
+      },
+      water: {
+        drawing: 'Une bouteille d’eau, barrée',
+        title: 'Excellent choix',
+        phrases: ['«\u00a0L’eau, dans 20 ou 30 ans, y en aura plus.\u00a0»'],
+      },
+      anything: {
+        drawing: 'Un carton surprise, barré',
+        title: 'Bien essayé',
+        phrases: [
+          'Ça, ce n’est pas une bière. On a vérifié deux fois.',
+          'On a cherché le houblon partout. Rien.',
+        ],
+      },
+    },
   },
   notifications: {
     periods: {
@@ -1317,6 +1374,14 @@ export const fr = {
         photoTooDark: 'Photo trop sombre',
         photoTinted: 'Photo sous une lumière colorée',
         photoBlurry: 'Photo floue',
+        book: 'Livre scanné',
+        toothpaste: 'Dentifrice scanné',
+        shampoo: 'Shampoing scanné',
+        toiletPaper: 'Papier toilette scanné',
+        pasta: 'Pâtes scannées',
+        petFood: 'Pâtée pour chat scannée',
+        water: 'Bouteille d’eau scannée',
+        anything: 'Autre produit scanné',
       },
       can: {
         notABeer: 'Canette hors-série',

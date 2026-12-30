@@ -796,7 +796,7 @@ export const fr = {
   },
   newBeer: {
     title: 'Nouvelle bière',
-    add: 'Je l’ajoute',
+    add: 'Ajouter la bière',
     added: 'Ajoutée !',
     level: (level: number) => `Niveau ${level}`,
     remaining: (experience: number) => `encore ${shortNumber(experience)}\u00a0XP`,
@@ -808,10 +808,10 @@ export const fr = {
     seeCollection: 'Voir ma collection',
     scanAnother: 'Scanner',
     seeBeer: 'Voir la bière',
-    seeLevel: 'Voir mon niveau',
   },
   newFormat: {
     title: 'Nouveau format',
+    add: 'Ajouter le format',
     ownedIn: (format: string) => `Déjà en ${format}`,
     ownedFormats: (count: number) => `Déjà en ${formatsCount(count)}`,
     added: 'Format ajouté !',
@@ -834,7 +834,6 @@ export const fr = {
     reviewText:
       'L’admin regarde chaque nouvelle canette. Si tu inventes une canette ou si ta photo est déplacée, tu peux recevoir un blâme.',
     add: 'Ajouter à mes hors-\u2060série',
-    added: 'Adoptée !',
     noExperience: '0 XP, mais tout notre respect.',
     seeAll: 'Voir mes hors-\u2060série',
     addedOn: (date: Date) =>
@@ -874,8 +873,6 @@ export const fr = {
     notedText: 'On va vérifier ce code.',
   },
   levelUp: {
-    title: 'Niveau gagné',
-    seePath: 'Voir le chemin',
     level: 'Niveau',
     text: (level: number) => `Tu passes au niveau ${level}`,
     next: (experience: number, level: number) =>
@@ -1062,7 +1059,7 @@ export const fr = {
     scanToRate: 'Scanne-la pour la noter.',
     photoMissing: 'Il manque sa photo',
     formatPhotoMissing: 'Il manque la photo de ce format',
-    takeItsPhoto: 'Prends-la en photo.',
+    takeItsPhoto: 'Prends ta bière en photo.',
     unchecked:
       'Un membre vient d’ajouter cette bière, et on n’a pas encore vérifié sa fiche. Tu verras son nom quand ce sera fait, ou dès que tu l’auras dans ta collection.',
     missing: 'Cette bière n’est plus au catalogue',

@@ -2,6 +2,16 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.55.0] - 2026-12-30
+
+### Added
+
+- **A joke for what is not a beer**: scanning a book, a shampoo, some pasta or a bottle of water shows it crossed out, with a short joke. One button adds it anyway when it is a beer.
+
+### Changed
+
+- **One page after a scan**: the celebration plays as soon as a new beer or a new format is read, with its level and its XP. One button adds it and opens the page of the beer.
+
 ## [0.54.0] - 2026-12-30
 
 ### Added

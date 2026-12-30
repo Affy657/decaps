@@ -112,6 +112,9 @@ const sendingUnknown = (
     facts,
   )
 
+const scanningOther = (digits: string) =>
+  sendingUnknown(OUTCOMES.unknownCode, [], { scannedCode: toGtin(digits, 'ean_13') })
+
 const photographing = (photoProblem: PhotoProblem) =>
   sendingUnknown(OUTCOMES.unknownCode, [], { photoProblem })
 
@@ -138,6 +141,8 @@ type OutcomeCases = Record<
   Exclude<AdditionAnswer['outcome'], StepOnTheWay>,
   ReturnType<typeof scanning>
 >
+
+const KNOWN_BY_A_CROWD = { ...catalogBeerOf(NEW_BEER.beer), friends: CROWD_WITH_BEER }
 
 const outcomeCases = {
   newBeer: adding(NEW_BEER),
@@ -168,12 +173,10 @@ export const scanCases = {
     'GET /series': answering([SERIES_TO_FILL, LAST_BEER_SERIES]),
   }),
   longName: adding(LONG_NAMED),
-  atFriends: afterScan(
-    answering({
-      ...OUTCOMES.notOwned,
-      catalogBeer: { ...OUTCOMES.notOwned.catalogBeer, friends: CROWD_WITH_BEER },
-    }),
-  ),
+  atFriends: adding(NEW_BEER, {
+    'GET /codes/{gtin}': answering(toAdd(NEW_BEER, KNOWN_BY_A_CROWD, 'bottle33')),
+    'GET /beers/{beer}': answering(KNOWN_BY_A_CROWD),
+  }),
   manyFormats: afterScan(answering(MANY_FORMATS_OWNED), {
     'POST /me/scans': answering(OUTCOMES.newFormat),
     ...owning(MANY_FORMATS_OWNED.beer),
@@ -198,6 +201,14 @@ export const unknownCodeCases = {
   photoTooDark: photographing('dark'),
   photoTinted: photographing('tinted'),
   photoBlurry: photographing('blurry'),
+  book: scanningOther('9782000000013'),
+  toothpaste: scanningOther('8718951000018'),
+  shampoo: scanningOther('3600542000017'),
+  toiletPaper: scanningOther('3133200000017'),
+  pasta: scanningOther('8076800000016'),
+  petFood: scanningOther('3065890000018'),
+  water: scanningOther('3068320000015'),
+  anything: scanningOther('8000500000014'),
 }
 
 export const canCases = {

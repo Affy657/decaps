@@ -45,7 +45,7 @@ export const en: PageTexts = {
       formats:
         'The can and the bottle of the same beer count as two formats. If you scan the same format again, it doesn’t count twice.',
       level:
-        'Your level goes up when you find a new beer or a new format, and when you complete the catalog.',
+        'Your level goes up when you find a new beer or a new format, and when you add info to the catalog.',
       series: 'An album counts once you have found all of its beers.',
       breweries: 'A brewery counts as soon as you have one of its beers.',
       countries: 'A country counts as soon as you have a beer from one of its breweries.',
@@ -79,6 +79,60 @@ export const en: PageTexts = {
       },
     },
     albums: { full: 'The Factices', started: 'Around Brittany' },
+  },
+  otherProducts: {
+    isBeer: 'It is a beer',
+    kinds: {
+      book: {
+        drawing: 'A book, crossed out',
+        title: 'Happy reading!',
+        phrases: [
+          'Easy to read, hard to swallow.',
+          'Unless it’s a comic, there isn’t a bubble in it.',
+        ],
+      },
+      toothpaste: {
+        drawing: 'A tube of toothpaste, crossed out',
+        title: 'Minty fresh',
+        phrases: ['It foams, sure. Still no.', 'Plenty of mint, not one hop.'],
+      },
+      shampoo: {
+        drawing: 'A bottle of shampoo, crossed out',
+        title: 'Lather up',
+        phrases: ['The foam goes on the glass, not on your hair.', 'For dry, oily or hoppy hair?'],
+      },
+      toiletPaper: {
+        drawing: 'A roll of toilet paper, crossed out',
+        title: 'Triple ply',
+        phrases: ['And zero percent.', 'Always handy, but nobody collects it.'],
+      },
+      pasta: {
+        drawing: 'A pack of pasta, crossed out',
+        title: 'Al dente',
+        phrases: [
+          'That’s wheat, not barley. You’re getting warm.',
+          'Eleven minutes on the stove, and still no beer.',
+        ],
+      },
+      petFood: {
+        drawing: 'A can of cat food, crossed out',
+        title: 'Dinner is served!',
+        phrases: ['Put that back, it’s someone else’s dinner.'],
+      },
+      water: {
+        drawing: 'A bottle of water, crossed out',
+        title: 'Excellent choice',
+        phrases: ['“Water, in 20 or 30 years, there won’t be any left.”'],
+      },
+      anything: {
+        drawing: 'A mystery box, crossed out',
+        title: 'Nice try',
+        phrases: [
+          'That’s not a beer. We checked twice.',
+          'We looked for the hops everywhere. Nothing.',
+        ],
+      },
+    },
   },
   notifications: {
     periods: {
@@ -1305,6 +1359,14 @@ export const en: PageTexts = {
         photoTooDark: 'Photo too dark',
         photoTinted: 'Photo under a colored light',
         photoBlurry: 'Blurry photo',
+        book: 'Scanned book',
+        toothpaste: 'Scanned toothpaste',
+        shampoo: 'Scanned shampoo',
+        toiletPaper: 'Scanned toilet paper',
+        pasta: 'Scanned pasta',
+        petFood: 'Scanned cat food',
+        water: 'Scanned bottle of water',
+        anything: 'Another scanned product',
       },
       can: {
         notABeer: 'Oddity',

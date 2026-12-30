@@ -61,10 +61,6 @@ export const FRIENDS_PAGES = [PATHS.activity, PATHS.friends, PATHS.worldLeaderbo
 
 export const TAB_PAGES = [PATHS.collection, PATHS.series, PATHS.activity, PATHS.profile] as const
 
-export const LEVEL_KEY = 'level'
-
-export const myLevelPath = `${PATHS.profile}?${LEVEL_KEY}=open`
-
 export const FACT_KEY = 'fact'
 
 export const unwellFriendPath = `${PATHS.alcoholFacts}?${FACT_KEY}=unwellFriend`

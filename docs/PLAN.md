@@ -41,6 +41,7 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | Level | It rises with **XP** (2026-12-23), see [the scale](#xp-and-levels). |
 | Collection | No empty slots: we show the beers that the member added. What is left to find lives in the series, on their own page, and the page of a beer shows its missing formats, see [decision 0067](adr/0067-formats-still-to-find.md). |
 | Oddities | Cans that are not beers, starting with the energy drinks (2026-12-29). The scan makes the joke, "Ceci n'est pas une bière", then the can joins a shelf of its own, with a rating and a heart. No XP, no leaderboard, no shared tastes, and nothing about mixing it with alcohol. Members add the cans that the app does not know, and the admin checks them. See decisions [0059](adr/0059-cans-that-are-not-beers.md) and [0064](adr/0064-members-add-the-cans.md). |
+| Joke about other products | A book, a shampoo or some pasta shows crossed out, with a short joke (2026-12-30). Recognized by the start of the code, with a list of makers written by hand. See decision [0083](adr/0083-joke-about-what-is-not-a-beer.md). |
 | Deletion | A whole beer or a single format, immediately, with an undo for 6 seconds. |
 | Friends | **You follow freely**, with no request to accept. You find someone by their username or their profile link, which is also a QR code that the scan of the app reads. Following is **never automatically mutual** (2026-12-23): someone with many followers does not have to follow everyone. |
 | Who follows me | A counter and a list, with a follow button. Nothing in the activity feed, so as not to flood it. |
@@ -175,7 +176,7 @@ We found none that fully embraces the Pokédex-like collection angle (a research
 | Unknown code | Photo of the beer or of the can, then its name and its format. A can joins the oddities at once, with the joke |
 | QR code of a member | Their profile. Any other QR code is ignored, since a beer often carries one |
 
-**A scan never adds a beer by itself**, so that you can check in a shop what you already have. The screen of the scan already takes the rating and the taste, and shows the XP to earn: "Add it" saves it all at once, for a new beer as for a new format, with the animation on the same screen, see [0054](adr/0054-one-press-adds-the-beer-and-its-opinion.md). Chosen by Adrien on 2026-12-25 over an addition to undo and over two modes on the scan screen. See [0030](adr/0030-a-scan-reads-a-button-adds.md).
+**A scan never adds a beer by itself**, so that you can check in a shop what you already have. The scan opens the celebration itself, with the rating, the taste and the XP: "Add the beer" saves it all at once, then the page of the beer opens, for a new beer as for a new format, see [0082](adr/0082-the-celebration-comes-with-the-scan.md). Chosen by Adrien on 2026-12-25 over an addition to undo and over two modes on the scan screen. See [0030](adr/0030-a-scan-reads-a-button-adds.md).
 
 **Barcodes in a PWA**
 - Formats read: EAN-13, EAN-8, UPC, and the **GS1 Digital Link** QR code, which holds the same number. The QR code of a profile or of an invitation is read too, when it leads to the address of the app itself.
