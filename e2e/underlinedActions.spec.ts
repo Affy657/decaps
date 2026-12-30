@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { startSigningIn } from './account'
 import { ADMIN_SCREENS, openAsAdmin } from './admin'
-import { gained, progress, addScanned } from './scan'
 import { SCREENS } from './screens'
 
 const findUnderlinedActions = (page: Page) =>
@@ -32,12 +31,6 @@ test('the search finds underlined actions, not the links of a sentence', async (
 test('no component is an underlined text', async ({ page }) => {
   await page.goto('/design')
   await expect(page.getByRole('heading').first()).toBeVisible()
-  expect(await findUnderlinedActions(page)).toEqual([])
-})
-
-test('no action after a scan is an underlined text', async ({ page }) => {
-  await addScanned(page, { ...gained, outcome: 'newBeer', beerCount: 19, progress })
-  await expect(page.getByRole('heading', { name: 'Ajoutée !' })).toBeVisible()
   expect(await findUnderlinedActions(page)).toEqual([])
 })
 

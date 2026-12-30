@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { answerMember } from './account'
 import { SAMPLE_COLLECTION } from './sampleCollection'
-import { addScanned, gained, progress } from './scan'
+import { attachCode, gained, progress } from './scan'
 
 const PAGE = '/app/collection/nearly-empty'
 const [sample, ...others] = SAMPLE_COLLECTION.beers
@@ -64,7 +64,7 @@ export const MISSING_INFO_SCREENS = [
     address: '/app/scan',
     name: 'the question after an addition',
     open: async (page: Page) => {
-      await addScanned(page, {
+      await attachCode(page, {
         ...gained,
         outcome: 'newBeer',
         beer: NEARLY_EMPTY,

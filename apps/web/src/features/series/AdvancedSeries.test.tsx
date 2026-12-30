@@ -11,10 +11,10 @@ import { stubApi } from '@/shared/test/answers'
 import { withClient } from '@/shared/test/withApp'
 import { withTexts } from '@/shared/test/withTexts'
 import { AdvancedSeries } from './AdvancedSeries'
-import { ownedBeerOf, seriesOf } from './testSeries'
+import { seriesOf } from './testSeries'
 import { SERIES_KEY } from './useSeries'
 
-function renderAfterAdding(series: readonly Series[] | undefined) {
+function renderAfterAdding(series: readonly Series[] | undefined, isOwned = true) {
   const client = new QueryClient()
   const { beers, ...rest } = collectionOf(ownedBeer({ id: 'owned' }))
   client.setQueryData(COLLECTION_KEY, { ...rest, beers: beers.map(toCollectedBeer) })
@@ -25,7 +25,7 @@ function renderAfterAdding(series: readonly Series[] | undefined) {
       <Client>
         {withTexts(
           <main>
-            <AdvancedSeries beer={ownedBeerOf('new')} />
+            <AdvancedSeries beerId="new" isOwned={isOwned} />
           </main>,
         )}
       </Client>
@@ -53,6 +53,12 @@ describe('AdvancedSeries', () => {
       ['Série long 1 sur 3', '/app/series/long'],
     ])
     expect(await axe(document.body)).toHaveNoViolations()
+  })
+
+  it('leads nowhere before the beer is added', () => {
+    renderAfterAdding([seriesOf('second', ['new', 'a'])], false)
+    expect(screen.getByRole('listitem')).toHaveTextContent('Série second 1 sur 2')
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
 
   it('names three series at most', () => {

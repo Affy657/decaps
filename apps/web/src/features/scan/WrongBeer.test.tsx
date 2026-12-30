@@ -12,6 +12,7 @@ import { WrongBeer } from './WrongBeer'
 vi.mock('@/features/identify/additionApi')
 
 const GTIN = toGtin('2000000000015', 'ean_13')
+const SCANS = 'POST /me/scans'
 const CLAIMS = 'POST /codes/02000000000015/claims'
 const DISPUTED = { id: 'factice', name: 'La Factice Blonde' }
 const CERISE = {
@@ -28,10 +29,16 @@ const noContent = () => new Response(null, { status: 204 })
 const onBack = vi.fn()
 const onScanAgain = vi.fn()
 
-function renderPage() {
+function renderPage(isOwned = true) {
   if (GTIN === null) throw new Error('The sample code is wrong.')
   const { screen: page } = withRouter(
-    <WrongBeer gtin={GTIN} beer={DISPUTED} onBack={onBack} onScanAgain={onScanAgain} />,
+    <WrongBeer
+      gtin={GTIN}
+      beer={DISPUTED}
+      isOwned={isOwned}
+      onBack={onBack}
+      onScanAgain={onScanAgain}
+    />,
   )
   return render(withApp(page))
 }
@@ -80,6 +87,30 @@ describe('WrongBeer', () => {
     await press('Envoyer')
     expect(await screen.findByRole('heading', { name: 'C’est noté' })).toBeInTheDocument()
     expect(requests).toEqual([{ route: CLAIMS, body: { name: 'Bobard Triple' } }])
+  })
+
+  it('adds the beer of the code before it disputes it, when the member does not have it', async () => {
+    const requests = stubApi({
+      [SCANS]: () => Response.json({ outcome: 'newBeer' }),
+      [CLAIMS]: noContent,
+    })
+    renderPage(false)
+    await typeName('Bobard Triple')
+    await press('Envoyer')
+    expect(await screen.findByRole('heading', { name: 'C’est noté' })).toBeInTheDocument()
+    expect(requests.map(({ route }) => route)).toEqual([SCANS, CLAIMS])
+    expect(requests[0]?.body).toMatchObject({ gtin: '02000000000015', format: null })
+  })
+
+  it('says that the limit is reached, and disputes nothing', async () => {
+    const requests = stubApi({
+      [SCANS]: () => Response.json({ outcome: 'limitReached', scannedBeer: null, waitSeconds: 60 }),
+    })
+    renderPage(false)
+    await typeName('Bobard Triple')
+    await press('Envoyer')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Tu pourras l’ajouter dans 1 min')
+    expect(requests.map(({ route }) => route)).toEqual([SCANS])
   })
 
   it('asks for a name before it sends anything', async () => {

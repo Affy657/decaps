@@ -1,20 +1,17 @@
 import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
 import { RisingNumber } from '@/shared/components/CountingNumber/RisingNumber'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { fittingOnOneLine } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { LEVEL_KEY } from '@/shared/paths'
 import { LevelDetails, type LevelDetailsProps } from './LevelDetails'
 import styles from './MyLevel.module.css'
 import { nextTierOf } from './tiers'
 
 export function MyLevel(props: LevelDetailsProps) {
   const { common, myLevel, newBeer, tiers } = useTexts()
-  const [address, setAddress] = useSearchParams()
-  const [open, setOpen] = useState(address.has(LEVEL_KEY))
+  const [open, setOpen] = useState(false)
   const { experience, level, levelProgress, remainingExperience } = props.progress
   const words = newBeer.level(level)
   const total = myLevel.experience(experience)
@@ -26,10 +23,6 @@ export function MyLevel(props: LevelDetailsProps) {
     remaining,
     ...(next ? [tiers.next(tiers.names[next.tier], next.level)] : []),
   ].join(', ')
-  const close = () => {
-    setOpen(false)
-    if (address.has(LEVEL_KEY)) setAddress({}, { replace: true, preventScrollReset: true })
-  }
   return (
     <>
       <button
@@ -50,7 +43,7 @@ export function MyLevel(props: LevelDetailsProps) {
         </span>
         <ProgressBar ratio={levelProgress} ariaLabel={words} />
       </button>
-      <Sheet open={open} title={words} closeLabel={common.close} onClose={close}>
+      <Sheet open={open} title={words} closeLabel={common.close} onClose={() => setOpen(false)}>
         <LevelDetails {...props} />
       </Sheet>
     </>

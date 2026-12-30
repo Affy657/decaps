@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { ActionsMenu } from '@/features/collection/ActionsMenu'
 import styles from '@/features/collection/ActionsMenu.module.css'
-import { hasGainedLevel } from '@/features/collection/progress'
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -20,17 +19,12 @@ type ScannedBeerMenuProps = {
 const isWrittenByMember = (answer: BeerAnswer, isNeverSeen: boolean) =>
   isNeverSeen && !(answer.outcome === 'newBeer' && answer.discovered)
 
-const leadsToBeer = (answer: BeerAnswer) =>
-  answer.outcome === 'alreadyOwned' ||
-  (isOwned(answer) && !hasGainedLevel(answer.progress, answer.earnedExperience))
-
 export function ScannedBeerMenu({ beer, answer, isNeverSeen, onCorrect }: ScannedBeerMenuProps) {
   const { newBeer, rightFormat, wrongBeer } = useTexts()
   const [isOpen, setIsOpen] = useState(false)
   const isAdded = isOwned(answer)
-  const canCorrect = isAdded && !isWrittenByMember(answer, isNeverSeen)
-  const showsBeer = !leadsToBeer(answer)
-  if (!canCorrect && !showsBeer) return null
+  const canCorrect = answer.format !== null && !isWrittenByMember(answer, isNeverSeen)
+  if (!canCorrect && isAdded) return null
   const leaveFor = (correction: Correction) => () => {
     setIsOpen(false)
     onCorrect(correction)
@@ -43,8 +37,8 @@ export function ScannedBeerMenu({ beer, answer, isNeverSeen, onCorrect }: Scanne
       onClose={() => setIsOpen(false)}
     >
       <div className={styles.actions}>
-        {showsBeer && (
-          <ButtonLink variant="secondary" to={beerPath(beer.id)} replace={isAdded}>
+        {!isAdded && (
+          <ButtonLink variant="secondary" to={beerPath(beer.id)}>
             {newBeer.seeBeer}
           </ButtonLink>
         )}
@@ -53,7 +47,7 @@ export function ScannedBeerMenu({ beer, answer, isNeverSeen, onCorrect }: Scanne
             {wrongBeer.title}
           </Button>
         )}
-        {canCorrect && answer.isFormatPicked && (
+        {canCorrect && isAdded && answer.isFormatPicked && (
           <Button variant="secondary" fullWidth onClick={leaveFor('wrongFormat')}>
             {rightFormat.open}
           </Button>

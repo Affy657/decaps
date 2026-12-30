@@ -456,7 +456,7 @@ const memberRoutes: RouteObject[] = [
         ...named(({ beerPage }) => beerPage.title),
         loader: loadPageTexts,
         lazy: async () => ({
-          Component: (await import('@/features/collection/BeerPage')).BeerPage,
+          Component: (await import('./pages/CollectedBeerPage')).CollectedBeerPage,
         }),
       },
       {

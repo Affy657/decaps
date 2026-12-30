@@ -13,7 +13,7 @@ import {
 import { takePhoto } from './beerPhoto'
 import { showToCamera } from './camera'
 import { SAMPLE_COLLECTION } from './sampleCollection'
-import { addUnknownBeer, answerCode, answerSuggestions, CODE, gained, notOwned } from './scan'
+import { addUnknownBeer, answerCode, answerSuggestions, CODE, notOwned } from './scan'
 
 const LONGEST_NAME = 160
 const LONGEST_TYPED_TEXT = 80
@@ -368,22 +368,17 @@ const scan =
 
 const WIDEST_TRAITS = { color: 'blonde', style: 'abbey', brand: LONG_NAME }
 
-export async function tasteBeer(page: Page, address: string): Promise<void> {
-  const scanned = { ...notOwned, catalogBeer, format: 'plasticBottle150' }
-  await scan({ ...scanned, newTraits: WIDEST_TRAITS, progress: LEVEL.progress })(page, address)
-  await answerWith(page, {
-    '/api/me/scans': {
-      ...gained,
-      outcome: 'newBeer',
-      beerCount: 12_345,
-      beer: beers[0],
-      sentBy: senders,
-      progress: LEVEL.progress,
-      newTraits: WIDEST_TRAITS,
-    },
-  })
-  await page.getByRole('button', { name: 'Je l’ajoute' }).click()
-  await page.getByRole('heading', { name: 'Ajoutée !' }).waitFor()
+export async function scanNewBeer(page: Page, address: string): Promise<void> {
+  await scan({
+    ...notOwned,
+    catalogBeer: { ...catalogBeer, id: beers[0]?.id },
+    format: 'plasticBottle150',
+    beerCount: 12_345,
+    sentBy: senders,
+    newTraits: WIDEST_TRAITS,
+    progress: LEVEL.progress,
+    nextProgress: LEVEL.progress,
+  })(page, address)
   await page.getByRole('list', { name: 'Tes albums avancent' }).waitFor()
 }
 
@@ -581,7 +576,7 @@ export const EXTREME_SCREENS = [
   { address: '/app/profile', name: 'my level', open: openThen(/^Niveau \d/) },
   { address: '/app/profile', name: 'my formats', open: openThen(/formats$/) },
   { address: '/app/profile/favorites', name: 'a favorite', open: openThen(/^Favori 1/) },
-  { address: '/app/scan', name: 'a new beer', open: tasteBeer },
+  { address: '/app/scan', name: 'a new beer', open: scanNewBeer },
   { address: '/app/scan', name: 'the entry of a new beer', open: openLookAlikes(5) },
   {
     address: '/app/scan',

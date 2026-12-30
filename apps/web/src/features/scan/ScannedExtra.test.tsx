@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { ownedExtra } from '@/features/extras/testExtras'
 import { heldAnswer, refusal, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
@@ -24,11 +24,19 @@ function open(
   const { container } = render(
     withApp(
       <MemoryRouter>
-        <ScannedExtra
-          answer={{ outcome: 'notABeer', extra: can.extra, owned }}
-          isNeverSeen={isNeverSeen}
-          onScanAgain={onScanAgain}
-        />
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <ScannedExtra
+                answer={{ outcome: 'notABeer', extra: can.extra, owned }}
+                isNeverSeen={isNeverSeen}
+                onScanAgain={onScanAgain}
+              />
+            }
+          />
+          <Route path="/app/extras" element="The extras" />
+        </Routes>
       </MemoryRouter>,
     ),
   )
@@ -44,24 +52,19 @@ describe('ScannedExtra', () => {
     const { container, requests } = open(false)
     expect(screen.getByRole('heading', { name: 'Ceci n’est pas une bière' })).toBeInTheDocument()
     expect(screen.getByText('On a bien vu. On la garde quand même.')).toBeInTheDocument()
+    expect(screen.getByText('0 XP, mais tout notre respect.')).toBeInTheDocument()
     expect(screen.getByText('Boisson énergisante, 25 cl')).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     expect(requests).toEqual([])
   })
 
-  it('saves the can and its opinion together, with the add button', async () => {
+  it('saves the can and its opinion together, then opens the shelf', async () => {
     const { requests } = open(false, { [KEEP]: () => Response.json([GULL, ownedExtra('Other')]) })
     await press('Aimer cette canette')
     expect(requests).toEqual([])
     await press('Ajouter à mes hors-\u2060série')
-    expect(await screen.findByRole('heading', { name: 'Adoptée !' })).toBeInTheDocument()
+    expect(await screen.findByText('The extras')).toBeInTheDocument()
     expect(requests).toEqual([{ route: KEEP, body: { rating: null, liked: true } }])
-    expect(screen.getByText('0 XP, mais tout notre respect.')).toBeInTheDocument()
-    expect(screen.getByText('2')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Voir mes hors-\u2060série' })).toHaveAttribute(
-      'href',
-      '/app/extras',
-    )
   })
 
   it('holds the opinion still while the can is on its way', async () => {
@@ -71,7 +74,7 @@ describe('ScannedExtra', () => {
     await press('Ajouter à mes hors-\u2060série')
     expect(heart.closest('[inert]')).toBeInTheDocument()
     kept.release(Response.json([GULL]))
-    expect(await screen.findByRole('heading', { name: 'Adoptée !' })).toBeInTheDocument()
+    expect(await screen.findByText('The extras')).toBeInTheDocument()
   })
 
   it('says when the can is not added, and lets me try again', async () => {

@@ -1,6 +1,6 @@
 # 0054 One press adds the beer and its opinion
 
-- Status: Accepted
+- Status: Accepted, completed by [0081](0081-the-celebration-comes-with-the-scan.md)
 - Date: 2026-12-29
 
 ## Context
@@ -16,7 +16,7 @@ The screen of a scanned beer is complete before anything is added.
 - The phone sends the opinion only when the member touched it. A new format of a beer already rated therefore never erases its rating.
 - A code without a format asks for it on that screen, before the button.
 - A limit, a failure or a lost network keeps the opinion on the screen, and the next try sends it.
-- The 20 XP of a beer that nobody has stay a surprise, announced after the press, see [0045](0045-discover-a-beer-of-the-catalog.md).
+- The 20 XP of a beer that nobody has stayed a surprise, announced after the press, until [0081](0081-the-celebration-comes-with-the-scan.md).
 
 ## Alternatives ruled out
 

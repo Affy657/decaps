@@ -20,5 +20,5 @@ export function shownAnswer(result: ScanResult, beerToAdd: BeerToAdd | null): Sh
     const { nextAdditionAt } = answer
     return { answer: beerToAdd, setback: { kind: 'limit', nextAdditionAt } }
   }
-  return { answer, setback: null }
+  return { answer: 'beer' in answer ? beerToAdd : answer, setback: null }
 }

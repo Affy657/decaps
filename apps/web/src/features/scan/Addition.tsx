@@ -1,9 +1,7 @@
 import { useRef, useState } from 'react'
-import { InstallSuggestion } from '@/features/account/InstallSuggestion'
 import { FormatField } from '@/features/beers/FormatField'
 import { formatInSentence } from '@/features/collection/formatName'
 import { NextMissingInfo } from '@/features/collection/NextMissingInfo'
-import { hasGainedLevel } from '@/features/collection/progress'
 import { UnsavedChange } from '@/features/collection/UnsavedChange'
 import type { useOpinion } from '@/features/collection/useOpinion'
 import { Button } from '@/shared/components/Button/Button'
@@ -14,16 +12,16 @@ import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './Addition.module.css'
 import { AtFriends } from './AtFriends'
-import { isOwned, type AdditionStep } from './beerAnswer'
+import { beerIdOf, isOwned, type AdditionStep } from './beerAnswer'
 import { Gains } from './Gains'
+import { LevelGained } from './LevelGained'
 import { NextAddition } from './LimitReached'
 import { OpinionCard } from './OpinionCard'
 import { OutcomeActions } from './OutcomeActions'
 import screenStyles from './OutcomeScreen.module.css'
 import { AdditionProblem } from './ScanProblem'
-import { SeeLevel } from './SeeLevel'
 import type { Setback } from './setback'
-import type { AnswerTo, BeerToAdd } from './useScan'
+import type { AnswerTo } from './useScan'
 
 function ownedFormats({ beer: { formats } }: AnswerTo<'otherFormatOwned'>, texts: Texts): string {
   return formats.length > 1
@@ -40,9 +38,6 @@ function Celebration({ answer, isNeverSeen }: Pick<AdditionProps, 'answer' | 'is
     <>
       {isNeverSeen && <Card className={screenStyles.note}>{identify.thanks}</Card>}
       <NextMissingInfo beer={asksFacts ? beer : { ...beer, awaitedFields: [] }} format={format} />
-      <div className={styles.install}>
-        {outcome === 'newBeer' && answer.beerCount === 1 && <InstallSuggestion />}
-      </div>
     </>
   )
 }
@@ -51,40 +46,25 @@ type ActionsProps = {
   readonly answer: AdditionStep
   readonly isSending: boolean
   readonly onAdd: () => void
-  readonly onSeeLevel: () => void
   readonly onScanAgain: () => void
 }
 
-function Actions({ answer, isSending, onAdd, onSeeLevel, onScanAgain }: ActionsProps) {
-  const { newBeer } = useTexts()
-  if (!isOwned(answer)) {
-    return (
-      <OutcomeActions
-        beerId={beerIdOf(answer)}
-        isAdded={false}
-        main={
-          <Button fullWidth loading={isSending} onClick={onAdd}>
-            {newBeer.add}
-          </Button>
-        }
-        onScanAgain={onScanAgain}
-      />
-    )
-  }
-  const { beer, progress, earnedExperience } = answer
+function Actions({ answer, isSending, onAdd, onScanAgain }: ActionsProps) {
+  const { newBeer, newFormat } = useTexts()
+  if (isOwned(answer)) return <OutcomeActions beerId={answer.beer.id} onScanAgain={onScanAgain} />
   return (
     <OutcomeActions
-      beerId={beer.id}
+      beerId={beerIdOf(answer)}
+      isAdded={false}
       main={
-        hasGainedLevel(progress, earnedExperience) ? <SeeLevel onSee={onSeeLevel} /> : undefined
+        <Button fullWidth loading={isSending} onClick={onAdd}>
+          {answer.outcome === 'notOwned' ? newBeer.add : newFormat.add}
+        </Button>
       }
       onScanAgain={onScanAgain}
     />
   )
 }
-
-const beerIdOf = (answer: AdditionStep) =>
-  answer.outcome === 'notOwned' ? answer.catalogBeer.id : answer.beer.id
 
 type RefusedProps = Pick<ActionsProps, 'answer' | 'isSending' | 'onAdd' | 'onScanAgain'> & {
   readonly setback: Setback
@@ -101,7 +81,6 @@ function Refused({ setback, answer, isSending, onAdd, onScanAgain }: RefusedProp
 
 type AdditionProps = {
   readonly answer: AdditionStep
-  readonly beerToAdd: BeerToAdd | null
   readonly setback: Setback | null
   readonly opinion: ReturnType<typeof useOpinion>
   readonly format: BeerFormat | null
@@ -109,7 +88,6 @@ type AdditionProps = {
   readonly isSending: boolean
   readonly onChooseFormat: (format: BeerFormat | null) => void
   readonly onAdd: (format: BeerFormat) => void
-  readonly onSeeLevel: () => void
   readonly onScanAgain: () => void
 }
 
@@ -118,7 +96,6 @@ const waitsForNetwork = (setback: Setback | null) =>
 
 export function Addition({
   answer,
-  beerToAdd,
   setback,
   opinion,
   format,
@@ -126,7 +103,6 @@ export function Addition({
   isSending,
   onChooseFormat,
   onAdd,
-  onSeeLevel,
   onScanAgain,
 }: AdditionProps) {
   const texts = useTexts()
@@ -147,6 +123,7 @@ export function Addition({
       {answer.outcome === 'otherFormatOwned' && (
         <p className={styles.owned}>{ownedFormats(answer, texts)}</p>
       )}
+      {setback === null && <LevelGained answer={answer} />}
       <div inert={isSending || waitsForNetwork(setback)}>
         {answer.format === null && (
           <div className={styles.format}>
@@ -166,8 +143,8 @@ export function Addition({
         <>
           <Gains answer={answer} format={format} />
           <Celebration answer={answer} isNeverSeen={isNeverSeen} />
-          <AtFriends answer={answer} beerToAdd={beerToAdd} />
-          <Actions {...sending} onSeeLevel={onSeeLevel} />
+          <AtFriends answer={answer} />
+          <Actions {...sending} />
         </>
       ) : (
         <Refused setback={setback} {...sending} />

@@ -48,15 +48,13 @@ describe('advancedBy', () => {
   it('leaves out the series without the beer', () => {
     const series = [seriesOf('other', ['x', 'y']), seriesOf('mine', ['x', 'new'])]
 
-    expect(advancedBy(ownedBeerOf('new'), series, []).map(({ id }) => id)).toEqual(['mine'])
+    expect(advancedBy('new', series, []).map(({ id }) => id)).toEqual(['mine'])
   })
 
   it('counts a new beer even before the collection knows it, the closest to the end first', () => {
     const series = [seriesOf('half', ['a', 'new', 'x', 'y']), seriesOf('full', ['a', 'new'])]
 
-    expect(
-      advancedBy(ownedBeerOf('new'), series, owning('a')).map(({ id, found }) => [id, found]),
-    ).toEqual([
+    expect(advancedBy('new', series, owning('a')).map(({ id, found }) => [id, found])).toEqual([
       ['full', 2],
       ['half', 2],
     ])

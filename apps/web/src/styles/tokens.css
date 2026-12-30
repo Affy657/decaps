@@ -365,6 +365,7 @@
   --empty-picture-height: calc(10 * var(--phone-rem));
   --barcode-height: calc(6.5 * var(--phone-rem));
   --cap-icon-size: calc(3.25 * var(--phone-rem));
+  --level-stage-size: calc(6 * var(--phone-rem));
   --cap-size-min: calc(6.5 * var(--phone-rem));
   --cap-corner: calc(-2.25 * var(--phone-rem));
   --cap-below-right: calc(-1.75 * var(--phone-rem));

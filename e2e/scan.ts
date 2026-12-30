@@ -21,11 +21,15 @@ export const progress = SAMPLE_COLLECTION.progress
 export const notOwned = {
   outcome: 'notOwned',
   catalogBeer: CATALOG_BEER,
+  discovered: false,
   format: 'can50',
+  beerCount: 19,
   earnedExperience: gained.earnedExperience,
   newTraits: gained.newTraits,
   experienceGains: gained.experienceGains,
+  gainedTier: null,
   progress,
+  nextProgress: progress,
 }
 
 export const otherFormatOwned = {
@@ -33,7 +37,9 @@ export const otherFormatOwned = {
   beer,
   format: 'can50',
   earnedExperience: 5,
+  gainedTier: null,
   progress,
+  nextProgress: progress,
 }
 
 const [OWNED_CAN] = EXTRAS
@@ -59,11 +65,11 @@ export async function scan(page: Page, answer: object) {
 export async function addScanned(page: Page, answer: object) {
   await scan(page, notOwned)
   await page.route(/\/api\/me\/scans$/, (route) => route.fulfill({ json: answer }))
-  await page.getByRole('button', { name: 'Je l’ajoute' }).click()
+  await page.getByRole('button', { name: 'Ajouter la bière' }).click()
 }
 
 export async function advanceSeries(page: Page) {
-  await addScanned(page, { ...gained, outcome: 'newBeer', beerCount: 19, progress })
+  await scan(page, { ...notOwned, catalogBeer: { ...CATALOG_BEER, id: beer?.id } })
   await expect(page.getByRole('list', { name: 'Ton album avance' })).toBeVisible()
 }
 
@@ -186,13 +192,6 @@ export async function scanOwnedCan(page: Page) {
   await expect(page.getByRole('heading', { name: 'Toujours pas une bière' })).toBeVisible()
 }
 
-export async function addCan(page: Page) {
-  await scanCan(page)
-  await page.route(/\/api\/me\/extras\/[^/]+$/, (route) => route.fulfill({ json: EXTRAS }))
-  await page.getByRole('button', { name: /^Ajouter à mes hors/ }).click()
-  await expect(page.getByRole('heading', { name: 'Adoptée !' })).toBeVisible()
-}
-
 export async function openCanEntry(page: Page) {
   await addUnknownBeer(page)
   await page.getByRole('button', { name: 'Boisson énergisante' }).click()
@@ -212,9 +211,15 @@ export async function sendCan(page: Page) {
   await expect(page.getByText(/on vérifie sa fiche/)).toBeVisible()
 }
 
+export async function attachCode(page: Page, answer: object) {
+  await chooseSuggestion(page)
+  await page.route(/\/api\/codes$/, (route) => route.fulfill({ json: answer }))
+  await page.getByRole('button', { name: 'Ajouter au catalogue' }).click()
+}
+
 async function openAddition(page: Page, answer: object) {
   await scan(page, answer)
-  await expect(page.getByRole('button', { name: 'Je l’ajoute' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Ajouter (la bière|le format)$/ })).toBeVisible()
 }
 
 export const openNotOwned = (page: Page) => openAddition(page, notOwned)

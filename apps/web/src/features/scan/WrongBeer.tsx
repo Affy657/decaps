@@ -9,7 +9,7 @@ import type { Gtin } from '@/shared/domain/gtin'
 import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { Corrected } from './Corrected'
-import { useDispute } from './useDispute'
+import { AdditionLimitError, useDispute } from './useDispute'
 
 type DisputedBeer = { readonly id: string; readonly name: string }
 
@@ -22,6 +22,11 @@ function problemOfName(right: NamedBeer, disputed: DisputedBeer, texts: Texts) {
   if (!isBeerName(right.name)) return texts.errors.invalidBeerName
   return isSameBeer(right, disputed) ? texts.wrongBeer.same : undefined
 }
+
+const problemOfDispute = (error: Error | null, texts: Texts) =>
+  error instanceof AdditionLimitError
+    ? texts.limitReached.nextAddition(error.waitSeconds)
+    : problemText(error, texts)
 
 type SentProps = {
   readonly gtin: Gtin
@@ -45,17 +50,18 @@ function Sent({ right, ...corrected }: SentProps) {
 type WrongBeerProps = {
   readonly gtin: Gtin
   readonly beer: DisputedBeer
+  readonly isOwned: boolean
   readonly onBack: () => void
   readonly onScanAgain: () => void
 }
 
-export function WrongBeer({ gtin, beer, onBack, onScanAgain }: WrongBeerProps) {
+export function WrongBeer({ gtin, beer, isOwned, onBack, onScanAgain }: WrongBeerProps) {
   const texts = useTexts()
   const { common, wrongBeer } = texts
   const sendRef = useRef<HTMLButtonElement>(null)
   const [right, setRight] = useState(UNNAMED)
   const [isChecked, setIsChecked] = useState(false)
-  const dispute = useDispute(gtin)
+  const dispute = useDispute(gtin, isOwned)
   const nameProblem = problemOfName(right, beer, texts)
 
   if (dispute.isSuccess) return <Sent gtin={gtin} right={right} onScanAgain={onScanAgain} />
@@ -79,7 +85,7 @@ export function WrongBeer({ gtin, beer, onBack, onScanAgain }: WrongBeerProps) {
         sendLabel={common.send}
         sendRef={sendRef}
         intro={<p>{wrongBeer.text(beer.name)}</p>}
-        problem={problemText(dispute.error, texts)}
+        problem={problemOfDispute(dispute.error, texts)}
         sending={dispute.isPending}
         onBack={onBack}
         onSend={send}

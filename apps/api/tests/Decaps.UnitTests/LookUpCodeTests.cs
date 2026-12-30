@@ -80,11 +80,29 @@ public sealed class LookUpCodeTests
     }
 
     [Fact]
-    public async Task Keeps_the_surprise_of_a_beer_that_nobody_has()
+    public async Task Tells_that_nobody_has_the_beer_before_it_is_added()
     {
+        (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.NotOwned>().Which.IsDiscovery.Should().BeFalse();
         _collections.IsNeverSeen = true;
 
-        (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.NotOwned>().Which.EarnedExperience.Should().Be(25);
+        var shown = (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.NotOwned>().Subject;
+
+        shown.IsDiscovery.Should().BeTrue();
+        shown.EarnedExperience.Should().Be(45);
+    }
+
+    [Fact]
+    public async Task Tells_the_level_that_an_addition_leads_to()
+    {
+        var beer = (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.NotOwned>().Subject;
+        beer.NextProgress.Should().Be(beer.Collection.Progress.After(25));
+        beer.NextProgress.Level.Should().Be(1);
+
+        Own(BeerFormat.Bottle75);
+
+        var format = (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.OtherFormatOwned>().Subject;
+        format.NextProgress.Experience.Should().Be(30);
+        format.NextProgress.Level.Should().Be(2);
     }
 
     [Fact]

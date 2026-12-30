@@ -8,7 +8,7 @@ import { ScannedBeerScreen } from './ScannedBeerScreen'
 import { ScannedExtra } from './ScannedExtra'
 import { ScanProblem } from './ScanProblem'
 import { shownAnswer, type Setback, type ShownAnswer } from './setback'
-import { isToAdd, type useScan } from './useScan'
+import type { useScan } from './useScan'
 
 type ScanOutcomeProps = {
   readonly scan: ReturnType<typeof useScan>
@@ -48,7 +48,6 @@ function Answered({ gtin, answer, setback, isNeverSeen, ...outcome }: AnsweredPr
       <ScannedBeerScreen
         gtin={gtin}
         answer={answer}
-        beerToAdd={isToAdd(answer) ? answer : scan.beerToAdd}
         setback={setback}
         isNeverSeen={isNeverSeen}
         isSending={scan.isSendingAgain}

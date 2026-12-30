@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useParams } from 'react-router'
 import { isMissing } from '@/shared/api/errors'
 import { problemOf } from '@/shared/api/problem'
@@ -25,10 +26,10 @@ function BeerOfFriends() {
   )
 }
 
-export function BeerPage() {
+export function BeerPage({ withFirstBeer }: { readonly withFirstBeer?: ReactNode }) {
   return (
     <BeerGate unowned={<BeerOfFriends />}>
-      {(beer) => <BeerDetails key={beer.id} beer={beer} />}
+      {(beer) => <BeerDetails key={beer.id} beer={beer} withFirstBeer={withFirstBeer} />}
     </BeerGate>
   )
 }

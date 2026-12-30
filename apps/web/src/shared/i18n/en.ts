@@ -804,7 +804,7 @@ export const en: Texts = {
   },
   newBeer: {
     title: 'New beer',
-    add: 'Add it',
+    add: 'Add the beer',
     added: 'Added!',
     level: (level) => `Level ${level}`,
     remaining: (experience) => `${shortNumber(experience)} XP to go`,
@@ -816,10 +816,10 @@ export const en: Texts = {
     seeCollection: 'See my collection',
     scanAnother: 'Scan',
     seeBeer: 'See the beer',
-    seeLevel: 'See my level',
   },
   newFormat: {
     title: 'New format',
+    add: 'Add the format',
     ownedIn: (format) => `Already there: ${format}`,
     ownedFormats: (count) => `Already there: ${formatsCount(count)}`,
     added: 'Format added!',
@@ -842,7 +842,6 @@ export const en: Texts = {
     reviewText:
       'The admin looks at every new can. If you make up a can or if your photo is inappropriate, you can receive a strike.',
     add: 'Add to my oddities',
-    added: 'Adopted!',
     noExperience: '0 XP, but all our respect.',
     seeAll: 'See my oddities',
     addedOn: (date) => `One of your oddities since ${dayFormat.format(date)}`,
@@ -881,8 +880,6 @@ export const en: Texts = {
     notedText: 'We will check this code.',
   },
   levelUp: {
-    title: 'Level gained',
-    seePath: 'See the path',
     level: 'Level',
     text: (level) => `You reached level ${level}`,
     next: (experience, level) =>

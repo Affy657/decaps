@@ -47,13 +47,24 @@ export function crateOf(places: readonly CratePlace[]): readonly CratePlace[] {
   return [...shown, ...missing.slice(0, CRATE_PLACES - shown.length)]
 }
 
+export type Advance = Pick<Series, 'id' | 'title'> & {
+  readonly found: number
+  readonly total: number
+}
+
 export function advancedBy(
-  beer: CollectedBeer,
+  beerId: string,
   series: readonly Series[],
   collection: readonly CollectedBeer[],
-): readonly FilledSeries[] {
+): readonly Advance[] {
+  const owned = new Set([...collection.map(({ id }) => id), beerId])
   return series
-    .filter(({ beers }) => beers.some(({ id }) => id === beer.id))
-    .map((one) => fillSeries(one, [...collection, beer]))
-    .toSorted((one, other) => missingShare(one) - missingShare(other))
+    .filter(({ beers }) => beers.some(({ id }) => id === beerId))
+    .map(({ id, title, beers }) => ({
+      id,
+      title,
+      found: beers.filter((beer) => owned.has(beer.id)).length,
+      total: beers.length,
+    }))
+    .toSorted((one, other) => other.found / other.total - one.found / one.total)
 }

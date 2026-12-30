@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test'
-import { LONG_NAME, openAtExtremes, sendBeer, tasteBeer } from './extremes'
+import { LONG_NAME, openAtExtremes, sendBeer, scanNewBeer } from './extremes'
 
 const shareOf = (text: Locator) =>
   text.evaluate((element) => {
@@ -21,7 +21,7 @@ test.use({
 })
 
 test('the rank of a new beer stays inside its cap with five figures', async ({ page }) => {
-  await tasteBeer(page, '/app/scan')
+  await scanNewBeer(page, '/app/scan')
   await expect.poll(() => shareOf(page.getByText('12345e', { exact: true }))).toBeLessThan(0.9)
 })
 

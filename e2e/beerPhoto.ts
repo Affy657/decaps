@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import { answerMember } from './account'
 import { showToCamera } from './camera'
 import { SAMPLE_COLLECTION } from './sampleCollection'
-import { addScanned, CODE, progress } from './scan'
+import { attachCode, CODE, progress } from './scan'
 
 const BEER = '/app/collection/never-photographed'
 const PHOTO = `${BEER}/formats/can50/photo`
@@ -77,7 +77,7 @@ export const BEER_PHOTO_SCREENS = [
     address: '/app/scan',
     name: 'a new format without a photo',
     open: async (page: Page) => {
-      await addScanned(page, {
+      await attachCode(page, {
         outcome: 'newFormat',
         beer: WITH_ITS_CAN_PHOTOGRAPHED,
         format: 'bottle33',

@@ -175,7 +175,7 @@ We found none that fully embraces the Pokédex-like collection angle (a research
 | Unknown code | Photo of the beer or of the can, then its name and its format. A can joins the oddities at once, with the joke |
 | QR code of a member | Their profile. Any other QR code is ignored, since a beer often carries one |
 
-**A scan never adds a beer by itself**, so that you can check in a shop what you already have. The screen of the scan already takes the rating and the taste, and shows the XP to earn: "Add it" saves it all at once, for a new beer as for a new format, with the animation on the same screen, see [0054](adr/0054-one-press-adds-the-beer-and-its-opinion.md). Chosen by Adrien on 2026-12-25 over an addition to undo and over two modes on the scan screen. See [0030](adr/0030-a-scan-reads-a-button-adds.md).
+**A scan never adds a beer by itself**, so that you can check in a shop what you already have. The scan opens the celebration itself, with the rating, the taste and the XP: "Add the beer" saves it all at once, then the page of the beer opens, for a new beer as for a new format, see [0081](adr/0081-the-celebration-comes-with-the-scan.md). Chosen by Adrien on 2026-12-25 over an addition to undo and over two modes on the scan screen. See [0030](adr/0030-a-scan-reads-a-button-adds.md).
 
 **Barcodes in a PWA**
 - Formats read: EAN-13, EAN-8, UPC, and the **GS1 Digital Link** QR code, which holds the same number. The QR code of a profile or of an invitation is read too, when it leads to the address of the app itself.

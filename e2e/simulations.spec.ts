@@ -51,15 +51,17 @@ const FOUND_BEERS = [
   'Passage de niveau',
   'Toute première bière',
 ]
-const REFUSED_BEERS = ['Ajout en panne', 'Limite d’ajouts atteinte']
-const ADDED: Places = {
-  'Bière trouvée': FOUND_BEERS,
-  'Limites et pannes': [...REFUSED_BEERS, LOSES_NETWORK],
+const OVER_THE_LIMIT = 'Limite d’ajouts atteinte'
+const REFUSED: Places = {
+  'Limites et pannes': ['Ajout en panne', OVER_THE_LIMIT, LOSES_NETWORK],
 }
+const ADDED: Places = { 'Bière trouvée': FOUND_BEERS, ...REFUSED }
 const LEADING_TO_BEER: Places = {
-  'Bière trouvée': [...FOUND_BEERS, 'Bière déjà dans la collection'],
-  'Limites et pannes': REFUSED_BEERS,
+  'Bière trouvée': ['Bière déjà dans la collection'],
+  'Limites et pannes': [OVER_THE_LIMIT],
 }
+const ADD = /^Ajouter (la bière|le format)$/
+const BEER_PAGE = /\/app\/collection\/[^/]+$/
 const OPENS_A_SHEET = /^Passkey proposée/
 const NEARLY_EMPTY = /presque vide/i
 const WITHOUT_PHOTO: Places = {
@@ -154,16 +156,27 @@ async function checkCase(page: Page, { name, width }: Case) {
   await checkFit(page, name, width)
 }
 
+const nameOfBeer = async (page: Page) =>
+  (await page.getByRole('heading', { level: 2 }).first().textContent()) ?? ''
+
+async function waitForPageOf(page: Page, beer: string) {
+  await expect(page).toHaveURL(BEER_PAGE)
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page.getByRole('heading', { name: beer, exact: true })).toBeVisible()
+}
+
 async function checkAddition(page: Page, simulated: Case) {
   const { name, width } = simulated
-  const add = page.getByRole('button', { name: 'Je l’ajoute' })
+  const add = page.getByRole('button', { name: ADD })
   if (!isAmong(ADDED, simulated)) return expect(add, name).toHaveCount(0)
   if (name === FORMAT_TO_CHOOSE) {
     await page.getByRole('radio', { name: 'Canette' }).check()
     await page.getByRole('radio', { name: '50 cl' }).check()
   }
+  const beer = await nameOfBeer(page)
   await add.click()
-  await expect(add).toBeHidden()
+  if (isAmong(REFUSED, simulated)) await expect(add).toBeHidden()
+  else await waitForPageOf(page, beer)
   await waitForCase(page, name)
   await checkFit(page, `${name}, once added`, width)
 }
@@ -171,16 +184,10 @@ async function checkAddition(page: Page, simulated: Case) {
 async function checkPageOfBeer(page: Page, simulated: Case) {
   const { name, width } = simulated
   const see = page.getByRole('link', { name: 'Voir la bière' })
-  if (name === LOSES_NETWORK) return
   if (!isAmong(LEADING_TO_BEER, simulated)) return expect(see, name).toHaveCount(0)
-  if (await page.getByRole('button', { name: 'Voir mon niveau' }).isVisible()) {
-    await page.getByRole('button', { name: 'Plus d’actions' }).click()
-  }
-  const beer = (await page.getByRole('heading', { level: 2 }).first().textContent()) ?? ''
+  const beer = await nameOfBeer(page)
   await see.click()
-  await expect(page).toHaveURL(/\/app\/collection\/[^/]+$/)
-  await expect(page.getByRole('dialog')).toBeHidden()
-  await expect(page.getByRole('heading', { name: beer, exact: true }), name).toBeVisible()
+  await waitForPageOf(page, beer)
   await waitForCase(page, name)
   await checkFit(page, `${name}, page of the beer`, width)
 }
@@ -337,6 +344,6 @@ test('a simulated scan goes through the camera, then asks before it adds the bee
   await sheetOf(page).getByRole('button', { name: 'Nouvelle bière', exact: true }).click()
   await expect(page.getByText('Vise le code')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Nouvelle bière' })).toBeVisible()
-  await page.getByRole('button', { name: 'Je l’ajoute' }).click()
-  await expect(page.getByRole('heading', { name: 'Ajoutée !' })).toBeVisible()
+  await page.getByRole('button', { name: ADD }).click()
+  await expect(page).toHaveURL(BEER_PAGE)
 })

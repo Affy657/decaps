@@ -12,7 +12,7 @@ A scan added the beer at once, with its XP, and the friends saw it. A member in 
 Reading a code and adding a beer are two calls.
 
 - `GET /codes/{gtin}` never writes. It tells whether the member has the beer, and in which format. For a beer that they do not have, it gives the ratings of their friends.
-- `POST /me/scans` adds the beer as before, when the member touches "Ajouter à ma collection", which read "Je l'ai goûtée" until 2026-12-28. The same press saves the rating and the taste since 2026-12-29, see [0054](0054-one-press-adds-the-beer-and-its-opinion.md).
+- `POST /me/scans` adds the beer as before, when the member touches "Ajouter la bière", which read "Je l'ai goûtée" until 2026-12-28. The same press saves the rating and the taste since 2026-12-29, see [0054](0054-one-press-adds-the-beer-and-its-opinion.md).
 
 The number of the scan is still created by the phone and still sent again after a bad network, so adding twice changes nothing.
 
@@ -25,7 +25,7 @@ The number of the scan is still created by the phone and still sent again after 
 ## Consequences
 
 - Each real tasting takes one more touch, and a forgotten touch leaves the beer out.
-- A code that gives the wrong beer is disputed after the addition, as before: "Pas la bonne ?" then puts the right beer in the collection.
+- A code that gives the wrong beer is disputed on that screen, which adds the beer first when it is not there yet, see [0081](0081-the-celebration-comes-with-the-scan.md): "Pas la bonne ?" then puts the right beer in the collection.
 - An installed version from before still adds the beer at once, because `POST /me/scans` did not change.
 - Reading never counts in the [limit on new beers](0029-limit-new-beers.md). An unknown code is still refused beyond it, before its photo.
 - An unknown code still asks for its photo at once: nothing is added until the form is sent.
