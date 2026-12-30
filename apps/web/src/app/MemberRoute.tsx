@@ -23,8 +23,8 @@ const PasskeyOfferSheet = lazy<ComponentType>(async () => {
 })
 
 function whereTheyStopped(): string {
-  if (isSigningUp()) return PATHS.newProfile
-  return readPendingCode() === null ? PATHS.home : PATHS.code
+  if (readPendingCode() !== null) return PATHS.code
+  return isSigningUp() ? PATHS.newProfile : PATHS.home
 }
 
 function WayToSignIn() {

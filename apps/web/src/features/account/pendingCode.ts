@@ -1,4 +1,5 @@
 import { forget, keep, readKeptData } from '@/shared/storage'
+import { forgetLostRequest } from './lostRequest'
 
 const PENDING_CODE = 'pending-code'
 const LIFETIME_MS = 600_000
@@ -7,11 +8,13 @@ export type PendingCode = {
   readonly email: string
   readonly sentAt: number
   readonly membersOnly: boolean
+  readonly isInvited: boolean
   readonly screenKey: string | null
 }
 
-type KeptCode = Omit<PendingCode, 'membersOnly' | 'screenKey'> & {
+type KeptCode = Pick<PendingCode, 'email' | 'sentAt'> & {
   readonly membersOnly?: unknown
+  readonly isInvited?: unknown
   readonly screenKey?: unknown
 }
 
@@ -28,21 +31,21 @@ export function readPendingCode(): PendingCode | null {
       email: kept.email,
       sentAt: kept.sentAt,
       membersOnly: kept.membersOnly === true,
+      isInvited: kept.isInvited === true,
       screenKey: typeof kept.screenKey === 'string' ? kept.screenKey : null,
     }
   }
-  forgetPendingCode()
+  forget(PENDING_CODE)
   return null
 }
 
-export function keepPendingCode(
-  email: string,
-  membersOnly: boolean,
-  screenKey: string,
-): PendingCode {
-  const pending = { email, sentAt: Date.now(), membersOnly, screenKey }
+export function keepPendingCode(sent: Omit<PendingCode, 'sentAt'>): PendingCode {
+  const pending = { ...sent, sentAt: Date.now() }
   keep(PENDING_CODE, JSON.stringify(pending))
   return pending
 }
 
-export const forgetPendingCode = () => forget(PENDING_CODE)
+export function forgetPendingCode(): void {
+  forget(PENDING_CODE)
+  forgetLostRequest()
+}

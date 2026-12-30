@@ -7,6 +7,7 @@ import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useSimulation } from '@/shared/simulation/useSimulation'
+import { isEmbeddedBrowser } from './embeddedBrowser'
 import { GoogleFailure } from './GoogleFailure'
 import { GoogleMark } from './GoogleMark'
 import { canAskForPasskey, knownPasskey } from './knownPasskey'
@@ -18,6 +19,7 @@ import { usePasskeySignIn } from './usePasskeySignIn'
 function WaysToSignIn({ googleAddress }: { readonly googleAddress: string }) {
   const { home } = useTexts()
   const isSimulated = useSimulation() !== null
+  const isEmbedded = isEmbeddedBrowser()
   const canAsk = canAskForPasskey()
   const passkey = usePasskeySignIn()
   const knowsOne = useMemo(() => canAsk && knownPasskey() !== null, [canAsk])
@@ -32,13 +34,15 @@ function WaysToSignIn({ googleAddress }: { readonly googleAddress: string }) {
           {home.usePasskey}
         </Button>
       )}
-      <div className={clsx(styles.google, !knowsOne && styles.first)}>
-        <ButtonLink to={googleAddress} variant="secondary" reloadDocument={!isSimulated}>
-          <GoogleMark />
-          {home.signInWithGoogle}
-        </ButtonLink>
-      </div>
-      <ButtonLink to={PATHS.signIn} variant="ghost">
+      {!isEmbedded && (
+        <div className={clsx(styles.google, !knowsOne && styles.first)}>
+          <ButtonLink to={googleAddress} variant="secondary" reloadDocument={!isSimulated}>
+            <GoogleMark />
+            {home.signInWithGoogle}
+          </ButtonLink>
+        </div>
+      )}
+      <ButtonLink to={PATHS.signIn} variant={isEmbedded ? 'secondary' : 'ghost'}>
         {home.signInByEmail}
       </ButtonLink>
       {!knowsOne && canAsk && (
