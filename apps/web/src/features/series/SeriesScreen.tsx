@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Screen } from '@/features/friends/Screen'
 import { NotificationBell } from '@/features/notifications/NotificationBell'
-import type { Explanation } from '@/shared/components/InfoBubble/InfoBubble'
+import type { Explanation } from '@/shared/components/WithInfo/explanation'
 import { SectionTabs } from '@/shared/components/SectionTabs/SectionTabs'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'

@@ -31,5 +31,5 @@ The rule is written once, in `ScanLimits`, and reads the dates that the collecti
 
 - A new member can still record 15 beers at once: the 10 free ones, then 5.
 - Emptying a collection gives the free beers back the next day. The four limits still hold after them.
-- The bubble of the screen repeats the four numbers, in French and in English. They change together.
+- The "i" of the screen repeats the four numbers, in French and in English. They change together.
 - An installed app older than this decision shows its error page instead of the refusal, until it updates.

@@ -3,10 +3,9 @@ import type { ProposedKey } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Card } from '@/shared/components/Card/Card'
-import { WithInfo } from '@/shared/components/InfoBubble/InfoBubble'
+import { WithInfo } from '@/shared/components/WithInfo/WithInfo'
 import { QrCode } from '@/shared/components/QrCode/QrCode'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
-import { useTexts } from '@/shared/i18n/useTexts'
 import { CopyButton } from './CopyButton'
 import { DigitsForm } from './DigitsForm'
 import styles from './SecondCheck.module.css'
@@ -18,14 +17,11 @@ type NewKeyProps = {
 }
 
 function NewKey({ proposed, confirming }: NewKeyProps) {
-  const { common } = useTexts()
   const { secondCheck } = usePageTexts()
   return (
     <div className={styles.steps}>
       <section className={styles.step}>
-        <WithInfo
-          info={{ ariaLabel: common.about(secondCheck.addKey), text: secondCheck.knownApps }}
-        >
+        <WithInfo info={{ title: secondCheck.addKey, text: secondCheck.knownApps }}>
           <h2 className={styles.heading}>{secondCheck.addKey}</h2>
         </WithInfo>
         <QrCode value={proposed.address} ariaLabel={secondCheck.qrCode} />

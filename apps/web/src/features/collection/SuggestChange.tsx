@@ -76,7 +76,7 @@ export function SuggestChange({ beer }: { readonly beer: CollectedBeer }) {
     <>
       <BeerForm
         title={suggestChange.title}
-        info={{ ariaLabel: texts.common.about(suggestChange.title), text: suggestChange.text }}
+        info={{ title: suggestChange.title, text: suggestChange.text }}
         backLabel={suggestChange.back}
         sendLabel={texts.common.send}
         picture={<div className={styles.beer}>{frame}</div>}

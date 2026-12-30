@@ -15,7 +15,7 @@ const AXE_OPTIONS: RunOptions = {
   },
 }
 const SETTLING_MS = 500
-export const SHEET_IN_FRONT = 'dialog:modal:not(:has(~ dialog:modal))'
+export const SHEET_IN_FRONT = 'dialog:modal:not(:has(~ dialog:modal), :has(dialog:modal))'
 const CONTROLS = 'a[href], button, input, select, textarea, [tabindex="0"]'
 const STILL = '*, *::before, *::after { animation: none !important; transition: none !important; }'
 

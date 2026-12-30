@@ -1,5 +1,5 @@
 import { useCollectionQuery } from '@/features/collection/useCollection'
-import { WithInfo } from '@/shared/components/InfoBubble/InfoBubble'
+import { WithInfo } from '@/shared/components/WithInfo/WithInfo'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
 import { useTexts } from '@/shared/i18n/useTexts'
 import {
@@ -23,13 +23,13 @@ function AgreementBar({ tastes }: { readonly tastes: CommonTastes | null }) {
 }
 
 export function Agreement({ username }: { readonly username: string }) {
-  const { common, comparison } = useTexts()
+  const { comparison } = useTexts()
   const mine = useCollectionQuery()
   const theirs = useMemberCollection(username)
   const both = mine.data && theirs.data && { mine: mine.data.beers, theirs: theirs.data }
   if (!both && (mine.isError || theirs.isError)) return null
   const rule = {
-    ariaLabel: common.about(comparison.tastes),
+    title: comparison.tastes,
     text: comparison.tastesRule(FEWEST_RATED_BEERS, PERCENT_LOST_PER_STAR),
   }
   return (

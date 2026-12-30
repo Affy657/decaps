@@ -60,9 +60,9 @@ function NoWish() {
 
 export function WishesPage() {
   const texts = useTexts()
-  const { common, wishes } = texts
+  const { wishes } = texts
   return (
-    <SeriesScreen info={{ ariaLabel: common.about(wishes.title), text: wishes.info }}>
+    <SeriesScreen info={{ title: wishes.title, text: wishes.info }}>
       <Loaded query={useWishes()} loading={<FillingFrames count={LOADING_FRAMES} />}>
         {(wished) =>
           wished.length > 0 ? (

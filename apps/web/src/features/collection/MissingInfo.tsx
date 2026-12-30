@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Card } from '@/shared/components/Card/Card'
-import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
+import { WithInfo } from '@/shared/components/WithInfo/WithInfo'
 import type { BeerFormat } from '@/shared/domain/format'
 import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -79,14 +79,14 @@ function OnlyMissing({ missing, onAsk }: AskProps & { readonly missing: Missing 
 type MissingListProps = AskProps & { readonly list: readonly Missing[] }
 
 function MissingList({ list, onAsk }: MissingListProps) {
-  const { missingInfo, common } = useTexts()
+  const { missingInfo } = useTexts()
   const [isOpen, setIsOpen] = useState(false)
   const [first, ...others] = list
   if (first === undefined) return null
   const isAlone = others.length === 0
   return (
     <Card className={styles.card}>
-      <InfoBubble ariaLabel={common.about(missingInfo.title)} text={missingInfo.info}>
+      <WithInfo info={{ title: missingInfo.title, text: missingInfo.info }}>
         {isAlone ? (
           <OnlyMissing missing={first} onAsk={onAsk} />
         ) : (
@@ -100,7 +100,7 @@ function MissingList({ list, onAsk }: MissingListProps) {
             {missingInfo.several(list.map(({ name }) => name))}
           </button>
         )}
-      </InfoBubble>
+      </WithInfo>
       {isOpen && !isAlone && (
         <ul className={styles.list} aria-label={missingInfo.title}>
           {list.map((missing) => (

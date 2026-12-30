@@ -181,7 +181,7 @@ export function MapPage() {
   const collection = useCollectionQuery()
   const loading = <Spinner size="lg" ariaLabel={common.loading} />
   return (
-    <SeriesScreen info={{ ariaLabel: common.about(map.title), text: map.info }}>
+    <SeriesScreen info={{ title: map.title, text: map.info }}>
       <Loaded query={useMappedBreweries()} loading={loading}>
         {(breweries) => (
           <Loaded query={collection} loading={loading}>

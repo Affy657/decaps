@@ -56,7 +56,7 @@ export function TypeCode({ sending = false, onCode, onBack }: TypeCodeProps) {
       <PageHeader
         title={typeCode.title}
         titleRef={arriveAtTop}
-        info={{ ariaLabel: common.about(typeCode.title), text: typeCode.hint }}
+        info={{ title: typeCode.title, text: typeCode.hint }}
         start={
           <IconButton
             icon={ChevronLeft}

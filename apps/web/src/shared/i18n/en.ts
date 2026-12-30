@@ -207,9 +207,8 @@ export const en: Texts = {
     formatKinds,
     alcohol: (percent) => `${decimalFormat.format(percent)}%`,
     alcoholUnits: (count) => countOf(count, 'unit of alcohol', 'units of alcohol'),
-    alcoholUnitName: 'units of alcohol',
-    alcoholUnitRule:
-      'Units of alcohol. A 25 cl glass of beer at 5% has one, which is 10 g of pure alcohol.',
+    alcoholUnitName: 'Units of alcohol',
+    alcoholUnitRule: 'A 25 cl glass of beer at 5% has one unit, which is 10 g of pure alcohol.',
     volume: (centiliters) =>
       centiliters < CENTILITERS_PER_LITER
         ? `${decimalFormat.format(centiliters)} cl`

@@ -60,7 +60,7 @@ function offerSharing(share: Navigator['share'] | undefined) {
 const openMenu = async () =>
   userEvent.click(await screen.findByRole('button', { name: 'Plus d’actions' }))
 
-const ABOUT_UNITS = 'En savoir plus : unités d’alcool'
+const ABOUT_UNITS = 'En savoir plus : Unités d’alcool'
 
 const TOTALS = { memberCount: 48, ratingCount: 41, averageRating: 4.1, likeCount: 23 }
 
@@ -858,7 +858,7 @@ describe('BeerPage', () => {
     expect(title).toHaveFocus()
     expect(screen.queryByRole('button', { name: 'Plus d’actions' })).not.toBeInTheDocument()
     await userEvent.click(
-      screen.getByRole('button', { name: 'En savoir plus : bière en vérification' }),
+      screen.getByRole('button', { name: 'En savoir plus : Bière en vérification' }),
     )
     expect(screen.getByText(/Tu verras son nom/)).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()

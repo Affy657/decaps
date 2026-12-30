@@ -656,7 +656,7 @@ describe('AddBeer', () => {
   it('says that the admin checks each new beer, and what a fake one costs', async () => {
     await reachEntry()
     expect(screen.getByText('Vérifiée par l’admin')).toBeInTheDocument()
-    await press('Comment ta bière est vérifiée')
+    await press('En savoir plus : Comment ta bière est vérifiée')
     expect(screen.getByText(/tu peux recevoir un blâme/)).toBeInTheDocument()
   })
 

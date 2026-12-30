@@ -45,7 +45,7 @@ export function FeedbackForm({ sending, onBack }: FeedbackFormProps) {
     <Screen
       title={memberFeedback.title}
       titleRef={focusOnMount}
-      info={{ ariaLabel: common.about(memberFeedback.title), text: memberFeedback.intro }}
+      info={{ title: memberFeedback.title, text: memberFeedback.intro }}
       onBack={onBack}
     >
       <FoamPanel>

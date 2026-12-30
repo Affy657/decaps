@@ -9,12 +9,12 @@ import { useArrangement } from './useArrangement'
 const MISSING_FRAMES = 3
 
 export function AllSeriesPage() {
-  const { common, series: texts } = useTexts()
+  const { series: texts } = useTexts()
   const { category } = useArrangement()
   return (
     <SeriesScreen
       info={{
-        ariaLabel: common.about(texts.title),
+        title: texts.title,
         text: category === 'formats' ? texts.formatsInfo : texts.info,
       }}
     >

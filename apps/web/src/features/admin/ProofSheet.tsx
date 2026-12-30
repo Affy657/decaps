@@ -17,7 +17,7 @@ export function ProofSheet({ children }: { readonly children: ReactNode }) {
       <Sheet
         open={isAsking}
         title={secondCheck.confirm}
-        info={{ ariaLabel: common.about(secondCheck.confirm), text: secondCheck.confirmInfo }}
+        info={{ title: secondCheck.confirm, text: secondCheck.confirmInfo }}
         closeLabel={common.close}
         onClose={() => settle(false)}
       >

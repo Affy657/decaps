@@ -13,7 +13,7 @@ import { useKeySetup } from './useKeySetup'
 import { useSecondCheck } from './useSecondCheck'
 
 export function SecondCheckGate({ children }: { readonly children: ReactElement }) {
-  const { admin, common } = useTexts()
+  const { admin } = useTexts()
   const { secondCheck } = usePageTexts()
   const goBack = useGoBack(PATHS.settings)
   const check = useSecondCheck()
@@ -23,7 +23,7 @@ export function SecondCheckGate({ children }: { readonly children: ReactElement 
   return (
     <Screen
       title={admin.secondCheck}
-      info={{ ariaLabel: common.about(admin.secondCheck), text: info }}
+      info={{ title: admin.secondCheck, text: info }}
       onBack={goBack}
     >
       <div className={styles.page}>

@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**Every \"i\" of the app opens a sheet from the bottom of the screen**, like the color or the style of a beer, instead of a brown bubble over the page.",
+  "news": {
+    "fr": "Les petits « i » de l’appli ouvrent maintenant une feuille en bas de l’écran, plus facile à lire que la bulle brune.",
+    "en": "The little “i” of the app now open a sheet at the bottom of the screen, easier to read than the brown bubble."
+  }
+}

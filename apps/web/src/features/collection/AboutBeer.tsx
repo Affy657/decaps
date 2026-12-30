@@ -1,11 +1,11 @@
-import { Beer, ChevronRight, Factory, Hop, Percent } from 'lucide-react'
+import { ChevronRight, Factory, Hop, Percent } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { DescribedBeer } from '@/features/beers/beerFacts'
 import type { BeerInfo, TasteProfile } from '@/shared/api/client'
 import { capitalized } from '@/shared/capitalized'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
-import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
+import { WithInfo } from '@/shared/components/WithInfo/WithInfo'
 import { alcoholUnitsIn } from '@/shared/domain/alcohol'
 import type { BeerFormat } from '@/shared/domain/format'
 import { countryName } from '@/shared/i18n/countryName'
@@ -22,15 +22,11 @@ import { SeparatedCard } from './SeparatedCard'
 import { TasteBars } from './TasteBars'
 
 function AlcoholUnits({ units }: { readonly units: number }) {
-  const { beer, common } = useTexts()
+  const { beer } = useTexts()
   return (
-    <InfoBubble
-      ariaLabel={common.about(beer.alcoholUnitName)}
-      icon={Beer}
-      text={beer.alcoholUnitRule}
-    >
+    <WithInfo info={{ title: beer.alcoholUnitName, text: beer.alcoholUnitRule }}>
       <span>{beer.alcoholUnits(units)}</span>
-    </InfoBubble>
+    </WithInfo>
   )
 }
 

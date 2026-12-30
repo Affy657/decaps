@@ -7,7 +7,7 @@ import { Chip } from '@/shared/components/Chip/Chip'
 import { ChipLink } from '@/shared/components/Chip/ChipLink'
 import { GhostChip } from '@/shared/components/Chip/GhostChip'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
-import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
+import { WithInfo } from '@/shared/components/WithInfo/WithInfo'
 import { SectionTabs } from '@/shared/components/SectionTabs/SectionTabs'
 import { BEER_COLORS, type BeerColor } from '@/shared/domain/beer'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
@@ -140,21 +140,16 @@ function IconButtonSpecimen() {
   )
 }
 
-function InfoBubbleSpecimen() {
-  const texts = useTexts()
+function WithInfoSpecimen() {
   const { design } = usePageTexts()
   return (
-    <Specimen name="InfoBubble">
-      <InfoBubble
-        ariaLabel={texts.common.about(design.sampleMember)}
-        icon={Heart}
-        text={design.longText}
-      >
+    <Specimen name="WithInfo">
+      <WithInfo info={{ title: design.sampleMember, text: design.longText }}>
         <h3 className={styles.explained}>{design.sampleMember}</h3>
-      </InfoBubble>
-      <InfoBubble ariaLabel={texts.common.about(design.longBeer)} text={design.emptyText}>
+      </WithInfo>
+      <WithInfo info={{ title: design.longBeer, text: design.emptyText }}>
         <h3 className={styles.explained}>{design.longBeer}</h3>
-      </InfoBubble>
+      </WithInfo>
     </Specimen>
   )
 }
@@ -202,7 +197,7 @@ export function ActionSpecimens() {
       <ChipLinkSpecimen />
       <GhostChipSpecimen />
       <IconButtonSpecimen />
-      <InfoBubbleSpecimen />
+      <WithInfoSpecimen />
       <SectionTabsSpecimen />
     </>
   )

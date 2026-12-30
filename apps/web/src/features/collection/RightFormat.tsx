@@ -23,7 +23,7 @@ export function RightFormat({ code, beerName, format, onCorrected, onBack }: Rig
     <WhichFormat
       beerName={beerName}
       info={{
-        ariaLabel: texts.common.about(texts.whichFormat.title),
+        title: texts.whichFormat.title,
         text: texts.rightFormat.text,
       }}
       initialFormat={format}
