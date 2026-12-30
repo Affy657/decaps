@@ -5,6 +5,7 @@ import { CENTILITERS_PER_LITER, type ContainerKind, type FormatKind } from '../d
 import { dayInSentenceIn, dayNamesIn } from './days'
 import { countOf, dateFormat, dayFormat } from './englishWording'
 import { MEMBER_LANGUAGES } from './languages'
+import { OUTAGE_TEXTS } from './outage'
 import type { Texts } from './texts'
 import { someNames } from './someNames'
 import { waitIn } from './wait'
@@ -1219,14 +1220,7 @@ export const en: Texts = {
     play: 'Play while you wait',
     looseCap: 'Loose cap',
   },
-  outage: {
-    title: 'We spilled everything',
-    offline: 'Check your connection, then try again.',
-    serverDown: 'The server is ignoring us. Try again in a moment.',
-    unexpected: 'That didn’t work. Try again in a moment.',
-    broken: 'That didn’t work. Reload the page to continue.',
-    reload: 'Reload',
-  },
+  outage: OUTAGE_TEXTS.en,
   opening: {
     motto: 'Each new beer gives you a cap',
     slow: 'The server is waking up, give it a few seconds.',

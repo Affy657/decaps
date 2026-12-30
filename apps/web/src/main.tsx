@@ -10,6 +10,7 @@ import { App } from './app/App'
 import { lookForUpdates } from './app/lookForUpdates'
 import { visitFromNotifications } from './app/notifications'
 import { onPageChange } from './app/pageChanges'
+import { BrokenPage } from './app/pages/BrokenPage'
 import { reloadOnUpdate } from './app/reloadOnUpdate'
 import { isRestingPage } from './app/restingPage'
 import { routes } from './app/routes'
@@ -22,6 +23,7 @@ import { eraseOldDrinks } from './shared/drinkLog'
 import { startErrorTracking } from './shared/errors/startErrorTracking'
 import { prepareSounds } from './shared/feedback/sounds'
 import { languageOf, readLanguageChoice } from './shared/i18n/languages'
+import { OUTAGE_TEXTS } from './shared/i18n/outage'
 import { loadTexts } from './shared/i18n/texts'
 import { TextsProvider } from './shared/i18n/TextsProvider'
 import { currentSimulation } from './shared/simulation/simulation'
@@ -54,17 +56,23 @@ prepareSounds(document)
 eraseOldDrinks()
 
 const language = languageOf(readLanguageChoice())
-const texts = await loadTexts(language)
 document.documentElement.lang = language
 
-createRoot(container).render(
-  <StrictMode>
-    <TextsProvider texts={texts}>
-      <App
-        queryClient={queryClient}
-        router={moveScreens(router, playMove)}
-        onError={(error) => void reportError(error)}
-      />
-    </TextsProvider>
-  </StrictMode>,
-)
+const root = createRoot(container)
+try {
+  const texts = await loadTexts(language)
+  root.render(
+    <StrictMode>
+      <TextsProvider texts={texts}>
+        <App
+          queryClient={queryClient}
+          router={moveScreens(router, playMove)}
+          onError={(error) => void reportError(error)}
+        />
+      </TextsProvider>
+    </StrictMode>,
+  )
+} catch (error) {
+  void reportError(error)
+  root.render(<BrokenPage texts={OUTAGE_TEXTS[language]} />)
+}
