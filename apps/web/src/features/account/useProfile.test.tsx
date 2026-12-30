@@ -102,7 +102,9 @@ describe('what the phone knows of a member', () => {
     })
     const { client, wrapper } = clientOfTheLastMember()
     const { result } = renderHook(useOpenSession, { wrapper })
-    act(() => result.current.mutate({ email: 'prenom@exemple.fr', code: '123456', screenKey: null }))
+    act(() =>
+      result.current.mutate({ email: 'prenom@exemple.fr', code: '123456', screenKey: null }),
+    )
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(client.getQueryData(COLLECTION_KEY)).toBeUndefined()
   })
