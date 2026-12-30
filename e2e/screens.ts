@@ -140,8 +140,18 @@ export const SCREENS = [
     open: openThen(/^Ambrée$/),
   },
   {
-    address: '/app/collection/beer-of-a-friend',
+    address: '/app/collection/sornette',
     name: 'what a style is',
+    open: openThen(/^Trappiste$/),
+  },
+  {
+    address: '/app/collection/la-factice-ambree',
+    name: 'what the strength means',
+    open: openThen(/% d’alcool$/),
+  },
+  {
+    address: '/app/collection/beer-of-a-friend',
+    name: 'what a taste is',
     open: openThen(/^Fruitée$/),
   },
   {

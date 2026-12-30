@@ -2,17 +2,19 @@
   --color-track: color-mix(in srgb, var(--color-line) 45%, var(--color-surface-raised));
 
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
-  gap: var(--space-3) var(--space-2);
-  padding-block: var(--space-3);
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  gap: 0 var(--space-2);
+  padding-block: var(--space-1);
   list-style: none;
 }
 
 .bar {
+  position: relative;
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   align-items: center;
+  min-height: var(--tap-target-min);
 }
 
 .icon {
@@ -28,4 +30,19 @@
 
 .name {
   padding-right: var(--space-1);
+}
+
+.open {
+  cursor: pointer;
+}
+
+.open::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.open:focus-visible::after {
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-focus);
 }

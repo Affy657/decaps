@@ -2,6 +2,7 @@ import { dayInSentenceIn, momentIn } from '../days'
 import { browserNames, systemNames } from '../deviceNames'
 import type { NotificationTrial } from '@/shared/api/client'
 import type { BeerColor, BeerStyle } from '@/shared/domain/beer'
+import type { Flavor } from '@/shared/domain/taste'
 import { countOf, dateFormat, dayFormat, numberFormat, ofName, withFirst } from '../frenchWording'
 
 const dayInSentence = dayInSentenceIn('fr-FR')
@@ -561,6 +562,50 @@ export const fr = {
           'On en buvait déjà en Bavière vers 1900, sous le nom de Radler, qui veut dire «\u00a0cycliste\u00a0». On raconte qu’un aubergiste l’a inventé pour des cyclistes près de Munich en 1922, mais des textes en parlent avant.',
       },
     } satisfies Record<BeerStyle, { what: string; origin: string }>,
+    strength: {
+      title: 'Le degré',
+      share: (degree: string) => `${degree} d’alcool`,
+      what: 'C’est la part d’alcool dans la bière. À 5\u00a0%, un litre contient 5\u00a0cl d’alcool pur.',
+      cause: 'Ce qui rend une bière forte',
+      sugar:
+        'L’alcool vient du sucre des céréales, que la levure transforme en fermentant. Plus il y a de sucre au départ, plus la bière peut être forte. Sa couleur n’y est pour rien.',
+      without: 'Sans alcool',
+      threshold:
+        'En France, une bière peut s’appeler «\u00a0sans alcool\u00a0» jusqu’à 1,2\u00a0%. Lis l’étiquette si tu n’en veux pas du tout. Pour en faire une, on enlève l’alcool à la fin, ou on empêche la levure d’en fabriquer.',
+    },
+    whereToFind: 'Où le retrouver',
+    flavors: {
+      bitter: {
+        title: 'Le goût amer',
+        what: 'Ce goût vient du houblon. Quand on le fait bouillir longtemps, ses résines se transforment et rendent la bière amère. Ajouté à la fin, il donne surtout des arômes.',
+        where:
+          'Surtout dans les IPA, et dans beaucoup de pils et de pale ales. Les stouts sont souvent amers aussi, à cause de leurs céréales très grillées.',
+      },
+      sweet: {
+        title: 'Le goût sucré',
+        what: 'En fermentant, la levure mange une bonne partie du sucre des céréales. Celui qui reste donne ce goût, et une bière plus ronde. L’amertume le cache, donc une bière amère paraît moins sucrée qu’elle ne l’est.',
+        where:
+          'Dans les panachés, dans beaucoup de bières aux fruits et dans certaines bières fortes. Les milk stouts ont aussi du lactose, un sucre du lait que la levure ne mange pas.',
+      },
+      sour: {
+        title: 'Le goût acide',
+        what: 'Ce goût vient de bactéries, de la même famille que celles du yaourt, qui changent une partie du sucre en acide. Des fruits acides, comme certaines cerises, peuvent en ajouter.',
+        where:
+          'Dans les lambics de la région de Bruxelles, les rouges de Flandre, et deux bières allemandes, la gose et la Berliner Weisse. Les blanches le sont un peu.',
+      },
+      fruity: {
+        title: 'Le goût fruité',
+        what: 'Ce goût ne vient pas toujours de fruits. Quand elle fermente au chaud, la levure fabrique des arômes de banane ou de pomme, et certains houblons sentent les agrumes ou les fruits tropicaux.',
+        where:
+          'Dans les blanches allemandes pour la banane, dans les IPA pour les agrumes, et dans les krieks pour la cerise, qui est vraiment dans la bière.',
+      },
+      roasted: {
+        title: 'Le goût grillé',
+        what: 'Ce goût vient des céréales. Plus on les chauffe, plus elles brunissent, comme du pain. Peu grillées, elles rappellent la noisette ou le caramel. Très grillées, elles rappellent le café et le chocolat noir.',
+        where:
+          'Surtout dans les stouts et les porters. Les brunes et certaines ambrées l’ont aussi, en plus doux, avec un goût de pain grillé ou de caramel.',
+      },
+    } satisfies Record<Flavor, { title: string; what: string; where: string }>,
     formats: {
       title: 'Les formats',
       light:

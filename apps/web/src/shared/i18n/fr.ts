@@ -1005,7 +1005,7 @@ export const fr = {
       'Glisse ton doigt sur les étoiles pour mettre une demi-étoile. Pour enlever ta note, glisse tout à gauche.',
     removeRating: 'Retirer ma note',
     about: 'La bière',
-    colorAndStyle: 'Couleur et style',
+    traits: 'Couleur, style et degré',
     yourFormats: 'Tes formats',
     everyFormat: 'Tous les formats !',
     formatsFound: (count: number, total: number) =>

@@ -1,8 +1,7 @@
-import { Beer, ChevronRight, Factory, Hop } from 'lucide-react'
-import { useId, useState, type ReactNode } from 'react'
+import { Beer, ChevronRight, Factory, Hop, Percent } from 'lucide-react'
+import { useId, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { DescribedBeer } from '@/features/beers/beerFacts'
-import { TasteBars } from '@/features/beers/TasteBars'
 import type { BeerInfo, TasteProfile } from '@/shared/api/client'
 import { capitalized } from '@/shared/capitalized'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
@@ -12,14 +11,15 @@ import type { BeerFormat } from '@/shared/domain/format'
 import { countryName } from '@/shared/i18n/countryName'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { breweryPath } from '@/shared/paths'
+import { breweryPath, PATHS } from '@/shared/paths'
 import styles from './AboutBeer.module.css'
 import type { CollectionFilter } from './collectionFilters'
 import { filteredCollectionPath } from './collectionView'
 import { DoneMark } from './DoneMark'
 import type { FormatPlace } from './formatPlaces'
-import { GuideSheet } from './GuideSheet'
+import { GuideButton } from './GuideButton'
 import { SeparatedCard } from './SeparatedCard'
+import { TasteBars } from './TasteBars'
 
 function AlcoholUnits({ units }: { readonly units: number }) {
   const { beer, common } = useTexts()
@@ -66,63 +66,103 @@ const NO_PLACE: readonly FormatPlace[] = []
 
 type Reader = 'owner' | 'member' | 'visitor'
 
-type GuidedFactProps = {
-  readonly fact: CollectionFilter
-  readonly name: string
+type GuideRowProps = {
   readonly icon: ReactNode
-  readonly guide: { readonly what: string; readonly origin: string }
-  readonly isOwned: boolean
+  readonly name: string
+  readonly title?: string
+  readonly children: ReactNode
 }
 
-function GuidedFact({ fact, name, icon, guide, isOwned }: GuidedFactProps) {
-  const words = usePageTexts().guide
-  const [isOpen, setIsOpen] = useState(false)
+function GuideRow({ icon, name, title = name, children }: GuideRowProps) {
   return (
     <li>
-      <button type="button" className={styles.link} onClick={() => setIsOpen(true)}>
-        {icon}
-        <span className={styles.words}>{name}</span>
-        <ChevronRight className={styles.icon} aria-hidden="true" />
-      </button>
-      <GuideSheet open={isOpen} title={name} onClose={() => setIsOpen(false)}>
-        <p>{guide.what}</p>
-        <h3>{words.origin}</h3>
-        <p>{guide.origin}</p>
-        {isOwned && (
-          <ButtonLink variant="secondary" to={filteredCollectionPath(fact)}>
-            {words.seeInCollection}
-          </ButtonLink>
-        )}
-      </GuideSheet>
+      <GuideButton
+        className={styles.link}
+        title={title}
+        label={
+          <>
+            {icon}
+            <span className={styles.words}>{name}</span>
+            <ChevronRight className={styles.icon} aria-hidden="true" />
+          </>
+        }
+      >
+        {children}
+      </GuideButton>
     </li>
   )
 }
 
-type GuidesProps = Pick<DescribedBeer, 'color' | 'style'> & { readonly isOwned: boolean }
+type OriginGuideProps = {
+  readonly guide: { readonly what: string; readonly origin: string }
+  readonly mine: CollectionFilter | null
+}
 
-function Guides({ color, style, isOwned }: GuidesProps) {
+function OriginGuide({ guide: { what, origin }, mine }: OriginGuideProps) {
+  const { guide } = usePageTexts()
+  return (
+    <>
+      <p>{what}</p>
+      <h3>{guide.origin}</h3>
+      <p>{origin}</p>
+      {mine !== null && (
+        <ButtonLink variant="secondary" to={filteredCollectionPath(mine)}>
+          {guide.seeInCollection}
+        </ButtonLink>
+      )}
+    </>
+  )
+}
+
+function StrengthGuide() {
+  const { guide, alcoholFacts } = usePageTexts()
+  const { what, cause, sugar, without, threshold } = guide.strength
+  return (
+    <>
+      <p>{what}</p>
+      <h3>{cause}</h3>
+      <p>{sugar}</p>
+      <h3>{without}</h3>
+      <p>{threshold}</p>
+      <ButtonLink variant="secondary" to={PATHS.tools}>
+        {alcoholFacts.title}
+      </ButtonLink>
+    </>
+  )
+}
+
+type GuidesProps = { readonly beer: DescribedBeer; readonly isOwned: boolean }
+
+function Guides({ beer: { color, style, alcoholByVolume }, isOwned }: GuidesProps) {
   const { beer, beerPage } = useTexts()
   const { guide } = usePageTexts()
-  if (color === null && style === null) return null
+  if (color === null && style === null && alcoholByVolume === null) return null
   return (
-    <ul className={styles.guides} aria-label={beerPage.colorAndStyle}>
+    <ul className={styles.guides} aria-label={beerPage.traits}>
       {color !== null && (
-        <GuidedFact
-          fact={color}
+        <GuideRow
           name={beer.colors[color]}
           icon={<i className={styles.color} style={{ '--beer-color': `var(--beer-${color})` }} />}
-          guide={guide.colors[color]}
-          isOwned={isOwned}
-        />
+        >
+          <OriginGuide guide={guide.colors[color]} mine={isOwned ? color : null} />
+        </GuideRow>
       )}
       {style !== null && (
-        <GuidedFact
-          fact={style}
+        <GuideRow
           name={capitalized(beer.styles[style])}
           icon={<Hop className={styles.icon} aria-hidden="true" />}
-          guide={guide.styles[style]}
-          isOwned={isOwned}
-        />
+        >
+          <OriginGuide guide={guide.styles[style]} mine={isOwned ? style : null} />
+        </GuideRow>
+      )}
+      {alcoholByVolume !== null && (
+        <GuideRow
+          name={guide.strength.share(beer.alcohol(alcoholByVolume))}
+          title={guide.strength.title}
+          icon={<Percent className={styles.icon} aria-hidden="true" />}
+        >
+          <StrengthGuide />
+        </GuideRow>
       )}
     </ul>
   )
@@ -185,17 +225,16 @@ export function AboutBeer({
 }: AboutBeerProps) {
   const id = useId()
   const { beerPage } = useTexts()
+  const isMember = reader !== 'visitor'
   return (
     <section className={styles.section} aria-labelledby={id}>
       <h2 id={id} className={styles.title}>
         {beerPage.about}
       </h2>
       <SeparatedCard>
-        {tasteProfile !== null && <TasteBars profile={tasteProfile} />}
+        {tasteProfile !== null && <TasteBars profile={tasteProfile} isExplained={isMember} />}
         <Figures beer={beer} format={format} {...(places !== undefined && { places })} />
-        {reader !== 'visitor' && (
-          <Guides color={beer.color} style={beer.style} isOwned={reader === 'owner'} />
-        )}
+        {isMember && <Guides beer={beer} isOwned={reader === 'owner'} />}
         <Origin info={info} />
       </SeparatedCard>
     </section>

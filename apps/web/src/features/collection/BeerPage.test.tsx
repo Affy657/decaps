@@ -285,7 +285,7 @@ describe('BeerPage', () => {
     },
   ])('tells what $fact means over my beer, then leads to my others', async (shown) => {
     const { container } = open('/app/collection/pipeau')
-    const facts = within(await screen.findByRole('list', { name: 'Couleur et style' }))
+    const facts = within(await screen.findByRole('list', { name: 'Couleur, style et degré' }))
     await userEvent.click(facts.getByRole('button', { name: shown.fact }))
     const sheet = within(screen.getByRole('dialog', { name: shown.fact }))
     expect(sheet.getByText(shown.explained)).toBeVisible()
@@ -313,6 +313,36 @@ describe('BeerPage', () => {
     const sheet = within(screen.getByRole('dialog', { name: fact }))
     expect(sheet.getByText(explained)).toBeVisible()
     expect(sheet.queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('tells what the strength means, then leads to the facts about alcohol', async () => {
+    open('/app/collection/la-factice-ambree')
+    await userEvent.click(await screen.findByRole('button', { name: /^6\s% d’alcool$/ }))
+    const sheet = within(screen.getByRole('dialog', { name: 'Le degré' }))
+    expect(sheet.getByText(/^C’est la part d’alcool dans la bière/)).toBeVisible()
+    expect(sheet.getByRole('heading', { name: 'Ce qui rend une bière forte' })).toBeVisible()
+    expect(sheet.getByRole('heading', { name: 'Sans alcool' })).toBeVisible()
+    expect(sheet.getByRole('link', { name: 'Repères sur l’alcool' })).toHaveAttribute(
+      'href',
+      '/app/tools',
+    )
+  })
+
+  it('tells where a taste comes from and where to find it', async () => {
+    const tasteProfile = {
+      members: 12,
+      bitter: 4,
+      sweet: null,
+      sour: null,
+      fruity: null,
+      roasted: null,
+    }
+    openPipeauWith({ tasteProfile })
+    await userEvent.click(await screen.findByRole('button', { name: 'Amère' }))
+    const sheet = within(screen.getByRole('dialog', { name: 'Le goût amer' }))
+    expect(sheet.getByText(/^Ce goût vient du houblon/)).toBeVisible()
+    expect(sheet.getByRole('heading', { name: 'Où le retrouver' })).toBeVisible()
+    expect(sheet.getByText(/^Surtout dans les IPA/)).toBeVisible()
   })
 
   it.each(['pipeau', 'la-factice-ambree'])(
