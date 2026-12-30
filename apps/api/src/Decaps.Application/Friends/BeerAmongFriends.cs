@@ -1,6 +1,7 @@
 using Decaps.Application.Beers;
 using Decaps.Application.Breweries;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 
 namespace Decaps.Application.Friends;
@@ -19,6 +20,9 @@ public sealed record BeerAmongFriends(
     IReadOnlyList<Username> CompletedBy)
 {
     public SeenBeer SeenBeer => SeenBeer.Of(Beer, IsHidden);
+
+    public BeerTraits SeenTraits =>
+        IsToFind ? new BeerTraits(Color: null, Style: null, Beer.Brand) : BeerTraits.Of(Beer);
 
     public BeerFacts SeenFacts
     {

@@ -43,6 +43,7 @@ public sealed class EfReceivedNotificationStore(DecapsDbContext context) : IRece
                 Sender = sender,
                 Photo = sender == null || sender.Photo == null ? null : (PhotoName?)sender.Photo.Name,
                 Beer = beer,
+                IsToFind = beer != null && context.BeersToFind().Any(toFind => toFind.Id == beer.Id),
                 IsHidden = beer != null && context.BeersHiddenFrom(recipient).Any(hidden => hidden.Id == beer.Id),
                 Format = context.CollectedBeers
                     .Where(collected => beer != null && collected.BeerId == beer.Id)
@@ -67,7 +68,9 @@ public sealed class EfReceivedNotificationStore(DecapsDbContext context) : IRece
             received.Sender is { } sender
                 ? new NotifyingMember(sender.Username, sender.BadgeColor, tiers[sender.Id], received.Photo)
                 : null,
-            received.Beer is { } beer ? new NotifiedBeer(SeenBeer.Of(beer, received.IsHidden), received.Format) : null,
+            received.Beer is { } beer
+                ? new NotifiedBeer(SeenBeer.Of(beer, received.IsHidden), received.IsToFind, received.Format)
+                : null,
             received.ReceivedAt,
             received.IsNew));
     }

@@ -565,6 +565,15 @@ describe('AddBeer', () => {
     expect(suggested).toHaveTextContent('?Canular Cerise')
   })
 
+  it('tells apart two beers to find of the same name when one is alcohol free', async () => {
+    const toFind = { ...SUGGESTION, color: null, alcoholByVolume: null, isToFind: true }
+    vi.mocked(searchBeers).mockResolvedValue([toFind, { ...toFind, id: 'zero', alcoholFree: true }])
+    await reachEntry()
+    await typeName('canu')
+    expect(await screen.findByRole('button', { name: 'Canular Cerise' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Canular Cerise Sans alcool' })).toBeInTheDocument()
+  })
+
   it('moves the focus along the entry', async () => {
     vi.mocked(searchBeers).mockResolvedValue([SUGGESTION])
     await reachEntry()

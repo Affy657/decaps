@@ -2413,6 +2413,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: null | string;
+            isToFind: boolean;
             color: null | components["schemas"]["BeerColor"];
             format: null | components["schemas"]["BeerFormat"];
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];

@@ -10548,6 +10548,7 @@
         "required": [
           "id",
           "name",
+          "isToFind",
           "color",
           "format",
           "catalogPhoto"
@@ -10563,6 +10564,9 @@
               "null",
               "string"
             ]
+          },
+          "isToFind": {
+            "type": "boolean"
           },
           "color": {
             "oneOf": [

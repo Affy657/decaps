@@ -35,9 +35,14 @@ public sealed class RecordScan(
     {
         var isOwned = (await collections.FindAsync(member, beer.Id, cancellationToken))?.IsOwned == true;
         return !isOwned && await limit.ReadWaitAsync(member, cancellationToken) is { } wait
-            ? new ScanResult.LimitReached(new ScannedBeer(beer, Format: null, VolumeCentiliters: null), wait)
+            ? await RefuseAsync(new ScannedBeer(beer, Format: null, VolumeCentiliters: null), wait, cancellationToken)
             : new ScanResult.FormatNeeded(beer);
     }
+
+    private async Task<ScanResult> RefuseAsync(ScannedBeer scanned, TimeSpan wait, CancellationToken cancellationToken) =>
+        new ScanResult.LimitReached(
+            await catalog.IsToFindAsync(scanned.Beer.Id, cancellationToken) ? null : scanned,
+            wait);
 
     private async Task<ScanResult?> TryCollectAsync(
         ScanRequest request,
@@ -52,7 +57,7 @@ public sealed class RecordScan(
         {
             if (await limit.ReadWaitAsync(request.Member, cancellationToken) is { } wait)
             {
-                return new ScanResult.LimitReached(new ScannedBeer(beer, format, code.VolumeCentiliters), wait);
+                return await RefuseAsync(new ScannedBeer(beer, format, code.VolumeCentiliters), wait, cancellationToken);
             }
 
             if (await TrySaveAsync(request, beer.Id, collected, scan, cancellationToken) is not { } saved)

@@ -17,4 +17,4 @@ public sealed record ShownNotification(
 
 public sealed record NotifyingMember(Username Username, BadgeColor BadgeColor, Tier? Tier, PhotoName? Photo);
 
-public sealed record NotifiedBeer(SeenBeer Beer, BeerFormat? Format);
+public sealed record NotifiedBeer(SeenBeer Beer, bool IsToFind, BeerFormat? Format);

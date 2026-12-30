@@ -3,11 +3,14 @@ using AwesomeAssertions;
 using Decaps.Api.Beers;
 using Decaps.Api.Collections;
 using Decaps.Api.Friends;
+using Decaps.Api.Notifications;
 using Decaps.Api.Reviews;
 using Decaps.Api.Series;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
+using Decaps.Domain.Members;
+using Decaps.Domain.Notifications;
 using Decaps.Domain.Reviews;
 using Decaps.Domain.Series;
 using Decaps.Tests;
@@ -121,9 +124,8 @@ public sealed class BeerWrittenAheadTests(PostgresApiFixture api) : IClassFixtur
         await DecideAsync("rejection");
         (await _lucas.ReadAsync<ScanResponse>($"/codes/{_code}")).Should().BeOfType<NotOwned>();
 
-        using var removed = await _adrien.DeleteAsync(new Uri($"/me/collection/{_beer.Value}", UriKind.Relative), Cancelled);
+        await RemoveAsync(_adrien);
 
-        removed.EnsureSuccessStatusCode();
         (await _lucas.ReadAsync<ScanResponse>($"/codes/{_code}")).Should().BeOfType<UnknownCode>();
     }
 
@@ -247,7 +249,7 @@ public sealed class BeerWrittenAheadTests(PostgresApiFixture api) : IClassFixtur
     [Fact]
     public async Task Keeps_its_facts_out_of_the_suggestions_until_it_is_found()
     {
-        var name = $"Postiche {Guid.CreateVersion7().ToString("N")[^8..]} 0,0 %";
+        var name = $"Postiche {Guid.CreateVersion7().ToString("N")[^8..]}";
         await ChangeAsync(change => change
             .SetProperty(beer => beer.Name, name)
             .SetProperty(beer => beer.AlcoholByVolume, 0m));
@@ -279,6 +281,56 @@ public sealed class BeerWrittenAheadTests(PostgresApiFixture api) : IClassFixtur
         claimed.EnsureSuccessStatusCode();
         (await _adrien.ReadAsync<CollectionResponse>("/me/collection")).Beers.Select(beer => beer.Id)
             .Should().Equal(right.Value);
+    }
+
+    [Fact]
+    public async Task Keeps_its_traits_out_of_a_scan_once_the_member_who_claimed_it_removed_it()
+    {
+        await DescribeAsync();
+        var code = (await api.AddCodeAsync(await api.AddBeerAsync())).Value;
+        await _adrien.ScanAsync(code);
+        using var claimed = await _adrien.PostAsJsonAsync(
+            new Uri($"/codes/{code}/claims", UriKind.Relative),
+            new { beerId = _beer.Value },
+            Cancelled);
+        claimed.EnsureSuccessStatusCode();
+        await RemoveAsync(_adrien);
+
+        var scanned = (await _adrien.ReadAsync<ScanResponse>($"/codes/{code}")).Should().BeOfType<NotOwned>().Subject;
+
+        scanned.CatalogBeer.Id.Should().Be(_beer.Value);
+        scanned.CatalogBeer.IsToFind.Should().BeTrue();
+        (scanned.NewTraits.Color, scanned.NewTraits.Style).Should().Be((null, null));
+    }
+
+    [Fact]
+    public async Task Loses_its_color_in_the_notifications_once_it_is_to_find_again()
+    {
+        await FindAsync(_adrien);
+        await DecideAsync("rejection");
+        var name = $"Lucas{Guid.CreateVersion7().ToString("N")[^8..]}";
+        using var lucas = await api.CreateMemberClientAsync(name: name);
+        Username.TryCreate(name, out var username);
+        var recipient = await api.InDatabaseAsync(context => context.Members
+            .Where(member => member.Username == username)
+            .Select(member => member.Id)
+            .SingleAsync(Cancelled));
+        await SaveAsync(ReceivedNotification.Of(
+            new Notification.AdditionApproved(_beer, "Postiche"),
+            recipient,
+            DateTimeOffset.UtcNow));
+        (await ReadNotifiedAsync()).Should().Be((false, BeerColor.Brown));
+
+        await RemoveAsync(_adrien);
+
+        (await ReadNotifiedAsync()).Should().Be((true, null));
+
+        async Task<(bool IsToFind, BeerColor? Color)> ReadNotifiedAsync()
+        {
+            var beer = (await lucas.ReadAsync<NotificationResponse[]>("/me/notifications"))
+                .Should().ContainSingle().Subject.Beer!;
+            return (beer.IsToFind, beer.Color);
+        }
     }
 
     [Fact]
@@ -371,6 +423,12 @@ public sealed class BeerWrittenAheadTests(PostgresApiFixture api) : IClassFixtur
             content: null,
             Cancelled);
         decided.EnsureSuccessStatusCode();
+    }
+
+    private async Task RemoveAsync(HttpClient member)
+    {
+        using var removed = await member.DeleteAsync(new Uri($"/me/collection/{_beer.Value}", UriKind.Relative), Cancelled);
+        removed.EnsureSuccessStatusCode();
     }
 
     private Task<List<Addition>> AdditionsAsync() => api.InDatabaseAsync(context =>
