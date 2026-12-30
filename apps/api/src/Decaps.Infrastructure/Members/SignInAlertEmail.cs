@@ -16,12 +16,12 @@ public static class SignInAlertEmail
                 "Nouvel appareil connecté à ton compte Décaps'",
                 $"Ton compte vient d'être ouvert sur un nouvel appareil ({name}).",
                 EmailHighlight.OfLink("Voir mes appareils", devices),
-                "Si c'est toi, tu n'as rien à faire. Sinon, déconnecte-le dans Réglages, Appareils connectés, puis change le mot de passe de ta boîte mail ou de ton compte Google."),
+                "Si c'est toi, tu n'as rien à faire. Sinon, déconnecte-le dans Réglages, Connexion et appareils, supprime les passkeys que tu ne reconnais pas, puis change le mot de passe de ta boîte mail ou de ton compte Google."),
             _ => Email.Write(
                 "New device signed in to your Décaps' account",
                 $"Your account was just opened on a new device ({name}).",
                 EmailHighlight.OfLink("See my devices", devices),
-                "If it was you, there is nothing to do. Otherwise, disconnect it in Settings, Signed-in devices, then change the password of your mailbox or of your Google account."),
+                "If it was you, there is nothing to do. Otherwise, disconnect it in Settings, Sign-in and devices, delete the passkeys that you do not recognize, then change the password of your mailbox or of your Google account."),
         };
     }
 }

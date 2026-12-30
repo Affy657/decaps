@@ -6,6 +6,8 @@ import { memberAnswers } from './simulatedMember'
 
 export type SimulatedCase = (profile: Profile) => Simulation
 
+const NO_PASSKEY = { passkey: null, 'passkey-offer': null }
+
 type CaseFacts = Partial<Omit<Simulation, 'path' | 'answers'>>
 
 export const caseAt =
@@ -16,7 +18,7 @@ export const caseAt =
   ): SimulatedCase =>
   (profile) => ({
     ...facts,
-    kept: { ...NO_COPY, ...facts.kept },
+    kept: { ...NO_COPY, ...NO_PASSKEY, ...facts.kept },
     path,
     answers: {
       ...memberAnswers(profile),

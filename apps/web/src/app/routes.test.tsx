@@ -294,9 +294,9 @@ describe('routes', () => {
   it('leads a member from the settings to the signed-in devices and back', async () => {
     stubApi({ ...MEMBER, 'GET /me/sessions': () => Response.json([]) })
     const address = renderAt('/app/settings')
-    await userEvent.click(await screen.findByRole('link', { name: 'Appareils connectés' }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Connexion et appareils' }))
     expect(
-      await screen.findByRole('heading', { name: 'Appareils connectés', level: 1 }),
+      await screen.findByRole('heading', { name: 'Connexion et appareils', level: 1 }),
     ).toBeInTheDocument()
     expect(address()).toBe('/app/settings/devices')
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }))

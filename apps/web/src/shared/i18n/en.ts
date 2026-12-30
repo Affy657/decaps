@@ -262,6 +262,8 @@ export const en: Texts = {
     promise: 'Scan your beers and compare your collection with your friends’.',
     signInWithGoogle: 'Continue with Google',
     signInByEmail: 'Get a code by email',
+    usePasskey: 'Use my passkey',
+    havePasskey: 'I already have a passkey',
     betaTitle: 'Private beta',
     betaText: 'To sign up, open your invitation link.',
     problems: {
@@ -273,6 +275,21 @@ export const en: Texts = {
     },
     legal:
       'For adults aged 18 and over. Alcohol abuse is dangerous for your health, drink in moderation.',
+  },
+  passkeys: {
+    create: 'Create a passkey',
+    offer: 'No code next time?',
+    offerText:
+      'With a passkey, you sign in with your fingerprint, your face or the code of your phone.',
+    later: 'Later',
+    created: 'All set',
+    createdText: 'You will find your passkey in the settings, with your devices.',
+    understood: 'OK',
+    problems: {
+      notCreated: 'The passkey was not created. Try again.',
+      alreadyHere: 'Your phone already has a passkey for this account.',
+      notUsed: errors.passkeyRefused,
+    },
   },
   signIn: {
     emailTitle: 'Your email address',
@@ -524,7 +541,7 @@ export const en: Texts = {
     title: 'Settings',
     account: 'Account',
     signedInAs: (username) => `Signed in as ${username}`,
-    devices: 'Signed-in devices',
+    devices: 'Sign-in and devices',
     blockedMembers: 'Blocked members',
     myData: 'Download my data',
     signOut: 'Sign out',

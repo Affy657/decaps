@@ -1,8 +1,9 @@
+import { SIMULATED_PASSKEY } from '@/features/account/knownPasskey'
 import type { GoogleProblem } from '@/features/account/googleSignIn'
 import type { Profile } from '@/shared/api/client'
 import type { ApiErrorCode } from '@/shared/api/errors'
 import { beerLinkPath, PATHS, profileLinkPath } from '@/shared/paths'
-import { answering, refusing } from '@/shared/simulation/simulation'
+import { answering, onceSent, refusing } from '@/shared/simulation/simulation'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
 import { CATALOG_BEER, EMPTY_COLLECTION } from './sampleBeers'
 import { LUCAS, myPile, PUBLIC_BEER } from './sampleFriends'
@@ -66,6 +67,12 @@ const googleCases = {
   unmanagedAddress: refusedByGoogle('unmanagedAddress'),
 } satisfies Record<GoogleProblem, SimulatedCase>
 
+const knowingPasskey = (answers: SimulatedAnswers): SimulatedCase =>
+  arrivingAt(PATHS.home, answers, { ...nobody, passkey: SIMULATED_PASSKEY })
+
+const refusedPasskey = (code: ApiErrorCode) =>
+  knowingPasskey({ 'POST /auth/passkeys/sessions': refusing(BAD_REQUEST, code) })
+
 export const arrivalCases = {
   newMember: arrivingAt(PATHS.home),
   withoutInvitation: arrivingAt(PATHS.home, {}, nobody),
@@ -87,6 +94,12 @@ export const arrivalCases = {
       { 'POST /me': [refusing(CONFLICT, 'usernameTaken'), answering(profile)] },
       { ...invited, 'sign-up': String(Date.now()) },
     )(profile),
+  knownPasskey: (profile: Profile) =>
+    knowingPasskey({
+      'GET /me': onceSent('POST /auth/passkeys/sessions', NOBODY, answering(profile)),
+    })(profile),
+  passkeyRefused: refusedPasskey('passkeyRefused'),
+  unknownPasskey: refusedPasskey('unknownPasskey'),
   googleRefused: googleCases.refused,
   googleNotInvited: googleCases.notInvited,
   googleAddressExcluded: googleCases.addressExcluded,

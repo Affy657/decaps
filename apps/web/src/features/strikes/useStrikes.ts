@@ -27,6 +27,9 @@ const useStrikes = () =>
 export const useUnreadStrike = (): OwnStrike | undefined =>
   useStrikes().data?.find(({ isAcknowledged }) => !isAcknowledged)
 
+export const useHasReadEveryStrike = (): boolean =>
+  useStrikes().data?.every(({ isAcknowledged }) => isAcknowledged) === true
+
 export const useSuspendingStrike = (): OwnStrike | undefined =>
   useStrikes().data?.find(({ suspends }) => suspends)
 

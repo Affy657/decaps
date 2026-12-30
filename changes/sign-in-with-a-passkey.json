@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**Sign in with a passkey**, with the fingerprint, the face or the code of the phone, in place of a code by email. The app offers one after a sign-in, and the settings list them.",
+  "news": {
+    "fr": "Tu peux créer une passkey pour te connecter avec ton empreinte, ton visage ou le code de ton téléphone, sans attendre un email. Tu retrouves tes passkeys dans les réglages, avec tes appareils.",
+    "en": "You can create a passkey to sign in with your fingerprint, your face or the code of your phone, without waiting for an email. You will find your passkeys in the settings, with your devices."
+  }
+}
