@@ -30,15 +30,16 @@ describe('sortCrates', () => {
 })
 
 describe('countByCategory', () => {
-  it('counts the series of each category, and leaves out the empty ones', () => {
+  it('counts the complete series of each category, and leaves out the empty categories', () => {
     const series = [
-      filled('one', ['x', 'y'], 'theme'),
-      filled('two', ['x', 'y'], 'brand'),
-      filled('three', ['x', 'y'], 'theme'),
+      filled('one', ['a', 'b'], 'theme'),
+      filled('two', ['a', 'x'], 'brand'),
+      filled('three', ['a'], 'theme'),
+      filled('four', ['x', 'y'], 'theme'),
     ]
     expect(countByCategory(series)).toEqual([
-      { category: 'brand', count: 1 },
-      { category: 'theme', count: 2 },
+      { category: 'brand', complete: 0 },
+      { category: 'theme', complete: 2 },
     ])
   })
 })
