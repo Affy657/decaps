@@ -62,7 +62,7 @@ describe('MemberPage', () => {
     answerWith(profileWith())
     const { container } = openFriends('/app/members/Lucas')
     expect(await screen.findByRole('heading', { name: 'Lucas', level: 1 })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: '3 bières' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '3 bières' })).toBeInTheDocument()
     const colors = within(screen.getByRole('list', { name: '3 bières' })).getAllByRole('listitem')
     expect(colors.map((color) => color.textContent)).toEqual([
       '2 Blonde',

@@ -1,7 +1,7 @@
 import type { Pile, WorldPlace } from '@/shared/api/client'
 
 const FIRST_PLACES = 3
-const ROWS = 5
+export const ROWS = 5
 const LONGEST_WHOLE_RANKING = 7
 
 export function rankPiles(piles: readonly Pile[]): readonly WorldPlace[] {

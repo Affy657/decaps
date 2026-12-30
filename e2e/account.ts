@@ -4,8 +4,11 @@ import { SAMPLE_COLLECTION } from './sampleCollection'
 const API_REQUEST = /^https?:\/\/[^/]+\/api\//
 const PROFILE_REQUEST = /\/api\/me$/
 const MEMBER_REQUEST = /\/api\/members\/Lucas$/
-const MEMBER_COLLECTION_REQUEST = /\/api\/members\/Lucas\/collection$/
-const PUBLIC_PROFILE_REQUEST = /\/api\/profiles\/lucas$/
+const FRIEND_REQUEST = /\/api\/members\/Manon$/
+const MEMBER_SEARCH_REQUEST = /\/api\/members\?username=/
+const MEMBER_COLLECTION_REQUEST = /\/api\/members\/(Lucas|Manon)\/collection$/
+const OWN_ADDITIONS_REQUEST = /\/api\/me\/additions$/
+const PUBLIC_PROFILE_REQUEST = /\/api\/profiles\/lucas$/i
 const COLLECTION_REQUEST = /\/api\/me\/collection$/
 const LEADERBOARD_REQUEST = /\/api\/me\/leaderboard$/
 const WORLD_REQUEST = /\/api\/me\/leaderboard\/world$/
@@ -79,6 +82,7 @@ const LUCAS = {
 }
 
 const [DIVISIVE_BEER, ...OTHER_BEERS] = SAMPLE_COLLECTION.beers
+const MANON = { ...LUCAS, username: 'Manon', description: '', followed: true }
 const LUCAS_BEERS = [{ ...DIVISIVE_BEER, rating: 1 }, ...OTHER_BEERS]
 
 const BREWERY = {
@@ -377,6 +381,18 @@ const WORLD = [
   ...[126, 127, 128].map(worldPlaceAt),
 ]
 
+const OWN_ADDITION = {
+  id: 'new-beer',
+  kind: 'newBeer',
+  status: 'toCheck',
+  beerId: 'sornette',
+  beerName: 'Sornette',
+  addedAt: '2026-12-20T18:00:00Z',
+}
+const OWN_ADDITIONS = [
+  OWN_ADDITION,
+  { ...OWN_ADDITION, id: 'photo', kind: 'photo', status: 'approved' },
+]
 const FOLLOWERS = [
   {
     username: 'Lucie',
@@ -454,6 +470,9 @@ export async function answerMember(page: Page): Promise<void> {
   await page.route(API_REQUEST, (route) => route.fulfill({ status: 204 }))
   await page.route(PROFILE_REQUEST, (route) => route.fulfill({ json: PROFILE }))
   await page.route(MEMBER_REQUEST, (route) => route.fulfill({ json: LUCAS }))
+  await page.route(FRIEND_REQUEST, (route) => route.fulfill({ json: MANON }))
+  await page.route(MEMBER_SEARCH_REQUEST, (route) => route.fulfill({ json: FOLLOWERS }))
+  await page.route(OWN_ADDITIONS_REQUEST, (route) => route.fulfill({ json: OWN_ADDITIONS }))
   await page.route(MEMBER_COLLECTION_REQUEST, (route) => route.fulfill({ json: LUCAS_BEERS }))
   await page.route(BEER_REQUEST, (route) =>
     route.fulfill({ json: isToFind(route) ? BEER_TO_FIND : CATALOG_BEER }),
@@ -581,14 +600,19 @@ export async function openAsMember(page: Page, address: string): Promise<void> {
   await page.goto(address)
 }
 
-export async function openWhileWaiting(page: Page, address: string): Promise<() => void> {
-  await answerMember(page)
+export async function openWhileWaiting(
+  page: Page,
+  address: string,
+  { known = OPENING_REQUEST, answerAll = answerMember } = {},
+): Promise<() => void> {
+  await answerAll(page)
   const waiting: (() => void)[] = []
   const answered = new Promise<void>((resolve) => {
     waiting.push(resolve)
   })
   await page.route(API_REQUEST, async (route) => {
-    if (!OPENING_REQUEST.test(route.request().url())) await answered
+    if (![OPENING_REQUEST, known].some((request) => request.test(route.request().url())))
+      await answered
     await route.fallback()
   })
   await page.goto(address)
@@ -630,12 +654,16 @@ export async function openFavoriteFormats(page: Page, address: string): Promise<
   await page.getByRole('button', { name: /^Favori 2, La Factice Ambrée/ }).click()
 }
 
-export async function openAsVisitor(page: Page, address: string): Promise<void> {
+export async function answerVisitor(page: Page): Promise<void> {
   await page.route(API_REQUEST, (route) => route.fulfill({ status: 401, json: {} }))
   await page.route(PUBLIC_PROFILE_REQUEST, (route) => route.fulfill({ json: PUBLIC_PROFILE }))
   await page.route(PUBLIC_BEER_REQUEST, (route) =>
     route.fulfill({ json: isToFind(route) ? PUBLIC_BEER_TO_FIND : PUBLIC_BEER }),
   )
+}
+
+export async function openAsVisitor(page: Page, address: string): Promise<void> {
+  await answerVisitor(page)
   await page.goto(address)
 }
 

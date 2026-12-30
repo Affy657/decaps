@@ -4,9 +4,9 @@ import { useNavigate } from 'react-router'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { CounterBell } from '@/features/friends/EmptyPictures'
 import { Loaded } from '@/features/friends/Loaded'
-import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
 import { byPeriod } from '@/features/notifications/byPeriod'
+import { GhostNotifications } from './GhostNotifications'
 import { NotificationRow } from '@/features/notifications/NotificationRow'
 import {
   useNewSinceOpened,
@@ -103,7 +103,7 @@ export function NotificationsPage() {
         />
       }
     >
-      <Loaded query={query} loading={<LoadingMembers />}>
+      <Loaded query={query} loading={<GhostNotifications />}>
         {(received) => <ReceivedNotifications received={received} now={now} />}
       </Loaded>
     </Screen>

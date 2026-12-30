@@ -1,6 +1,7 @@
 import { ChevronRight, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { GhostButton } from '@/shared/components/Ghosts/GhostButton'
 import { Toggle } from '@/shared/components/Toggle/Toggle'
 import styles from './SettingsRow.module.css'
 
@@ -49,6 +50,20 @@ export function SettingsToggle({ icon: Icon, label, on, onChange }: SettingsTogg
       <span className={styles.label}>{label}</span>
       <Toggle ariaLabel={label} on={on} onChange={onChange} />
     </label>
+  )
+}
+
+type GhostToggleProps = Pick<RowContentProps, 'icon' | 'label'>
+
+export function GhostToggle({ icon: Icon, label }: GhostToggleProps) {
+  return (
+    <div className={styles.row}>
+      <Icon className={styles.icon} aria-hidden="true" />
+      <span className={styles.label}>{label}</span>
+      <span className={styles.toggle}>
+        <GhostButton shape="chip" />
+      </span>
+    </div>
   )
 }
 

@@ -6,6 +6,7 @@ import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { Button } from '@/shared/components/Button/Button'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { Card } from '@/shared/components/Card/Card'
+import { GhostBadge } from '@/shared/components/Ghosts/GhostBadge'
 import { GhostButton } from '@/shared/components/Ghosts/GhostButton'
 import { GhostLine } from '@/shared/components/Ghosts/GhostLine'
 import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
@@ -157,6 +158,9 @@ function GhostSpecimens() {
         <GhostLine length="long" />
         <GhostLine />
         <GhostLine length="short" />
+      </Specimen>
+      <Specimen name="GhostBadge">
+        <GhostBadge />
       </Specimen>
       <Specimen name="GhostButton">
         <GhostButton />

@@ -10,11 +10,11 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { FollowButton } from './FollowButton'
-import { GhostBadge } from './GhostBadge'
+import { GhostBadge } from '@/shared/components/Ghosts/GhostBadge'
+import { GhostMember, GhostMemberWords } from './GhostMember'
 import { Loaded } from './Loaded'
 import { MemberDetails } from './MemberDetails'
 import { MemberGate } from './MemberGate'
-import { LoadingMembers } from './MemberList'
 import { MemberMenu } from './MemberMenu'
 import styles from './MemberPage.module.css'
 
@@ -34,7 +34,9 @@ function MemberHeader({ member }: { readonly member: MemberProfile | undefined }
       badge={member === undefined ? <GhostBadge /> : <TiltedBadge member={member} />}
       end={member !== undefined && <MemberMenu member={member} />}
     >
-      {member !== undefined && (
+      {member === undefined ? (
+        <GhostMemberWords />
+      ) : (
         <>
           <MemberWords
             username={member.username}
@@ -56,7 +58,7 @@ export function MemberPage() {
           <Bubbles moving behindPage />
           <MemberHeader member={member.data} />
           <div className={styles.content}>
-            <Loaded query={member} loading={<LoadingMembers />}>
+            <Loaded query={member} loading={<GhostMember />}>
               {(profile) => <MemberDetails member={profile} />}
             </Loaded>
           </div>

@@ -1,13 +1,21 @@
 .bottle {
-  position: relative;
-  display: block;
-  height: var(--beer-photo-height);
+  height: 100%;
   aspect-ratio: 124 / 340;
   margin-inline: auto;
 }
 
-.foam {
-  position: relative;
+.words {
+  justify-items: stretch;
+}
+
+.name {
+  font-size: var(--font-size-sticker-lg);
+  line-height: var(--line-height-tight);
+}
+
+.format {
+  width: 50%;
+  min-height: var(--tap-target-min);
 }
 
 .lines {
@@ -17,22 +25,21 @@
   padding: var(--space-1) var(--page-gutter) var(--space-10);
 }
 
-.lines span {
-  border-radius: var(--radius-lg);
-  background: var(--color-line);
-}
-
 .heading {
+  --button-height: var(--space-5);
+
   width: 48%;
-  height: var(--space-5);
+  margin-top: var(--space-3);
 }
 
 .rating {
-  height: calc(2 * var(--space-10));
-  margin-top: var(--space-3-5);
+  --button-height: calc(2 * var(--space-10));
+
+  margin-top: var(--space-5);
 }
 
 .about {
-  height: calc(6 * var(--space-10));
+  --button-height: calc(6 * var(--space-10));
+
   margin-top: var(--space-8);
 }

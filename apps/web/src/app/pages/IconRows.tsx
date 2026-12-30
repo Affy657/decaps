@@ -1,5 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { GhostButton } from '@/shared/components/Ghosts/GhostButton'
+import { GhostLine } from '@/shared/components/Ghosts/GhostLine'
 import styles from './IconRows.module.css'
 
 type IconRowProps = {
@@ -18,6 +20,24 @@ export function IconRow({ icon: Icon, name, action, children }: IconRowProps) {
         {children}
       </div>
       {action}
+    </li>
+  )
+}
+
+type GhostIconRowProps = { readonly children: ReactNode }
+
+export function GhostIconRow({ children }: GhostIconRowProps) {
+  return (
+    <li className={styles.row}>
+      <span className={styles.ghost}>
+        <GhostButton shape="round" />
+      </span>
+      <div className={styles.words}>
+        <span className={styles.name}>
+          <GhostLine />
+        </span>
+        {children}
+      </div>
     </li>
   )
 }
