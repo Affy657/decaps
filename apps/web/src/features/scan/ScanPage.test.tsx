@@ -675,7 +675,7 @@ describe('ScanPage', () => {
     renderPage({ asksForSeries: true })
     await waitFor(() => expect(requests.map(({ route }) => route)).toContain('GET /me/collection'))
     await add()
-    const advanced = await screen.findByRole('list', { name: 'Ta série avance' })
+    const advanced = await screen.findByRole('list', { name: 'Ton album avance' })
     expect(within(advanced).getByRole('link', { name: 'Série lies 2 sur 3' })).toBeInTheDocument()
     expect(requests.filter(({ route }) => route === 'GET /series')).toHaveLength(1)
   })
@@ -687,7 +687,7 @@ describe('ScanPage', () => {
     client.setQueryData(SERIES_KEY, [seriesOf('lies', ['factice', 'owned'])])
     await add()
     expect(await screen.findByRole('heading', { name: 'Format ajouté !' })).toBeInTheDocument()
-    expect(screen.queryByRole('list', { name: 'Ta série avance' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Ton album avance' })).not.toBeInTheDocument()
   })
 
   it('celebrates the beer even when the series do not answer', async () => {

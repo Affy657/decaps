@@ -376,7 +376,7 @@ export async function tasteBeer(page: Page, address: string): Promise<void> {
   })
   await page.getByRole('button', { name: 'Je l’ajoute' }).click()
   await page.getByRole('heading', { name: 'Ajoutée !' }).waitFor()
-  await page.getByRole('list', { name: 'Tes séries avancent' }).waitFor()
+  await page.getByRole('list', { name: 'Tes albums avancent' }).waitFor()
 }
 
 const suggestions = many(5, (place) => ({
