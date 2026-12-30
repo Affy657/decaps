@@ -7,7 +7,7 @@ import { HeroFrame } from './HeroFrame'
 import { ReadCodePhoto } from './ReadCodePhoto'
 import type { ScannedCode } from './scannedCode'
 import { ScanPicture } from './ScanPicture'
-import type { ScannerError } from './useBarcodeScanner'
+import type { ScannerError } from './scannerError'
 
 type CameraProblemProps = {
   readonly error: ScannerError
