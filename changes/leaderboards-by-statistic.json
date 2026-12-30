@@ -1,8 +1,0 @@
-{
-  "kind": "added",
-  "changelog": "**Leaderboards by statistic**: a button ranks your friends or the world by beers, formats, level, complete albums, breweries, countries, styles or beers that nobody had before.",
-  "news": {
-    "fr": "Classe tes amis et le monde par formats, niveau, albums, pays, et plus encore.",
-    "en": "Rank your friends and the world by formats, level, albums, countries and more."
-  }
-}
