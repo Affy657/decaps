@@ -1,6 +1,5 @@
 import {
   Ban,
-  Bell,
   ChevronLeft,
   CircleUserRound,
   FileDown,
@@ -9,11 +8,10 @@ import {
   LogOut,
   MessageCircle,
   MonitorSmartphone,
-  Pencil,
   Smile,
   Sparkles,
 } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { LooseCap } from '@/features/beers/LooseCap'
 import { useLooseCap } from '@/features/beers/useLooseCap'
@@ -29,6 +27,7 @@ import { DeleteAccount } from './DeleteAccount'
 import { FeedbackSettings } from './FeedbackSettings'
 import { InstallApp } from './InstallApp'
 import { LanguageSetting } from './LanguageSetting'
+import { NotificationsRow } from './NotificationsRow'
 import { Problem } from './Problem'
 import styles from './SettingsPage.module.css'
 import { SettingsLink } from './SettingsRow'
@@ -52,11 +51,101 @@ function HiddenGame() {
   )
 }
 
+type SettingsGroupProps = {
+  readonly title: string
+  readonly beside?: ReactNode
+  readonly children: ReactNode
+}
+
+function SettingsGroup({ title, beside, children }: SettingsGroupProps) {
+  const heading = useId()
+  return (
+    <section className={styles.section} aria-labelledby={heading}>
+      <div className={styles.top}>
+        <h2 id={heading} className={styles.heading}>
+          {title}
+        </h2>
+        {beside}
+      </div>
+      <Card className={styles.rows}>{children}</Card>
+    </section>
+  )
+}
+
+function AppSettings() {
+  const { settings } = useTexts()
+  return (
+    <SettingsGroup title={settings.app}>
+      <NotificationsRow />
+      <LanguageSetting />
+      <ThemeSetting />
+      <FeedbackSettings />
+      <InstallApp />
+    </SettingsGroup>
+  )
+}
+
+function AccountSettings({ children }: { readonly children: ReactNode }) {
+  const { profile: profileTexts, settings } = useTexts()
+  const { data: profile } = useProfile()
+  return (
+    <SettingsGroup title={settings.account}>
+      <SettingsLink
+        icon={CircleUserRound}
+        label={profileTexts.edit}
+        value={profile?.username}
+        to={PATHS.editProfile}
+      />
+      <SettingsLink icon={MonitorSmartphone} label={settings.devices} to={PATHS.devices} />
+      <SettingsLink icon={Ban} label={settings.blockedMembers} to={PATHS.blockedMembers} />
+      <SettingsLink icon={FileDown} label={settings.myData} to={PATHS.myData} />
+      <WorldLeaderboardSetting />
+      {children}
+    </SettingsGroup>
+  )
+}
+
+function AboutSettings() {
+  const { about, memberFeedback, news } = useTexts()
+  return (
+    <SettingsGroup title={about.title} beside={<HiddenGame />}>
+      <SettingsLink
+        icon={Sparkles}
+        label={news.title}
+        value={news.version(import.meta.env.VITE_APP_VERSION)}
+        to={PATHS.news}
+      />
+      <SettingsLink icon={MessageCircle} label={memberFeedback.title} to={PATHS.feedback} />
+      <SettingsLink icon={Lock} label={about.privacy} to={PATHS.privacy} />
+      <SettingsLink icon={Info} label={about.legalNotice} to={PATHS.legalNotice} />
+    </SettingsGroup>
+  )
+}
+
+function LeaveSettings() {
+  const { settings } = useTexts()
+  const signingOut = useSignOut()
+  return (
+    <>
+      {signingOut.error !== null && (
+        <Card>
+          <Problem error={signingOut.error} />
+        </Card>
+      )}
+      <div className={styles.leaving}>
+        <Button variant="ghost" loading={signingOut.isPending} onClick={() => signingOut.mutate()}>
+          <LogOut className={styles.icon} aria-hidden="true" />
+          {settings.signOut}
+        </Button>
+        <DeleteAccount />
+      </div>
+    </>
+  )
+}
+
 export function SettingsPage({ children }: { readonly children?: ReactNode }) {
   const texts = useTexts()
   const goBack = useGoBack(PATHS.profile)
-  const { data: profile } = useProfile()
-  const signingOut = useSignOut()
 
   return (
     <main className={styles.page}>
@@ -72,74 +161,10 @@ export function SettingsPage({ children }: { readonly children?: ReactNode }) {
         }
       />
       <div className={styles.content}>
-        <section className={styles.section}>
-          <h2 className={styles.heading}>{texts.settings.account}</h2>
-          <Card className={styles.rows}>
-            <p className={styles.row}>
-              <CircleUserRound className={styles.icon} aria-hidden="true" />
-              {profile && texts.settings.signedInAs(profile.username)}
-            </p>
-            <SettingsLink icon={Pencil} label={texts.profile.edit} to={PATHS.editProfile} />
-            <SettingsLink
-              icon={MonitorSmartphone}
-              label={texts.settings.devices}
-              to={PATHS.devices}
-            />
-            <SettingsLink
-              icon={Ban}
-              label={texts.settings.blockedMembers}
-              to={PATHS.blockedMembers}
-            />
-            <SettingsLink icon={FileDown} label={texts.settings.myData} to={PATHS.myData} />
-            <LanguageSetting />
-            <ThemeSetting />
-            <SettingsLink
-              icon={Bell}
-              label={texts.notifications.title}
-              to={PATHS.notificationSettings}
-            />
-            <FeedbackSettings />
-            <WorldLeaderboardSetting />
-            <InstallApp />
-            {children}
-          </Card>
-        </section>
-        <section className={styles.section}>
-          <div className={styles.about}>
-            <h2 className={styles.heading}>{texts.about.title}</h2>
-            <HiddenGame />
-          </div>
-          <Card className={styles.rows}>
-            <SettingsLink
-              icon={Sparkles}
-              label={texts.news.title}
-              value={texts.news.version(import.meta.env.VITE_APP_VERSION)}
-              to={PATHS.news}
-            />
-            <SettingsLink
-              icon={MessageCircle}
-              label={texts.memberFeedback.title}
-              to={PATHS.feedback}
-            />
-            <SettingsLink icon={Lock} label={texts.about.privacy} to={PATHS.privacy} />
-            <SettingsLink icon={Info} label={texts.about.legalNotice} to={PATHS.legalNotice} />
-          </Card>
-        </section>
-        {signingOut.error !== null && (
-          <Card>
-            <Problem error={signingOut.error} />
-          </Card>
-        )}
-        <Button
-          variant="secondary"
-          fullWidth
-          loading={signingOut.isPending}
-          onClick={() => signingOut.mutate()}
-        >
-          <LogOut className={styles.icon} aria-hidden="true" />
-          {texts.settings.signOut}
-        </Button>
-        <DeleteAccount />
+        <AppSettings />
+        <AccountSettings>{children}</AccountSettings>
+        <AboutSettings />
+        <LeaveSettings />
         <p className={styles.legal}>{texts.home.legal}</p>
       </div>
     </main>

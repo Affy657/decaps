@@ -20,7 +20,7 @@
   font: var(--font-section);
 }
 
-.about {
+.top {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -43,13 +43,12 @@
   border-radius: 0;
 }
 
-.row {
+.leaving {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
-  min-height: var(--round-button-size);
-  font-weight: var(--font-weight-bold);
-  overflow-wrap: anywhere;
+  justify-content: center;
+  gap: var(--space-2-5);
 }
 
 .icon {

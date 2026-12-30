@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -14,9 +14,40 @@ const looseCap = () => screen.getByRole('button', { name: 'Capsule mal serrée' 
 async function openSettings() {
   const { router, screen: page } = withRouter(<SettingsPage />, '/app/settings')
   const { container } = render(withApp(page))
-  await screen.findByText(/Adrien/)
+  await screen.findByText('Adrien')
   return { container, path: () => router.state.location.pathname }
 }
+
+const namesIn = (group: string) => {
+  const region = within(screen.getByRole('region', { name: group }))
+  return [...region.queryAllByRole('link'), ...region.queryAllByRole('switch')].map((control) =>
+    control.textContent === '' ? control.getAttribute('aria-label') : control.textContent,
+  )
+}
+
+describe('the groups of the settings', () => {
+  beforeEach(() => {
+    stubApi({ 'GET /me': () => Response.json(SAMPLE_PROFILE) })
+  })
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('keeps what changes the app away from what concerns my account', async () => {
+    await openSettings()
+    const app = within(screen.getByRole('region', { name: 'L’appli' }))
+    expect(app.getByRole('link', { name: 'Notifications' })).toBeInTheDocument()
+    expect(app.getByRole('button', { name: /^Langue/ })).toBeInTheDocument()
+    expect(app.getByRole('button', { name: /^Thème/ })).toBeInTheDocument()
+    expect(app.getByRole('switch', { name: 'Sons' })).toBeInTheDocument()
+    expect(namesIn('Ton compte')).toEqual([
+      'Modifier mon profilAdrien',
+      'Connexion et appareils',
+      'Membres bloqués',
+      'Télécharger mes données',
+      'Classement mondial',
+    ])
+  })
+})
 
 describe('the loose cap of the settings', () => {
   beforeEach(() => {
