@@ -134,12 +134,14 @@ const errors: Record<ApiErrorCode, string> = {
   unknownBeer: 'Cette bière n’est plus au catalogue. Écris son nom.',
   tooManyAdditions:
     'Tu as fait 30 ajouts en un jour, le catalogue n’arrive plus à te suivre. Réessaie dans quelques heures.',
+  tooManyCorrections:
+    'Tu as proposé 50 changements en un jour, l’admin a de la lecture. Réessaie dans quelques heures.',
   unknownMember: 'Ce membre n’existe pas, ou il a supprimé son compte.',
   cannotFollowYourself: 'Tu te suis déjà partout. Choisis quelqu’un d’autre.',
   cannotReportYourself: 'Tu ne peux pas te signaler toi-même.',
   cannotBlockYourself: 'Tu ne peux pas te bloquer toi-même.',
   additionsBlocked:
-    'Tu ne peux plus rien ajouter au catalogue. Tu peux toujours scanner ce qui y est déjà.',
+    'Tu ne peux plus rien ajouter ni corriger au catalogue. Tu peux toujours scanner ce qui y est déjà.',
   beerToCheck: 'Cette fiche est encore à vérifier. Valide-la d’abord.',
   onlyOneAlcoholFree: 'Une seule des deux est sans alcool. Si c’est une erreur, corrige son degré.',
   invalidDescription: 'Écris 80 caractères au plus.',

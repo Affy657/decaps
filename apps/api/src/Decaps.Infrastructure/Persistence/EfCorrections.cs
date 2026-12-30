@@ -22,7 +22,8 @@ public sealed class EfCorrections(DecapsDbContext context, TimeProvider time) : 
         Gtin code,
         RightBeer right,
         CancellationToken cancellationToken) =>
-        context.SaveAsync(
+        SaveCountedAsync(
+            member,
             async () =>
             {
                 var disputed = await context.BeerCodes.SingleOrDefaultAsync(
@@ -40,6 +41,11 @@ public sealed class EfCorrections(DecapsDbContext context, TimeProvider time) : 
                 }
 
                 var now = time.GetUtcNow();
+                if (await RefuseAsync(member, isNew: open is null, now, cancellationToken) is { } refusal)
+                {
+                    return refusal;
+                }
+
                 WriteClaim(open, CodeClaim.Open(member, code, right, now), isTakenBack: right == new RightBeer.Known(wrong));
                 if (right is RightBeer.Known { Beer: var beer })
                 {
@@ -95,7 +101,8 @@ public sealed class EfCorrections(DecapsDbContext context, TimeProvider time) : 
         BeerId beer,
         BeerCorrections corrections,
         CancellationToken cancellationToken) =>
-        context.SaveAsync(
+        SaveCountedAsync(
+            member,
             async () =>
             {
                 if (!await context.Beers.AnyAsync(candidate => candidate.Id == beer, cancellationToken))
@@ -109,6 +116,11 @@ public sealed class EfCorrections(DecapsDbContext context, TimeProvider time) : 
                         && request.BeerId == beer
                         && request.Status == ReviewStatus.ToCheck,
                     cancellationToken);
+                if (await RefuseAsync(member, isNew: open is null, now, cancellationToken) is { } refusal)
+                {
+                    return refusal;
+                }
+
                 if (open is not null)
                 {
                     context.Remove(open);
@@ -118,6 +130,43 @@ public sealed class EfCorrections(DecapsDbContext context, TimeProvider time) : 
                 context.Add(ChangeRequest.Open(member, beer, joined, now));
                 return CatalogChange.Done;
             },
+            cancellationToken);
+
+    private Task<CatalogChange> SaveCountedAsync(
+        MemberId member,
+        Func<Task<CatalogChange>> change,
+        CancellationToken cancellationToken) =>
+        context.InTransactionAsync(
+            async cancelled =>
+            {
+                await context.LockAsync(member, cancelled);
+                return await context.SaveAsync(change, cancelled);
+            },
+            outcome => outcome == CatalogChange.Done,
+            cancellationToken);
+
+    private async Task<CatalogChange?> RefuseAsync(
+        MemberId member,
+        bool isNew,
+        DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
+        if (await context.IsBlockedAsync(member, now, cancellationToken))
+        {
+            return CatalogChange.Blocked;
+        }
+
+        return isNew && await CountSinceAsync(member, now - CorrectionLimit.Period, cancellationToken) >= CorrectionLimit.Daily
+            ? CatalogChange.TooMany
+            : null;
+    }
+
+    private async Task<int> CountSinceAsync(MemberId member, DateTimeOffset since, CancellationToken cancellationToken) =>
+        await context.ChangeRequests.CountAsync(
+            request => request.MemberId == member && request.RequestedAt > since,
+            cancellationToken)
+        + await context.CodeClaims.CountAsync(
+            claim => claim.MemberId == member && claim.ClaimedAt > since,
             cancellationToken);
 
     private Task<bool> OwnsAsync(MemberId member, BeerId beer, CancellationToken cancellationToken) =>

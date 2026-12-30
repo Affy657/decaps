@@ -37,7 +37,12 @@ describe('the simulated cases', () => {
   it.each([
     ['/app/collection', 'empty', 'huge', 'loading', 'failure', 'fromMemory', 'overflowing'],
     ['/app/wishes', 'wishes', 'noWish', 'manyWishes', 'wishesFromMemory', 'wishesFailure'],
-    ['/app/collection/postiche/change', 'suggestChange'],
+    [
+      '/app/collection/postiche/change',
+      'suggestChange',
+      'tooManyCorrections',
+      'correctionsBlocked',
+    ],
     ['/app/styles/ipa', 'styleWithoutBeer', 'styleFull', 'styleFailure'],
     [
       '/app/series',
