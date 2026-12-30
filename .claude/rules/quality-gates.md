@@ -46,7 +46,7 @@ The CI plays eight groups in parallel. Their steps are in `scripts/verify-groups
 - In a workflow, each action is pinned to the exact commit of its version, with the version in a comment.
 - The Playwright version is written in `package.json`, in the image of `ci.yml` and in `compose.browser.yaml`. They change together, `ci-browsers.test.mjs` checks it. The reference screenshots are taken again in the same pull request.
 - A dependency needs a reason in its commit. Look first at what the browser, .NET or an installed package already does.
-- **The base images of the API name an exact version**, and the one that goes online its digest too, so that two builds of a commit give the same image. Dependabot proposes the next one each week, and the `security` group scans the result. The image of the SDK has no digest: a machine behind a proxy builds from a copy of it that holds the certificate.
+- **The base images of the API name an exact version**, so that a new one never arrives unseen. Dependabot proposes the next one each week, and the `security` group scans the result. No digest beside the version: SonarCloud refuses both together, and Dependabot cannot follow a digest alone.
 - **No npm package younger than seven days**, by `minimumReleaseAge` in `pnpm-workspace.yaml`. Dependabot waits as long, and one younger package in `pnpm-lock.yaml` makes all its npm updates fail. `package-age.test.mjs` compares the two delays. `exclude-newer` gives the same delay to the Python packages of `tools/cut-out`. A security fix that cannot wait goes under `minimumReleaseAgeExclude`, and leaves it once it is old enough.
 - No secret in the repository, in a log or in an environment variable of an online session.
 
