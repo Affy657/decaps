@@ -246,14 +246,14 @@ const memberRoutes: RouteObject[] = [
     path: PATHS.settings,
     ...named(({ settings }) => settings.title),
     lazy: async () => ({
-      Component: (await import('./pages/MemberSettingsPage')).MemberSettingsPage,
+      Component: (await import('./pages/settingsPages')).MemberSettingsPage,
     }),
   },
   {
     path: PATHS.devices,
     ...named(({ settings }) => settings.devices),
     loader: loadPageTexts,
-    lazy: async () => ({ Component: (await import('./pages/DevicesPage')).DevicesPage }),
+    lazy: async () => ({ Component: (await import('./pages/settingsPages')).DevicesPage }),
   },
   {
     path: PATHS.blockedMembers,
@@ -267,7 +267,7 @@ const memberRoutes: RouteObject[] = [
     path: PATHS.myData,
     ...named(({ settings }) => settings.myData),
     loader: loadPageTexts,
-    lazy: async () => ({ Component: (await import('./pages/MyDataPage')).MyDataPage }),
+    lazy: async () => ({ Component: (await import('./pages/settingsPages')).MyDataPage }),
   },
   {
     path: PATHS.feedback,

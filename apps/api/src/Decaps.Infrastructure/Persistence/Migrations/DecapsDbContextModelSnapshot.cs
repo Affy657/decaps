@@ -87,6 +87,11 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(120)")
                         .HasColumnName("status");
 
+                    b.Property<string>("TypedName")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("typed_name");
+
                     b.HasKey("Id")
                         .HasName("pk_additions");
 
@@ -283,6 +288,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)")
                         .HasColumnName("color");
+
+                    b.Property<bool>("IsWrittenAhead")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_written_ahead");
 
                     b.Property<string>("Name")
                         .IsRequired()

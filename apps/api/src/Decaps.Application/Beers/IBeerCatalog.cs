@@ -13,7 +13,9 @@ public interface IBeerCatalog
 
     Task FillFormatAsync(Gtin gtin, BeerFormat format, MemberId pickedBy, CancellationToken cancellationToken);
 
-    Task<bool> HasAsync(BeerId beer, CancellationToken cancellationToken);
+    Task<Beer?> FindAsync(BeerId beer, CancellationToken cancellationToken);
+
+    Task<bool> IsToFindAsync(BeerId beer, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Beer>> ReadAllAsync(CancellationToken cancellationToken);
 

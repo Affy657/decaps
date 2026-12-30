@@ -319,6 +319,12 @@ describe('Addition', () => {
     expect(screen.queryByRole('button', { name: 'Pas la bonne ?' })).not.toBeInTheDocument()
   })
 
+  it('lets the first finder of a beer written ahead say that it is another one', async () => {
+    renderNewBeer(blonde, { earned: 45, discovered: true, isNeverSeen: true })
+    await userEvent.click(screen.getByRole('button', { name: 'Plus d’actions' }))
+    expect(screen.getByRole('button', { name: 'Pas la bonne ?' })).toBeInTheDocument()
+  })
+
   it('puts the page of the beer first and another scan second', async () => {
     const onScanAgain = renderNewBeer(blonde)
     expect(screen.getByRole('link', { name: 'Voir la bière' })).toHaveAttribute(

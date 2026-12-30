@@ -1,5 +1,6 @@
 import { Field } from '@/shared/components/Field/Field'
 import { LONGEST_BEER_NAME } from '@/shared/domain/beer'
+import type { Gtin } from '@/shared/domain/gtin'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { SuggestedBeer } from './SuggestedBeer'
 import { Suggestions } from './Suggestions'
@@ -7,6 +8,7 @@ import styles from './BeerNameField.module.css'
 import type { NamedBeer } from './draft'
 
 type BeerNameFieldProps = {
+  readonly gtin: Gtin
   readonly beer: NamedBeer
   readonly alcoholFree?: boolean | null
   readonly knownHint: string
@@ -17,6 +19,7 @@ type BeerNameFieldProps = {
 }
 
 export function BeerNameField({
+  gtin,
   beer,
   alcoholFree = null,
   knownHint,
@@ -53,6 +56,7 @@ export function BeerNameField({
         <Suggestions
           typed={beer.name}
           alcoholFree={alcoholFree}
+          code={gtin}
           onChoose={(chosen) => {
             onChange({ name: chosen.name, knownBeer: chosen })
             onChosen()

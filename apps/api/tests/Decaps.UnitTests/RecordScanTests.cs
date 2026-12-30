@@ -51,6 +51,16 @@ public sealed class RecordScanTests
     }
 
     [Fact]
+    public async Task Adds_no_beer_written_ahead_without_its_photo()
+    {
+        _catalog.WrittenAhead.Add(SampleBeers.Blonde.Id);
+
+        (await ScanAsync(CanCode)).Should().BeOfType<ScanResult.UnknownCode>();
+
+        _collections.IsEmpty.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task Discovers_nothing_with_another_format()
     {
         await CollectAsync(CanCode);

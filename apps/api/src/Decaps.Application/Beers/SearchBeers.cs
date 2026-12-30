@@ -12,6 +12,7 @@ public sealed class SearchBeers(IBeerCatalog catalog)
         MemberId reader,
         string? typed,
         bool? alcoholFree,
+        Gtin? code,
         CancellationToken cancellationToken)
     {
         if (!BeerName.TryCreate(typed, out var words))
@@ -19,7 +20,7 @@ public sealed class SearchBeers(IBeerCatalog catalog)
             return [];
         }
 
-        var hidden = await catalog.ReadHiddenFromAsync(reader, cancellationToken);
+        var hidden = await ReadLeftOutAsync(reader, code, cancellationToken);
         if ((alcoholFree ?? (AlcoholFree.IsSaidBy(words.Value) ? true : null)) is not { } isAlcoholFree)
         {
             return await catalog.SearchAsync(words.Value, hidden, SuggestionLimit, cancellationToken);
@@ -31,5 +32,18 @@ public sealed class SearchBeers(IBeerCatalog catalog)
             SortedLimit,
             cancellationToken);
         return [.. found.Where(beer => beer.IsAlcoholFree == isAlcoholFree).Take(SuggestionLimit)];
+    }
+
+    private async Task<IReadOnlyCollection<BeerId>> ReadLeftOutAsync(
+        MemberId reader,
+        Gtin? code,
+        CancellationToken cancellationToken)
+    {
+        var hidden = await catalog.ReadHiddenFromAsync(reader, cancellationToken);
+        return code is { } scanned
+            && await catalog.FindByCodeAsync(scanned, cancellationToken) is { Beer.Id: var expected }
+            && await catalog.IsToFindAsync(expected, cancellationToken)
+                ? [.. hidden, expected]
+                : hidden;
     }
 }

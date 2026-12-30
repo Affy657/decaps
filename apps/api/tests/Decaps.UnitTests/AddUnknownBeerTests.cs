@@ -20,6 +20,7 @@ public sealed class AddUnknownBeerTests
     private static readonly Gtin PackCode = SampleCodes.Of("02000000000046");
 
     private readonly InMemoryCatalog _catalog = new();
+    private readonly InMemoryClaims _corrections = new();
     private readonly InMemoryPhotoStore _photos = new();
     private readonly InMemoryCollections _collections;
 
@@ -80,6 +81,115 @@ public sealed class AddUnknownBeerTests
 
         collected.Beer.Beer.Should().Be(SampleBeers.Blonde);
         _catalog.Additions.Should().ContainSingle().Which.Name.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Files_a_beer_written_ahead_where_the_catalog_expects_it()
+    {
+        WriteAhead(BeerFormat.Can50);
+
+        var collected = await CollectAsync(RequestOf(new BeerChoice.Named(NameOf("Factice"), LabelOf("Blonde"))));
+
+        collected.Outcome.Should().Be(ScanOutcome.NewBeer);
+        collected.Beer.Beer.Should().Be(SampleBeers.Blonde);
+        collected.Format.Should().Be(BeerFormat.Bottle33);
+    }
+
+    [Fact]
+    public async Task Keeps_the_photo_and_the_typed_name_of_a_beer_written_ahead_for_the_check()
+    {
+        WriteAhead(BeerFormat.Can50);
+        var request = RequestOf(new BeerChoice.Named(NameOf("Factice"), LabelOf("Blonde")));
+
+        await CollectAsync(request);
+
+        var addition = _catalog.Additions.Should().ContainSingle().Subject;
+        addition.Should().BeEquivalentTo(new
+        {
+            Kind = AdditionKind.Photo,
+            BeerId = (BeerId?)SampleBeers.Blonde.Id,
+            Name = (BeerName?)null,
+            Status = ReviewStatus.ToCheck,
+        });
+        addition.TypedName!.Value.Value.Should().Be("Factice Blonde");
+        _photos.Photos[addition.Photo!.Value].Should().Be(request.Photo);
+    }
+
+    [Fact]
+    public async Task Takes_the_chosen_format_when_the_code_written_ahead_has_none()
+    {
+        WriteAhead(format: null);
+
+        (await CollectAsync(RequestOf(Named("Factice")))).Format.Should().Be(BeerFormat.Bottle33);
+    }
+
+    [Theory]
+    [InlineData("7.5", null, true)]
+    [InlineData("7.5", 5.0, true)]
+    [InlineData("5", 5.0, false)]
+    [InlineData(null, 5.0, false)]
+    public async Task Suggests_the_strength_of_the_label_when_the_catalog_has_another(
+        string? typed,
+        double? known,
+        bool isSuggested)
+    {
+        var beer = SampleBeers.Blonde with { Id = new BeerId(Guid.CreateVersion7()), AlcoholByVolume = (decimal?)known };
+        _catalog.Add(beer);
+        WriteAhead(BeerFormat.Can50, beer);
+
+        await CollectAsync(RequestOf(new BeerChoice.Named(NameOf("Factice"), LabelOf(variant: null, typed))));
+
+        _corrections.Suggested.Should().BeEquivalentTo(isSuggested
+            ? [(Adrien, beer.Id, BeerCorrection.TryCreate(BeerField.AlcoholByVolume, typed)!)]
+            : Array.Empty<(MemberId, BeerId, BeerCorrection)>());
+    }
+
+    [Fact]
+    public async Task Keeps_the_beer_written_ahead_when_the_member_picks_one_of_the_catalog()
+    {
+        var expected = SampleBeers.Blonde with { Id = new BeerId(Guid.CreateVersion7()), Name = "Postiche Lune" };
+        _catalog.Add(expected);
+        WriteAhead(BeerFormat.Can50, expected);
+
+        var collected = await CollectAsync(RequestOf(new BeerChoice.Known(SampleBeers.Blonde.Id)));
+
+        collected.Beer.Beer.Should().Be(expected);
+        _catalog.Additions.Should().ContainSingle().Which.TypedName!.Value.Value.Should().Be(SampleBeers.Blonde.Name);
+    }
+
+    [Fact]
+    public async Task Keeps_the_name_alone_when_the_version_makes_it_too_long()
+    {
+        WriteAhead(BeerFormat.Can50);
+        var name = new string('A', BeerName.MaximumLength);
+
+        await CollectAsync(RequestOf(new BeerChoice.Named(NameOf(name), LabelOf(new string('B', BeerName.MaximumLength)))));
+
+        _catalog.Additions.Should().ContainSingle().Which.TypedName!.Value.Value.Should().Be(name);
+    }
+
+    [Fact]
+    public async Task Leaves_the_beer_to_the_one_who_found_it_a_moment_before()
+    {
+        WriteAhead(BeerFormat.Can50);
+        _catalog.BeforeAdding = () => _catalog.WrittenAhead.Clear();
+
+        var collected = await CollectAsync(RequestOf(new BeerChoice.Named(NameOf("Factice"), LabelOf(variant: null, "7.5"))));
+
+        (collected.Beer.Beer, collected.Format).Should().Be((SampleBeers.Blonde, BeerFormat.Can50));
+        _corrections.Suggested.Should().BeEmpty();
+        NothingIsKept();
+    }
+
+    [Fact]
+    public async Task Refuses_a_beer_written_ahead_to_a_blocked_member()
+    {
+        _catalog.Blocked = Adrien;
+        WriteAhead(BeerFormat.Can50);
+
+        (await AddAsync(RequestOf(Named("Factice")))).Should().Be(new AdditionResult.Blocked());
+
+        NothingIsKept();
     }
 
     [Fact]
@@ -231,6 +341,16 @@ public sealed class AddUnknownBeerTests
     private static BeerName NameOf(string typed) =>
         BeerName.TryCreate(typed, out var name) ? name : throw new ArgumentException(typed, nameof(typed));
 
+    private static BeerLabel LabelOf(string? variant, string? strength = null) =>
+        BeerLabel.TryCreate(variant, strength, origin: null)!;
+
+    private void WriteAhead(BeerFormat? format, Beer? beer = null)
+    {
+        var expected = (beer ?? SampleBeers.Blonde).Id;
+        _catalog.Add(BeerCode.Of(NewCode, expected, format, volumeCentiliters: null));
+        _catalog.WrittenAhead.Add(expected);
+    }
+
     private static BeerChoice.Named Named(string typed) => new(NameOf(typed), BeerLabel.Blank);
 
     private static AdditionRequest RequestOf(BeerChoice beer, Gtin? code = null)
@@ -271,9 +391,9 @@ public sealed class AddUnknownBeerTests
         var announceTasting = new InMemorySentBeers(SampleBeers.Blonde).AnnounceTasting(new(), new(), time);
         var accounts = new InMemoryAccounts { Members = { Member } };
         var limit = new NewBeerLimit(_collections, accounts, new KnownAdmins(), time);
-        var readCode = new ReadCode(_catalog, new InMemoryClaims(), _catalog, new InMemoryExtras(), limit);
+        var readCode = new ReadCode(_catalog, _corrections, _catalog, new InMemoryExtras(), limit);
         var recordScan = new RecordScan(_catalog, _collections, readCode, limit, announceTasting, time);
-        return new AddUnknownBeer(recordScan, _catalog, _catalog, _photos, time)
+        return new AddUnknownBeer(recordScan, _catalog, _catalog, _corrections, _photos, time)
             .ExecuteAsync(request, cancellationToken ?? TestContext.Current.CancellationToken);
     }
 }
