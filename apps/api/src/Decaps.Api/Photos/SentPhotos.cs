@@ -32,6 +32,6 @@ public static class SentPhotos
         var content = new byte[file.Length];
         await using var sent = file.OpenReadStream();
         await sent.ReadExactlyAsync(content, cancellationToken);
-        return Photo.TryCreate(content, out var photo) ? photo : null;
+        return Photo.TryCreate(content, out var photo) ? photo.WithoutMetadata() : null;
     }
 }

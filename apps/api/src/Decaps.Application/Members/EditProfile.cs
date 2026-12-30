@@ -9,7 +9,8 @@ public sealed class EditProfile(IMemberStore members)
         ProfileChanges changes,
         CancellationToken cancellationToken)
     {
-        if (changes.Username is { IsAddressOfTheApp: true })
+        if (changes.Username is { IsReserved: true } wanted
+            && (await members.ReadAsync(member, cancellationToken)).Username != wanted)
         {
             return new EditProfileResult.UsernameTaken();
         }

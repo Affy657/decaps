@@ -42,6 +42,7 @@ public sealed class EditProfileTests
     [Theory]
     [InlineData("Lucas")]
     [InlineData("privacy")]
+    [InlineData("Support")]
     public async Task Keeps_the_profile_when_the_username_is_taken(string name)
     {
         _accounts.Members.Add(SampleMembers.Of("Lucas", new EmailHash("lucas")));
@@ -54,6 +55,21 @@ public sealed class EditProfileTests
         _adrien.BadgeColor.Should().Be(BadgeColor.Amber);
     }
 
-    private Task<EditProfileResult> EditAsync(ProfileChanges changes) =>
-        new EditProfile(_accounts).ExecuteAsync(_adrien.Id, changes, TestContext.Current.CancellationToken);
+    [Fact]
+    public async Task Leaves_a_member_the_username_chosen_before_it_was_reserved()
+    {
+        var early = SampleMembers.Of("Support", new EmailHash("early"));
+        _accounts.Members.Add(early);
+
+        (await EditAsync(new ProfileChanges(early.Username, BadgeColor.Green), early))
+            .Should().BeOfType<EditProfileResult.Edited>();
+
+        early.BadgeColor.Should().Be(BadgeColor.Green);
+    }
+
+    private Task<EditProfileResult> EditAsync(ProfileChanges changes, Member? member = null) =>
+        new EditProfile(_accounts).ExecuteAsync(
+            (member ?? _adrien).Id,
+            changes,
+            TestContext.Current.CancellationToken);
 }

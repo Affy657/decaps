@@ -25,6 +25,8 @@ public readonly record struct Username
 
     public string Value { get; }
 
+    public bool IsReserved => IsAddressOfTheApp || ReservedNames.Contain(Value);
+
     public bool IsAddressOfTheApp =>
         AddressesOfTheApp.Contains(Value) || FileExtensions.Contains(Path.GetExtension(Value));
 

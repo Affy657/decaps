@@ -19,7 +19,7 @@ public sealed class AnnounceTasting(
             var friend = await members.ReadAsync(member, CancellationToken.None);
             await notifyMember.ExecuteAsync(
                 senders,
-                new Notification.BeerTasted(friend.Username, beer.Name),
+                new Notification.BeerTasted(friend.Username, beer.Id, beer.Name),
                 CancellationToken.None);
         }
 

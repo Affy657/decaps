@@ -95,6 +95,23 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
     }
 
     [Fact]
+    public async Task Keeps_the_photo_without_the_place_where_it_was_taken()
+    {
+        var answer = await AddAsync(SampleForms.Addition(
+            Guid.CreateVersion7(),
+            NextCode(),
+            name: "Canular Cerise",
+            photo: SamplePhotos.JpegWithPlace(1200, 1600)));
+        var address = answer.GetProperty("beer").GetProperty("ownPhotos")[0].GetProperty("address").GetString();
+
+        var kept = await _adrien.GetByteArrayAsync(
+            new Uri(address!, UriKind.Relative),
+            TestContext.Current.CancellationToken);
+
+        kept.Should().Equal(SamplePhotos.Jpeg(1200, 1600));
+    }
+
+    [Fact]
     public async Task Sends_the_photo_again_only_when_it_changed()
     {
         var added = await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Canular Cerise"));
