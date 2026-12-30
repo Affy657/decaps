@@ -240,7 +240,7 @@ The title of a page, on its band of foam. Its buttons are as close to the top of
 
 ### SectionTabs
 
-The pages that share one tab of the bottom bar, two or three, under the title that they share. Each one keeps its address and is a link: the current one is on `accent`, and going from one to the other adds nothing to the history, so the back button leaves the section. The names share the width, in two lines at most.
+The pages of the friends, under the title that they share. Each one keeps its address and is a link: the current one is on `accent`, and going from one to the other adds nothing to the history, so the back button leaves the section. The names share the width, in two lines at most.
 
 ### Sheet
 

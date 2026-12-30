@@ -341,8 +341,8 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `beers` | Crimped frame, thumbnail, beer page | nothing |
 | `collection` | Cards, list, sorting, filters, rating, taste, deletion, a beer that only friends have, sending a beer | `beers`, `outage` |
 | `breweries` | The page of a brewery | `beers`, `collection`, `friends` |
-| `series` | The series and the formats to complete, one series, the ones that a new beer moves on | `beers`, `collection`, `friends` |
-| `map` | The map of the breweries, and those of a place or a country | `beers`, `breweries`, `collection`, `friends`, `series` |
+| `series` | The series and the formats to complete on their shelves, a category, one series, the ones that a new beer moves on | `beers`, `collection`, `friends`, `map`, `notifications` |
+| `map` | The map of the breweries, and those of a place or a country | `beers`, `breweries`, `collection`, `friends` |
 | `scan` | Camera, code by hand, results | `beers`, `collection`, `identify`, `account`, `series` |
 | `identify` | Photo, name, format, blocked additions | `beers`, `account` |
 | `friends` | Friends, leaderboard, activity feed, a member's profile, with the comparison, and their collection, the blocked members | `beers`, `account`, `collection`, `notifications`, `profile` |

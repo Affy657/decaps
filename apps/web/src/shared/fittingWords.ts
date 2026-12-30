@@ -1,4 +1,4 @@
-const WORDS = /[^\s-]+/g
+const WORDS = /(?:[^\s-]|[\u00a0\u202f])+/g
 const FITTING_SIZE = `min(
   100cqi / (var(--longest-word) * var(--title-letter)),
   100cqi * var(--title-lines) / (var(--title-length) * var(--title-letter))

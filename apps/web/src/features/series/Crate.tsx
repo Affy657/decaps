@@ -17,7 +17,7 @@ export function Crate({ crate }: { readonly crate: ShownCrate }) {
   const count = texts.outOf(found, places.length)
   return (
     <Link
-      className={clsx(styles.crate, isComplete && styles.complete)}
+      className={clsx(styles.crate, found === 0 && styles.untouched, isComplete && styles.complete)}
       to={path}
       aria-label={texts.name(title, isComplete ? complete : count)}
     >

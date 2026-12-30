@@ -19,7 +19,7 @@ Each new feature found its place on a page that existed already. The profile end
 | Amis | What are the others drinking? | The activity, the leaderboard |
 | Profil | Where am I? | The level, the favorites, the figures, the cans that are not beers |
 
-- **The pages of a tab share their title**, and a row of names under it goes from one to the other, with `SectionTabs`.
+- **The friends share one title**, and a row of names under it goes from one page to the other, with `SectionTabs`. The series lead to the wish list and to the breweries by two shelves and two buttons, since Adrien took their row of names away on 2026-12-30.
 - **Every page keeps its address**, so a notification, a link or a shortcut made before still opens it.
 - **The first page of the friends is the activity**, since it is the one that changes every day.
 - **What is rarely opened lives in the settings**, such as the tools.

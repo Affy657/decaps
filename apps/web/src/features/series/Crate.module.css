@@ -12,6 +12,11 @@
   text-decoration: none;
 }
 
+.untouched {
+  --plank-color: var(--color-untouched);
+  --plank-text: var(--color-on-untouched);
+}
+
 .complete {
   --plank-color: var(--color-highlight);
   --plank-text: var(--color-text);

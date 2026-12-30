@@ -131,6 +131,8 @@
   --color-dark-notice: var(--p-ink);
   --color-darkest: var(--p-ink);
   --color-highlight: var(--p-yellow-500);
+  --color-untouched: light-dark(var(--p-foam-50), var(--p-ink-600));
+  --color-on-untouched: light-dark(var(--p-ink), var(--p-cream));
   --color-bar: light-dark(var(--p-white), var(--p-stout-800));
   --color-separator: light-dark(rgb(120 52 0 / 30%), rgb(255 233 194 / 24%));
   --color-veil: light-dark(rgb(255 247 227 / 30%), rgb(235 207 156 / 15%));
@@ -394,6 +396,11 @@
   --crate-mark-size: calc(1.5 * var(--phone-rem));
   --crate-title-letter: 0.7;
   --crate-place-width: calc(2.875 * var(--phone-rem));
+  --shelf-crate-width: min(64%, calc(17 * var(--phone-rem)));
+  --shelf-crate-height: calc(6.6 * var(--phone-rem));
+  --shelf-beer-height: calc(7.4 * var(--phone-rem));
+  --shelf-place-width: calc(4 * var(--phone-rem));
+  --shelf-map-height: calc(11 * var(--phone-rem));
   --shelf-room: calc(15 * var(--phone-rem));
   --header-room: calc(10 * var(--phone-rem));
   --result-room: calc(13 * var(--phone-rem));

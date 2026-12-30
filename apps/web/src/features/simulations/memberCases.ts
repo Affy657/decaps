@@ -198,7 +198,7 @@ export const collectionCases = {
     'GET /series': answering(MANY_SERIES),
     'GET /me/collection': answering(HUGE_COLLECTION),
   }),
-  noSuchSeries: caseAt(`${PATHS.series}?search=licorne`, {
+  noSuchSeries: caseAt(`${PATHS.series}?category=theme&search=licorne`, {
     'GET /series': answering(MANY_SERIES),
   }),
   seriesFromMemory: caseAt(
