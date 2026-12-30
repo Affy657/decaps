@@ -1,20 +1,22 @@
 import { Chip } from '@/shared/components/Chip/Chip'
-import { isBeerColor } from '@/shared/domain/beer'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { ArrangeButton } from './ArrangeButton'
 import chipStyles from './Chips.module.css'
 import type { CollectedBeer } from './collectedBeer'
 import {
   countByColor,
+  countByShortcut,
   filterBeers,
   formatsAmong,
   toggleFilter,
   withoutColors,
+  withoutQuickFilters,
   type CollectionFilter,
   type FilterChange,
 } from './collectionFilters'
 import styles from './CollectionToolbar.module.css'
 import { formatName } from './formatName'
+import { Heart } from './Heart'
 import type { Shelf } from './shelf'
 import { ToolRow } from './ToolRow'
 import type { SearchToggle } from './useSearchToggle'
@@ -27,12 +29,17 @@ type QuickFiltersProps = {
 
 function QuickFilters({ beers, filters, onFilter }: QuickFiltersProps) {
   const texts = useTexts()
+  const { all, colorGroups, filterGroups, opinions, quickFilters, strengths } = texts.collection
+  const shortcuts = {
+    liked: { name: opinions.liked, icon: <Heart flat /> },
+    alcoholFree: { name: strengths.alcoholFree, icon: undefined },
+  }
   const countable = filterBeers(beers, withoutColors(filters))
   const chosenFormats = formatsAmong(filters)
   return (
     <>
       {chosenFormats.length > 0 && (
-        <fieldset className={chipStyles.chips} aria-label={texts.collection.filterGroups.format}>
+        <fieldset className={chipStyles.chips} aria-label={filterGroups.format}>
           {chosenFormats.map((format) => (
             <Chip
               key={format}
@@ -44,10 +51,23 @@ function QuickFilters({ beers, filters, onFilter }: QuickFiltersProps) {
           ))}
         </fieldset>
       )}
-      <fieldset className={chipStyles.chips} aria-label={texts.collection.colors}>
-        <Chip selected={!filters.some(isBeerColor)} onClick={() => onFilter(withoutColors)}>
-          {texts.collection.all}
+      <fieldset className={chipStyles.chips} aria-label={quickFilters}>
+        <Chip
+          selected={withoutQuickFilters(filters).length === filters.length}
+          onClick={() => onFilter(withoutQuickFilters)}
+        >
+          {all}
         </Chip>
+        {countByShortcut(beers, filters).map(({ shortcut, count }) => (
+          <Chip
+            key={shortcut}
+            icon={shortcuts[shortcut].icon}
+            selected={filters.includes(shortcut)}
+            onClick={() => onFilter((current) => toggleFilter(current, shortcut))}
+          >
+            {`${shortcuts[shortcut].name} ${count}`}
+          </Chip>
+        ))}
         {countByColor(countable, filters).map(({ color, count }) => (
           <Chip
             key={color}
@@ -55,7 +75,7 @@ function QuickFilters({ beers, filters, onFilter }: QuickFiltersProps) {
             selected={filters.includes(color)}
             onClick={() => onFilter((current) => toggleFilter(current, color))}
           >
-            {`${texts.collection.colorGroups[color]} ${count}`}
+            {`${colorGroups[color]} ${count}`}
           </Chip>
         ))}
       </fieldset>

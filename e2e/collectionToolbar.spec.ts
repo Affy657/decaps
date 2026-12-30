@@ -5,13 +5,13 @@ import { SAMPLE_COLLECTION } from './sampleCollection'
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
-test('the button of the collection slides away with the colors', async ({ page }) => {
+test('the button of the collection slides away with the quick filters', async ({ page }) => {
   await openAsMember(page, '/app/collection')
   const button = page.getByRole('button', { name: 'Trier et filtrer' })
   await expect(button).toBeInViewport()
-  const colors = page.getByRole('group', { name: 'Couleurs' })
-  await colors.getByRole('button').last().scrollIntoViewIfNeeded()
-  await expect(colors.getByRole('button').last()).toBeInViewport({ ratio: 1 })
+  const filters = page.getByRole('group', { name: 'Filtres rapides' })
+  await filters.getByRole('button').last().scrollIntoViewIfNeeded()
+  await expect(filters.getByRole('button').last()).toBeInViewport({ ratio: 1 })
   await expect(button).not.toBeInViewport()
   await expect(page.getByRole('button', { name: 'Chercher une bière' })).toBeInViewport()
 })

@@ -8,12 +8,20 @@ import styles from './Chip.module.css'
 type ChipProps = {
   readonly selected?: boolean
   readonly beerColor?: BeerColor
+  readonly icon?: ReactNode
   readonly ariaLabel?: string
   readonly onClick?: () => void
   readonly children: ReactNode
 }
 
-export function Chip({ selected = false, beerColor, ariaLabel, onClick, children }: ChipProps) {
+export function Chip({
+  selected = false,
+  beerColor,
+  icon,
+  ariaLabel,
+  onClick,
+  children,
+}: ChipProps) {
   const colorStyle =
     beerColor === undefined ? undefined : { '--chip-color': `var(--beer-${beerColor})` }
 
@@ -33,6 +41,7 @@ export function Chip({ selected = false, beerColor, ariaLabel, onClick, children
     >
       {selected && <Check className={styles.check} aria-hidden="true" />}
       {!selected && beerColor !== undefined && <i className={styles.dot} />}
+      {!selected && icon}
       {children}
     </button>
   )

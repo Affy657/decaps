@@ -123,6 +123,47 @@ describe('CollectionPage', () => {
     expect(shownBeers()).toHaveLength(2)
   })
 
+  it('filters the liked beers and those without alcohol before the colors', async () => {
+    collect([BLONDE, RED, beerWith({ id: 'sober', name: 'Sobre Test', alcoholByVolume: 0 })])
+    const { router } = open()
+    const shortcuts = within(screen.getByRole('group', { name: 'Filtres rapides' }))
+    expect(shortcuts.getAllByRole('button').map(({ textContent }) => textContent)).toEqual([
+      'Toutes',
+      'Aimées 1',
+      'Sans alcool 1',
+      'Blondes 2',
+      'Rouges 1',
+    ])
+    await userEvent.click(shortcuts.getByRole('button', { name: 'Aimées 1' }))
+    expect(shownBeers()).toEqual(['Rouge Test'])
+    expect(router.state.location.search).toBe('?layout=cards&order=newest&filters=liked')
+    expect(shortcuts.getByRole('button', { name: 'Toutes' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    await userEvent.click(shortcuts.getByRole('button', { name: 'Toutes' }))
+    await userEvent.click(shortcuts.getByRole('button', { name: 'Sans alcool 1' }))
+    expect(shownBeers()).toEqual(['Sobre Test'])
+  })
+
+  it('draws a heart on the liked beers, which leaves its place to the check', async () => {
+    open()
+    const liked = screen.getByRole('button', { name: 'Aimées 1' })
+    const drawing = () => liked.querySelector('svg')?.outerHTML
+    const heart = drawing()
+    expect(heart).toBeDefined()
+    await userEvent.click(liked)
+    expect(drawing()).toContain('lucide-check')
+    await userEvent.click(liked)
+    expect(drawing()).toBe(heart)
+  })
+
+  it('keeps the other filters of the sheet when all the beers are asked for', async () => {
+    const { router } = open('/app/collection?filters=liked,red,bottle75')
+    await userEvent.click(screen.getByRole('button', { name: 'Toutes' }))
+    expect(router.state.location.search).toBe('?layout=cards&order=newest&filters=bottle75')
+  })
+
   it('sorts and changes the layout from the sheet', async () => {
     open()
     await userEvent.click(screen.getByRole('button', { name: 'Trier et filtrer' }))

@@ -1,4 +1,6 @@
 .chip {
+  --heart-size: var(--chip-heart-size);
+
   display: inline-flex;
   flex: none;
   align-items: center;
