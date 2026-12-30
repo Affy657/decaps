@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -16,7 +16,7 @@ const NEAR = 20
 const collection = () =>
   Response.json({ beers: [], experienceGains: { newBeer: 10, newFormat: 5 } })
 
-async function openTour(language: Language = 'fr') {
+async function openTour(addresses = ['/before', '/'], language: Language = 'fr') {
   keepLanguageChoice(language)
   const { welcomeTour } = await loadPageTexts()
   const onLeave = vi.fn()
@@ -25,7 +25,7 @@ async function openTour(language: Language = 'fr') {
       { path: '/before', element: <h1>Before</h1> },
       { path: '/', element: <WelcomeTour texts={welcomeTour} onLeave={onLeave} /> },
     ],
-    { initialEntries: ['/before', '/'] },
+    { initialEntries: addresses },
   )
   const { container } = render(withApp(<RouterProvider router={router} />, language))
   return { container, router, onLeave }
@@ -110,13 +110,29 @@ describe('the welcome tour', () => {
     expect(title()).toHaveTextContent('Scanne tes bières')
   })
 
-  it('goes one page back with the back button of the phone, then leaves', async () => {
-    const { router } = await openTour()
-    press('Suivant')
+  it('reads the collection from its first page, so that the app opens on it at once', async () => {
+    const answer = vi.fn(collection)
+    stubApi({ 'GET /me/collection': answer })
+    await openTour()
+    expect(title()).toHaveTextContent('Scanne tes bières')
+    await waitFor(() => expect(answer).toHaveBeenCalledOnce())
+  })
+
+  it('goes one page back with the back button of the phone, even on the first address', async () => {
+    const { router } = await openTour(['/'])
+    turnTo('Suis tes amis')
+    await act(() => router.navigate(-1))
     expect(title()).toHaveTextContent('Remplis tes albums')
     await act(() => router.navigate(-1))
     expect(title()).toHaveTextContent('Scanne tes bières')
-    expect(router.state.location.pathname).toBe('/')
+    expect(title()).toHaveFocus()
+  })
+
+  it('leaves nothing of its pages behind the back button', async () => {
+    const { router, onLeave } = await openTour()
+    turnTo('Suis tes amis')
+    press('Passer')
+    await waitFor(() => expect(onLeave).toHaveBeenCalledOnce())
     await act(() => router.navigate(-1))
     expect(await screen.findByRole('heading', { name: 'Before' })).toBeVisible()
   })
@@ -144,7 +160,7 @@ describe('the welcome tour', () => {
   })
 
   it('speaks English too', async () => {
-    await openTour('en')
+    await openTour(['/'], 'en')
     expect(title()).toHaveTextContent('Scan your beers')
     expect(screen.getByRole('button', { name: 'Skip' })).toBeVisible()
   })

@@ -8,6 +8,7 @@ import { isSigningUp } from '@/features/account/signUp'
 import { StrikeWarning } from '@/features/strikes/StrikeWarning'
 import { SuspendedPage } from '@/features/strikes/SuspendedPage'
 import { useHasReadEveryStrike } from '@/features/strikes/useStrikes'
+import { arriveAtTop } from '@/shared/arriveAtTop'
 import { PATHS } from '@/shared/paths'
 import { isWelcomeTourDue } from '@/shared/welcomeTour'
 import { FirstOpening } from './FirstOpening'
@@ -54,8 +55,13 @@ function PasskeyOfferOnce() {
 
 function MemberPages() {
   useKeepNotifications()
-  const [isTouring, setIsTouring] = useState(isWelcomeTourDue)
-  if (isTouring) return <FirstOpening onLeave={() => setIsTouring(false)} />
+  const [tour, setTour] = useState<'none' | 'open' | 'over'>(() =>
+    isWelcomeTourDue() ? 'open' : 'none',
+  )
+  useEffect(() => {
+    if (tour === 'over') arriveAtTop(document.querySelector('h1'))
+  }, [tour])
+  if (tour === 'open') return <FirstOpening onLeave={() => setTour('over')} />
   return (
     <>
       <Outlet />

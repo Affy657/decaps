@@ -99,6 +99,33 @@ test('an invited person goes from the link to a new profile', async ({ page }) =
   await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()
 })
 
+test('the back button turns the pages of the tour after a sign-up with Google', async ({
+  page,
+}) => {
+  let isSignedUp = false
+  await page.route(/\/api\/me$/, (route) => {
+    isSignedUp ||= route.request().method() === 'POST'
+    return isSignedUp ? route.fulfill({ json: PROFILE }) : route.fulfill({ status: 401, json: {} })
+  })
+  await page.route(/\/api\/auth\/google\/sessions$/, (route) =>
+    route.fulfill({ json: { profileNeeded: true } }),
+  )
+  await answerCollection(page)
+  await page.addInitScript(() => localStorage.setItem('google-screen-key', 'key'))
+  await page.goto('/app/sign-in/google?code=received')
+  await page.getByLabel('Pseudo').fill('Adrien')
+  await page.getByText('J’ai 18 ans ou plus').click()
+  await page.getByRole('button', { name: 'Créer mon profil' }).click()
+  await page.getByRole('button', { name: 'Suivant' }).click()
+  await page.getByRole('button', { name: 'Suivant' }).click()
+  await expect(page.getByRole('heading', { name: 'Suis tes amis' })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: 'Remplis tes albums' })).toBeFocused()
+  await page.getByRole('button', { name: 'Passer' }).click()
+  await expect(page.getByRole('heading', { name: '19 bières' })).toBeFocused()
+  await expect(page).toHaveURL('/app/collection')
+})
+
 test('a member comes back from Google to the collection', async ({ page }) => {
   let isSignedIn = false
   await page.route(/\/api\/me$/, (route) =>

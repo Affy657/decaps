@@ -218,6 +218,7 @@ describe('Google', () => {
   it('comes back to the collection of a member', async () => {
     localStorage.setItem(KEY, 'key')
     localStorage.setItem('invitation', 'secret')
+    localStorage.setItem('welcome-tour', 'due')
     keepSignUp()
     const requests = stubApi({ 'GET /me': profile, 'POST /auth/google/sessions': opened(false) })
     const { address } = openAt('/app/sign-in/google?code=received')

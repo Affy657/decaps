@@ -1,4 +1,4 @@
-import { useCollection } from '@/features/collection/useCollection'
+import type { Collection } from '@/features/collection/collectedBeer'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { Card } from '@/shared/components/Card/Card'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
@@ -11,9 +11,12 @@ const REMAINING = 20
 const PROGRESS = 0.5
 const GAINS = ['newBeer', 'newFormat'] as const
 
-export function RisingLevel() {
+export type RisingLevelProps = {
+  readonly gains: Collection['experienceGains'] | undefined
+}
+
+export function RisingLevel({ gains }: RisingLevelProps) {
   const { newBeer, myLevel } = useTexts()
-  const gains = useCollection().collection?.experienceGains
   const level = newBeer.level(LEVEL)
   return (
     <div className={styles.scene}>

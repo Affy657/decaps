@@ -8,7 +8,7 @@ import { keepLanguageChoice } from '@/shared/i18n/languages'
 import { SAMPLE_PROFILE, stubApi, visitor } from '@/shared/test/answers'
 import { forgetPasskeyPhone, stubPasskeyPhone } from '@/shared/test/passkeyPhone'
 import { withApp } from '@/shared/test/withApp'
-import { expectWelcomeTour, isWelcomeTourDue } from '@/shared/welcomeTour'
+import { expectWelcomeTour } from '@/shared/welcomeTour'
 import { routes } from './routes'
 
 const FIRST_PAGE = 'Scanne tes bières'
@@ -59,13 +59,22 @@ describe('the first opening of the app', () => {
     expect(await firstPage()).toBeVisible()
   })
 
+  it('puts the reader on the title of the app when it is over', async () => {
+    expectWelcomeTour()
+    stubApi({ 'GET /me': profile, 'GET /me/strikes': strikes })
+    openAt('/app/friends/search')
+    await firstPage()
+    await press('Passer')
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus())
+    expect(screen.queryByRole('heading', { name: FIRST_PAGE })).not.toBeInTheDocument()
+  })
+
   it('leaves a member who already had an account alone', async () => {
     stubPasskeyPhone()
     expectPasskeyOffer()
     stubApi({ 'GET /me': profile, 'GET /me/strikes': strikes })
     openAt('/app/collection')
     expect(await screen.findByRole('dialog', { name: PASSKEY_OFFER })).toBeVisible()
-    await waitFor(() => expect(isWelcomeTourDue()).toBe(false))
     expect(screen.queryByRole('heading', { name: FIRST_PAGE })).not.toBeInTheDocument()
   })
 })

@@ -1,14 +1,7 @@
 import { clsx } from 'clsx'
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ComponentType,
-  type ReactNode,
-  type RefObject,
-} from 'react'
+import { useEffect, useRef, type ComponentType, type ReactNode, type RefObject } from 'react'
+import { useCollection } from '@/features/collection/useCollection'
 import { arriveAtTop } from '@/shared/arriveAtTop'
-import { BackStep } from '@/shared/BackStep'
 import { Button } from '@/shared/components/Button/Button'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import type { PageTexts } from '@/shared/i18n/pageTexts'
@@ -16,8 +9,9 @@ import { forgetWelcomeTour } from '@/shared/welcomeTour'
 import { AimedBeer } from './AimedBeer'
 import { FilledAlbums } from './FilledAlbums'
 import { FriendsPodium } from './FriendsPodium'
-import { RisingLevel } from './RisingLevel'
+import { RisingLevel, type RisingLevelProps } from './RisingLevel'
 import { useSwipe } from './useSwipe'
+import { useTourPage } from './useTourPage'
 import styles from './WelcomeTour.module.css'
 
 type TourTexts = PageTexts['welcomeTour']
@@ -27,7 +21,7 @@ export type WelcomeTourProps = {
   readonly onLeave: () => void
 }
 
-type PictureProps = Pick<WelcomeTourProps, 'texts'>
+type PictureProps = Pick<WelcomeTourProps, 'texts'> & RisingLevelProps
 
 const PAGES = [
   { name: 'scan', Picture: AimedBeer },
@@ -40,7 +34,11 @@ const PAGES = [
 }[]
 const LAST = PAGES.length - 1
 
-function Dots({ texts, page }: PictureProps & { readonly page: number }) {
+type DotsProps = Pick<WelcomeTourProps, 'texts'> & {
+  readonly page: number
+}
+
+function Dots({ texts, page }: DotsProps) {
   return (
     <span className={styles.dots} role="img" aria-label={texts.page(page + 1, PAGES.length)}>
       {PAGES.map(({ name }, index) => (
@@ -65,27 +63,14 @@ function TurnedPage({ title, isBackward, children }: TurnedPageProps) {
   )
 }
 
-function useTurnedPages() {
-  const [turn, setTurn] = useState({ page: 0, isBackward: false })
-  const { page } = turn
-  const goOn = () => {
-    if (page < LAST) setTurn({ page: page + 1, isBackward: false })
-  }
-  const goBack = () => {
-    if (page > 0) setTurn({ page: page - 1, isBackward: true })
-  }
-  return { ...turn, goOn, goBack }
-}
-
 export function WelcomeTour({ texts, onLeave }: WelcomeTourProps) {
-  const { page, isBackward, goOn, goBack } = useTurnedPages()
-  const swipe = useSwipe({ onLeft: goOn, onRight: goBack })
-  const title = useRef<HTMLHeadingElement>(null)
-
-  const leave = () => {
+  const { page, isBackward, goOn, goBack, leave } = useTourPage(LAST, () => {
     forgetWelcomeTour()
     onLeave()
-  }
+  })
+  const { collection } = useCollection()
+  const swipe = useSwipe({ onLeft: goOn, onRight: goBack })
+  const title = useRef<HTMLHeadingElement>(null)
   const { name, Picture } = PAGES[page] ?? PAGES[0]
   const words = texts.pages[name]
   const isLast = page === LAST
@@ -97,7 +82,7 @@ export function WelcomeTour({ texts, onLeave }: WelcomeTourProps) {
         description={words.text}
         picture={
           <TurnedPage key={name} title={title} isBackward={isBackward}>
-            <Picture texts={texts} />
+            <Picture texts={texts} gains={collection?.experienceGains} />
           </TurnedPage>
         }
       >
@@ -111,7 +96,6 @@ export function WelcomeTour({ texts, onLeave }: WelcomeTourProps) {
           {texts.skip}
         </Button>
       </span>
-      {page > 0 && <BackStep onBack={goBack} />}
     </main>
   )
 }
