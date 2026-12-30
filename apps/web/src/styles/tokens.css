@@ -447,6 +447,17 @@
   --game-heart-size: calc(1.75 * var(--phone-rem));
   --game-ground-height: 26%;
   --game-foam-width: calc(30 * var(--phone-rem));
+  --game-queue-width: calc(13.75 * var(--phone-rem));
+  --game-queue-height: calc(4.375 * var(--phone-rem));
+  --game-queue-cap: calc(2.5 * var(--phone-rem));
+  --game-queue-step: calc(3.125 * var(--phone-rem));
+  --game-queue-start: calc(1.0625 * var(--phone-rem));
+  --game-queue-next: calc(1.4375 * var(--phone-rem));
+  --game-queue-first-scale: 1.5;
+  --game-queue-end: calc(
+    var(--safe-top) + var(--round-button-size) + var(--space-5) + var(--space-2) +
+      var(--game-queue-height) + var(--space-3)
+  );
   --button-count-size: calc(1.5 * var(--phone-rem));
   --button-count-outline: calc(0.125 * var(--phone-rem));
   --count-badge-size: calc(1.875 * var(--phone-rem));

@@ -25,10 +25,9 @@ export function StackingBoard({ record, startsAtOnce, ...props }: StackingBoardP
     if (canvas.current === null) return undefined
     return playRound(canvas.current, {
       words: {
-        spared: texts.spared,
         beaten: texts.beaten,
+        wrong: texts.wrong,
         record: texts.recordLine(record),
-        ...texts.surprises,
       },
       record,
       startsAtOnce,

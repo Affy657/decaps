@@ -2,6 +2,12 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.53.1] - 2026-12-30
+
+### Changed
+
+- **Texts that sound like a friend**: the explanations, the error messages and the welcome tour are rewritten in plainer words.
+
 ## [0.53.0] - 2026-12-30
 
 ### Added

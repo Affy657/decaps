@@ -1,6 +1,6 @@
 import { keep, readKept } from '@/shared/storage'
 
-export const RECORD_NAME = 'cap-pile-record'
+export const RECORD_NAME = 'cap-queue-record'
 
 const FIRST_CAP = 1
 
