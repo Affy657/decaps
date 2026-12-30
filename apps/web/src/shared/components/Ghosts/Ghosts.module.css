@@ -1,0 +1,69 @@
+.ghosts {
+  position: relative;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 1lh;
+}
+
+.words,
+.wide,
+.round,
+.chip {
+  position: relative;
+  display: block;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-ghost-words);
+}
+
+.words::after,
+.wide::after,
+.round::after,
+.chip::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--color-sheen) 50%, transparent 80%);
+  animation: shine var(--duration-sheen) linear infinite;
+  content: '';
+  transform: translateX(-100%);
+}
+
+.words {
+  width: var(--ghost-length);
+  height: var(--ghost-line-height);
+}
+
+.wide {
+  width: 100%;
+  height: var(--button-height);
+  border-radius: var(--radius-lg);
+}
+
+.round {
+  width: var(--round-button-size);
+  height: var(--round-button-size);
+}
+
+.chip {
+  width: var(--ghost-chip-width);
+  height: var(--tap-target-min);
+}
+
+@keyframes shine {
+  to {
+    transform: translateX(100%);
+  }
+}

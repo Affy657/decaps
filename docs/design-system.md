@@ -230,7 +230,19 @@ A link that a phone reads from the screen: the modules in brown on the yellow of
 
 ### Spinner
 
-A wait with an unknown end, under a second or two. A list that loads fills its frames instead, with the `filling` look.
+A wait with an unknown end, under a second or two. A list that loads fills its frames instead, with the `filling` look, inside `Ghosts`.
+
+### Ghosts
+
+The shape of a page that is on its way. It holds the ghosts of the page, hidden from screen readers, and tells them that it loads. A ghost borrows the styles of the element that it stands for, so that nothing moves when the content lands: `e2e/loading.spec.ts` measures it. A light crosses each shape, and stays away when the phone asks for less motion.
+
+### GhostLine
+
+A line of text on its way. It is as high as a line of the text around it, so put it inside the element that will hold the words. `length` goes from `short` to `full`.
+
+### GhostButton
+
+A button on its way: `wide` like `Button`, `round` like `IconButton`, or `chip` like `Chip`.
 
 ## Screens
 

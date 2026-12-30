@@ -94,18 +94,16 @@ function ExtrasScreen() {
   if (extras === undefined && problem !== null) {
     return <OutageScreen problem={problem} onRetry={() => void query.refetch()} />
   }
+  const header = { title: texts.extras.title, onBack: goBack }
+  if (extras === undefined) {
+    return <LoadingCollection header={header} text={texts.extras.loading} shelf={EXTRA_SHELF} />
+  }
   return (
     <>
-      <CollectionHeader title={texts.extras.title} onBack={goBack} />
+      <CollectionHeader {...header} />
       <div className={styles.content}>
-        {extras === undefined ? (
-          <LoadingCollection text={texts.extras.loading} />
-        ) : (
-          <>
-            {notice}
-            <NoExtra />
-          </>
-        )}
+        {notice}
+        <NoExtra />
       </div>
     </>
   )

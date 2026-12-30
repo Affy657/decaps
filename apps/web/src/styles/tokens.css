@@ -141,6 +141,8 @@
   --color-veil-icon: light-dark(var(--p-amber-900), var(--p-amber-700));
   --color-ghost: light-dark(var(--p-yellow-250), var(--p-ink-600));
   --color-ghost-line: light-dark(var(--p-yellow-300), var(--p-stout-400));
+  --color-ghost-words: light-dark(rgb(120 52 0 / 26%), rgb(255 233 194 / 26%));
+  --color-sheen: light-dark(rgb(255 255 255 / 55%), rgb(255 233 194 / 30%));
   --color-glass: light-dark(var(--p-yellow-200), var(--p-stout-400));
   --color-pour: light-dark(var(--p-amber-500), var(--p-stout-900));
   --color-bottled: light-dark(var(--p-amber-900), var(--p-stout-900));
@@ -275,6 +277,7 @@
   --star-step: 45ms;
   --arrival-step: 45ms;
   --duration-pour: 1.8s;
+  --duration-sheen: 1.8s;
   --pour-delay: 0s;
   --duration-spin: 900ms;
   --duration-rays: 60s;
@@ -376,6 +379,9 @@
   --path-badge-size: calc(4 * var(--phone-rem));
   --path-line-width: calc(0.5 * var(--phone-rem));
   --figure-line: calc(0.125 * var(--phone-rem));
+  --ghost-line-height: 0.625em;
+  --ghost-glow: 0.55;
+  --ghost-chip-width: calc(6 * var(--phone-rem));
   --figures-height: calc(6.75 * var(--phone-rem));
   --own-pile-width: min(calc(2.75 * var(--phone-rem)), 11.5vw);
   --own-band-height: calc(4.75 * var(--phone-rem));
@@ -475,6 +481,8 @@
 }
 
 [data-surface='light'] {
+  --color-ghost-words: rgb(120 52 0 / 20%);
+  --color-sheen: rgb(255 255 255 / 70%);
   --color-accent: var(--p-bottle);
   --color-danger-on-beer: var(--color-danger);
   --color-on-accent: var(--p-yellow-500);

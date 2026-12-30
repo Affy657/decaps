@@ -2,6 +2,16 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.48.4] - 2026-12-30
+
+### Changed
+
+- **The series are now called albums**, in the bottom bar and everywhere else.
+
+### Fixed
+
+- **A page keeps its shape when its beers arrive**: the collection, the extras, the favorites and the activity wait with their own buttons, rows and cards, crossed by a light, so nothing moves.
+
 ## [0.48.3] - 2026-12-30
 
 ### Changed

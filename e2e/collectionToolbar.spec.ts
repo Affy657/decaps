@@ -63,7 +63,7 @@ for (const address of ['/app/series', '/app/series?category=theme']) {
     await openWithSeries(page)
     await page.goto(address)
     const title = page.getByRole('heading', { level: 1 })
-    await expect(title).toHaveText(address === '/app/series' ? 'Séries' : 'Thèmes')
+    await expect(title).toHaveText(address === '/app/series' ? 'Albums' : 'Thèmes')
     await page.evaluate(async () => {
       await document.fonts.ready
     })
@@ -93,7 +93,7 @@ test('a wide name of ten letters stays whole on its crate', async ({ page }) => 
 test('a shelf opens its category, which finds its place again', async ({ page }) => {
   await openWithSeries(page)
   await page.goto('/app/series')
-  await page.getByRole('link', { name: 'Thèmes, 14 complètes' }).click()
+  await page.getByRole('link', { name: 'Thèmes, 14 complets' }).click()
   await expect(page).toHaveURL('/app/series?category=theme')
 
   await page.getByRole('link', { name: 'Caisse 19' }).click()
@@ -102,5 +102,5 @@ test('a shelf opens its category, which finds its place again', async ({ page })
   await expect(page.getByRole('link', { name: 'Caisse 19' })).toBeInViewport()
 
   await page.getByRole('button', { name: 'Retour' }).click()
-  await expect(page.getByRole('heading', { name: 'Séries', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Albums', level: 1 })).toBeVisible()
 })

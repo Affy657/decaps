@@ -1,6 +1,23 @@
 {
   "versions": [
     {
+      "version": "0.48.4",
+      "date": "2026-12-30",
+      "added": [],
+      "changed": [
+        {
+          "fr": "Les séries s’appellent maintenant des albums, à compléter bière par bière.",
+          "en": "Series are now called albums, to complete beer by beer."
+        }
+      ],
+      "fixed": [
+        {
+          "fr": "Pendant un chargement, ta collection garde sa forme, en grille comme en liste. Un reflet passe, et plus rien ne saute sous ton doigt.",
+          "en": "While it loads, your collection keeps its shape, as a grid or as a list. A light goes by, and nothing jumps under your finger any more."
+        }
+      ]
+    },
+    {
       "version": "0.48.3",
       "date": "2026-12-30",
       "added": [],
