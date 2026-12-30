@@ -36,6 +36,14 @@
   transform: translateY(-50%);
 }
 
+.suggestions {
+  position: absolute;
+  z-index: var(--layer-header);
+  top: calc(100% + var(--space-2));
+  right: 0;
+  left: 0;
+}
+
 .input::placeholder {
   color: var(--color-text-muted);
   opacity: 1;

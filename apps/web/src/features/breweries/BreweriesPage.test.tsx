@@ -106,6 +106,14 @@ describe('BreweriesPage', () => {
     expect(screen.getAllByRole('link')).toHaveLength(4)
   })
 
+  it('suggests the breweries that start like the search', async () => {
+    openWall()
+    await userEvent.click(await screen.findByRole('button', { name: 'Chercher une brasserie' }))
+    await userEvent.keyboard('mir')
+    await userEvent.click(screen.getByRole('button', { name: 'Trois Mirages, 1 résultat' }))
+    expect(screen.getAllByRole('link')).toHaveLength(1)
+  })
+
   it('comes back to the search that I left', async () => {
     openWall(BREWERIES, { address: `${PATHS.breweries}?search=ruse` })
     expect(await screen.findByRole('searchbox')).toHaveValue('ruse')

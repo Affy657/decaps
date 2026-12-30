@@ -39,6 +39,7 @@ function CommonBeerList({ title, beers, me, member }: CommonBeerListProps) {
       nameOf={({ beer }) => beer.name}
       label={collection.search}
       nothing={collection.noMatchTitle}
+      isSuggesting
     >
       {(found) => (
         <div className={styles.list}>

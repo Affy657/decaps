@@ -8,6 +8,7 @@ import type { Series } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { seriesPath } from '@/shared/paths'
 import styles from './AdvancedSeries.module.css'
+import { AlbumFull } from './AlbumFull'
 import { advancedBy, type FilledSeries } from './filledSeries'
 import { SERIES_KEY } from './useSeries'
 
@@ -22,7 +23,7 @@ function Advance({ series }: { readonly series: FilledSeries }) {
       <Icon className={styles.icon} aria-hidden="true" />
       <span className={styles.words}>
         <span className={styles.title}>{story.tell(title)}</span>{' '}
-        <strong>{isComplete ? texts.full : texts.outOf(found, places.length)}</strong>
+        {isComplete ? <AlbumFull /> : <strong>{texts.outOf(found, places.length)}</strong>}
       </span>
       <ChevronRight className={styles.icon} aria-hidden="true" />
     </Link>

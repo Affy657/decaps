@@ -103,7 +103,8 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 ## Motion
 
 - **After an addition**, about 2 seconds: the cap shakes, pops, foam sprays and swells, the beer sticks on, the cap falls back and becomes "47e bière".
-- **A level gained**: the big cap falls from the top of the screen, turning, with four small caps that stay around it. When the level gives a new ring, the badge of the member falls in its place, with the ring on.
+- **A level gained**: the big cap falls from the top of the screen, turning. As it lands, a burst of caps flies out of it, and four small caps come out from behind it, then settle in front. When the level gives a new ring, the badge of the member falls in its place, with the ring on.
+- **An album completed**: a burst of caps flies out of the very words "Album complete!", then falls off the bottom. On a small phone, the page first scrolls just enough to show them.
 - **A beer that you already have, a new format**: the round cap and the format tag fall from the top of the screen, turning.
 - **A bubble that is touched** bursts into six drops, and rises again from the bottom later. The finger may land next to it, since the bubbles are small. A bubble hidden by the page, or under a button, is left alone.
 - **The envelope** of the sign-in code shakes, and its seal rattles.
@@ -123,7 +124,7 @@ Both live in `shared/feedback`. The settings turn off each one on its own, on th
 |---|---|---|
 | The cap shakes, pops, then falls back | "pschitt", then a clink | three small ones, a strong one, then a medium one |
 | A new format, or the rating of a beer already there | clink when the cap lands | medium |
-| A level gained | "pschitt" | two, the second stronger |
+| A level gained, an album completed | "pschitt" | two, the second stronger |
 | A bubble that bursts | none | one tiny |
 | The envelope that shakes | none | small |
 | A code read by the camera | none | one long |
@@ -293,6 +294,8 @@ The activity was drawn again on 2026-12-30, and Adrien chose among three drawing
 | A beer sent or tasted | The same card, with one beer: the word of the friend, or both ratings side by side, yours on the white cap |
 
 The wish list was built on 2026-12-29 without a drawing. It shows its beers in the same frames as the collection, three in a row on a phone. Adrien wants nothing more above the beers of the collection, which already gives a lot of its screen to its buttons.
+
+The suggestions of the search fields were drawn on 2026-12-30: a list under the field, pills, and the word completed inside the field. Adrien asked for text only, so that typing the start of a brand leads to all its beers. A suggestion filters the page, it does not open a beer, and says nothing more than a name.
 
 The series were drawn on 2026-12-29 in three directions. On 2026-12-30, Adrien chose among three drawings to put them on shelves, larger than in the drawing. The same day, he chose "Albums" as their name in the app, over "Quêtes" and "Caisses". The drawings stay the same.
 

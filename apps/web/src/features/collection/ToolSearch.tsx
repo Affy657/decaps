@@ -5,10 +5,11 @@ import type { SearchToggle } from './useSearchToggle'
 
 type ToolSearchProps = {
   readonly label: string
+  readonly names: readonly string[]
   readonly search: SearchToggle
 }
 
-export function ToolSearch({ label, search }: ToolSearchProps) {
+export function ToolSearch({ label, names, search }: ToolSearchProps) {
   const { collection } = useTexts()
   if (search.text === null) return null
   return (
@@ -17,6 +18,7 @@ export function ToolSearch({ label, search }: ToolSearchProps) {
         focused={search.isFieldFocused}
         label={label}
         value={search.text}
+        names={names}
         onChange={search.change}
         close={{ label: collection.closeSearch, onClose: search.close }}
       />

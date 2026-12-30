@@ -125,6 +125,17 @@ describe('UnitPricePage', () => {
     expect(picker.getByRole('button', { name: 'Pas dans ma collection' })).toBeVisible()
   })
 
+  it('suggests how to go on while searching a long collection', async () => {
+    const drafts = ['Canular Ambrée', 'Canular Blonde'].map((name) => ownedBeer({ id: name, name }))
+    stubApi({ 'GET /me/collection': () => Response.json(collectionOf(...MANY, ...drafts)) })
+    await openPage()
+    const picker = await openPicker()
+    await userEvent.type(picker.getByRole('searchbox'), 'can')
+    await userEvent.click(picker.getByRole('button', { name: 'Canular, 2 résultats' }))
+    expect(picker.getByRole('searchbox')).toHaveValue('Canular')
+    expect(namesIn(picker)).toHaveLength(2)
+  })
+
   it('finds again the beers chosen last, without a search', async () => {
     rememberBeer({ centiliters: 50, alcoholByVolume: 8.5 })
     rememberBeer('bobard-39 bottle33')

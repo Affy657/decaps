@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { AimFrame } from '@/shared/components/AimFrame/AimFrame'
+import { Button } from '@/shared/components/Button/Button'
+import { CapBurst } from '@/shared/components/CapBurst/CapBurst'
 import { FoamBank } from '@/shared/components/Foam/FoamBank'
 import { FoamBand } from '@/shared/components/Foam/FoamBand'
 import { FoamCollar } from '@/shared/components/Foam/FoamCollar'
@@ -25,6 +27,21 @@ function Lamp({ startsWith }: { readonly startsWith: (typeof LIGHTS)[number] }) 
   )
 }
 
+function CapBurstSpecimen() {
+  const { series } = useTexts()
+  const [burstCount, setBurstCount] = useState(0)
+  return (
+    <Specimen name="CapBurst">
+      <div className={styles.origin}>
+        <Button fullWidth variant="secondary" onClick={() => setBurstCount(burstCount + 1)}>
+          {series.full}
+        </Button>
+        {burstCount > 0 && <CapBurst key={burstCount} />}
+      </div>
+    </Specimen>
+  )
+}
+
 export function SceneSpecimens() {
   const texts = useTexts()
   const { design } = usePageTexts()
@@ -45,6 +62,7 @@ export function SceneSpecimens() {
           <Bubbles moving />
         </div>
       </Specimen>
+      <CapBurstSpecimen />
       <Specimen name="FoamCollar">
         <div className={styles.collar}>
           <FoamCollar />
