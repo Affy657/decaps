@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using Decaps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 
 namespace Decaps.Api.IntegrationTests;
 
@@ -13,6 +14,15 @@ public sealed class PersistenceTests(PostgresApiFixture database) : IClassFixtur
         using var context = new DesignTimeDbContextFactory().CreateDbContext([]);
 
         context.Database.HasPendingModelChanges().Should().BeFalse();
+    }
+
+    [Fact]
+    public void Opens_few_connections_so_that_a_small_database_answers_a_crowd()
+    {
+        using var scope = database.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
+
+        new NpgsqlConnectionStringBuilder(context.Database.GetConnectionString()).MaxPoolSize.Should().Be(10);
     }
 
     [Fact]

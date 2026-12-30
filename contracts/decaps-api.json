@@ -9445,6 +9445,12 @@
               "null",
               "string"
             ]
+          },
+          "screen": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -11786,6 +11792,12 @@
           },
           "code": {
             "type": "string"
+          },
+          "screenKey": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

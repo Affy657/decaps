@@ -1,0 +1,8 @@
+{
+  "kind": "fixed",
+  "changelog": "**An update arrives sooner on the phone**: it downloads 51 fewer files, and a refused change that was sent again no longer holds it back.",
+  "news": {
+    "fr": "Les mises à jour arrivent plus vite sur ton téléphone.",
+    "en": "Updates reach your phone sooner."
+  }
+}

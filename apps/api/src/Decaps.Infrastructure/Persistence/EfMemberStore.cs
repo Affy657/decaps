@@ -14,10 +14,23 @@ public sealed class EfMemberStore(DecapsDbContext context, TimeProvider time) : 
             .Select(member => (MemberId?)member.Id)
             .SingleOrDefaultAsync(cancellationToken);
 
-    public Task<bool> IsExcludedAsync(EmailHash email, DateTimeOffset now, CancellationToken cancellationToken) =>
-        context.Exclusions.AnyAsync(
-            exclusion => exclusion.EmailHash == email && exclusion.EndsAt > now,
-            cancellationToken);
+    public async Task<bool> IsExcludedAsync(
+        EmailHash email,
+        EmailHash mailbox,
+        DateTimeOffset now,
+        CancellationToken cancellationToken) =>
+        await context.Exclusions
+            .Where(exclusion => exclusion.EndsAt > now)
+            .AnyAsync(
+                exclusion => exclusion.EmailHash == email
+                    || exclusion.EmailHash == mailbox
+                    || exclusion.MailboxHash == mailbox,
+                cancellationToken)
+        || await context.Members
+            .Where(member => member.SuspendedAt != null)
+            .AnyAsync(
+                member => member.EmailHash == mailbox || member.MailboxHash == mailbox,
+                cancellationToken);
 
     public Task<Member> ReadAsync(MemberId member, CancellationToken cancellationToken) =>
         context.Members.AsNoTracking().SingleAsync(candidate => candidate.Id == member, cancellationToken);

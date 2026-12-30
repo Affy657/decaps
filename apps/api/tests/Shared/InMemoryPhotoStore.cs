@@ -10,6 +10,8 @@ internal sealed class InMemoryPhotoStore : IPhotoStore
 
     public IReadOnlyDictionary<PhotoName, Photo> Photos => _photos;
 
+    public PhotoName? Unreachable { get; set; }
+
     public PhotoName Add(byte[] content)
     {
         var name = PhotoName.Generate();
@@ -32,6 +34,11 @@ internal sealed class InMemoryPhotoStore : IPhotoStore
     public Task EraseAsync(PhotoName name, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        if (name == Unreachable)
+        {
+            throw new HttpRequestException("The photos are unreachable.");
+        }
+
         _photos.TryRemove(name, out _);
         return Task.CompletedTask;
     }

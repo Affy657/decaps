@@ -90,7 +90,7 @@ public sealed class SendLoginCodeTests
     }
 
     [Fact]
-    public async Task Stops_after_ten_codes_within_a_day_for_one_address()
+    public async Task Stops_a_visitor_after_ten_codes_within_a_day_for_one_address()
     {
         for (var hour = 0; hour < 10; hour++)
         {
@@ -101,6 +101,33 @@ public sealed class SendLoginCodeTests
             .Be(new SendLoginCodeResult.TooMany(TimeSpan.FromHours(12)));
         (await SendAsync("autre@exemple.fr", at: Now.AddHours(12))).Should().BeOfType<SendLoginCodeResult.Sent>();
         (await SendAsync(at: Now.AddHours(24))).Should().BeOfType<SendLoginCodeResult.Sent>();
+    }
+
+    [Fact]
+    public async Task Keeps_the_codes_of_a_visitor_apart_from_those_asked_elsewhere_for_the_address()
+    {
+        await SendAsync(visitor: "home");
+
+        (await SendAsync(visitor: "home")).Should().BeOfType<SendLoginCodeResult.TooMany>();
+        (await SendAsync(visitor: "elsewhere")).Should().BeOfType<SendLoginCodeResult.Sent>();
+        (await SendAsync()).Should().BeOfType<SendLoginCodeResult.Sent>();
+        _accounts.Codes.Select(code => code.Visitor).Should()
+            .Equal(_accounts.HashVisitor("home"), _accounts.HashVisitor("elsewhere"), null);
+    }
+
+    [Fact]
+    public async Task Stops_after_thirty_codes_within_a_day_for_one_address_wherever_they_were_asked()
+    {
+        for (var visitor = 0; visitor < 30; visitor++)
+        {
+            (await SendAsync(invitation: null, at: Now.AddMinutes(visitor), visitor: $"visitor {visitor}")).Should()
+                .BeOfType<SendLoginCodeResult.Sent>();
+        }
+
+        (await SendAsync(invitation: null, at: Now.AddHours(1), visitor: "home")).Should()
+            .Be(new SendLoginCodeResult.TooMany(TimeSpan.FromHours(23)));
+        (await SendAsync("autre@exemple.fr", at: Now.AddHours(1), visitor: "home")).Should()
+            .BeOfType<SendLoginCodeResult.Sent>();
     }
 
     [Fact]
@@ -199,7 +226,8 @@ public sealed class SendLoginCodeTests
     private Task<SendLoginCodeResult> SendAsync(
         string email = "prenom@exemple.fr",
         string? invitation = Invitation,
-        DateTimeOffset? at = null) =>
+        DateTimeOffset? at = null,
+        string? visitor = null) =>
         new SendLoginCode(
             _accounts,
             new PrivateBeta(_accounts, _admins, new SingleInvitation()),
@@ -208,7 +236,7 @@ public sealed class SendLoginCodeTests
             _sender,
             new HurriedTime(at ?? Now, _delays))
             .ExecuteAsync(
-                new LoginCodeRequest(Email(email), MemberLanguage.English, invitation),
+                new LoginCodeRequest(Email(email), MemberLanguage.English, invitation, Screen: null, visitor),
                 TestContext.Current.CancellationToken);
 
     private static EmailAddress Email(string value)

@@ -41,6 +41,21 @@ public sealed class EmailAddressTests
         EmailAddress.TryCreate($"{new string('a', 244)}@exemple.fr", out _).Should().BeFalse();
     }
 
+    [Theory]
+    [InlineData("prenom.nom@exemple.fr", "prenom.nom@exemple.fr")]
+    [InlineData("prenom+biere@exemple.fr", "prenom@exemple.fr")]
+    [InlineData("prenom+biere+encore@exemple.fr", "prenom@exemple.fr")]
+    [InlineData("+biere@exemple.fr", "+biere@exemple.fr")]
+    [InlineData("Pre.Nom+biere@gmail.com", "prenom@gmail.com")]
+    [InlineData("pre.nom@googlemail.com", "prenom@gmail.com")]
+    [InlineData("..@gmail.com", "..@gmail.com")]
+    public void Finds_the_mailbox_behind_the_variants_of_an_address(string typed, string expected)
+    {
+        EmailAddress.TryCreate(typed, out var email).Should().BeTrue();
+
+        email.Mailbox.Value.Should().Be(expected);
+    }
+
     [Fact]
     public void Stays_out_of_the_logs()
     {

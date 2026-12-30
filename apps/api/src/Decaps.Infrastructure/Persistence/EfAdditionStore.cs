@@ -19,6 +19,12 @@ public sealed class EfAdditionStore(DecapsDbContext context, TimeProvider time) 
     public Task<int> CountSinceAsync(MemberId member, DateTimeOffset since, CancellationToken cancellationToken) =>
         context.CountAdditionsAsync(member, since, cancellationToken);
 
+    public Task AnnouncePhotoAsync(PhotoName photo, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        context.ProfilePhotos.Add(ProfilePhoto.Announce(photo, now));
+        return context.SaveChangesAsync(cancellationToken);
+    }
+
     public Task<AdditionOutcome> AddUnlessTooManyAsync(
         Addition addition,
         BeerCode? code,
@@ -30,6 +36,7 @@ public sealed class EfAdditionStore(DecapsDbContext context, TimeProvider time) 
                 code?.Gtin,
                 context.Additions.Where(saved => saved.Id == addition.Id),
                 code is null ? null : context.ExtraCodes.Where(known => known.Gtin == code.Gtin),
+                addition.Photo,
                 [.. new object?[] { newBeer, code, addition }.OfType<object>()]),
             limit,
             cancellationToken);

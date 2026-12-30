@@ -6,6 +6,7 @@ import { forget, keep, readKept } from '@/shared/storage'
 import { openGoogleSession } from './accountApi'
 import { readInvitation } from './invitation'
 import { arrivalPath } from './inviter'
+import { createScreenKey, hashScreenKey } from './screenKey'
 import { forgetSignUp, keepSignUp } from './signUp'
 
 const GOOGLE_PROBLEMS = ['refused', 'notInvited', 'addressExcluded', 'unmanagedAddress'] as const
@@ -13,24 +14,18 @@ export type GoogleProblem = (typeof GOOGLE_PROBLEMS)[number]
 
 const START_ADDRESS = '/api/auth/google'
 const SCREEN_KEY = 'google-screen-key'
-const KEY_BYTES = 32
-
-const toHex = (bytes: Uint8Array) =>
-  Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
 
 function readOrCreateScreenKey(): string {
   const kept = readKept(SCREEN_KEY)
   if (kept !== null) return kept
-  const key = toHex(crypto.getRandomValues(new Uint8Array(KEY_BYTES)))
+  const key = createScreenKey()
   keep(SCREEN_KEY, key)
   return key
 }
 
 export async function googleAddress(): Promise<string> {
   if (currentSimulation() !== null) return PATHS.googleReturn
-  const key = new TextEncoder().encode(readOrCreateScreenKey())
-  const screen = toHex(new Uint8Array(await crypto.subtle.digest('SHA-256', key)))
-  return `${START_ADDRESS}?screen=${screen}`
+  return `${START_ADDRESS}?screen=${await hashScreenKey(readOrCreateScreenKey())}`
 }
 
 export function toGoogleProblem(text: unknown): GoogleProblem {

@@ -134,7 +134,7 @@ const errors: Record<ApiErrorCode, string> = {
   signUpExpired: 'Sign in again to create your profile.',
   notInvited: 'To sign up, open your invitation link first.',
   addressExcluded:
-    'The account linked to this address was deleted after a suspension. You can’t sign up with it again for a year.',
+    'The account linked to this address was suspended. You can’t create another one with it for a year.',
   accountSuspended: 'Your account is suspended.',
   invalidPhoto: 'We can’t use this photo. Try another one.',
   invalidBeerName: 'Write the name of the beer, from 2 to 80 characters.',

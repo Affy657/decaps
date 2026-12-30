@@ -1,3 +1,4 @@
+using Decaps.Application;
 using Decaps.Application.Reviews;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
@@ -8,13 +9,12 @@ namespace Decaps.Infrastructure.Persistence;
 
 public sealed class EfReports(DecapsDbContext context, TimeProvider time) : IReports, IReportReview
 {
-    public async Task<ReportResult> ReportAsync(
+    public Task<ReportResult> ReportAsync(
         MemberId reporter,
         Username reported,
         ReportSubject subject,
-        CancellationToken cancellationToken)
-    {
-        while (true)
+        CancellationToken cancellationToken) =>
+        Attempts.UntilAnsweredAsync<ReportResult>(async () =>
         {
             var member = await context.MembersNamed(reported).AsNoTracking().SingleOrDefaultAsync(cancellationToken);
             if (member is null)
@@ -28,12 +28,8 @@ public sealed class EfReports(DecapsDbContext context, TimeProvider time) : IRep
             }
 
             await ReplaceAsync(Report.Open(reporter, member, subject, time.GetUtcNow()), cancellationToken);
-            if (await context.TrySaveChangesAsync(cancellationToken))
-            {
-                return ReportResult.Reported;
-            }
-        }
-    }
+            return await context.TrySaveChangesAsync(cancellationToken) ? ReportResult.Reported : null;
+        });
 
     public async Task<IReadOnlyList<ReportToCheck>> ReadReportsAsync(int limit, CancellationToken cancellationToken)
     {
@@ -108,22 +104,15 @@ public sealed class EfReports(DecapsDbContext context, TimeProvider time) : IRep
         context.Add(latest);
     }
 
-    private async Task<bool> DecideAsync(
+    private Task<bool> DecideAsync(
         ReportId id,
         Func<Report, Member, DateTimeOffset, bool> decide,
         CancellationToken cancellationToken)
     {
         var strategy = context.Database.CreateExecutionStrategy();
-        while (true)
-        {
-            var isDecided = await strategy.ExecuteAsync(
-                cancelled => TryDecideAsync(id, decide, cancelled),
-                cancellationToken);
-            if (isDecided is { } answer)
-            {
-                return answer;
-            }
-        }
+        return Attempts.UntilAnsweredAsync(() => strategy.ExecuteAsync(
+            cancelled => TryDecideAsync(id, decide, cancelled),
+            cancellationToken));
     }
 
     private async Task<bool?> TryDecideAsync(

@@ -4,11 +4,13 @@ using System.Text.Json;
 using AwesomeAssertions;
 using Decaps.Api.Beers;
 using Decaps.Api.Members;
+using Decaps.Application.Beers;
 using Decaps.Application.Members;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Reviews;
 using Decaps.Infrastructure.Members;
+using Decaps.Infrastructure.Persistence;
 using Decaps.Tests;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -374,6 +376,20 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
         collected.Should().NotContain(beer => beer.BeerId == duplicate);
         collected.Where(beer => beer.BeerId == kept).Select(beer => beer.Formats.Count).Should().BeEquivalentTo([2, 1]);
         collected.Where(beer => beer.BeerId == kept).SelectMany(beer => beer.Formats).Should().HaveCount(3);
+    }
+
+    [Fact]
+    public async Task Changes_nothing_when_a_merge_is_refused()
+    {
+        var (kept, duplicate) = (await api.AddBeerAsync(), await api.AddBeerAsync());
+        await api.AddNewBeerToCheckAsync(kept);
+        using var scope = api.CreateScope();
+
+        var answer = await scope.ServiceProvider.GetRequiredService<ICatalogEditor>()
+            .MergeAsync(kept, duplicate, TestContext.Current.CancellationToken);
+
+        answer.Should().Be(CatalogChange.BeerToCheck);
+        scope.ServiceProvider.GetRequiredService<DecapsDbContext>().ChangeTracker.HasChanges().Should().BeFalse();
     }
 
     [Fact]

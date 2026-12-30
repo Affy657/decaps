@@ -9,6 +9,7 @@ using Decaps.Application.Additions;
 using Decaps.Application.Maintenance;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Extras;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
 using Decaps.Domain.Reviews;
@@ -123,20 +124,25 @@ public sealed class ExtraAdditionTests(PostgresApiFixture api) : IClassFixture<P
     }
 
     [Fact]
-    public async Task Gives_one_answer_to_a_code_sent_as_a_can_and_as_a_beer_at_the_same_time()
+    public async Task Refuses_a_beer_whose_code_becomes_a_can_at_the_same_time()
     {
-        var members = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => api.CreateMemberClientAsync()));
+        using var response = await SendDuringAsync(
+            new ExtraCode(SampleCodes.Of(_code), PostgresApiFixture.Gull),
+            () => SendABeerAsync(_adrien));
 
-        var answers = await Task.WhenAll(members.Select((member, place) =>
-            place % 2 == 0 ? SendAsync(member) : SendABeerAsync(member)));
+        var answer = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        answer.GetProperty("outcome").GetString().Should().Be("notABeer");
+    }
 
-        var beers = await api.InDatabaseAsync(context => context.BeerCodes
-            .CountAsync(known => (string)(object)known.Gtin == _code, TestContext.Current.CancellationToken));
-        var cans = await api.InDatabaseAsync(context => context.ExtraCodes
-            .CountAsync(known => (string)(object)known.Gtin == _code, TestContext.Current.CancellationToken));
-        (beers + cans).Should().Be(1);
-        Array.ForEach(answers, answer => answer.Dispose());
-        Array.ForEach(members, member => member.Dispose());
+    [Fact]
+    public async Task Refuses_a_can_whose_code_becomes_a_beer_at_the_same_time()
+    {
+        using var response = await SendDuringAsync(
+            BeerCode.Of(SampleCodes.Of(_code), PostgresApiFixture.Blonde, BeerFormat.Can50, volumeCentiliters: 50),
+            () => SendAsync(_adrien));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await ErrorOfAsync(response)).Should().Be("codeTaken");
     }
 
     [Fact]
@@ -405,4 +411,20 @@ public sealed class ExtraAdditionTests(PostgresApiFixture api) : IClassFixture<P
             ? Addition.OfNewCode(submission, PostgresApiFixture.Blonde)
             : Domain.Extras.ExtraAddition.Of(submission, PostgresApiFixture.Gull, name);
     }
+
+    private Task<HttpResponseMessage> SendDuringAsync(object code, Func<Task<HttpResponseMessage>> send) =>
+        api.InDatabaseAsync(context => context.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            await using var transaction = await context.Database.BeginTransactionAsync(TestContext.Current.CancellationToken);
+            await context.Database.ExecuteSqlAsync(
+                $"SELECT pg_advisory_xact_lock(hashtextextended({_code}, 0))",
+                TestContext.Current.CancellationToken);
+            context.Add(code);
+            await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+            var sending = send();
+            await Task.WhenAny(sending, Task.Delay(TimeSpan.FromSeconds(1), TestContext.Current.CancellationToken));
+            await transaction.CommitAsync(TestContext.Current.CancellationToken);
+            return await sending;
+        }));
 }
