@@ -1,7 +1,9 @@
+import type { QueryClient } from '@tanstack/react-query'
 import {
   hasLeftCollection,
   isSameSubject,
   isWholeRemoval,
+  readAttempts,
   useAttempts,
   useChangeCollection,
   type Attempt,
@@ -24,14 +26,24 @@ function isStillWanted({ change }: Attempt, later: readonly Change[]): boolean {
   return !isReplaced && (lastOfBeer === undefined || !isWholeRemoval(lastOfBeer))
 }
 
-export function useUnsavedAttempts(): readonly Attempt[] {
-  const attempts = useAttempts()
+function findUnsaved(attempts: readonly Attempt[]): readonly Attempt[] {
   const changes = attempts.map(({ change }) => change)
   const isOneBeingSent = attempts.some((attempt) => isBeingSent(attempt))
   return attempts.filter(
     (attempt, index) =>
       isUnsaved(attempt, isOneBeingSent) && isStillWanted(attempt, changes.slice(index + 1)),
   )
+}
+
+export const useUnsavedAttempts = () => findUnsaved(useAttempts())
+
+export function readAbandonedChanges(queryClient: QueryClient): ReadonlySet<unknown> {
+  const attempts = readAttempts(queryClient)
+  const unsaved = findUnsaved(attempts)
+  const abandoned = attempts.filter(
+    (attempt) => attempt.status === 'error' && !unsaved.includes(attempt),
+  )
+  return new Set(abandoned.map(({ change }) => change))
 }
 
 export function useUnsavedChange() {

@@ -114,7 +114,11 @@ export default defineConfig(({ mode }) => ({
           '**/*.{js,css,html,svg,png,wasm,woff2}',
           '**/la-factice-blonde-{can50,bottle25}-*.webp',
         ],
-        globIgnores: ['old-phone.html', 'assets/oldPhone-*'],
+        globIgnores: [
+          'old-phone.html',
+          'assets/oldPhone-*',
+          'assets/rubik-{arabic,cyrillic,cyrillic-ext,hebrew}-*',
+        ],
       },
     }),
   ],
