@@ -82,7 +82,7 @@ test('a new version comes in few files, which a phone downloads three at a time'
   page,
 }) => {
   const worker = await (await page.request.get('/sw.js')).text()
-  const files = worker.match(/revision:/g) ?? []
+  const files = worker.match(/"?revision"?:/g) ?? []
   expect(files.length).toBeGreaterThan(0)
   expect(files.length).toBeLessThanOrEqual(MOST_KEPT_FILES)
 })

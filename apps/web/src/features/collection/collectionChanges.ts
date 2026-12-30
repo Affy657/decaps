@@ -137,9 +137,16 @@ export function useChangeCollection() {
   return mutate
 }
 
-export function useAttempts(): readonly Attempt[] {
-  const states = useMutationState({ filters: { mutationKey: CHANGE_KEY } })
-  return states.flatMap(({ status, isPaused, submittedAt, error, variables }) =>
+const attemptsIn = (states: readonly MutationState[]): readonly Attempt[] =>
+  states.flatMap(({ status, isPaused, submittedAt, error, variables }) =>
     isChange(variables) ? [{ status, isPaused, submittedAt, error, change: variables }] : [],
   )
+
+export function readAttempts(queryClient: QueryClient): readonly Attempt[] {
+  const mutations = queryClient.getMutationCache().findAll({ mutationKey: CHANGE_KEY })
+  return attemptsIn(mutations.map(({ state }) => state))
+}
+
+export function useAttempts(): readonly Attempt[] {
+  return attemptsIn(useMutationState({ filters: { mutationKey: CHANGE_KEY } }))
 }
