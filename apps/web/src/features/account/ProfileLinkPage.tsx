@@ -8,10 +8,12 @@ import { Badge } from '@/shared/components/Badge/Badge'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { FoamBank } from '@/shared/components/Foam/FoamBank'
+import { GhostBadge } from '@/shared/components/Ghosts/GhostBadge'
+import { GhostLine } from '@/shared/components/Ghosts/GhostLine'
+import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
 import { MissingFrame } from '@/shared/components/MessageScreen/MissingFrame'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import { Rays } from '@/shared/components/Rays/Rays'
-import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
 import { initialOf } from '@/shared/domain/member'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -46,45 +48,72 @@ function UnknownMember() {
   )
 }
 
-function Inviter({ profile }: { readonly profile: PublicProfile }) {
-  const { profileLink } = useTexts()
+function InviterBadge({ profile }: { readonly profile: PublicProfile }) {
   const { username, badgeColor, tier } = profile
   useEffect(() => keepInviter(username), [username])
   return (
+    <Badge color={badgeColor} tier={tier}>
+      {initialOf(username)}
+    </Badge>
+  )
+}
+
+type InviterProps = {
+  readonly username: string
+  readonly profile: PublicProfile | undefined
+}
+
+function Inviter({ username, profile }: InviterProps) {
+  const { profileLink } = useTexts()
+  return (
     <>
       <div className={styles.badge}>
-        <Badge color={badgeColor} tier={tier}>
-          {initialOf(username)}
-        </Badge>
+        {profile ? (
+          <InviterBadge profile={profile} />
+        ) : (
+          <Ghosts>
+            <GhostBadge />
+          </Ghosts>
+        )}
       </div>
       <StickerTitle size="lg">{profileLink.title(username)}</StickerTitle>
     </>
   )
 }
 
-function NobodyYet({ failed }: { readonly failed: boolean }) {
-  const { common } = useTexts()
-  return failed ? (
-    <StickerTitle size="xl">{common.appName}</StickerTitle>
-  ) : (
-    <Spinner size="lg" ariaLabel={common.loading} />
-  )
+function InviterBeers({ profile }: Pick<InviterProps, 'profile'>) {
+  const { profileLink } = useTexts()
+  if (profile === undefined) {
+    return (
+      <div className={styles.waiting} aria-hidden="true">
+        <GhostLine length="full" />
+      </div>
+    )
+  }
+  if (profile.beerCount === 0) return null
+  return <h2>{profileLink.beers(profile.beerCount)}</h2>
 }
 
 export function ProfileLinkPage() {
-  const { home, profileLink } = useTexts()
-  const { username = '' } = useParams()
+  const { common, home, profileLink } = useTexts()
+  const { username: linked = '' } = useParams()
   const { data: profile, error } = useQuery({
-    queryKey: ['public-profile', username],
-    queryFn: () => readPublicProfile(username),
+    queryKey: ['public-profile', linked],
+    queryFn: () => readPublicProfile(linked),
   })
   if (isUnknown(error)) return <UnknownMember />
+  const username = profile?.username ?? linked
+  const isNamed = profile !== undefined || error === null
 
   return (
     <main className={styles.screen}>
       <Rays />
       <div className={styles.stage}>
-        {profile ? <Inviter profile={profile} /> : <NobodyYet failed={error !== null} />}
+        {isNamed ? (
+          <Inviter username={username} profile={profile} />
+        ) : (
+          <StickerTitle size="xl">{common.appName}</StickerTitle>
+        )}
         <div className={styles.beers}>
           {BEERS.map(({ color, photo }) => (
             <CrimpedFrame key={color} shape="portrait" beerColor={color} photo={photo} cutOut />
@@ -95,10 +124,10 @@ export function ProfileLinkPage() {
         </div>
       </div>
       <SignInPanel>
-        {profile && profile.beerCount > 0 && <h2>{profileLink.beers(profile.beerCount)}</h2>}
+        {isNamed && <InviterBeers profile={profile} />}
         <p>{profileLink.text}</p>
         {readInvitation() === null && (
-          <p>{profile ? profileLink.needsInvitation(profile.username) : home.betaText}</p>
+          <p>{isNamed ? profileLink.needsInvitation(username) : home.betaText}</p>
         )}
       </SignInPanel>
     </main>

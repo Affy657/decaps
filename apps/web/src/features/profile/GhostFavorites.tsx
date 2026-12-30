@@ -5,6 +5,7 @@ import { GhostLine } from '@/shared/components/Ghosts/GhostLine'
 import tray from './ChooseFavorites.module.css'
 import places from './ChosenFavorites.module.css'
 import { FAVORITE_PLACES } from './favoriteChoice'
+import { placesOf } from '@/shared/placesOf'
 import styles from './GhostFavorites.module.css'
 
 export function GhostFavorites() {
@@ -14,7 +15,7 @@ export function GhostFavorites() {
       <div className={tray.choice}>
         <span />
         <div className={places.places}>
-          {Array.from({ length: FAVORITE_PLACES }, (_, place) => (
+          {placesOf(FAVORITE_PLACES).map((place) => (
             <span key={place} className={places.place}>
               <CrimpedFrame shape="portrait" look="ghost" />
               <span className={styles.volume}>

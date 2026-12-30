@@ -1,18 +1,25 @@
+import type { UseQueryResult } from '@tanstack/react-query'
 import { LogOut } from 'lucide-react'
 import { useState } from 'react'
 import { Problem } from '@/features/account/Problem'
 import { StatusTag } from '@/features/admin/StatusTag'
+import { Loaded } from '@/features/friends/Loaded'
 import type { OwnSession } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
+import { GhostLine } from '@/shared/components/Ghosts/GhostLine'
+import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { usePageTexts, type PageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { placesOf } from '@/shared/placesOf'
 import { deviceIcon, deviceName, pastDay } from './deviceFacts'
 import { ExplainedSection } from './ExplainedSection'
 import styles from './DevicesPage.module.css'
-import { IconRow, IconRows } from './IconRows'
+import { GhostIconRow, IconRow, IconRows } from './IconRows'
 import { useCloseSessions, type ClosedSessions } from './useOwnSessions'
+
+const GHOST_ROWS = 2
 
 const othersAmong = (sessions: readonly OwnSession[]) =>
   sessions.filter(({ isCurrent }) => !isCurrent)
@@ -103,17 +110,30 @@ function DeviceRows({ sessions, now, onDisconnect }: DeviceRowsProps) {
   )
 }
 
-type DevicesSectionProps = {
-  readonly sessions: readonly OwnSession[]
-  readonly now: Date
+function GhostDevices() {
+  const { devices } = usePageTexts()
+  return (
+    <Ghosts>
+      <IconRows ariaLabel={devices.title} button={null}>
+        {placesOf(GHOST_ROWS).map((place) => (
+          <GhostIconRow key={place}>
+            <GhostLine />
+            <GhostLine />
+          </GhostIconRow>
+        ))}
+      </IconRows>
+    </Ghosts>
+  )
 }
 
-export function DevicesSection({ sessions, now }: DevicesSectionProps) {
+type DevicesSectionProps = { readonly sessions: UseQueryResult<OwnSession[]> }
+
+export function DevicesSection({ sessions }: DevicesSectionProps) {
   const { common } = useTexts()
   const { devices } = usePageTexts()
   const closing = useCloseSessions()
   const [asked, setAsked] = useState<ClosedSessions | null>(null)
-  const question = questionAbout(asked, sessions, devices)
+  const question = questionAbout(asked, sessions.data ?? [], devices)
 
   const keep = () => {
     if (closing.isPending) return
@@ -123,7 +143,15 @@ export function DevicesSection({ sessions, now }: DevicesSectionProps) {
 
   return (
     <ExplainedSection title={devices.title} info={devices.info}>
-      <DeviceRows sessions={sessions} now={now} onDisconnect={setAsked} />
+      <Loaded query={sessions} loading={<GhostDevices />}>
+        {(latest) => (
+          <DeviceRows
+            sessions={latest}
+            now={new Date(sessions.dataUpdatedAt)}
+            onDisconnect={setAsked}
+          />
+        )}
+      </Loaded>
       <Sheet open={asked !== null} title={question.title} closeLabel={common.close} onClose={keep}>
         {asked && (
           <div className={styles.choice}>

@@ -45,6 +45,10 @@
   line-height: var(--line-height-tight);
 }
 
+.ghostTag {
+  --ghost-chip-height: var(--space-6);
+}
+
 .chevron {
   flex: none;
   width: var(--icon-size);

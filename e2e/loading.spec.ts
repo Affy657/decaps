@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { openWhileWaiting } from './account'
+import { answerVisitor, openWhileWaiting } from './account'
 
 const FRAME = 'svg[viewBox="0 0 114 134"]'
 const ONE_TEXT_LINE = 16
@@ -13,6 +13,24 @@ const SHELVES = [
   '/app/members/Lucas/collection?layout=list',
   '/app/members/Lucas/extras',
 ]
+
+const GHOSTS = '[class*="_ghosts_"]'
+const ROW = '[class*="_row_"]'
+const PLACE = '[class*="_link_"]'
+const ROWS = {
+  '/app/notifications': ROW,
+  '/app/friends': PLACE,
+  '/app/friends/world': PLACE,
+  '/app/friends/search?username=luc': ROW,
+  '/app/friends/following': ROW,
+  '/app/friends/followers': ROW,
+  '/app/members/Manon': '[class*="_figure_"]',
+  '/app/profile/sent-beers': ROW,
+  '/app/settings/devices': 'li',
+  '/app/settings/blocked': ROW,
+  '/app/settings/data': ROW,
+  '/app/settings/notifications': '[class*="_kinds_"]',
+}
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
@@ -46,4 +64,62 @@ test('the beers of a friend land next to the frames that were filling', async ({
   const day = page.getByRole('article').first()
   await expect(day).toBeVisible()
   expect(Math.abs((await heightOfFrame(day)) - waiting)).toBeLessThan(ONE_TEXT_LINE)
+})
+
+async function placeOf(page: Page, shape: string) {
+  const place = { top: 0, height: 0 }
+  await expect(async () => {
+    const box = await page.locator(shape).first().boundingBox({ timeout: 1000 })
+    expect(box).not.toBeNull()
+    place.top = Math.round(box?.y ?? 0)
+    place.height = box?.height ?? 0
+  }).toPass()
+  return place
+}
+
+type Waiting = { readonly address: string; readonly row: string; readonly known?: RegExp }
+
+async function expectRowsToStay(page: Page, { address, row, known }: Waiting) {
+  const answer = await openWhileWaiting(page, address, { known })
+  const waiting = await placeOf(page, `main ${GHOSTS} ${row}`)
+  answer()
+  await expect(page.locator(GHOSTS)).toHaveCount(0)
+  const landed = await placeOf(page, `main > :last-child ${row}`)
+  expect(landed.top).toBe(waiting.top)
+  expect(Math.abs(landed.height - waiting.height)).toBeLessThan(ONE_TEXT_LINE)
+}
+
+for (const [address, row] of Object.entries(ROWS)) {
+  test(`the first row lands on the one that was waiting, ${address}`, async ({ page }) => {
+    await expectRowsToStay(page, { address, row })
+  })
+}
+
+test('a long list of common beers keeps the place of its search', async ({ page }) => {
+  await expectRowsToStay(page, {
+    address: '/app/members/Lucas/comparison/beers',
+    row: ROW,
+    known: /\/api\/members\/Lucas$/,
+  })
+})
+
+test('an invitation lands where it was waiting', async ({ page }) => {
+  const answer = await openWhileWaiting(page, '/Lucas', { answerAll: answerVisitor })
+  const title = page.getByRole('heading', { name: 'Lucas t’invite' })
+  await expect(title).toBeVisible()
+  const waiting = await title.boundingBox()
+  answer()
+  await expect(page.locator(GHOSTS)).toHaveCount(0)
+  expect(await title.boundingBox()).toEqual(waiting)
+})
+
+test('the page of a beer keeps the place of its foam', async ({ page }) => {
+  const answer = await openWhileWaiting(page, '/app/collection/sornette')
+  const panel = page.locator('main > [class*="_panel_"]')
+  await expect(page.locator(GHOSTS)).toBeVisible()
+  const waiting = await panel.boundingBox()
+  answer()
+  await expect(page.getByRole('heading', { name: 'Sornette' })).toBeVisible()
+  const landed = await panel.boundingBox()
+  expect(Math.abs((landed?.y ?? 0) - (waiting?.y ?? 0))).toBeLessThan(ONE_TEXT_LINE)
 })

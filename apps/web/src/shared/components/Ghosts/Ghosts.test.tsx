@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { withTexts } from '@/shared/test/withTexts'
+import { GhostBadge } from './GhostBadge'
 import { GhostButton } from './GhostButton'
 import { GhostLine } from './GhostLine'
 import { Ghosts } from './Ghosts'
@@ -15,6 +16,7 @@ describe('Ghosts', () => {
       <Ghosts>
         <span>Shape</span>
         <GhostLine />
+        <GhostBadge />
         <GhostButton />
         <GhostButton shape="round" />
         <GhostButton shape="chip" />
