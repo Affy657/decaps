@@ -312,7 +312,7 @@ for (const { place, name, address, shown } of FROM_MEMBER_PAGES) {
     await expect(page).toHaveURL((url) => url.pathname === address)
     await page.getByRole('button', { name: 'Tester un cas' }).click()
     await page.getByRole('button', { name: 'Arrêter le test' }).click()
-    await expect(page.getByRole('heading', { name: /suivent|suit/ })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Tes potes' })).toBeVisible()
     await expect(page).toHaveURL(FOLLOWERS)
   })
 }

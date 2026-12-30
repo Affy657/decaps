@@ -7,9 +7,11 @@ type FigureTileProps = {
   readonly value: string
   readonly noun: string
   readonly picture: ReactNode
-} & ({ readonly to: string } | { readonly onOpen: () => void })
+  readonly to?: string
+  readonly onOpen?: () => void
+}
 
-export function FigureTile({ value, noun, picture, ...action }: FigureTileProps) {
+export function FigureTile({ value, noun, picture, to, onOpen }: FigureTileProps) {
   const figure = (
     <>
       <span className={styles.picture} aria-hidden="true">
@@ -21,13 +23,19 @@ export function FigureTile({ value, noun, picture, ...action }: FigureTileProps)
       <span>{noun}</span>
     </>
   )
-  return 'to' in action ? (
-    <Link className={styles.figure} to={action.to}>
-      {figure}
-    </Link>
-  ) : (
-    <button type="button" className={styles.figure} onClick={action.onOpen}>
-      {figure}
-    </button>
-  )
+  if (to !== undefined) {
+    return (
+      <Link className={styles.figure} to={to}>
+        {figure}
+      </Link>
+    )
+  }
+  if (onOpen !== undefined) {
+    return (
+      <button type="button" className={styles.figure} onClick={onOpen}>
+        {figure}
+      </button>
+    )
+  }
+  return <div className={styles.figure}>{figure}</div>
 }

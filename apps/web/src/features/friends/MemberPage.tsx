@@ -1,42 +1,65 @@
 import { ChevronLeft } from 'lucide-react'
+import { BadgeHeader } from '@/features/profile/BadgeHeader'
+import { MemberWords } from '@/features/profile/MemberWords'
+import { TiltedBadge } from '@/features/profile/TiltedBadge'
+import type { MemberProfile } from '@/shared/api/client'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
+import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
-import { BlockMember } from './BlockMember'
+import { FollowButton } from './FollowButton'
+import { GhostBadge } from './GhostBadge'
 import { Loaded } from './Loaded'
 import { MemberDetails } from './MemberDetails'
 import { MemberGate } from './MemberGate'
 import { LoadingMembers } from './MemberList'
+import { MemberMenu } from './MemberMenu'
 import styles from './MemberPage.module.css'
-import { ReportMember } from './ReportMember'
+
+function MemberHeader({ member }: { readonly member: MemberProfile | undefined }) {
+  const { common } = useTexts()
+  const goBack = useGoBack(PATHS.friends)
+  return (
+    <BadgeHeader
+      start={
+        <IconButton
+          icon={ChevronLeft}
+          ariaLabel={common.back}
+          variant="highlighted"
+          onClick={goBack}
+        />
+      }
+      badge={member === undefined ? <GhostBadge /> : <TiltedBadge member={member} />}
+      end={member !== undefined && <MemberMenu member={member} />}
+    >
+      {member !== undefined && (
+        <>
+          <MemberWords
+            username={member.username}
+            description={member.description}
+            nameRef={focusOnMount}
+          />
+          <FollowButton member={member} place="profile" />
+        </>
+      )}
+    </BadgeHeader>
+  )
+}
 
 export function MemberPage() {
-  const texts = useTexts()
-  const goBack = useGoBack(PATHS.friends)
   return (
     <MemberGate>
       {(member) => (
         <main className={styles.page}>
-          <Bubbles moving />
-          <div className={styles.toolbar}>
-            <IconButton
-              icon={ChevronLeft}
-              ariaLabel={texts.common.back}
-              variant="raised"
-              onClick={goBack}
-            />
-            {member.data && (
-              <div className={styles.actions}>
-                <ReportMember member={member.data} />
-                <BlockMember username={member.data.username} />
-              </div>
-            )}
+          <Bubbles moving behindPage />
+          <MemberHeader member={member.data} />
+          <div className={styles.content}>
+            <Loaded query={member} loading={<LoadingMembers />}>
+              {(profile) => <MemberDetails member={profile} />}
+            </Loaded>
           </div>
-          <Loaded query={member} loading={<LoadingMembers />}>
-            {(profile) => <MemberDetails member={profile} />}
-          </Loaded>
         </main>
       )}
     </MemberGate>

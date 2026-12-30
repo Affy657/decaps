@@ -10,10 +10,13 @@
   font-weight: var(--font-weight-bold);
   text-align: center;
   text-decoration: none;
+}
+
+.figure:is(a, button) {
   cursor: pointer;
 }
 
-.figure:active {
+.figure:is(a, button):active {
   scale: 0.95;
   transition: scale var(--duration-fast) var(--ease-standard);
 }

@@ -195,7 +195,7 @@ test('the brewery of a beer stays short under a long name', async ({ page }) => 
   expect(await linesOf(name)).toBeLessThan(4)
 })
 
-test('the figures of two members stay in their column', async ({ page }) => {
+test('the figures of a member stay in their column', async ({ page }) => {
   await openLongTexts(page, '/app/members/Lucas')
   await page.route(/\/api\/members\/Lucas$/, (route) =>
     route.fulfill({
@@ -214,10 +214,10 @@ test('the figures of two members stay in their column', async ({ page }) => {
     }),
   )
   await page.reload()
-  const figures = page.getByRole('table', { name: 'Statistiques' }).getByRole('cell')
-  await expect(figures.getByText('Aucune')).toBeVisible()
-  const wide = await figures.evaluateAll((cells) =>
-    cells
+  const figures = page.getByRole('listitem').filter({ hasText: /bières$|formats$|niveau$/ })
+  await expect(figures).toHaveText(['1 244 bières', '12 893 formats', /143 niveau$/])
+  const wide = await figures.evaluateAll((items) =>
+    items
       .filter(({ scrollWidth, clientWidth }) => scrollWidth > clientWidth)
       .map(({ textContent }) => textContent),
   )

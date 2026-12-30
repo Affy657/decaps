@@ -5,7 +5,7 @@ import type { CatalogBeer } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { AboutBeer } from './AboutBeer'
-import { BeerMenu } from './BeerMenu'
+import { ActionsMenu } from './ActionsMenu'
 import { BeerPanel } from './BeerPanel'
 import { BeerStage } from './BeerStage'
 import { CompletedBy } from './CompletedBy'
@@ -23,14 +23,14 @@ type NamedBeer = CatalogBeer & { readonly name: string }
 function ShareMenu({ beer }: { readonly beer: NamedBeer }) {
   const [isOpen, setIsOpen] = useState(false)
   return (
-    <BeerMenu
+    <ActionsMenu
       open={isOpen}
       title={beer.name}
       onOpen={() => setIsOpen(true)}
       onClose={() => setIsOpen(false)}
     >
       <ShareBeer beer={beer} />
-    </BeerMenu>
+    </ActionsMenu>
   )
 }
 

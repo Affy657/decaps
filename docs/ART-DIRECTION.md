@@ -104,12 +104,11 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 - **A level gained**: the big cap falls from the top of the screen, turning, with four small caps that stay around it. When the level gives a new ring, the badge of the member falls in its place, with the ring on.
 - **A beer that you already have, a new format**: the round cap and the format tag fall from the top of the screen, turning.
 - **A bubble that is touched** bursts into six drops, and rises again from the bottom later. The finger may land next to it, since the bubbles are small. A bubble hidden by the page, or under a button, is left alone.
-- **The cap "en commun"**, between the two badges, spins twice like a coin, and its back is blank. The beers in common open when it lands.
 - **The envelope** of the sign-in code shakes, and its seal rattles.
 - **Under the finger**: buttons, chips and choices sink, then spring back. The stars fill one after the other on a tap, and grow under a finger that slides. A heart bursts into short rays. Two glasses lean and clink under the new beer of a friend.
 - **A panel** slides up with its foam and slides down when it closes, while the page lights up again.
 - **From a screen to the next**: a page slides in from the right and leaves the same way, a tab fades in while its mark slides along the bar, the scan rises from the bottom. The photo of a beer grows from its tile into its page, and shrinks back. A swipe that the phone already animates is left alone.
-- **What you gathered arrives in turn**: the bars that compare two members grow from each side, the bars of the leaderboard fill one after the other, and the beers unfolded in the activity pop one by one.
+- **What you gathered arrives in turn**: the bars of the leaderboard fill one after the other, and the beers unfolded in the activity pop one by one.
 - **Loading**: the frames fill with beer.
 - **Reduced motion**: if the phone asks for it, the screen arrives finished.
 
@@ -122,7 +121,6 @@ Both live in `shared/feedback`. The settings turn off each one on its own, on th
 | The cap shakes, pops, then falls back | "pschitt", then a clink | three small ones, a strong one, then a medium one |
 | A new format, or the rating of a beer already there | clink when the cap lands | medium |
 | A level gained | "pschitt" | two, the second stronger |
-| The cap "en commun" that is touched | clink | medium |
 | A bubble that bursts | none | one tiny |
 | The envelope that shakes | none | small |
 | A code read by the camera | none | one long |
@@ -132,7 +130,7 @@ Both live in `shared/feedback`. The settings turn off each one on its own, on th
 | A pack, a wrong code, a fifth favorite, an error | none | two equal ones |
 
 - **Only the cap makes a sound.** The rest is felt, so that the app stays discreet in a bar.
-- **A button that only opens a page does not vibrate**: when everything vibrates, nothing is noticed. The cap "en commun" does, because it spins first.
+- **A button that only opens a page does not vibrate**: when everything vibrates, nothing is noticed.
 - **The sounds are computed**, not recorded: no file to load, and no license.
 - **On an iPhone**, a site cannot vibrate, so the setting is hidden there. The sounds follow its silent switch.
 
@@ -233,20 +231,21 @@ The admin is the only part laid out for a computer too, asked by Adrien on 2026-
 | The favorites | The first one in large, the three others in a column, with their names beside them |
 | The beers, in piles of caps | One pile for each color, the tallest first, 10 caps at most. A pile opens the collection on its color, and a color still missing is a ghost. The piles stand still: Adrien took their fall away on 2026-12-25 |
 
-The profile of another member was drawn again on 2026-12-28. Adrien chose it among three drawings, because it opens on both members. It replaces the one of the mockup, and the sign-up date closes it too.
+The profile of another member was drawn again on 2026-12-30. Adrien chose it among three drawings, because it reads like your own. It replaces the one of 2026-12-28, which faced the figures of both members.
 
 | From top to bottom | What it does |
 |---|---|
-| The two badges, yours smaller, and the cap of the beers in common | The cap opens those beers. It is the only tilted element of the screen |
+| The badge or the photo, half on the foam | The way back and the three dots are on each side. The dots hold what is rare: report and block |
 | "Suivre", or "Dans tes amis" once followed | The big button becomes a small white pill, and a tap on it stops following |
-| The figures of both members | Beers, formats, level and average rating, with a bar shared between the two. A figure that is missing leaves its bar empty. The last line says how much your ratings agree, and its "i" says how it is counted |
+| The figures, on one card | Beers, formats, average rating and level. The beers open their collection, the others only inform. The average is left out while they rated nothing |
+| "95 % d'accord", on its own card | How much your ratings agree. Its button says how it is counted |
 | Their favorites | The first one in large, as on your profile. A single favorite has its name beside it |
 | "En commun", on the foam | The beer that divides you the most, then three others with both ratings. "Tout voir" opens the whole list when there are more |
 | Their beers, in piles of caps | The same piles as on your profile, standing still. A pile opens their collection on its color, "Tout voir" opens it whole |
 
-A member without a beer only shows the badges, the figures and "Pas encore de bière". Without a beer in common, the agreement and "En commun" leave the page.
+A member without a beer only shows the badge, the button to follow and "Pas encore de bière". Without a beer in common, the agreement and "En commun" leave the page.
 
-The comparison had a page of its own until 2026-12-28, which repeated this one. Adrien asked for a single page, and chose to keep the figures at the top rather than two piles face to face. Its former address opens the profile.
+The comparison had a page of its own until 2026-12-28, which repeated this one. Adrien asked for a single page. Its former address opens the profile.
 
 The beer page was drawn again on 2026-12-30. Adrien chose it among three drawings, because the ratings of the friends show without a touch. It replaces the one of 2026-12-25.
 

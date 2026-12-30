@@ -1,16 +1,15 @@
-import { Star } from 'lucide-react'
 import { useState } from 'react'
 import { BeerPicture } from '@/features/beers/BeerPicture'
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import { sortedCollectionPath } from '@/features/collection/collectionView'
 import { onShelf, type CollectedExtra } from '@/features/extras/collectedExtra'
 import { useExtras } from '@/features/extras/useExtras'
-import { Cap } from '@/shared/components/Cap/Cap'
-import { FormatIcon } from '@/shared/components/FormatIcon/FormatIcon'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { averageRatingOf, countFormats } from './collectionStatistics'
+import { CapPicture, FormatsPicture, StarPicture } from './FigurePictures'
+import { FiguresCard } from './FiguresCard'
 import { FigureTile } from './FigureTile'
 import styles from './MyFigures.module.css'
 import { MyFormats } from './MyFormats'
@@ -28,12 +27,7 @@ function FormatsFigure({ beers }: { readonly beers: readonly CollectedBeer[] }) 
         onOpen={() => setOpen(true)}
         value={common.number(count)}
         noun={profile.figures.formats(count)}
-        picture={
-          <span className={styles.formats}>
-            <FormatIcon format="bottle33" />
-            <FormatIcon format="can33" />
-          </span>
-        }
+        picture={<FormatsPicture />}
       />
       <Sheet open={open} title={title} closeLabel={common.close} onClose={() => setOpen(false)}>
         <MyFormats title={title} formats={countFormats(beers)} />
@@ -52,11 +46,7 @@ function BeerFigures({ beers }: { readonly beers: readonly CollectedBeer[] }) {
           to={PATHS.collection}
           value={common.number(beers.length)}
           noun={profile.figures.beers(beers.length)}
-          picture={
-            <span className={styles.cap}>
-              <Cap>{null}</Cap>
-            </span>
-          }
+          picture={<CapPicture />}
         />
       </li>
       <li>
@@ -68,7 +58,7 @@ function BeerFigures({ beers }: { readonly beers: readonly CollectedBeer[] }) {
             to={sortedCollectionPath('bestRated')}
             value={beer.ratingNumber(average)}
             noun={profile.figures.average}
-            picture={<Star className={styles.star} />}
+            picture={<StarPicture />}
           />
         </li>
       )}
@@ -100,15 +90,13 @@ export function MyFigures({ beers }: { readonly beers: readonly CollectedBeer[] 
   const { data: extras = [] } = useExtras()
   if (beers.length === 0 && extras.length === 0) return null
   return (
-    <div className={styles.card} data-surface="light">
-      <ul className={styles.figures}>
-        {beers.length > 0 && <BeerFigures beers={beers} />}
-        {extras.length > 0 && (
-          <li>
-            <ExtrasFigure extras={extras} />
-          </li>
-        )}
-      </ul>
-    </div>
+    <FiguresCard>
+      {beers.length > 0 && <BeerFigures beers={beers} />}
+      {extras.length > 0 && (
+        <li>
+          <ExtrasFigure extras={extras} />
+        </li>
+      )}
+    </FiguresCard>
   )
 }

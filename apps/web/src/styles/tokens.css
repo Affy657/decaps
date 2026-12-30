@@ -268,7 +268,6 @@
   --duration-overflow: 1.1s;
   --duration-drain: 900ms;
   --overflow-step: 90ms;
-  --duration-coin: 760ms;
   --duration-shake: 620ms;
   --spray-step: 10ms;
   --star-step: 45ms;
@@ -370,8 +369,6 @@
   --rank-badge-size: calc(2.75 * var(--phone-rem));
   --divisive-beer-width: calc(6 * var(--phone-rem));
   --member-badge-size: calc(7 * var(--phone-rem));
-  --facing-badge-size: calc(5 * var(--phone-rem));
-  --common-cap-size: calc(6.625 * var(--phone-rem));
   --level-badge-size: calc(5 * var(--phone-rem));
   --path-badge-size: calc(4 * var(--phone-rem));
   --path-line-width: calc(0.5 * var(--phone-rem));
@@ -441,7 +438,6 @@
   --envelope-seal: calc(var(--envelope-width) * 0.35);
   --burst-line: calc(0.125 * var(--phone-rem));
   --burst-drop: calc(0.25 * var(--phone-rem));
-  --coin-depth: calc(40 * var(--phone-rem));
   --envelope-brand: calc(var(--envelope-width) * 0.06);
   --home-stage-min-height: calc(20 * var(--phone-rem));
   --cap-size-md: calc(7.5 * var(--phone-rem));
