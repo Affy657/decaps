@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import type { ReactNode, Ref } from 'react'
 import { FoamEdge } from '../Foam/FoamEdge'
 import { Rays } from '../Rays/Rays'
@@ -24,7 +25,10 @@ export function MessageScreen({
     <section className={styles.screen}>
       <Rays />
       <div className={styles.picture}>{picture}</div>
-      <div className={styles.foam} data-surface="light">
+      <div
+        className={clsx(styles.foam, description === undefined && styles.short)}
+        data-surface="light"
+      >
         <FoamEdge />
         <div className={styles.panel}>
           <div role={tone === 'error' ? 'alert' : undefined}>

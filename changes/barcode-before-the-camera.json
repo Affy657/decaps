@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**The screen before the camera shows a barcode**, so that you know what to scan.",
+  "news": {
+    "fr": "Avant d’ouvrir la caméra, l’appli te montre ce qu’il faut viser : le code-barres.",
+    "en": "Before the camera opens, the app shows you what to aim at: the barcode."
+  }
+}

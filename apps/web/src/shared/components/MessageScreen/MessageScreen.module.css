@@ -20,6 +20,10 @@
   min-height: 46dvh;
 }
 
+.short {
+  min-height: 0;
+}
+
 .panel {
   display: flex;
   flex-direction: column;
