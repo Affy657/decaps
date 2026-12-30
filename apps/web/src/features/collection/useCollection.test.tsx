@@ -88,11 +88,12 @@ describe('useCollection', () => {
     expect(copiedBeers()?.map(({ id }) => id)).toEqual(['pipeau', 'postiche'])
   })
 
-  it('shows a scanned beer first, without asking for the whole collection again', async () => {
-    const requests = stubApi({
-      'GET /me/collection': () =>
-        Response.json(collectionOf(ownedBeer(), ownedBeer({ id: 'pipeau' }))),
-    })
+  it('shows a scanned beer first, then reads again what its first times and its tier changed', async () => {
+    const late = heldAnswer()
+    const answers = [
+      Promise.resolve(Response.json(collectionOf(ownedBeer(), ownedBeer({ id: 'pipeau' })))),
+    ]
+    const requests = stubApi({ 'GET /me/collection': () => answers.shift() ?? late.promise })
     const { client, result } = read()
     await waitFor(() => expect(result.current.collection).toBeDefined())
     await act(() => addToCollection(client, beerWith({ id: 'pipeau', liked: true }), PROGRESS))
@@ -101,7 +102,9 @@ describe('useCollection', () => {
       ['pipeau', true],
       ['postiche', false],
     ])
-    expect(requests).toHaveLength(1)
+    await waitFor(() => expect(requests).toHaveLength(2))
+    late.release(Response.json(collectionOf(ownedBeer({ id: 'pipeau' }))))
+    await waitFor(() => expect(result.current.collection?.beers).toHaveLength(1))
   })
 
   it('reads again when a beer arrives during the reading, which may have missed it', async () => {

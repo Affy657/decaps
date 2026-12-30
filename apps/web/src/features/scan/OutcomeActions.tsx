@@ -26,14 +26,21 @@ type OutcomeActionsProps = {
   readonly beerId?: string | undefined
   readonly main?: ReactNode
   readonly isAdded?: boolean
+  readonly isSending?: boolean
   readonly onScanAgain: () => void
 }
 
-export function OutcomeActions({ beerId, main, isAdded = true, onScanAgain }: OutcomeActionsProps) {
+export function OutcomeActions({
+  beerId,
+  main,
+  isAdded = true,
+  isSending = false,
+  onScanAgain,
+}: OutcomeActionsProps) {
   const { newBeer } = useTexts()
   return (
     <div className={styles.actions}>
-      <Button variant="secondary" onClick={onScanAgain}>
+      <Button variant="secondary" disabled={isSending} onClick={onScanAgain}>
         {newBeer.scanAnother}
       </Button>
       {main ?? <SeeBeer beerId={beerId} isAdded={isAdded} />}

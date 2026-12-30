@@ -113,6 +113,7 @@ function ExtraToAdd({ extra, keep, onScanAgain }: ExtraToAddProps) {
             {texts.extras.add}
           </Button>
         }
+        isSending={isAdding}
         onScanAgain={onScanAgain}
       />
     </>

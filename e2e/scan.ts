@@ -126,7 +126,14 @@ export async function addUnknownBeer(page: Page, answer: object = unknownCode) {
       json: {
         ...gained,
         outcome: 'newBeer',
-        beer: { ...beer, name: 'Bobard Ambré', color: null, style: null, alcoholByVolume: null },
+        beer: {
+          ...beer,
+          name: 'Bobard Ambré',
+          color: null,
+          style: null,
+          alcoholByVolume: null,
+          ownPhotos: [{ format: 'can33', address: '/icon-192.png' }],
+        },
         beerCount: 19,
         progress,
       },

@@ -39,8 +39,8 @@ export async function addToCollection(
     progress: progress ?? collection.progress,
   })
   changeCopiedCollection(add)
-  const { hasStoppedReading } = await show(queryClient, add)
-  if (hasStoppedReading || progress === null) void readAgain(queryClient)
+  await show(queryClient, add)
+  void readAgain(queryClient)
 }
 
 export const withOpinion =

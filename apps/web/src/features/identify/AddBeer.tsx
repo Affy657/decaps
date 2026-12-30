@@ -23,6 +23,9 @@ const isBlocked = (error: Error | null) =>
 const saysNoMoreThan = (beers: readonly BeerSuggestion[], draft: Draft) =>
   isBlank(draft.variant) && beers.map(({ name }) => name).some(matchesSearch(draft.name))
 
+const isEnteredByAnother = (answer: AdditionAnswer) =>
+  'beer' in answer && answer.beer.ownPhotos.length === 0
+
 type WarningStep = 'toWarn' | 'warning' | 'confirmed'
 
 type AddBeerProps = {
@@ -73,7 +76,10 @@ function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }:
     setWarning('confirmed')
     adding.mutate(
       { gtin, scanId, photo: photo.file, ...content },
-      { onSuccess: (answer) => onAdded(answer, entry.knownBeer === null) },
+      {
+        onSuccess: (answer) =>
+          onAdded(answer, entry.knownBeer === null && !isEnteredByAnother(answer)),
+      },
     )
   }
   const warnThenSend = (entry: Draft) => {
