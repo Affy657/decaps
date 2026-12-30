@@ -13,6 +13,8 @@ public interface IAdditionStore
 
     Task<int> CountSinceAsync(MemberId member, DateTimeOffset since, CancellationToken cancellationToken);
 
+    Task AnnouncePhotoAsync(PhotoName photo, DateTimeOffset now, CancellationToken cancellationToken);
+
     Task<AdditionOutcome> AddUnlessTooManyAsync(
         Addition addition,
         BeerCode? code,

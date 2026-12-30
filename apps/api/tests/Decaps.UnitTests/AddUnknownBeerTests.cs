@@ -149,6 +149,16 @@ public sealed class AddUnknownBeerTests
     }
 
     [Fact]
+    public async Task Leaves_no_photo_that_the_night_would_forget_when_the_addition_fails()
+    {
+        _catalog.BeforeAdding = () => throw new TimeoutException();
+
+        await FluentActions.Awaiting(() => AddAsync(RequestOf(Named("Canular Cerise")))).Should().ThrowAsync<TimeoutException>();
+
+        _catalog.AnnouncedPhotos.Should().BeEquivalentTo(_photos.Photos.Keys).And.ContainSingle();
+    }
+
+    [Fact]
     public async Task Erases_the_useless_photo_even_when_the_phone_leaves()
     {
         using var phone = new CancellationTokenSource();

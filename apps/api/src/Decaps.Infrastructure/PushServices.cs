@@ -7,7 +7,7 @@ namespace Decaps.Infrastructure;
 
 public static class PushServices
 {
-    private static readonly TimeSpan AnswerTimeout = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan AnswerTimeout = TimeSpan.FromSeconds(2);
 
     public static IServiceCollection AddPush(this IServiceCollection services)
     {

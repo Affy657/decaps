@@ -17,6 +17,7 @@ public sealed class EraseExpiredTests
     private readonly InMemoryCollectionStore _collections = new(SampleBeers.Blonde);
     private readonly InMemoryPhotoStore _photos = new();
     private readonly List<PhotoName> _rejected = [];
+    private Task _sessions = Task.CompletedTask;
 
     [Fact]
     public async Task Erases_a_beer_removed_for_an_hour()
@@ -70,6 +71,24 @@ public sealed class EraseExpiredTests
         _rejected.Should().BeEmpty();
     }
 
+    [Fact]
+    public async Task Goes_on_with_the_rest_when_a_step_fails()
+    {
+        _sessions = Task.FromException(new TimeoutException());
+        var collected = Collect();
+        collected.Remove(LongAgo);
+        var (lost, rejected) = (PhotoName.Generate(), _photos.Add(SamplePhotos.Jpeg(900, 1600)));
+        _photos.Unreachable = lost;
+        _rejected.AddRange([lost, rejected]);
+
+        var failure = await FluentActions.Awaiting(() => EraseAsync(collected)).Should().ThrowAsync<AggregateException>();
+
+        failure.Which.InnerExceptions.Should().HaveCount(2);
+        _collections.IsEmpty.Should().BeTrue();
+        _rejected.Should().Equal(lost);
+        _photos.Photos.Should().BeEmpty();
+    }
+
     private static CollectedBeer Collect()
     {
         var collected = CollectedBeer.Uncap(new MemberId(Guid.CreateVersion7()), SampleBeers.Blonde.Id, ScanOf(BeerFormat.Can33));
@@ -86,13 +105,13 @@ public sealed class EraseExpiredTests
     private Task EraseAsync(CollectedBeer collected)
     {
         _collections.Stored = collected;
-        return new EraseExpired(new ExpiredData(collected, _rejected), _collections, _photos, new FixedTime(Night))
+        return new EraseExpired(new ExpiredData(collected, _rejected, _sessions), _collections, _photos, new FixedTime(Night))
             .ExecuteAsync(TestContext.Current.CancellationToken);
     }
 
-    private sealed class ExpiredData(CollectedBeer collected, List<PhotoName> rejected) : IExpiredData
+    private sealed class ExpiredData(CollectedBeer collected, List<PhotoName> rejected, Task sessions) : IExpiredData
     {
-        public Task EraseSessionsAsync(DateTimeOffset until, CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task EraseSessionsAsync(DateTimeOffset until, CancellationToken cancellationToken) => sessions;
 
         public Task EraseSignUpsAsync(DateTimeOffset until, CancellationToken cancellationToken) => Task.CompletedTask;
 

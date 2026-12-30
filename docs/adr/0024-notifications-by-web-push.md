@@ -16,7 +16,7 @@ Adrien asked for notifications, for example when somebody follows you, then adde
 - **The signing key is derived from `Auth__EmailHashKey`**, under its own label. There is no new secret to create, to save or to lose.
 - **A device hangs on its session.** Signing out, the end of a session and the deletion of the account erase it, without a rule of their own. The app also sends its address again each time it opens, because a browser may change it.
 - **An address must belong to one of the four services**, in `https`. A member chooses the address that the API calls, so any other host would let them aim our server at another one.
-- **The message leaves during the request that causes it**, for 5 seconds at most: Cloud Run gives no processor outside a request. A failure never breaks the follow. A device that its service no longer knows is erased.
+- **The message leaves during the request that causes it**, for 2 seconds at most: Cloud Run gives no processor outside a request. A failure never breaks the follow. A device that its service no longer knows is erased.
 - **The server writes the sentence**, in the language of the member. It is an exception to [0009](0009-several-languages-from-the-start.md), like the email of the code: an iPhone can show the message without starting the app, so without its texts. The message follows the declarative format of Apple for that reason.
 
 ## Alternatives ruled out

@@ -111,6 +111,14 @@ public sealed class AddUnknownExtraTests
         NothingIsKept();
     }
 
+    [Fact]
+    public async Task Announces_the_photo_of_a_can_before_it_is_kept()
+    {
+        await AddAsync(NewCode);
+
+        _catalog.AnnouncedPhotos.Should().BeEquivalentTo(_photos.Photos.Keys).And.ContainSingle();
+    }
+
     private static BeerName NameOf(string typed) =>
         BeerName.TryCreate(typed, out var name) ? name : throw new ArgumentException(typed, nameof(typed));
 
