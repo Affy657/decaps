@@ -8,14 +8,15 @@ import {
   UserPlus,
   type LucideIcon,
 } from 'lucide-react'
-import { useId } from 'react'
+import { Fragment, useId, type ReactNode } from 'react'
 import type { NotificationKind } from '@/shared/api/client'
 import { Card } from '@/shared/components/Card/Card'
+import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { ADDITION_KINDS, FRIEND_KINDS } from './notificationKinds'
 import styles from './NotificationKinds.module.css'
 import { Problem } from './Problem'
-import { SettingsToggle } from './SettingsRow'
+import { GhostToggle, SettingsToggle } from './SettingsRow'
 import { useMuteNotifications } from './useMutedNotifications'
 
 const KIND_ICONS: Readonly<Record<NotificationKind, LucideIcon>> = {
@@ -28,21 +29,22 @@ const KIND_ICONS: Readonly<Record<NotificationKind, LucideIcon>> = {
   changeApproved: FilePenLine,
 }
 
+type KindRow = {
+  readonly kind: NotificationKind
+  readonly icon: LucideIcon
+  readonly label: string
+}
+
 type KindGroupProps = {
   readonly title: string
   readonly kinds: readonly NotificationKind[]
-  readonly muted: readonly NotificationKind[]
-  readonly disabled: boolean
-  readonly onChange: (muted: readonly NotificationKind[]) => void
+  readonly disabled?: boolean
+  readonly children: (row: KindRow) => ReactNode
 }
 
-function KindGroup({ title, kinds, muted, disabled, onChange }: KindGroupProps) {
+function KindGroup({ title, kinds, disabled = false, children }: KindGroupProps) {
   const { notifications } = usePageTexts()
   const titleId = useId()
-  const change = (kind: NotificationKind) => (rings: boolean) => {
-    const others = muted.filter((other) => other !== kind)
-    onChange(rings ? others : [...others, kind])
-  }
   return (
     <section className={styles.group}>
       <h2 id={titleId} className={styles.title}>
@@ -51,13 +53,9 @@ function KindGroup({ title, kinds, muted, disabled, onChange }: KindGroupProps) 
       <fieldset className={styles.kinds} aria-labelledby={titleId} disabled={disabled}>
         <Card className={styles.rows}>
           {kinds.map((kind) => (
-            <SettingsToggle
-              key={kind}
-              icon={KIND_ICONS[kind]}
-              label={notifications.kinds[kind]}
-              on={!muted.includes(kind)}
-              onChange={change(kind)}
-            />
+            <Fragment key={kind}>
+              {children({ kind, icon: KIND_ICONS[kind], label: notifications.kinds[kind] })}
+            </Fragment>
           ))}
         </Card>
       </fieldset>
@@ -65,25 +63,54 @@ function KindGroup({ title, kinds, muted, disabled, onChange }: KindGroupProps) 
   )
 }
 
-type NotificationKindsProps = Pick<KindGroupProps, 'muted' | 'disabled'>
-
-export function NotificationKinds(choice: NotificationKindsProps) {
+function KindGroups(rows: Pick<KindGroupProps, 'disabled' | 'children'>) {
   const { notifications } = usePageTexts()
-  const { mutate, error } = useMuteNotifications()
   return (
     <>
-      <KindGroup {...choice} title={notifications.friends} kinds={FRIEND_KINDS} onChange={mutate} />
-      <KindGroup
-        {...choice}
-        title={notifications.additions}
-        kinds={ADDITION_KINDS}
-        onChange={mutate}
-      />
+      <KindGroup {...rows} title={notifications.friends} kinds={FRIEND_KINDS} />
+      <KindGroup {...rows} title={notifications.additions} kinds={ADDITION_KINDS} />
+    </>
+  )
+}
+
+type NotificationKindsProps = {
+  readonly muted: readonly NotificationKind[]
+  readonly disabled: boolean
+}
+
+export function NotificationKinds({ muted, disabled }: NotificationKindsProps) {
+  const { mutate, error } = useMuteNotifications()
+  const change = (kind: NotificationKind) => (rings: boolean) => {
+    const others = muted.filter((other) => other !== kind)
+    mutate(rings ? others : [...others, kind])
+  }
+  return (
+    <>
+      <KindGroups disabled={disabled}>
+        {({ kind, icon, label }) => (
+          <SettingsToggle
+            icon={icon}
+            label={label}
+            on={!muted.includes(kind)}
+            onChange={change(kind)}
+          />
+        )}
+      </KindGroups>
       {error !== null && (
         <Card>
           <Problem error={error} />
         </Card>
       )}
     </>
+  )
+}
+
+export function GhostNotificationKinds() {
+  return (
+    <Ghosts>
+      <div className={styles.ghosts}>
+        <KindGroups>{({ icon, label }) => <GhostToggle icon={icon} label={label} />}</KindGroups>
+      </div>
+    </Ghosts>
   )
 }

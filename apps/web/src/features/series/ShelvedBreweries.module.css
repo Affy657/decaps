@@ -1,0 +1,15 @@
+.breweries {
+  display: flex;
+  gap: var(--space-3-5);
+  margin-inline: calc(-1 * var(--page-gutter));
+  padding: var(--space-1) var(--page-gutter) var(--space-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--page-gutter);
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.breweries > li {
+  flex: 0 0 var(--shelf-coaster-width);
+}

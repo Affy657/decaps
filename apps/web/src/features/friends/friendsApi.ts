@@ -3,6 +3,7 @@ import {
   apiClient,
   type FriendBeer,
   type MemberBeer,
+  type MemberExtra,
   type MemberProfile,
   type MemberSummary,
   type Pile,
@@ -42,6 +43,12 @@ export async function readMember(username: string): Promise<MemberProfile> {
 export async function readMemberCollection(username: string): Promise<readonly MemberBeer[]> {
   return dataOf(
     await apiClient.GET('/members/{username}/collection', { params: { path: { username } } }),
+  )
+}
+
+export async function readMemberExtras(username: string): Promise<readonly MemberExtra[]> {
+  return dataOf(
+    await apiClient.GET('/members/{username}/extras', { params: { path: { username } } }),
   )
 }
 

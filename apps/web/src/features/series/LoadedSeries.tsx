@@ -7,7 +7,7 @@ import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { useSeries } from './useSeries'
 
-type LoadedSeriesProps = {
+export type LoadedSeriesProps = {
   readonly children: (series: readonly Series[], collection: readonly CollectedBeer[]) => ReactNode
 }
 

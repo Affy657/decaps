@@ -50,3 +50,13 @@
   width: var(--icon-size);
   height: var(--icon-size);
 }
+
+.toggle {
+  --ghost-chip-width: var(--toggle-width);
+  --ghost-chip-height: var(--space-6);
+
+  display: grid;
+  flex: none;
+  align-items: center;
+  height: var(--tap-target-min);
+}

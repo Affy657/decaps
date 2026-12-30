@@ -10,6 +10,8 @@ import { OUTAGE_TEXTS } from './outage'
 import { someNames } from './someNames'
 import { waitIn } from './wait'
 
+const FIRST_SHORTENED = 10_000
+
 const decimalFormat = new Intl.NumberFormat('fr-FR')
 const shortFormat = new Intl.NumberFormat('fr-FR', { notation: 'compact' })
 const averageFormat = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1 })
@@ -102,6 +104,9 @@ const colorGroups: Record<BeerColor, string> = {
   brown: 'Brunes',
   black: 'Noires',
 }
+
+const shortNumber = (count: number) =>
+  (count < FIRST_SHORTENED ? decimalFormat : shortFormat).format(count)
 
 const beersCount = (count: number) => countOf(count, 'bière', 'bières')
 const formatsCount = (count: number) => countOf(count, 'format', 'formats')
@@ -226,12 +231,6 @@ export const fr = {
   brewery: {
     title: 'Brasserie',
     place: (city: string, country: string) => `${city}, ${country}`,
-    since: (year: number) => `Depuis ${year}`,
-    yourBeers: 'Tes bières',
-    outOf: (count: number, total: number) => `${count} sur ${total}`,
-    totalHint:
-      'On compte les bières de cette brasserie qui sont dans Décaps’. Elle en fait peut-être d’autres.',
-    noneYet: 'Aucune pour l’instant',
   },
   taste: {
     title: 'Goût',
@@ -385,8 +384,6 @@ export const fr = {
     figures: {
       beers: (count: number): string => (count > 1 ? 'bières' : 'bière'),
       formats: (count: number): string => (count > 1 ? 'formats' : 'format'),
-      average: 'moyenne',
-      level: 'niveau',
     },
     otherColor: 'Autre',
     missing: 'Ce membre n’existe pas',
@@ -807,7 +804,7 @@ export const fr = {
     add: 'Je l’ajoute',
     added: 'Ajoutée !',
     level: (level: number) => `Niveau ${level}`,
-    remaining: (experience: number) => `encore ${decimalFormat.format(experience)}\u00a0XP`,
+    remaining: (experience: number) => `encore ${shortNumber(experience)}\u00a0XP`,
     earned: (experience: number) => `+${experience} XP`,
     firstColors,
     firstStyles,
@@ -1077,6 +1074,7 @@ export const fr = {
   },
   series: {
     title: 'Albums',
+    noun: (count: number): string => (count > 1 ? 'albums' : 'album'),
     one: 'Album',
     info: 'Un album réunit des bières qui vont ensemble : toutes les versions d’une même bière, une brasserie, un thème. Une bière compte dès qu’elle est dans ta collection, quel que soit son format.',
     formatsInfo:
@@ -1117,22 +1115,14 @@ export const fr = {
     seeAll: 'Voir tous les albums',
     advanced: (count: number): string => (count > 1 ? 'Tes albums avancent' : 'Ton album avance'),
   },
-  map: {
+  breweries: {
     title: 'Brasseries',
-    info: 'Une brasserie compte dès que tu as une de ses bières. Si on ne sait pas encore qui brasse une bière, elle n’est pas sur la carte.',
-    outOf: (count: number, total: number) => `${count} sur ${total}`,
-    found: (count: number, total: number) =>
-      `${countOf(count, 'brasserie', 'brasseries')} sur ${total}`,
     discovered: (count: number) => countOf(count, 'trouvée', 'trouvées'),
-    around: (city: string) => `${city} et alentours`,
-    countries: (count: number) => `${count} pays`,
-    group: (name: string, count: string) => `${name}, ${count}`,
+  },
+  map: {
+    title: 'Carte',
+    ofBreweries: 'Carte des brasseries',
     toFind: 'à trouver',
-    closer: 'Zoomer',
-    farther: 'Dézoomer',
-    seeAll: 'Revoir tous les pays',
-    emptyTitle: 'La carte est toute blanche',
-    emptyText: 'Le cartographe cherche encore son crayon. Reviens bientôt.',
   },
   wishes: {
     title: 'Liste d’envies',

@@ -119,6 +119,7 @@ async function openLongTexts(page: Page, address: string) {
         averageRating: 3.8,
         level: 4,
         commonBeerCount: 19,
+        extraCount: 3,
       },
     }),
   )
@@ -210,12 +211,15 @@ test('the figures of a member stay in their column', async ({ page }) => {
         averageRating: null,
         level: 143,
         commonBeerCount: 318,
+        extraCount: 1204,
       },
     }),
   )
   await page.reload()
-  const figures = page.getByRole('listitem').filter({ hasText: /bières$|formats$|niveau$/ })
-  await expect(figures).toHaveText(['1 244 bières', '12 893 formats', /143 niveau$/])
+  const figures = page
+    .getByRole('listitem')
+    .filter({ hasText: /bières$|formats$|hors-\u2060série$/ })
+  await expect(figures).toHaveText([/1.244 bières$/, /12.893 formats$/, /1.204 hors-\u2060série$/])
   const wide = await figures.evaluateAll((items) =>
     items
       .filter(({ scrollWidth, clientWidth }) => scrollWidth > clientWidth)

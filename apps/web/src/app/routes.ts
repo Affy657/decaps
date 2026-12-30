@@ -32,6 +32,11 @@ const named = (title: NamedScreen['title']): { readonly handle: NamedScreen } =>
   handle: { title },
 })
 
+const adminPages = () => import('@/features/admin/adminPages')
+const memberPages = () => import('@/features/friends/memberPages')
+const settingsPages = () => import('./pages/settingsPages')
+const seriesPages = () => import('@/features/series/seriesPages')
+
 const visitorRoutes: RouteObject[] = [
   {
     path: PATHS.home,
@@ -70,76 +75,76 @@ const adminRoutes: RouteObject[] = [
     path: PATHS.reviews,
     ...named(({ admin }) => admin.title),
     loader: loadPageTexts,
-    lazy: async () => ({ Component: (await import('@/features/admin/adminPages')).ReviewsPage }),
+    lazy: async () => ({ Component: (await adminPages()).ReviewsPage }),
   },
   {
     path: `${PATHS.reviews}/:additionId`,
     ...named(({ admin }) => admin.oneAddition),
     loader: loadPageTexts,
-    lazy: async () => ({ Component: (await import('@/features/admin/adminPages')).ReviewPage }),
+    lazy: async () => ({ Component: (await adminPages()).ReviewPage }),
   },
   {
     path: `${PATHS.queues}/:queue`,
     ...named(({ admin }) => admin.title),
     loader: loadPageTexts,
-    lazy: async () => ({ Component: (await import('@/features/admin/adminPages')).QueuePage }),
+    lazy: async () => ({ Component: (await adminPages()).QueuePage }),
   },
   {
     path: `${PATHS.extraReviews}/:extraAdditionId`,
     ...named(({ admin }) => admin.checkExtra),
     loader: loadPageTexts,
     lazy: async () => ({
-      Component: (await import('@/features/admin/adminPages')).ExtraReviewPage,
+      Component: (await adminPages()).ExtraReviewPage,
     }),
   },
   {
     path: `${PATHS.claims}/:claimId`,
     ...named(({ admin }) => admin.checkCode),
     loader: loadPageTexts,
-    lazy: async () => ({ Component: (await import('@/features/admin/adminPages')).ClaimPage }),
+    lazy: async () => ({ Component: (await adminPages()).ClaimPage }),
   },
   {
     path: `${PATHS.changes}/:changeId`,
     ...named(({ admin }) => admin.changeTitle),
     loader: loadPageTexts,
-    lazy: async () => ({ Component: (await import('@/features/admin/adminPages')).ChangePage }),
+    lazy: async () => ({ Component: (await adminPages()).ChangePage }),
   },
   {
     path: PATHS.catalog,
     ...named(({ admin }) => admin.beers),
     loader: loadPageTexts,
-    lazy: async () => ({ Component: (await import('@/features/admin/adminPages')).CatalogPage }),
+    lazy: async () => ({ Component: (await adminPages()).CatalogPage }),
   },
   {
     path: `${PATHS.catalog}/new`,
     ...named(({ admin }) => admin.addBeer),
     loader: loadPageTexts,
-    lazy: async () => ({ Component: (await import('@/features/admin/adminPages')).NewEntryPage }),
+    lazy: async () => ({ Component: (await adminPages()).NewEntryPage }),
   },
   {
     path: `${PATHS.knownCodes}/:gtin`,
     ...named(({ admin }) => admin.moveCode),
     loader: loadPageTexts,
-    lazy: async () => ({ Component: (await import('@/features/admin/adminPages')).MoveCodePage }),
+    lazy: async () => ({ Component: (await adminPages()).MoveCodePage }),
   },
   {
     path: `${PATHS.catalog}/:beerId`,
     ...named(({ admin }) => admin.correctBeer),
     loader: loadPageTexts,
-    lazy: async () => ({ Component: (await import('@/features/admin/adminPages')).EntryPage }),
+    lazy: async () => ({ Component: (await adminPages()).EntryPage }),
   },
   {
     path: `${PATHS.reports}/:reportId`,
     ...named(({ admin }) => admin.reportTitle),
     loader: loadPageTexts,
-    lazy: async () => ({ Component: (await import('@/features/admin/adminPages')).ReportPage }),
+    lazy: async () => ({ Component: (await adminPages()).ReportPage }),
   },
   {
     path: `${PATHS.receivedFeedback}/:feedbackId`,
     ...named(({ admin }) => admin.feedbackTitle),
     loader: loadPageTexts,
     lazy: async () => ({
-      Component: (await import('@/features/admin/adminPages')).MemberFeedbackPage,
+      Component: (await adminPages()).MemberFeedbackPage,
     }),
   },
   {
@@ -147,7 +152,7 @@ const adminRoutes: RouteObject[] = [
     ...named(({ admin }) => admin.breweries),
     loader: loadPageTexts,
     lazy: async () => ({
-      Component: (await import('@/features/admin/adminPages')).BreweriesPage,
+      Component: (await adminPages()).BreweriesPage,
     }),
   },
   {
@@ -155,35 +160,35 @@ const adminRoutes: RouteObject[] = [
     ...named(({ admin }) => admin.correctBrewery),
     loader: loadPageTexts,
     lazy: async () => ({
-      Component: (await import('@/features/admin/adminPages')).BreweryEntryPage,
+      Component: (await adminPages()).BreweryEntryPage,
     }),
   },
   {
     path: PATHS.merge,
     ...named(({ admin }) => admin.mergeTwo),
     loader: loadPageTexts,
-    lazy: async () => ({ Component: (await import('@/features/admin/adminPages')).MergePage }),
+    lazy: async () => ({ Component: (await adminPages()).MergePage }),
   },
   {
     path: PATHS.secondCheck,
     ...named(({ admin }) => admin.secondCheck),
     loader: loadPageTexts,
     lazy: async () => ({
-      Component: (await import('@/features/admin/adminPages')).SecondCheckPage,
+      Component: (await adminPages()).SecondCheckPage,
     }),
   },
   {
     path: PATHS.usage,
     ...named(({ admin }) => admin.usage),
     loader: loadPageTexts,
-    lazy: async () => ({ Component: (await import('@/features/admin/adminPages')).UsagePage }),
+    lazy: async () => ({ Component: (await adminPages()).UsagePage }),
   },
   {
     path: PATHS.assistant,
     ...named(({ admin }) => admin.assistant),
     loader: loadPageTexts,
     lazy: async () => ({
-      Component: (await import('@/features/admin/adminPages')).AssistantPage,
+      Component: (await adminPages()).AssistantPage,
     }),
   },
   {
@@ -194,7 +199,7 @@ const adminRoutes: RouteObject[] = [
       return loadPageTexts()
     },
     lazy: async () => ({
-      Component: (await import('@/features/admin/adminPages')).ConnectAssistantPage,
+      Component: (await adminPages()).ConnectAssistantPage,
     }),
   },
   {
@@ -202,7 +207,7 @@ const adminRoutes: RouteObject[] = [
     ...named(({ admin }) => admin.additions),
     loader: loadPageTexts,
     lazy: async () => ({
-      Component: (await import('@/features/admin/adminPages')).MemberAdditionsPage,
+      Component: (await adminPages()).MemberAdditionsPage,
     }),
   },
 ]
@@ -231,6 +236,7 @@ const memberRoutes: RouteObject[] = [
   {
     path: breweryPath(':breweryId'),
     ...named(({ brewery }) => brewery.title),
+    loader: loadPageTexts,
     lazy: async () => ({
       Component: (await import('@/features/breweries/BreweryPage')).BreweryPage,
     }),
@@ -246,21 +252,21 @@ const memberRoutes: RouteObject[] = [
     path: PATHS.settings,
     ...named(({ settings }) => settings.title),
     lazy: async () => ({
-      Component: (await import('./pages/settingsPages')).MemberSettingsPage,
+      Component: (await settingsPages()).MemberSettingsPage,
     }),
   },
   {
     path: PATHS.devices,
     ...named(({ settings }) => settings.devices),
     loader: loadPageTexts,
-    lazy: async () => ({ Component: (await import('./pages/settingsPages')).DevicesPage }),
+    lazy: async () => ({ Component: (await settingsPages()).DevicesPage }),
   },
   {
     path: PATHS.blockedMembers,
     ...named(({ settings }) => settings.blockedMembers),
     loader: loadPageTexts,
     lazy: async () => ({
-      Component: (await import('@/features/friends/memberPages')).BlockedMembersPage,
+      Component: (await memberPages()).BlockedMembersPage,
     }),
   },
   {
@@ -268,14 +274,14 @@ const memberRoutes: RouteObject[] = [
     ...named(({ notifications }) => notifications.title),
     loader: loadPageTexts,
     lazy: async () => ({
-      Component: (await import('./pages/settingsPages')).NotificationSettingsPage,
+      Component: (await settingsPages()).NotificationSettingsPage,
     }),
   },
   {
     path: PATHS.myData,
     ...named(({ settings }) => settings.myData),
     loader: loadPageTexts,
-    lazy: async () => ({ Component: (await import('./pages/settingsPages')).MyDataPage }),
+    lazy: async () => ({ Component: (await settingsPages()).MyDataPage }),
   },
   {
     path: PATHS.feedback,
@@ -319,7 +325,7 @@ const memberRoutes: RouteObject[] = [
       {
         loader: loadPageTexts,
         lazy: async () => ({
-          Component: (await import('@/features/admin/adminPages')).AdminLayout,
+          Component: (await adminPages()).AdminLayout,
         }),
         children: adminRoutes,
       },
@@ -349,7 +355,7 @@ const memberRoutes: RouteObject[] = [
     ...named(({ notifications }) => notifications.title),
     loader: loadPageTexts,
     lazy: async () => ({
-      Component: (await import('./pages/settingsPages')).NotificationsPage,
+      Component: (await settingsPages()).NotificationsPage,
     }),
   },
   {
@@ -360,27 +366,27 @@ const memberRoutes: RouteObject[] = [
   {
     path: seriesPath(':seriesId'),
     ...named(({ series }) => series.one),
-    lazy: async () => ({ Component: (await import('@/features/series/seriesPages')).SeriesPage }),
+    lazy: async () => ({ Component: (await seriesPages()).SeriesPage }),
   },
   {
     path: PATHS.findFriend,
     ...named(({ friends }) => friends.find),
     lazy: async () => ({
-      Component: (await import('@/features/friends/memberPages')).FindFriendPage,
+      Component: (await memberPages()).FindFriendPage,
     }),
   },
   {
     path: PATHS.following,
     ...named(({ friends }) => friends.followingTitle),
     lazy: async () => ({
-      Component: (await import('@/features/friends/memberPages')).FollowingPage,
+      Component: (await memberPages()).FollowingPage,
     }),
   },
   {
     path: PATHS.followers,
     ...named(({ friends }) => friends.followersTitle),
     lazy: async () => ({
-      Component: (await import('@/features/friends/memberPages')).FollowersPage,
+      Component: (await memberPages()).FollowersPage,
     }),
   },
   {
@@ -390,13 +396,39 @@ const memberRoutes: RouteObject[] = [
       forgetInviter()
       return null
     },
-    lazy: async () => ({ Component: (await import('@/features/friends/memberPages')).MemberPage }),
+    lazy: async () => ({
+      Component: (await import('./pages/MemberProfilePage')).MemberProfilePage,
+    }),
   },
   {
     path: `${PATHS.members}/:username/collection`,
     ...named(({ memberCollection }) => memberCollection.screen),
     lazy: async () => ({
-      Component: (await import('@/features/friends/memberPages')).MemberCollectionPage,
+      Component: (await memberPages()).MemberCollectionPage,
+    }),
+  },
+  {
+    path: `${PATHS.members}/:username/extras`,
+    ...named(({ extras }) => extras.title),
+    loader: loadPageTexts,
+    lazy: async () => ({
+      Component: (await memberPages()).MemberExtrasPage,
+    }),
+  },
+  {
+    path: `${PATHS.members}/:username/series`,
+    ...named(({ series }) => series.title),
+    loader: loadPageTexts,
+    lazy: async () => ({
+      Component: (await seriesPages()).MemberSeriesPage,
+    }),
+  },
+  {
+    path: `${PATHS.members}/:username/series/:seriesId`,
+    ...named(({ series }) => series.one),
+    loader: loadPageTexts,
+    lazy: async () => ({
+      Component: (await seriesPages()).MemberOneSeriesPage,
     }),
   },
   {
@@ -408,7 +440,7 @@ const memberRoutes: RouteObject[] = [
     path: `${PATHS.members}/:username/comparison/beers`,
     ...named(({ comparison }) => comparison.commonBeers),
     lazy: async () => ({
-      Component: (await import('@/features/friends/memberPages')).CommonBeersPage,
+      Component: (await memberPages()).CommonBeersPage,
     }),
   },
   {
@@ -436,12 +468,21 @@ const memberRoutes: RouteObject[] = [
         path: PATHS.series,
         ...named(({ series }) => series.title),
         lazy: async () => ({
-          Component: (await import('@/features/series/seriesPages')).AllSeriesPage,
+          Component: (await seriesPages()).AllSeriesPage,
         }),
       },
       {
         path: PATHS.breweries,
+        ...named(({ breweries }) => breweries.title),
+        loader: loadPageTexts,
+        lazy: async () => ({
+          Component: (await import('@/features/breweries/BreweriesPage')).BreweriesPage,
+        }),
+      },
+      {
+        path: PATHS.map,
         ...named(({ map }) => map.title),
+        loader: loadPageTexts,
         lazy: async () => ({ Component: (await import('@/features/map/MapPage')).MapPage }),
       },
       {

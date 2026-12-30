@@ -1,6 +1,7 @@
+import { foundFirst } from '@/features/breweries/foundBreweries'
 import type { Country } from '@/shared/api/client'
-import { foundFirst, type PlacedBrewery } from './foundBreweries'
 import { groupedBy } from './groupedBy'
+import type { PlacedBrewery } from './placedBreweries'
 import type { MapPoint } from './projection'
 
 const MOST_COUNTRIES_NEARBY = 2

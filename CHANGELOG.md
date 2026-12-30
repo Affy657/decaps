@@ -2,6 +2,21 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.49.0] - 2026-12-30
+
+### Added
+
+- **A wall of breweries**: each one on its beer mat, those you found first, and the map gets a page of its own.
+
+### Changed
+
+- **A bigger level bar**: it takes the whole width of its card, under the level and the XP left.
+- **Every collection on the profile**: beers, formats, completed albums and oddities each open from the profile, yours and the ones of the other members, who now see your oddities too.
+
+### Fixed
+
+- **Pages load in their own shape**: the page of a beer, the friends, the leaderboards, the notifications and the settings show the outline of what is coming instead of a spinner.
+
 ## [0.48.4] - 2026-12-30
 
 ### Changed

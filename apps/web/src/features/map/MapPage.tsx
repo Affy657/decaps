@@ -1,36 +1,26 @@
 import { X } from 'lucide-react'
 import { useMemo, useRef, type ReactNode, type RefObject } from 'react'
 import { useSearchParams } from 'react-router'
-import { useCollectionQuery } from '@/features/collection/useCollection'
-import type { CollectedBeer } from '@/features/collection/collectedBeer'
+import { countFound, type FoundBrewery } from '@/features/breweries/foundBreweries'
+import { LoadedBreweries } from '@/features/breweries/LoadedBreweries'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { GhostFrames } from '@/features/beers/FrameGrid'
-import { Loaded } from '@/features/friends/Loaded'
 import { Screen } from '@/features/friends/Screen'
-import type { MappedBrewery } from '@/shared/api/client'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
-import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { countryName } from '@/shared/i18n/countryName'
+import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { BreweryMap } from './BreweryMap'
 import { BreweryRows } from './BreweryRows'
 import { CountryRows } from './CountryRows'
-import {
-  byCountry,
-  countFound,
-  findBreweries,
-  foundCountries,
-  isPlaced,
-  type FoundBrewery,
-} from './foundBreweries'
 import { groupBreweries, groupOf, nameGroup, steadyScale, type Group } from './groups'
 import { readSelection, readView, withSelection, withView, type Selection } from './mapAddress'
 import styles from './MapPage.module.css'
+import { byCountry, foundCountries, placeBreweries } from './placedBreweries'
 import { startOf, viewOfCountry } from './startOfMap'
-import { useMappedBreweries } from './useMappedBreweries'
 import { useMapView } from './useMapView'
 import { useSize } from './useSize'
 import { ZoomButtons } from './ZoomButtons'
@@ -48,7 +38,7 @@ type PanelProps = {
 }
 
 function Panel({ heading, title, count, onClose, children }: PanelProps) {
-  const { map } = useTexts()
+  const { map } = usePageTexts()
   return (
     <div className={styles.over}>
       <FoamPanel>
@@ -71,22 +61,24 @@ function Panel({ heading, title, count, onClose, children }: PanelProps) {
 
 function useNamedGroups(breweries: readonly FoundBrewery[], scale: number) {
   const texts = useTexts()
-  const placed = useMemo(() => breweries.filter(isPlaced), [breweries])
+  const { map } = usePageTexts()
+  const placed = useMemo(() => placeBreweries(breweries), [breweries])
   const groups = useMemo(() => groupBreweries(placed, scale), [placed, scale])
   const names = useMemo(() => {
     const nameOf = (group: Group) => {
       const named = nameGroup(group, placed)
       if (named.kind === 'country') return countryName(named.country, texts)
-      if (named.kind === 'countries') return texts.map.countries(named.count)
-      return named.kind === 'around' ? texts.map.around(named.name) : named.name
+      if (named.kind === 'countries') return map.countries(named.count)
+      return named.kind === 'around' ? map.around(named.name) : named.name
     }
     return new Map(groups.map((group) => [group, nameOf(group)]))
-  }, [groups, placed, texts])
+  }, [groups, placed, texts, map])
   return { groups, nameOf: (group: Group) => names.get(group) ?? '' }
 }
 
 function Explorer({ breweries }: { readonly breweries: readonly FoundBrewery[] }) {
   const texts = useTexts()
+  const { map: words } = usePageTexts()
   const [address, setAddress] = useSearchParams()
   const selection = readSelection(address)
   const { ref: stage, size } = useSize()
@@ -99,7 +91,7 @@ function Explorer({ breweries }: { readonly breweries: readonly FoundBrewery[] }
   const { groups, nameOf } = useNamedGroups(breweries, steadyScale(map.view.scale))
   const countries = useMemo(() => byCountry(breweries), [breweries])
   const found = useMemo(() => foundCountries(breweries), [breweries])
-  const outOf = (some: readonly FoundBrewery[]) => texts.map.outOf(countFound(some), some.length)
+  const outOf = (some: readonly FoundBrewery[]) => words.outOf(countFound(some), some.length)
   const heading = useRef<HTMLHeadingElement>(null)
   const select = (chosen: Selection | null, view = map.view, options = IN_PLACE) =>
     setAddress((current) => withSelection(withView(current, view), chosen), options)
@@ -134,14 +126,14 @@ function Explorer({ breweries }: { readonly breweries: readonly FoundBrewery[] }
             groups={groups}
             found={found}
             chosen={chosenGroup}
-            labelOf={(group) => texts.map.group(nameOf(group), outOf(group.breweries))}
+            labelOf={(group) => words.group(nameOf(group), outOf(group.breweries))}
             onChoose={(group) => select(group && { kind: 'brewery', id: group.id })}
           />
         </div>
         <ZoomButtons onZoom={map.zoomBy} />
       </div>
       {chosen === undefined ? (
-        <Panel heading={heading} title={texts.map.found(countFound(breweries), breweries.length)}>
+        <Panel heading={heading} title={words.found(countFound(breweries), breweries.length)}>
           <CountryRows countries={countries} onChoose={chooseCountry} />
         </Panel>
       ) : (
@@ -158,44 +150,29 @@ function Explorer({ breweries }: { readonly breweries: readonly FoundBrewery[] }
   )
 }
 
-type LoadedMapProps = {
-  readonly breweries: readonly MappedBrewery[]
-  readonly collection: readonly CollectedBeer[]
-}
-
-function LoadedMap({ breweries, collection }: LoadedMapProps) {
-  const { map } = useTexts()
-  const found = useMemo(() => findBreweries(breweries, collection), [breweries, collection])
-  if (found.length === 0) {
-    return (
-      <EmptyPanel
-        picture={<GhostFrames count={MISSING_FRAMES} />}
-        title={map.emptyTitle}
-        text={map.emptyText}
-      />
-    )
-  }
-  return <Explorer breweries={found} />
-}
-
 export function MapPage() {
-  const { common, map } = useTexts()
-  const collection = useCollectionQuery()
-  const loading = <Spinner size="lg" ariaLabel={common.loading} />
+  const { map } = useTexts()
+  const page = usePageTexts()
   return (
     <Screen
       title={map.title}
-      info={{ title: map.title, text: map.info }}
+      info={{ title: map.ofBreweries, text: page.map.info }}
       onBack={useGoBack(PATHS.series)}
       aboveBar
     >
-      <Loaded query={useMappedBreweries()} loading={loading}>
-        {(breweries) => (
-          <Loaded query={collection} loading={loading}>
-            {({ beers }) => <LoadedMap breweries={breweries} collection={beers} />}
-          </Loaded>
-        )}
-      </Loaded>
+      <LoadedBreweries>
+        {(breweries) =>
+          breweries.length === 0 ? (
+            <EmptyPanel
+              picture={<GhostFrames count={MISSING_FRAMES} />}
+              title={page.map.emptyTitle}
+              text={page.map.emptyText}
+            />
+          ) : (
+            <Explorer breweries={breweries} />
+          )
+        }
+      </LoadedBreweries>
     </Screen>
   )
 }

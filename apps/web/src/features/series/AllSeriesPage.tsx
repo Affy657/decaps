@@ -1,11 +1,13 @@
 import { Bookmark, Map } from 'lucide-react'
+import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { GhostFrames } from '@/features/beers/FrameGrid'
+import { findBreweries } from '@/features/breweries/foundBreweries'
+import { useMappedBreweries } from '@/features/breweries/useMappedBreweries'
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import { useWishes } from '@/features/collection/useWishes'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Screen } from '@/features/friends/Screen'
-import { useMappedBreweries } from '@/features/map/useMappedBreweries'
 import { NotificationBell } from '@/features/notifications/NotificationBell'
 import type { Series } from '@/shared/api/client'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
@@ -27,7 +29,8 @@ type EverySeriesProps = {
 function EverySeries({ series, collection }: EverySeriesProps) {
   const { series: texts } = useTexts()
   const { data: wishes = [] } = useWishes()
-  const { data: breweries = [] } = useMappedBreweries()
+  const { data: mapped = [] } = useMappedBreweries()
+  const breweries = useMemo(() => findBreweries(mapped, collection), [mapped, collection])
   const crates = useCrates(series, collection)
   return (
     <>
@@ -38,12 +41,7 @@ function EverySeries({ series, collection }: EverySeriesProps) {
           text={texts.emptyText}
         />
       )}
-      <SeriesShelves
-        crates={crates}
-        wishes={wishes}
-        breweries={breweries}
-        collection={collection}
-      />
+      <SeriesShelves crates={crates} wishes={wishes} breweries={breweries} />
     </>
   )
 }
@@ -55,9 +53,9 @@ function Shortcuts() {
     <>
       <IconButton
         icon={Map}
-        ariaLabel={map.title}
+        ariaLabel={map.ofBreweries}
         variant="highlighted"
-        onClick={() => void navigate(PATHS.breweries)}
+        onClick={() => void navigate(PATHS.map)}
       />
       <IconButton
         icon={Bookmark}

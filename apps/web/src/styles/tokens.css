@@ -153,6 +153,8 @@
   --color-brown-glass: var(--p-bottle);
   --color-cardboard: var(--p-cream);
   --color-cardboard-shade: var(--p-foam-200);
+  --color-coaster: var(--p-white);
+  --color-blank-coaster: light-dark(var(--p-foam-50), var(--p-foam-400));
   --color-metal: var(--p-metal);
   --color-format: var(--p-amber-400);
   --color-star: var(--p-yellow-500);
@@ -319,6 +321,8 @@
   --opacity-locked: 0.5;
   --opacity-lost-life: 0.3;
   --opacity-missing: 0.75;
+  --opacity-coaster-to-find: 0.6;
+  --opacity-coaster-seam: 0.45;
   --opacity-format-to-find: 0.55;
   --shade-behind: 8%;
   --opacity-foam-shadow: 0.28;
@@ -379,6 +383,8 @@
   --path-badge-size: calc(4 * var(--phone-rem));
   --path-line-width: calc(0.5 * var(--phone-rem));
   --figure-line: calc(0.125 * var(--phone-rem));
+  --level-height: calc(4.75 * var(--phone-rem));
+  --level-bar-height: calc(1.125 * var(--phone-rem));
   --ghost-line-height: 0.625em;
   --ghost-glow: 0.55;
   --ghost-chip-width: calc(6 * var(--phone-rem));
@@ -386,6 +392,12 @@
   --own-pile-width: min(calc(2.75 * var(--phone-rem)), 11.5vw);
   --own-band-height: calc(4.75 * var(--phone-rem));
   --lone-favorite-width: 42%;
+  --coaster-corner: 22%;
+  --coaster-seam-inset: 2.5%;
+  --coaster-seam-corner: 19%;
+  --coaster-initials-size: 44cqi;
+  --coaster-overhang: calc(-0.4375 * var(--phone-rem));
+  --brewery-coaster-width: min(calc(8 * var(--phone-rem)), 34vw);
   --map-height: clamp(calc(15 * var(--phone-rem)), 56svh, calc(34 * var(--phone-rem)));
   --group-cap-size: calc(2.625 * var(--phone-rem));
   --unknown-cap-size: calc(1.875 * var(--phone-rem));
@@ -399,6 +411,7 @@
   --shelf-crate-height: calc(6.6 * var(--phone-rem));
   --shelf-beer-height: calc(7.4 * var(--phone-rem));
   --shelf-place-width: calc(4 * var(--phone-rem));
+  --shelf-coaster-width: calc(6.6 * var(--phone-rem));
   --shelf-map-height: calc(11 * var(--phone-rem));
   --shelf-room: calc(15 * var(--phone-rem));
   --header-room: calc(10 * var(--phone-rem));
@@ -458,6 +471,7 @@
   --title-letter: 0.66;
   --title-lines: 5;
   --detail-share: 0.5625;
+  --detail-letter: 0.58;
   --cap-words-share: 0.8;
   --name-lines: 3;
   --beer-columns: repeat(auto-fill, minmax(max(28%, 5rem), 1fr));

@@ -14,6 +14,7 @@ describe('isRestingPage', () => {
     PATHS.collection,
     PATHS.series,
     PATHS.breweries,
+    PATHS.map,
     PATHS.wishes,
     PATHS.activity,
     PATHS.friends,

@@ -36,5 +36,14 @@
 
   font: var(--font-heading-sm);
   font-size: clamp(var(--font-size-detail-least), var(--fitting-size), var(--font-size-title-sm));
+  line-height: calc(var(--font-size-title-sm) * var(--line-height-tight));
+  white-space: nowrap;
+}
+
+.noun {
+  --title-lines: 1;
+  --title-letter: var(--detail-letter);
+
+  font-size: min(var(--fitting-size), var(--font-size-tab));
   white-space: nowrap;
 }

@@ -1,14 +1,23 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
+import type { CollectedBeer } from '@/features/collection/collectedBeer'
+import { onShelf, toCollectedExtra } from '@/features/extras/collectedExtra'
 import { forgetNotifications } from '@/features/notifications/useReceivedNotifications'
 import { changeShown } from '@/shared/api/changeShown'
-import type { FriendBeer, MemberBeer, MemberProfile, MemberSummary } from '@/shared/api/client'
+import type {
+  FriendBeer,
+  MemberBeer,
+  MemberExtra,
+  MemberProfile,
+  MemberSummary,
+} from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
 import {
   FEED_KEY,
   FRIENDS_KEY,
   LEADERBOARD_KEY,
   memberCollectionKey,
+  memberExtrasKey,
   profileKey,
   PROFILES_KEY,
   WORLD_KEY,
@@ -23,6 +32,7 @@ import {
   readLeaderboard,
   readMember,
   readMemberCollection,
+  readMemberExtras,
   readSentBeers,
   readWorldLeaderboard,
   searchMembers,
@@ -85,6 +95,18 @@ export function useMemberSearch(username: string) {
     queryFn: () => searchMembers(username),
     enabled: isSearchable(username),
     placeholderData: keepPreviousData,
+  })
+}
+
+const shelfOf = (extras: readonly MemberExtra[]): readonly CollectedBeer[] =>
+  extras.map((extra) => onShelf(toCollectedExtra({ ...extra, liked: false })))
+
+export function useMemberExtras(username: string) {
+  return useQuery({
+    queryKey: memberExtrasKey(username),
+    queryFn: () => readMemberExtras(username),
+    ...keptOnPhone,
+    select: shelfOf,
   })
 }
 

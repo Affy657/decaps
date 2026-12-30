@@ -51,6 +51,7 @@ describe('moveBetween', () => {
     ['/app/collection', '/app/profile', NavigationType.Push, 'tab'],
     ['/app/activity', '/app/friends', NavigationType.Push, 'forward'],
     ['/app/series', '/app/breweries', NavigationType.Push, 'forward'],
+    ['/app/breweries', '/app/map', NavigationType.Push, 'forward'],
     ['/app/wishes', '/app/series', NavigationType.Pop, 'back'],
     ['/app/series', '/app/series/full', NavigationType.Push, 'forward'],
     ['/app/collection', '/app/collection/12', NavigationType.Push, 'forward'],

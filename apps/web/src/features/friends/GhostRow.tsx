@@ -1,11 +1,11 @@
-import type { ReactNode } from 'react'
+import { GhostBadge } from '@/shared/components/Ghosts/GhostBadge'
 import { GhostLine } from '@/shared/components/Ghosts/GhostLine'
 import styles from './GhostRow.module.css'
 
-export function GhostRow({ children }: { readonly children: ReactNode }) {
+export function GhostRow() {
   return (
     <div className={styles.row}>
-      {children}
+      <GhostBadge />
       <GhostLine />
     </div>
   )

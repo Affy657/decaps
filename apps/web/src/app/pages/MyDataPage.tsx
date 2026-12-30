@@ -1,10 +1,12 @@
 import { useMutation } from '@tanstack/react-query'
 import { Beer, CircleUserRound, Download, Star, Zap } from 'lucide-react'
 import { Loaded } from '@/features/friends/Loaded'
-import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
 import type { OwnedBeer } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
+import { GhostButton } from '@/shared/components/Ghosts/GhostButton'
+import { GhostLine } from '@/shared/components/Ghosts/GhostLine'
+import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
 import { isUnknownTaste, toTaste } from '@/shared/domain/taste'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
@@ -71,12 +73,32 @@ function MyData({ data }: { readonly data: MemberData }) {
   )
 }
 
+function GhostMyData() {
+  const { myData } = usePageTexts()
+  const rows = [
+    { icon: CircleUserRound, name: myData.profile },
+    { icon: Beer, name: myData.collection },
+    { icon: Star, name: myData.opinions },
+  ]
+  return (
+    <Ghosts>
+      <IconRows ariaLabel={myData.contents} button={<GhostButton />}>
+        {rows.map((row) => (
+          <IconRow key={row.name} {...row}>
+            <GhostLine length="short" />
+          </IconRow>
+        ))}
+      </IconRows>
+    </Ghosts>
+  )
+}
+
 export function MyDataPage() {
   const { myData } = usePageTexts()
   const goBack = useGoBack(PATHS.settings)
   return (
     <Screen title={myData.title} info={{ title: myData.title, text: myData.info }} onBack={goBack}>
-      <Loaded query={useMyData()} loading={<LoadingMembers />}>
+      <Loaded query={useMyData()} loading={<GhostMyData />}>
         {(data) => <MyData data={data} />}
       </Loaded>
     </Screen>

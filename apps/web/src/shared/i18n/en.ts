@@ -10,6 +10,8 @@ import type { Texts } from './texts'
 import { someNames } from './someNames'
 import { waitIn } from './wait'
 
+const FIRST_SHORTENED = 10_000
+
 const decimalFormat = new Intl.NumberFormat('en-US')
 const shortFormat = new Intl.NumberFormat('en-US', { notation: 'compact' })
 const averageFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1 })
@@ -108,6 +110,9 @@ const colorGroups: Record<BeerColor, string> = {
   brown: 'Brown',
   black: 'Black',
 }
+
+const shortNumber = (count: number) =>
+  (count < FIRST_SHORTENED ? decimalFormat : shortFormat).format(count)
 
 const beersCount = (count: number) => countOf(count, 'beer', 'beers')
 const formatsCount = (count: number) => countOf(count, 'format', 'formats')
@@ -234,11 +239,6 @@ export const en: Texts = {
   brewery: {
     title: 'Brewery',
     place: (city, country) => `${city}, ${country}`,
-    since: (year) => `Since ${year}`,
-    yourBeers: 'Your beers',
-    outOf: (count, total) => `${count} out of ${total}`,
-    totalHint: 'We count the beers of this brewery that are in Décaps’. It may make others.',
-    noneYet: 'None so far',
   },
   taste: {
     title: 'Taste',
@@ -391,8 +391,6 @@ export const en: Texts = {
     figures: {
       beers: (count) => (count === 1 ? 'beer' : 'beers'),
       formats: (count) => (count === 1 ? 'format' : 'formats'),
-      average: 'average',
-      level: 'level',
     },
     otherColor: 'Other',
     missing: 'This member does not exist',
@@ -807,7 +805,7 @@ export const en: Texts = {
     add: 'Add it',
     added: 'Added!',
     level: (level) => `Level ${level}`,
-    remaining: (experience) => `${decimalFormat.format(experience)} XP to go`,
+    remaining: (experience) => `${shortNumber(experience)} XP to go`,
     earned: (experience) => `+${experience} XP`,
     firstColors,
     firstStyles,
@@ -1075,6 +1073,7 @@ export const en: Texts = {
   },
   series: {
     title: 'Albums',
+    noun: (count) => (count === 1 ? 'album' : 'albums'),
     one: 'Album',
     info: 'An album gathers beers that belong together: every version of one beer, a brewery, a theme. A beer counts as soon as it is in your collection, whatever its format.',
     formatsInfo:
@@ -1116,22 +1115,14 @@ export const en: Texts = {
     seeAll: 'See every album',
     advanced: () => 'One step closer',
   },
-  map: {
+  breweries: {
     title: 'Breweries',
-    info: 'A brewery counts as soon as you have one of its beers. When nobody knows yet who brews a beer, it is not on the map.',
-    outOf: (count: number, total: number) => `${count} of ${total}`,
-    found: (count: number, total: number) =>
-      `${count} of ${countOf(total, 'brewery', 'breweries')}`,
     discovered: (count: number) => countOf(count, 'found', 'found'),
-    around: (city: string) => `Around ${city}`,
-    countries: (count: number) => `${count} countries`,
-    group: (name: string, count: string) => `${name}, ${count}`,
+  },
+  map: {
+    title: 'Map',
+    ofBreweries: 'Map of the breweries',
     toFind: 'still to find',
-    closer: 'Zoom in',
-    farther: 'Zoom out',
-    seeAll: 'Back to every country',
-    emptyTitle: 'The map is all white',
-    emptyText: 'The mapmaker is still looking for a pencil. Come back soon.',
   },
   wishes: {
     title: 'Wish list',

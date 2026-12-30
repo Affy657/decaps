@@ -1,5 +1,6 @@
-import { isFound, isPlaced, type FoundBrewery, type PlacedBrewery } from './foundBreweries'
+import { isFound, type FoundBrewery } from '@/features/breweries/foundBreweries'
 import type { Selection } from './mapAddress'
+import { placeBreweries, type PlacedBrewery } from './placedBreweries'
 import { boxAround, fitting, holds, HOME, type Box, type Size, type View } from './view'
 import world from './world.json'
 
@@ -18,7 +19,7 @@ export function viewOfCountry(
   size: Size,
 ): View | null {
   const mainland = world.find((drawn) => drawn.country === country)?.mainland
-  const brewed = breweries.filter(isPlaced).filter((brewery) => brewery.country === country)
+  const brewed = placeBreweries(breweries.filter((brewery) => brewery.country === country))
   const places = [...placesOf(brewed), ...(mainland === undefined ? [] : cornersOf(mainland))]
   return places.length === 0 ? null : fitting(boxAround(places), size, CORNERS_MARGIN)
 }
@@ -28,7 +29,7 @@ export function startOf(
   selection: Selection | null,
   size: Size,
 ): View {
-  const placed = breweries.filter(isPlaced)
+  const placed = placeBreweries(breweries)
   if (selection?.kind === 'country') {
     const view = viewOfCountry(selection.id, breweries, size)
     if (view !== null) return view

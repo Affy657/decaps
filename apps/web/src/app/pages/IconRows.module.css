@@ -23,6 +23,12 @@
   height: var(--icon-size);
 }
 
+.ghost {
+  --round-button-size: var(--icon-size);
+
+  flex: none;
+}
+
 .words {
   display: grid;
   flex: 1;

@@ -55,6 +55,10 @@
     calc(var(--arrival-rank) * var(--arrival-step)) backwards;
 }
 
+.ghostBar {
+  line-height: var(--space-2-5);
+}
+
 @keyframes fill {
   from {
     scale: 0 1;

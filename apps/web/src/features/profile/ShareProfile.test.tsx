@@ -126,7 +126,7 @@ describe('ShareProfile', () => {
     })
     const { sheet, user } = await openSheet()
     await user.click(sheet.getByRole('button', { name: 'Inviter un ami' }))
-    expect(sheet.getByRole('status', { name: 'Chargement' })).toBeInTheDocument()
+    expect(sheet.getByText('Chargement')).toBeInTheDocument()
     expect(sheet.queryByRole('img')).not.toBeInTheDocument()
     expect(sheet.queryByRole('button', { name: 'Copier le lien' })).not.toBeInTheDocument()
     expect(sheet.queryByRole('button', { name: 'Partager' })).not.toBeInTheDocument()

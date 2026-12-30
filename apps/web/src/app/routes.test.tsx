@@ -51,6 +51,7 @@ const LUCAS: MemberProfile = {
   colors: [],
   formatCount: 0,
   commonBeerCount: 0,
+  extraCount: 0,
   averageRating: null,
   level: 1,
 }
@@ -261,6 +262,7 @@ describe('routes', () => {
     ['/app/activity', 'Amis'],
     ['/app/series', 'Albums'],
     ['/app/breweries', 'Brasseries'],
+    ['/app/map', 'Carte'],
     ['/app/wishes', 'Liste d’envies'],
     ['/app/breweries/factice', 'Brasserie de la Factice'],
   ])('opens %s', async (path, title) => {

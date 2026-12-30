@@ -515,7 +515,7 @@ describe('BeerPage', () => {
   it('lets me go back while the beer is loading', async () => {
     stubApi({ 'GET /me/collection': () => new Promise<Response>(() => undefined) })
     const { container, router } = open('/app/collection/pipeau')
-    expect(await screen.findByRole('status', { name: 'Chargement' })).toBeInTheDocument()
+    expect(await screen.findByText('Chargement')).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
     expect(router.state.location.pathname).toBe('/app/collection')
