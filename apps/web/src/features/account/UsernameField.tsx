@@ -3,6 +3,8 @@ import { Field } from '@/shared/components/Field/Field'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { isAboutUsername } from './usernameProblem'
 
+const MAXIMUM_LENGTH = 20
+
 type UsernameFieldProps = {
   readonly value: string
   readonly error: Error | null
@@ -24,6 +26,7 @@ export function UsernameField({ value, error, onChange }: UsernameFieldProps) {
           autoComplete="username"
           autoCapitalize="words"
           spellCheck={false}
+          maxLength={MAXIMUM_LENGTH}
           value={value}
           onChange={(event) => onChange(event.target.value)}
         />

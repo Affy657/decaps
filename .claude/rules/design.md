@@ -37,6 +37,8 @@ Everything that grows has a limit, chosen for its place when the screen is writt
 - **Text grows with the text size of the phone, drawings do not.** A `--font-size-*` is in `rem`. A gap, a cap, a photo or a bar is in `--phone-rem`, which hardly grows, so the words get the room. A word written on a cap takes a `--font-size-cap-*`.
 - **Two levels of colors**: `--p-*` primitives never leave `tokens.css`, modules use the roles (`--color-*`).
 - A role is declared once, with `light-dark()`. The theme follows the phone, unless the member chooses one in the settings.
+- **An element with its own `color-scheme` carries `data-own-scheme`**, as the bottom bar does. Without it, its colors are right on the development server and wrong once built, see [0084](../../docs/adr/0084-open-on-the-phones-stuck-on-ios-16.md).
+- **The oldest phone runs iOS 16.4.** Look for the first Safari of a new property. A drawing shrinks with `scale`, never `zoom`. A `fieldset` is a flex column, never a grid, which writes its `legend` one word per line there.
 - `:hover` lives inside `@media (hover: hover)`.
 
 ## Phone
@@ -46,7 +48,7 @@ Everything that grows has a limit, chosen for its place when the screen is writt
 - An animation has a version for `prefers-reduced-motion`, where the screen arrives finished.
 - **What moves inside a drawing moves with `transform`, on its own `<svg>`.** Chromium hands neither `translate`, `rotate` nor `scale` on an SVG element to the graphics chip, nor what moves inside an `<svg>` that has a shadow: it paints the whole drawing again at each frame, and a slow phone skips frames. `PileOfCaps` shows the way.
 - **A shadow or an effect that repeats in a list is never a `filter`.** An iPhone computes it with its processor at each scroll: a collection of 400 beers took ten times longer to draw. A drawing takes `HardShadow`, a box takes `box-shadow`.
-- Fixed elements respect `--safe-top` and `--safe-bottom`.
+- Fixed elements respect `--safe-top` and `--safe-bottom`, and `--safe-left` or `--safe-right` in a corner, for a phone held sideways.
 - **The bar of the phone above the app continues the screen.** A surface that can touch the top of the screen, other than the beer background, carries `foamAtTop`, `amberAtTop` or `cameraAtTop` as its `ref`, from `shared/topOfScreen.ts`. Its colors are those of the tokens, and `phoneBars.spec.ts` compares them with the page.
 - **The bar of the phone below the app has one color, for both themes.** Android reads it in `theme_color` of the manifest, never in the page. It is the white of `--color-bar` in the light theme, so the two change together.
 - What stays fixed or sticky keeps its room on `:root` with `scroll-padding`, as `BottomBar.module.css` does. Otherwise the keyboard reaches controls hidden behind it.

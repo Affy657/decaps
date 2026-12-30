@@ -1,6 +1,6 @@
 .corner {
   position: absolute;
   top: calc(var(--safe-top) + var(--space-1));
-  right: var(--space-3);
+  right: max(var(--space-3), var(--safe-right));
   z-index: var(--layer-content);
 }

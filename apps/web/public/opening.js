@@ -50,7 +50,7 @@ function reloadOnce({ target }) {
   setTimeout(() => location.reload(), BEFORE_RELOAD_MS)
 }
 
-if (CSS.supports('color', 'light-dark(#fff, #000)')) {
+if (CSS.supports('width', '1lh') && CSS.supports('color', 'color-mix(in srgb, #fff, #000)')) {
   showTheme(readKept('theme'))
   if (readKept('bottom-bar') === 'brown') document.documentElement.dataset.bottomBar = 'brown'
   askForTexts(textFiles[findLanguage()])

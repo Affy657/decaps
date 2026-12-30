@@ -10,10 +10,13 @@
 
 .picture {
   --arrival: 100%;
+  --shrink: 1;
 
   display: grid;
   justify-items: center;
   width: var(--tour-picture-width);
+  margin-block: calc((var(--shrink) - 1) * var(--tour-half-picture));
+  scale: var(--shrink);
   animation: arrive var(--duration-sheet) var(--ease-land) backwards;
 }
 
@@ -56,12 +59,12 @@
 
 @media (max-height: 45rem) {
   .picture {
-    zoom: 0.8;
+    --shrink: 0.8;
   }
 }
 
 @media (max-height: 38rem) {
   .picture {
-    zoom: 0.62;
+    --shrink: 0.62;
   }
 }

@@ -147,6 +147,7 @@ function findDeclarationProblems(text) {
   if (property === undefined) return []
   const value = rawValue.replace(/;$/, '').replaceAll(/var\(--[\w-]+\)/g, '')
   return [
+    property === 'zoom' && 'zoom, which older iPhones ignore: use scale',
     rawValue.includes('var(--p-') && 'primitive token',
     LITERAL_COLOR.test(value) && 'literal color',
     hasLiteralMeasure(property, value) && `literal value in ${property}`,
