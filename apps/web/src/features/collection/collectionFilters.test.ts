@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { toRating } from '@/shared/domain/rating'
 import {
   countByColor,
+  countByShortcut,
   filterBeers,
   sizesIn,
   STRENGTH_FILTERS,
@@ -129,6 +130,39 @@ describe('countByColor', () => {
     expect(countByColor([amber], ['red', 'bottle'])).toEqual([
       { color: 'amber', count: 1 },
       { color: 'red', count: 0 },
+    ])
+  })
+})
+
+describe('countByShortcut', () => {
+  const free = beerWith({ id: 'free', alcoholByVolume: 0, color: 'blonde' })
+
+  it('counts the liked beers, then those without alcohol', () => {
+    expect(countByShortcut([free, amber, blonde], [])).toEqual([
+      { shortcut: 'liked', count: 1 },
+      { shortcut: 'alcoholFree', count: 1 },
+    ])
+  })
+
+  it('leaves out what the collection does not have, unless it is chosen', () => {
+    expect(countByShortcut([blonde], [])).toEqual([])
+    expect(countByShortcut([blonde], ['liked'])).toEqual([{ shortcut: 'liked', count: 0 }])
+  })
+
+  it('counts among the other filters, and stays in its place at zero', () => {
+    expect(countByShortcut([free, amber], ['blonde', 'liked'])).toEqual([
+      { shortcut: 'liked', count: 0 },
+      { shortcut: 'alcoholFree', count: 0 },
+    ])
+    expect(countByShortcut([free, amber], ['blonde'])).toEqual([
+      { shortcut: 'liked', count: 0 },
+      { shortcut: 'alcoholFree', count: 1 },
+    ])
+  })
+
+  it('counts the beers without alcohol whatever the strength that is chosen', () => {
+    expect(countByShortcut([free, brown], ['strong'])).toEqual([
+      { shortcut: 'alcoholFree', count: 1 },
     ])
   })
 })

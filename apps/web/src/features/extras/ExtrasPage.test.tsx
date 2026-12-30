@@ -58,7 +58,7 @@ describe('ExtrasPage', () => {
     const { container } = open({ [READ]: holding(CITRON, ORIGINAL) })
     expect(await screen.findByRole('heading', { name: '2 hors-\u2060série' })).toBeInTheDocument()
     expect(names()).toEqual(['Citron', 'Original'])
-    expect(screen.queryByRole('group', { name: 'Couleurs' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Filtres rapides' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /filtrer/i })).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })

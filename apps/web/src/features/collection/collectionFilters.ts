@@ -24,6 +24,10 @@ const LIKED_FILTERS = ['liked'] as const
 const RATING_FILTERS = ['fourStars', 'threeStars', 'unrated'] as const
 const OPINION_FILTERS = [...LIKED_FILTERS, ...RATING_FILTERS] as const
 
+const SHORTCUT_GROUPS = { liked: LIKED_FILTERS, alcoholFree: STRENGTH_FILTERS } as const
+const SHORTCUTS = ['liked', 'alcoholFree'] as const
+type Shortcut = (typeof SHORTCUTS)[number]
+
 export type BeerOwner = 'you' | 'member'
 
 export const OPINIONS_SEEN_OF: Record<BeerOwner, readonly (typeof OPINION_FILTERS)[number][]> = {
@@ -151,6 +155,19 @@ export function countByColor(
     .toSorted((first, second) => second.count - first.count)
 }
 
+export function countByShortcut(
+  beers: readonly CollectedBeer[],
+  filters: readonly CollectionFilter[],
+): readonly { readonly shortcut: Shortcut; readonly count: number }[] {
+  return SHORTCUTS.filter(
+    (shortcut) => filters.includes(shortcut) || beers.some((beer) => matchesBeer(beer, shortcut)),
+  ).map((shortcut) => {
+    const group: readonly CollectionFilter[] = SHORTCUT_GROUPS[shortcut]
+    const others = filters.filter((filter) => !group.includes(filter))
+    return { shortcut, count: filterBeers(beers, [...others, shortcut]).length }
+  })
+}
+
 export function stylesIn(
   beers: readonly CollectedBeer[],
   filters: readonly CollectionFilter[],
@@ -176,4 +193,11 @@ export function formatsAmong(filters: readonly CollectionFilter[]): readonly Bee
 
 export function withoutColors(filters: readonly CollectionFilter[]): readonly CollectionFilter[] {
   return filters.filter((filter) => !isBeerColor(filter))
+}
+
+export function withoutQuickFilters(
+  filters: readonly CollectionFilter[],
+): readonly CollectionFilter[] {
+  const shortcuts: readonly CollectionFilter[] = SHORTCUTS
+  return withoutColors(filters).filter((filter) => !shortcuts.includes(filter))
 }
