@@ -29,7 +29,7 @@ function CodesLeft({ count }: { readonly count: number }) {
 }
 
 export function SecondCheckPage() {
-  const { admin, common } = useTexts()
+  const { admin } = useTexts()
   const { secondCheck } = usePageTexts()
   const goBack = useGoBack(PATHS.reviews)
   const check = useSecondCheck()
@@ -37,7 +37,7 @@ export function SecondCheckPage() {
   return (
     <Screen
       title={admin.secondCheck}
-      info={{ ariaLabel: common.about(admin.secondCheck), text: secondCheck.redoInfo }}
+      info={{ title: admin.secondCheck, text: secondCheck.redoInfo }}
       onBack={goBack}
     >
       <div className={styles.page}>

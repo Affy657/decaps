@@ -164,6 +164,21 @@ export const SCREENS = [
     name: 'what the formats change',
     open: openThen('En savoir plus : Les formats'),
   },
+  {
+    address: '/app/friends',
+    name: 'what the leaderboard counts',
+    open: openThen('En savoir plus : Classement'),
+  },
+  {
+    address: '/app/collection/beer-of-a-friend',
+    name: 'what a unit of alcohol is',
+    open: openThen('En savoir plus : Unités d’alcool'),
+  },
+  {
+    address: '/app/settings',
+    name: 'what the theme changes',
+    open: openThen(/^Thème/, 'En savoir plus : Thème'),
+  },
   ...['Bouteille', 'Canette', 'Fût'].map((container) => ({
     address: '/app/collection/sornette/formats/bottle25',
     name: `the choice of a format, ${container}`,

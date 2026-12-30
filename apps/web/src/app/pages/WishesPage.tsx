@@ -61,11 +61,11 @@ function NoWish() {
 
 export function WishesPage() {
   const texts = useTexts()
-  const { common, wishes } = texts
+  const { wishes } = texts
   return (
     <Screen
       title={wishes.title}
-      info={{ ariaLabel: common.about(wishes.title), text: wishes.info }}
+      info={{ title: wishes.title, text: wishes.info }}
       onBack={useGoBack(PATHS.series)}
       aboveBar
     >

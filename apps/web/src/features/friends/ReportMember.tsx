@@ -46,11 +46,7 @@ export function ReportMember({ member }: { readonly member: MemberProfile }) {
       <Sheet
         open={open}
         title={sending.isSuccess ? report.sentTitle : report.title}
-        info={
-          sending.isSuccess
-            ? undefined
-            : { ariaLabel: common.about(report.title), text: report.text(username) }
-        }
+        info={sending.isSuccess ? undefined : { title: report.title, text: report.text(username) }}
         closeLabel={common.close}
         onClose={() => setOpen(false)}
       >

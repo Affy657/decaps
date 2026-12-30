@@ -18,7 +18,7 @@ paths:
 ## Explanations
 
 - **No sentence explains the interface on a screen.** A clear title, label or icon does the work, and Adrien reads the rest as noise.
-- What is still worth explaining goes in an `InfoBubble`, for the member who looks for it.
+- What is still worth explaining goes in a sheet behind the "i" of `WithInfo`, for the member who looks for it.
 - An error, a confirmation, a consequence that cannot be undone and an empty state stay on the screen.
 
 ## Writing in French
@@ -35,7 +35,7 @@ Adrien rejected texts that read as written by a machine. In both languages:
 
 - Write what you would say to a friend who asks: who does what, in full sentences. `Pour enlever ta note, glisse tout à gauche.`, never `Tout à gauche, la note s’enlève.`
 - No slogan, no balanced pair such as `X, jamais Y`.
-- A bubble answers one question in one or two sentences. It names its subject, so that it reads alone.
+- The sheet of an "i" answers one question in one or two sentences. It names its subject, so that it reads alone.
 - An error says what did not work, then what to do. `Le lien n’a pas été copié. Réessaie.`
 
 ## Joking about a small frustration

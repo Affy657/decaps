@@ -72,15 +72,10 @@ function MyData({ data }: { readonly data: MemberData }) {
 }
 
 export function MyDataPage() {
-  const { common } = useTexts()
   const { myData } = usePageTexts()
   const goBack = useGoBack(PATHS.settings)
   return (
-    <Screen
-      title={myData.title}
-      info={{ ariaLabel: common.about(myData.title), text: myData.info }}
-      onBack={goBack}
-    >
+    <Screen title={myData.title} info={{ title: myData.title, text: myData.info }} onBack={goBack}>
       <Loaded query={useMyData()} loading={<LoadingMembers />}>
         {(data) => <MyData data={data} />}
       </Loaded>

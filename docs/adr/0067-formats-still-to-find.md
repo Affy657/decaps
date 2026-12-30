@@ -23,7 +23,7 @@ Nothing lists the formats that a beer really has. The catalog only knows those o
 
 - **A list of formats written by hand for each beer**: more exact, but 200 beers to look up and to keep up to date, when each scan already brings its format.
 - **Showing the formats of every beer of the catalog**, owned or not: hundreds of crates that a member never started.
-- **Hiding the count until the catalog is richer**: the list grows with the scans, and the bubble of the filter says that a new format can still turn up.
+- **Hiding the count until the catalog is richer**: the list grows with the scans, and the "i" of the filter says that a new format can still turn up.
 
 ## Consequences
 

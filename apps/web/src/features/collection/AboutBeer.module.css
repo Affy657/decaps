@@ -12,10 +12,6 @@
 }
 
 .figures {
-  --bubble-anchor: static;
-  --bubble-start: calc(-1 * var(--row-gutter));
-
-  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

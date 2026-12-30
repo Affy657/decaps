@@ -66,14 +66,14 @@ function NobodyBlocked() {
 }
 
 export function BlockedMembersPage() {
-  const { common, friends, settings } = useTexts()
+  const { friends, settings } = useTexts()
   const { blockedMembers } = usePageTexts()
   const goBack = useGoBack(PATHS.settings)
   const query = useBlockedMembers()
   return (
     <Screen
       title={settings.blockedMembers}
-      info={{ ariaLabel: common.about(settings.blockedMembers), text: blockedMembers.info }}
+      info={{ title: settings.blockedMembers, text: blockedMembers.info }}
       onBack={goBack}
     >
       <Loaded query={query} loading={<LoadingMembers />}>

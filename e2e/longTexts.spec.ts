@@ -268,33 +268,11 @@ test('a long name leaves the rating on the first screen of the beer page', async
   await expect(page.getByRole('heading', { name: 'Ta note' })).toBeInViewport({ ratio: 1 })
 })
 
-test('the explanation of a beer to check stays whole and in front', async ({ page }) => {
-  await openLongTexts(page, '/app/collection/to-check')
-  await page.getByRole('button', { name: /^En savoir plus : bière/ }).click()
-  const bubble = page.locator('[aria-live="polite"] > p')
-  await expect(bubble).toBeInViewport({ ratio: 1 })
-  const isInFront = await bubble.evaluate((element) => {
-    const { left, right, bottom } = element.getBoundingClientRect()
-    return document.elementFromPoint((left + right) / 2, bottom - 8) === element
-  })
-  expect(isInFront).toBe(true)
-})
-
 test('a beer that nobody described has no empty part', async ({ page }) => {
   await openLongTexts(page, '/app/collection/to-check')
   await expect(page.getByRole('region', { name: 'Tous les membres' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'La bière', includeHidden: true })).toBeHidden()
 })
-
-for (const about of ['unités d’alcool', 'Ta note']) {
-  test(`the explanation of "${about}" has the width of the screen`, async ({ page }) => {
-    await openLongTexts(page, '/app/collection/usual-name')
-    await page.getByRole('button', { name: `En savoir plus : ${about}` }).click()
-    const bubble = page.locator('[aria-live="polite"] > p')
-    await expect(bubble).toBeInViewport({ ratio: 1 })
-    expect((await bubble.boundingBox())?.width).toBeGreaterThan(260)
-  })
-}
 
 test('many formats scroll sideways on a small phone', async ({ page }) => {
   await openLongTexts(page, '/app/collection/long-name')

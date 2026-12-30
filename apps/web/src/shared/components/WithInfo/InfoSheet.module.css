@@ -1,8 +1,8 @@
-.guide {
+.words {
   display: grid;
   gap: var(--space-3-5);
 }
 
-.guide h3 {
+.words h3 {
   font: var(--font-section);
 }

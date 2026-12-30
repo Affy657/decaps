@@ -1,6 +1,6 @@
 import { Bell } from 'lucide-react'
 import { useState } from 'react'
-import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
+import { WithInfo } from '@/shared/components/WithInfo/WithInfo'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { useInstallationWay } from './installation'
 import { InstallSheet } from './InstallSheet'
@@ -26,16 +26,16 @@ function InstallFirst() {
 }
 
 export function NotificationSetting() {
-  const { common, notifications } = useTexts()
+  const { notifications } = useTexts()
   const { isOn, turn, error } = useNotifications()
   const way = useInstallationWay()
   if (isOn === undefined) return null
   if (isOn === null) return way === 'safari' ? <InstallFirst /> : null
   return (
     <div className={styles.setting}>
-      <InfoBubble ariaLabel={common.about(notifications.title)} text={notifications.scope}>
+      <WithInfo info={{ title: notifications.title, text: notifications.scope }}>
         <SettingsToggle icon={Bell} label={notifications.title} on={isOn} onChange={turn} />
-      </InfoBubble>
+      </WithInfo>
       <Problem error={error} />
     </div>
   )

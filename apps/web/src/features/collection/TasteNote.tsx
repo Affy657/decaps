@@ -35,7 +35,7 @@ export function TasteNote({ taste, onDescribe }: TasteNoteProps) {
       <Sheet
         open={isOpen}
         title={texts.taste.title}
-        info={{ ariaLabel: texts.common.about(texts.taste.title), text: texts.taste.hint }}
+        info={{ title: texts.taste.title, text: texts.taste.hint }}
         closeLabel={texts.common.close}
         onClose={() => setIsOpen(false)}
         footer={

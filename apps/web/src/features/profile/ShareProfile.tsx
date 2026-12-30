@@ -49,7 +49,7 @@ function SharingSheet(props: SharingSheetProps) {
     ? {
         title: profileLink.invitationTitle,
         info: {
-          ariaLabel: common.about(profileLink.invitationTitle),
+          title: profileLink.invitationTitle,
           text: profileLink.inviteText,
         },
         address: withInvitation(profileAddress, invitation.data),

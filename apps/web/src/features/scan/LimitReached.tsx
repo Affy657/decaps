@@ -2,7 +2,7 @@ import { Hourglass } from 'lucide-react'
 import { arriveAtTop } from '@/shared/arriveAtTop'
 import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
-import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
+import { WithInfo } from '@/shared/components/WithInfo/WithInfo'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import type { Gtin } from '@/shared/domain/gtin'
 import { useVibrationWhen } from '@/shared/feedback/useVibrationWhen'
@@ -41,9 +41,9 @@ function Countdown({ at, beerId, isRetrying, onRetry, onScanAgain }: NextAdditio
   return (
     <>
       <Card className={screenStyles.note}>
-        <InfoBubble ariaLabel={common.about(limitReached.name)} text={limitReached.rule}>
+        <WithInfo info={{ title: limitReached.name, text: limitReached.rule }}>
           {limitReached.nextAddition(seconds)}
-        </InfoBubble>
+        </WithInfo>
       </Card>
       <OutcomeActions beerId={beerId} isAdded={false} onScanAgain={onScanAgain} />
     </>

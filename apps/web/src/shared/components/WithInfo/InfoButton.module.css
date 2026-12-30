@@ -1,0 +1,16 @@
+.button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap-target-min);
+  height: var(--tap-target-min);
+  margin-block: calc(-1 * var(--space-2));
+  border-radius: var(--radius-full);
+  color: inherit;
+  cursor: pointer;
+}
+
+.icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}

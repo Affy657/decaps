@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
-import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
-import { useTexts } from '@/shared/i18n/useTexts'
+import { WithInfo } from '@/shared/components/WithInfo/WithInfo'
 import styles from './ExplainedSection.module.css'
 
 type ExplainedSectionProps = {
@@ -10,13 +9,12 @@ type ExplainedSectionProps = {
 }
 
 export function ExplainedSection({ title, info, children }: ExplainedSectionProps) {
-  const { common } = useTexts()
   return (
     <section>
       <div className={styles.heading}>
-        <InfoBubble ariaLabel={common.about(title)} text={info}>
+        <WithInfo info={{ title, text: info }}>
           <h2 className={styles.title}>{title}</h2>
-        </InfoBubble>
+        </WithInfo>
       </div>
       {children}
     </section>

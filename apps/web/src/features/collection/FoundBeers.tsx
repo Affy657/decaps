@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react'
 import { Card } from '@/shared/components/Card/Card'
-import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
+import { WithInfo } from '@/shared/components/WithInfo/WithInfo'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
-import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './FoundBeers.module.css'
 
 type FoundBeersProps = {
@@ -14,7 +13,6 @@ type FoundBeersProps = {
 }
 
 export function FoundBeers({ heading, info, count, ratio, children }: FoundBeersProps) {
-  const { common } = useTexts()
   const title = <h2 className={styles.title}>{heading}</h2>
   return (
     <section className={styles.beers}>
@@ -23,9 +21,7 @@ export function FoundBeers({ heading, info, count, ratio, children }: FoundBeers
           {info === undefined ? (
             title
           ) : (
-            <InfoBubble ariaLabel={common.about(heading)} text={info}>
-              {title}
-            </InfoBubble>
+            <WithInfo info={{ title: heading, text: info }}>{title}</WithInfo>
           )}
           <strong className={styles.count}>{count}</strong>
         </div>

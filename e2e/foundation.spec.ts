@@ -312,22 +312,20 @@ test('the whole leaderboard opens where I am on the page', async ({ page }) => {
   expect(Math.abs((await heightOnScreen()) - before)).toBeLessThan(2)
 })
 
-test('the rule of the leaderboard stays in front of the piles', async ({ page }) => {
-  await openAsMember(page, '/app/collection')
-  await page.goto('/app/friends')
-  await page.getByRole('button', { name: 'Voir toutes les piles' }).click()
-  await page.getByRole('button', { name: 'En savoir plus : Classement' }).click()
-  const rule = page.getByText('Chaque bière compte une seule fois, même si tu la rescannes.')
-  await expect
-    .poll(() =>
-      rule.evaluate((bubble) => {
-        const { left, bottom, width } = bubble.getBoundingClientRect()
-        return [0.1, 0.5, 0.9].every(
-          (across) => document.elementFromPoint(left + width * across, bottom - 6) === bubble,
-        )
-      }),
-    )
-    .toBe(true)
+test('an explanation opens over a sheet and leaves it open', async ({ page }) => {
+  await openAsMember(page, '/app/collection/sornette')
+  await page.getByRole('button', { name: 'Noter le goût' }).click()
+  const taste = page.getByRole('dialog', { name: 'Goût' }).first()
+  const about = page.getByRole('button', { name: 'En savoir plus : Goût' })
+  await about.click()
+  const explanation = page.getByText(
+    'Une bière grillée a un goût de café, de caramel ou de chocolat. Retouche une capsule pour l’effacer.',
+  )
+  await expect(explanation).toBeInViewport({ ratio: 1 })
+  await page.keyboard.press('Escape')
+  await expect(explanation).toBeHidden()
+  await expect(taste).toBeVisible()
+  await expect(about).toBeFocused()
 })
 
 test('a page opened by its address starts at the top', async ({ page }) => {

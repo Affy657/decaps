@@ -63,12 +63,12 @@ function LookForFriends() {
 }
 
 function RankingHeading({ friendCount }: { readonly friendCount: number }) {
-  const { common, friends } = useTexts()
+  const { friends } = useTexts()
   return (
     <div className={styles.heading}>
       <SectionHeading
         title={friends.leaderboard}
-        info={{ ariaLabel: common.about(friends.leaderboard), text: friends.leaderboardRule }}
+        info={{ title: friends.leaderboard, text: friends.leaderboardRule }}
       >
         <ButtonLink variant="ghost" to={PATHS.following}>
           {friends.following(friendCount)}

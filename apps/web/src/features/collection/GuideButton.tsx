@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { GuideSheet } from './GuideSheet'
+import { InfoSheet } from '@/shared/components/WithInfo/InfoSheet'
 
 type GuideButtonProps = {
   readonly className: string | undefined
@@ -15,9 +15,9 @@ export function GuideButton({ className, title, label, children }: GuideButtonPr
       <button type="button" className={className} onClick={() => setIsOpen(true)}>
         {label}
       </button>
-      <GuideSheet open={isOpen} title={title} onClose={() => setIsOpen(false)}>
+      <InfoSheet open={isOpen} title={title} onClose={() => setIsOpen(false)}>
         {children}
-      </GuideSheet>
+      </InfoSheet>
     </>
   )
 }
