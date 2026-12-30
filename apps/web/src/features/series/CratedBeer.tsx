@@ -1,11 +1,22 @@
 import { clsx } from 'clsx'
-import { cutOutOf } from '@/features/beers/beerPhotos'
+import { cutOutOf, type PicturedBeer } from '@/features/beers/beerPhotos'
 import { FormatOutline } from '@/features/beers/FormatOutline'
+import type { BeerFormat } from '@/shared/domain/format'
 import { useBrokenPhoto } from '@/shared/useBrokenPhoto'
 import styles from './CratedBeer.module.css'
-import type { CratePlace } from './filledSeries'
 
-function StandingBeer({ owned }: { readonly owned: NonNullable<CratePlace['owned']> }) {
+type OneFormat = { readonly format: BeerFormat | null }
+
+type FoundBeer = Pick<PicturedBeer, 'name' | 'catalogPhoto' | 'catalogPhotos'> & {
+  readonly formats: readonly [OneFormat, ...OneFormat[]]
+}
+
+type CratedBeerProps = {
+  readonly beer: OneFormat
+  readonly owned: FoundBeer | undefined
+}
+
+function StandingBeer({ owned }: { readonly owned: FoundBeer }) {
   const [{ format }] = owned.formats
   const photo = owned.formats
     .map((collected) => cutOutOf(owned, collected.format, 'small'))
@@ -18,7 +29,7 @@ function StandingBeer({ owned }: { readonly owned: NonNullable<CratePlace['owned
   )
 }
 
-export function CratedBeer({ beer, owned }: CratePlace) {
+export function CratedBeer({ beer, owned }: CratedBeerProps) {
   return (
     <span className={clsx(styles.place, owned !== undefined && styles.owned)}>
       <span className={styles.beer}>

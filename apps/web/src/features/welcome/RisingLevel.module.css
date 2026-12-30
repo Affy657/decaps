@@ -1,0 +1,40 @@
+.scene {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.badge {
+  --cap-size: var(--member-badge-size);
+  --cap-font-size: var(--badge-initial-size);
+}
+
+.card {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.line,
+.gain {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.level {
+  font: var(--font-section);
+}
+
+.gain {
+  padding-top: var(--space-2);
+  border-top: 2px dashed var(--color-line);
+}
+
+.earned {
+  font-family: var(--font-family-title);
+  font-weight: var(--font-weight-title);
+  white-space: nowrap;
+}

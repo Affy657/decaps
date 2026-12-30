@@ -1,0 +1,40 @@
+.scene {
+  --aim-ratio: 0.62;
+  --aim-width: calc(var(--tour-picture-height) * var(--aim-ratio));
+  --barcode-width: calc(var(--aim-width) * 0.44);
+  --barcode-height: calc(var(--aim-width) * 0.26);
+  --frame-width: calc(5.5 * var(--phone-rem));
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+.left,
+.right {
+  position: absolute;
+}
+
+.left {
+  top: 8%;
+  left: calc(-1 * var(--space-5));
+  transform: rotate(-6deg);
+}
+
+.right {
+  top: 44%;
+  right: calc(-1 * var(--space-5));
+  transform: rotate(6deg);
+}
+
+.bottle {
+  --picture-max-height: calc(var(--tour-picture-height) * 0.88);
+
+  position: absolute;
+}
+
+.barcode {
+  position: absolute;
+  bottom: 12%;
+}

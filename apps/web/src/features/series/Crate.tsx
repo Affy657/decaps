@@ -1,10 +1,9 @@
 import { clsx } from 'clsx'
 import { Link } from 'react-router'
-import { DoneMark } from '@/features/collection/DoneMark'
-import { fittingWords } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { useIsDrawn } from '@/shared/nearby/isDrawn'
 import styles from './Crate.module.css'
+import { CrateBody } from './CrateBody'
 import { CratedBeer } from './CratedBeer'
 import type { ShownCrate } from './crates'
 import { crateOf } from './filledSeries'
@@ -21,16 +20,9 @@ export function Crate({ crate }: { readonly crate: ShownCrate }) {
       to={path}
       aria-label={texts.name(title, isComplete ? complete : count)}
     >
-      <span className={styles.beers} aria-hidden="true">
+      <CrateBody title={title} count={isComplete ? null : count}>
         {isDrawn && crateOf(places).map((place) => <CratedBeer key={place.beer.id} {...place} />)}
-      </span>
-      <span className={clsx(styles.plank, styles.front)}>
-        <span className={styles.title} style={fittingWords(title)}>
-          {title}
-        </span>
-        {isComplete ? <DoneMark /> : <strong className={styles.count}>{count}</strong>}
-      </span>
-      <span className={clsx(styles.plank, styles.slat)} />
+      </CrateBody>
     </Link>
   )
 }
