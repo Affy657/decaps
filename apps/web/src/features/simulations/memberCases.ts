@@ -9,7 +9,9 @@ import {
   beerChangePath,
   beerPath,
   memberCollectionPath,
+  memberExtrasPath,
   memberPath,
+  memberSeriesPath,
   PATHS,
   seriesPath,
 } from '@/shared/paths'
@@ -53,7 +55,7 @@ import {
   WISHES,
 } from './sampleBeers'
 import { CROWD_OF_BREWERIES, MAPPED_BREWERIES } from './sampleBreweries'
-import { EXTRAS, HUGE_EXTRAS } from './sampleExtras'
+import { EXTRAS, HUGE_EXTRAS, seenByOthers } from './sampleExtras'
 import {
   CROWD_FOLLOWED,
   CROWD_OF_FRIENDS,
@@ -386,6 +388,18 @@ export const friendsCases = {
   }),
   uncheckedBeers: caseAt(memberCollectionPath(LUCAS.username), {
     'GET /members/{username}/collection': answering(UNCHECKED_BEERS),
+  }),
+  memberManySeries: caseAt(memberSeriesPath(LUCAS.username), {
+    'GET /series': answering(MANY_SERIES),
+  }),
+  memberNoSeries: caseAt(memberSeriesPath(LUCAS.username), {
+    'GET /members/{username}/collection': answering([]),
+  }),
+  memberManyExtras: caseAt(memberExtrasPath(LUCAS.username), {
+    'GET /members/{username}/extras': answering(seenByOthers(HUGE_EXTRAS)),
+  }),
+  memberNoExtra: caseAt(memberExtrasPath(LUCAS.username), {
+    'GET /members/{username}/extras': answering([]),
   }),
   stuckBlocking: caseAt(memberPath(LUCAS.username), {
     'PUT /me/blocked-members/{username}': BROKEN,

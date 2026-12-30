@@ -11,6 +11,7 @@ const SHELVES = [
   '/app/profile/favorites',
   '/app/members/Lucas/collection',
   '/app/members/Lucas/collection?layout=list',
+  '/app/members/Lucas/extras',
 ]
 
 const GHOSTS = '[class*="_ghosts_"]'
@@ -66,10 +67,14 @@ test('the beers of a friend land next to the frames that were filling', async ({
 })
 
 async function placeOf(page: Page, shape: string) {
-  const first = page.locator(shape).first()
-  await expect(first).toBeVisible()
-  const box = await first.boundingBox()
-  return { top: Math.round(box?.y ?? 0), height: box?.height ?? 0 }
+  const place = { top: 0, height: 0 }
+  await expect(async () => {
+    const box = await page.locator(shape).first().boundingBox({ timeout: 1000 })
+    expect(box).not.toBeNull()
+    place.top = Math.round(box?.y ?? 0)
+    place.height = box?.height ?? 0
+  }).toPass()
+  return place
 }
 
 type Waiting = { readonly address: string; readonly row: string; readonly known?: RegExp }

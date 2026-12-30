@@ -1,9 +1,9 @@
 .level {
   display: grid;
   place-items: center;
-  min-height: var(--button-height);
+  min-height: var(--level-height);
   margin-top: var(--space-2);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-xl);
   background: var(--color-veil);
   font-weight: var(--font-weight-bold);
 }

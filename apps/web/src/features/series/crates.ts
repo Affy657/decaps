@@ -1,6 +1,6 @@
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import { formatPlacesOf, type FormatPlace } from '@/features/collection/formatPlaces'
-import { beerPath, seriesPath } from '@/shared/paths'
+import { beerPath } from '@/shared/paths'
 import type { CrateCategory } from './arrangedCrates'
 import { fill, type CratePlace, type FilledSeries, type Filling } from './filledSeries'
 
@@ -14,7 +14,8 @@ export type ShownCrate = Filling & {
 export const seriesCrate = (
   { id, category, places, found, isComplete }: FilledSeries,
   title: string,
-): ShownCrate => ({ id, category, title, path: seriesPath(id), places, found, isComplete })
+  shelves: string,
+): ShownCrate => ({ id, category, title, path: `${shelves}/${id}`, places, found, isComplete })
 
 const cratePlaceIn =
   (beer: CollectedBeer) =>

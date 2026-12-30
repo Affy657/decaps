@@ -1,47 +1,33 @@
-import { CapPicture, FormatsPicture, StarPicture } from '@/features/profile/FigurePictures'
-import { FiguresCard } from '@/features/profile/FiguresCard'
-import { FigureTile } from '@/features/profile/FigureTile'
+import type { ReactNode } from 'react'
+import { filteredMemberCollectionPath } from '@/features/collection/collectionView'
+import { CollectionFigures } from '@/features/profile/CollectionFigures'
 import type { MemberProfile } from '@/shared/api/client'
-import { useTexts } from '@/shared/i18n/useTexts'
-import { memberCollectionPath } from '@/shared/paths'
+import { memberCollectionPath, memberExtrasPath } from '@/shared/paths'
+import { useMemberCollection, useMemberExtras } from './useFriends'
 
-export function MemberFigures({ member }: { readonly member: MemberProfile }) {
-  const { beer, common, profile } = useTexts()
-  const { username, beerCount, formatCount, averageRating, level } = member
-  if (beerCount === 0) return null
+type MemberFiguresProps = {
+  readonly member: MemberProfile
+  readonly seriesFigure: ReactNode
+}
+
+export function MemberFigures({ member, seriesFigure }: MemberFiguresProps) {
+  const { username, beerCount, formatCount, extraCount } = member
+  const { data: beers } = useMemberCollection(username)
+  const { data: cans } = useMemberExtras(username)
+  if (beerCount === 0 && extraCount === 0) return null
   return (
-    <FiguresCard>
-      <li>
-        <FigureTile
-          to={memberCollectionPath(username)}
-          value={common.number(beerCount)}
-          noun={profile.figures.beers(beerCount)}
-          picture={<CapPicture />}
-        />
-      </li>
-      <li>
-        <FigureTile
-          value={common.number(formatCount)}
-          noun={profile.figures.formats(formatCount)}
-          picture={<FormatsPicture />}
-        />
-      </li>
-      {averageRating !== null && (
-        <li>
-          <FigureTile
-            value={beer.ratingNumber(averageRating)}
-            noun={profile.figures.average}
-            picture={<StarPicture />}
-          />
-        </li>
-      )}
-      <li>
-        <FigureTile
-          value={common.number(level)}
-          noun={profile.figures.level}
-          picture={<CapPicture>{level}</CapPicture>}
-        />
-      </li>
-    </FiguresCard>
+    <CollectionFigures
+      beerCount={beerCount}
+      formatCount={formatCount}
+      extraCount={extraCount}
+      beers={beers}
+      cans={cans}
+      paths={{
+        beers: memberCollectionPath(username),
+        extras: memberExtrasPath(username),
+        format: (format) => filteredMemberCollectionPath(username, format),
+      }}
+      seriesFigure={seriesFigure}
+    />
   )
 }

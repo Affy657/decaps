@@ -1,4 +1,5 @@
 import { ChevronLeft } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { BadgeHeader } from '@/features/profile/BadgeHeader'
 import { MemberWords } from '@/features/profile/MemberWords'
 import { TiltedBadge } from '@/features/profile/TiltedBadge'
@@ -50,7 +51,7 @@ function MemberHeader({ member }: { readonly member: MemberProfile | undefined }
   )
 }
 
-export function MemberPage() {
+export function MemberPage({ seriesFigure }: { readonly seriesFigure: ReactNode }) {
   return (
     <MemberGate>
       {(member) => (
@@ -59,7 +60,7 @@ export function MemberPage() {
           <MemberHeader member={member.data} />
           <div className={styles.content}>
             <Loaded query={member} loading={<GhostMember />}>
-              {(profile) => <MemberDetails member={profile} />}
+              {(profile) => <MemberDetails member={profile} seriesFigure={seriesFigure} />}
             </Loaded>
           </div>
         </main>

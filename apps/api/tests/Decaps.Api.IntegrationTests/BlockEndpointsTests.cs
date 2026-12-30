@@ -53,6 +53,7 @@ public sealed class BlockEndpointsTests(PostgresApiFixture api) : IClassFixture<
 
         await IsUnknownAsync(reader, HttpMethod.Get, $"/members/{other}");
         await IsUnknownAsync(reader, HttpMethod.Get, $"/members/{other}/collection");
+        await IsUnknownAsync(reader, HttpMethod.Get, $"/members/{other}/extras");
         await IsUnknownAsync(reader, HttpMethod.Put, $"/me/following/{other}");
         await IsUnknownAsync(reader, HttpMethod.Delete, $"/me/following/{other}");
         (await reader.ReadAsync<MemberSummaryResponse[]>($"/members?username={other}")).Should().BeEmpty();

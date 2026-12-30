@@ -49,16 +49,11 @@ export function serializeView({ layout, order, filters, search }: CollectionView
   return params
 }
 
-const viewPath = (
-  collection: string,
-  view: { filters: CollectionFilter } | { order: CollectionOrder },
-) => `${collection}?${new URLSearchParams(view).toString()}`
+const filteredPath = (collection: string, filter: CollectionFilter) =>
+  `${collection}?${new URLSearchParams({ filters: filter }).toString()}`
 
 export const filteredCollectionPath = (filter: CollectionFilter) =>
-  viewPath(PATHS.collection, { filters: filter })
+  filteredPath(PATHS.collection, filter)
 
 export const filteredMemberCollectionPath = (username: string, filter: CollectionFilter) =>
-  viewPath(memberCollectionPath(username), { filters: filter })
-
-export const sortedCollectionPath = (order: CollectionOrder) =>
-  viewPath(PATHS.collection, { order })
+  filteredPath(memberCollectionPath(username), filter)

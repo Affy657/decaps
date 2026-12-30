@@ -31,6 +31,11 @@ export function fillSeries(
   return { ...series, ...fill(beers.map((beer) => ({ beer, owned: owned.get(beer.id) }))) }
 }
 
+export const countComplete = (
+  series: readonly Series[],
+  collection: readonly CollectedBeer[],
+): number => series.filter((one) => fillSeries(one, collection).isComplete).length
+
 export const missingShare = ({ found, places }: Filling) => 1 - found / places.length
 
 export function crateOf(places: readonly CratePlace[]): readonly CratePlace[] {

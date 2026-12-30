@@ -7,6 +7,7 @@ const MEMBER_REQUEST = /\/api\/members\/Lucas$/
 const FRIEND_REQUEST = /\/api\/members\/Manon$/
 const MEMBER_SEARCH_REQUEST = /\/api\/members\?username=/
 const MEMBER_COLLECTION_REQUEST = /\/api\/members\/(Lucas|Manon)\/collection$/
+const MEMBER_EXTRAS_REQUEST = /\/api\/members\/Lucas\/extras$/
 const OWN_ADDITIONS_REQUEST = /\/api\/me\/additions$/
 const PUBLIC_PROFILE_REQUEST = /\/api\/profiles\/lucas$/i
 const COLLECTION_REQUEST = /\/api\/me\/collection$/
@@ -79,6 +80,7 @@ const LUCAS = {
   averageRating: 3.8,
   level: 21,
   commonBeerCount: 19,
+  extraCount: 3,
 }
 
 const [DIVISIVE_BEER, ...OTHER_BEERS] = SAMPLE_COLLECTION.beers
@@ -115,6 +117,9 @@ export const EXTRAS = ['Original', 'Citron', 'Myrtille', 'Pastèque', 'Abricot']
     liked: place % 2 === 0,
   }),
 )
+
+export const seenByOthers = (extras: typeof EXTRAS) =>
+  extras.map(({ liked: _liked, ...seen }) => seen)
 
 export const SENT_BY = {
   username: 'Inès',
@@ -474,6 +479,9 @@ export async function answerMember(page: Page): Promise<void> {
   await page.route(MEMBER_SEARCH_REQUEST, (route) => route.fulfill({ json: FOLLOWERS }))
   await page.route(OWN_ADDITIONS_REQUEST, (route) => route.fulfill({ json: OWN_ADDITIONS }))
   await page.route(MEMBER_COLLECTION_REQUEST, (route) => route.fulfill({ json: LUCAS_BEERS }))
+  await page.route(MEMBER_EXTRAS_REQUEST, (route) =>
+    route.fulfill({ json: seenByOthers(EXTRAS.slice(0, LUCAS.extraCount)) }),
+  )
   await page.route(BEER_REQUEST, (route) =>
     route.fulfill({ json: isToFind(route) ? BEER_TO_FIND : CATALOG_BEER }),
   )

@@ -692,6 +692,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/members/{username}/extras": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadMemberExtras"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/following/{username}": {
         parameters: {
             query?: never;
@@ -2324,6 +2340,13 @@ export interface components {
             catalogPhotos: components["schemas"]["FormatPhotoResponse"][];
             formats: components["schemas"]["MemberFormatResponse"][];
         };
+        MemberExtraResponse: {
+            extra: components["schemas"]["ExtraResponse"];
+            /** Format: date-time */
+            addedAt: string;
+            /** Format: double */
+            rating: null | number;
+        };
         MemberFormatResponse: {
             format: components["schemas"]["BeerFormat"];
             /** Format: double */
@@ -2354,6 +2377,8 @@ export interface components {
             level: number;
             /** Format: int32 */
             commonBeerCount: number;
+            /** Format: int32 */
+            extraCount: number;
         };
         MemberSummaryResponse: {
             username: string;
@@ -5208,6 +5233,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MemberBeerResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadMemberExtras: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberExtraResponse"][];
                 };
             };
             /** @description Unauthorized */

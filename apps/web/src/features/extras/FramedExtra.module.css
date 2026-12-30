@@ -1,0 +1,6 @@
+.heart {
+  position: absolute;
+  bottom: var(--badge-overhang);
+  left: var(--space-1);
+  transform: rotate(-8deg);
+}
