@@ -216,12 +216,8 @@ public sealed class FormatCorrectionEndpointsTests(PostgresApiFixture api)
         return response.StatusCode;
     }
 
-    private static async Task<CollectionResponse> ReadCollectionAsync(HttpClient member) =>
-        await member.GetFromJsonAsync<CollectionResponse>(
-            new Uri("/me/collection", UriKind.Relative),
-            ApiJson.Options,
-            TestContext.Current.CancellationToken)
-        ?? throw new InvalidOperationException("The collection is empty.");
+    private static Task<CollectionResponse> ReadCollectionAsync(HttpClient member) =>
+        member.ReadAsync<CollectionResponse>("/me/collection");
 
     private static async Task<IEnumerable<OwnedFormatResponse>> OwnedFormatsOfAsync(HttpClient member) =>
         (await ReadCollectionAsync(member)).Beers.SelectMany(beer => beer.Formats);

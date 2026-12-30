@@ -291,6 +291,12 @@ public sealed class PostgresApiFixture(PostgresServer server) : IAsyncLifetime
         return addition;
     }
 
+    public Task<Beer?> FindBeerAsync(BeerId id) => InDatabaseAsync(context =>
+        context.Beers.SingleOrDefaultAsync(beer => beer.Id == id, TestContext.Current.CancellationToken));
+
+    public Task<BeerCode?> FindCodeAsync(Gtin gtin) => InDatabaseAsync(context =>
+        context.BeerCodes.SingleOrDefaultAsync(code => code.Gtin == gtin, TestContext.Current.CancellationToken));
+
     public async Task<Gtin> AddCodeAsync(BeerId beer)
     {
         var code = BeerCode.Of(SampleCodes.Next(), beer, format: null, volumeCentiliters: null);

@@ -22,6 +22,12 @@ async function openManifest(page: Page): Promise<{ icons: ManifestIcon[]; theme_
   return (await page.request.get(manifestUrl)).json()
 }
 
+async function loseNetworkOnceKept(page: Page): Promise<void> {
+  await openAsMember(page, '/app/friends')
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await page.context().setOffline(true)
+}
+
 test('the build serves the home with no console error but the refusal of a visitor', async ({
   page,
 }) => {
@@ -87,15 +93,9 @@ test('a new version comes in few files, which a phone downloads three at a time'
   expect(files.length).toBeLessThanOrEqual(MOST_KEPT_FILES)
 })
 
-test('the app opens without a network once it is on the phone', async ({
-  page,
-  context,
-  browserName,
-}) => {
+test('the app opens without a network once it is on the phone', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Playwright drives service workers on Chromium only')
-  await openAsMember(page, '/app/friends')
-  await page.evaluate(() => navigator.serviceWorker.ready)
-  await context.setOffline(true)
+  await loseNetworkOnceKept(page)
   await page.goto('/app/profile')
   await expect(page.getByRole('heading', { name: 'Pas de réseau' })).toBeVisible()
 })
@@ -208,9 +208,7 @@ test('the game opens without a network, even for the first time', async ({
   browserName,
 }) => {
   test.skip(browserName !== 'chromium', 'Playwright drives service workers on Chromium only')
-  await openAsMember(page, '/app/friends')
-  await page.evaluate(() => navigator.serviceWorker.ready)
-  await context.setOffline(true)
+  await loseNetworkOnceKept(page)
   await page.goto('/app/collection')
   await page.getByRole('button', { name: 'Jouer en attendant' }).click()
   await expect(page.getByRole('heading', { name: 'Empile tout' })).toBeVisible()

@@ -43,6 +43,14 @@ const noContent = () => new Response(null, { status: 204 })
 const isBeforeToday = (client: QueryClient, key: readonly string[]) =>
   client.getQueryState(key)?.dataUpdatedAt === YESTERDAY
 
+function openWishable() {
+  const client = createQueryClient()
+  client.setQueryData(beerKey('postiche'), POSTICHE, { updatedAt: YESTERDAY })
+  return renderHook(() => ({ beer: useBeer('postiche'), wish: useToggleWish(POSTICHE) }), {
+    wrapper: withClient(client),
+  }).result
+}
+
 describe('the screens that the phone keeps', () => {
   let addresses: () => Promise<readonly string[]>
 
@@ -156,12 +164,7 @@ describe('the screens that the phone keeps', () => {
       'GET /beers/postiche': () => answers.shift()?.() ?? slow.promise,
       'PUT /me/wishes/postiche': noContent,
     })
-    const client = createQueryClient()
-    client.setQueryData(beerKey('postiche'), POSTICHE, { updatedAt: YESTERDAY })
-    const { result } = renderHook(
-      () => ({ beer: useBeer('postiche'), wish: useToggleWish(POSTICHE) }),
-      { wrapper: withClient(client) },
-    )
+    const result = openWishable()
     act(() => result.current.wish.mutate())
     await waitFor(() => expect(result.current.beer.data?.name).toBe('Read again'))
   })
@@ -172,12 +175,7 @@ describe('the screens that the phone keeps', () => {
       'GET /beers/postiche': () => answers.shift()?.() ?? noContent(),
       'PUT /me/wishes/postiche': noContent,
     })
-    const client = createQueryClient()
-    client.setQueryData(beerKey('postiche'), POSTICHE, { updatedAt: YESTERDAY })
-    const { result } = renderHook(
-      () => ({ beer: useBeer('postiche'), wish: useToggleWish(POSTICHE) }),
-      { wrapper: withClient(client) },
-    )
+    const result = openWishable()
     await waitFor(() => expect(result.current.beer.isError).toBe(true))
     act(() => result.current.wish.mutate())
     await waitFor(() => expect(result.current.beer.data?.name).toBe('Read'))

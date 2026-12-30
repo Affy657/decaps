@@ -24,6 +24,15 @@ function clientOfTheLastMember() {
   return { client, wrapper }
 }
 
+async function signOut() {
+  stubApi({ 'DELETE /auth/sessions': () => new Response(null, { status: 204 }) })
+  const { client, wrapper } = clientOfTheLastMember()
+  const { result } = renderHook(useSignOut, { wrapper })
+  act(() => result.current.mutate())
+  await waitFor(() => expect(result.current.isSuccess).toBe(true))
+  return client
+}
+
 afterEach(() => {
   forgetNotifyingPhone()
   localStorage.clear()
@@ -31,11 +40,7 @@ afterEach(() => {
 
 describe('what the phone knows of a member', () => {
   it('goes away when they sign out', async () => {
-    stubApi({ 'DELETE /auth/sessions': () => new Response(null, { status: 204 }) })
-    const { client, wrapper } = clientOfTheLastMember()
-    const { result } = renderHook(useSignOut, { wrapper })
-    act(() => result.current.mutate())
-    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    const client = await signOut()
     expect(client.getQueryData(COLLECTION_KEY)).toBeUndefined()
     expect(client.getQueryData(['profile'])).toBeNull()
   })
@@ -44,11 +49,7 @@ describe('what the phone knows of a member', () => {
     keepDrinkLog({ weight: 70, drinks: [] })
     rememberBeer('postiche bottle33')
     keepComparedPrices([{ name: null, centiliters: 50, alcoholByVolume: 8.6, price: 1.3 }])
-    stubApi({ 'DELETE /auth/sessions': () => new Response(null, { status: 204 }) })
-    const { wrapper } = clientOfTheLastMember()
-    const { result } = renderHook(useSignOut, { wrapper })
-    act(() => result.current.mutate())
-    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    await signOut()
     expect(readDrinkLog()).toEqual(EMPTY_LOG)
     expect(readRecentBeers()).toEqual([])
     expect(readComparedPrices()).toEqual([])
@@ -56,22 +57,14 @@ describe('what the phone knows of a member', () => {
 
   it('warns the next member about strikes again', async () => {
     rememberStrikes()
-    stubApi({ 'DELETE /auth/sessions': () => new Response(null, { status: 204 }) })
-    const { wrapper } = clientOfTheLastMember()
-    const { result } = renderHook(useSignOut, { wrapper })
-    act(() => result.current.mutate())
-    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    await signOut()
     expect(areStrikesKnown()).toBe(false)
   })
 
   it('erases the copies of the phone when they sign out', async () => {
     keepCopy('profile', SAMPLE_PROFILE)
     keepCopy('collection', ['a beer'])
-    stubApi({ 'DELETE /auth/sessions': () => new Response(null, { status: 204 }) })
-    const { wrapper } = clientOfTheLastMember()
-    const { result } = renderHook(useSignOut, { wrapper })
-    act(() => result.current.mutate())
-    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    await signOut()
     expect(localStorage).toHaveLength(0)
   })
 

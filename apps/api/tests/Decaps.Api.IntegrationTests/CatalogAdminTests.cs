@@ -69,7 +69,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
         });
 
         answer.Should().Be(HttpStatusCode.NoContent);
-        (await FindBeerAsync(beer)).Should().BeEquivalentTo(new
+        (await api.FindBeerAsync(beer)).Should().BeEquivalentTo(new
         {
             Id = beer,
             Name = "Postiche Soleil",
@@ -121,7 +121,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
         });
 
         answer.Should().Be(HttpStatusCode.BadRequest);
-        (await FindBeerAsync(beer))!.Name.Should().Be("Postiche Lune");
+        (await api.FindBeerAsync(beer))!.Name.Should().Be("Postiche Lune");
     }
 
     [Fact]
@@ -138,7 +138,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
             new { beer = right.Value, isPack = false, format = "bottle33", volumeCentiliters = 35.5 });
 
         answer.Should().Be(HttpStatusCode.NoContent);
-        var stored = await FindCodeAsync(code);
+        var stored = await api.FindCodeAsync(code);
         stored.Should().Be(BeerCode.Of(code, right, BeerFormat.Bottle33, 35.5m));
         (await CollectedAsync()).Should().Contain(collected => collected.BeerId == wrong);
     }
@@ -256,7 +256,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
         (await SendPhotoAsync(beer, small, [1, 2, 3])).Should().Be(HttpStatusCode.BadRequest);
 
         api.Photos.Photos.Should().HaveCount(stored);
-        (await FindBeerAsync(beer))!.Photos.Should().BeEmpty();
+        (await api.FindBeerAsync(beer))!.Photos.Should().BeEmpty();
     }
 
     [Fact]
@@ -271,7 +271,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
         (await SendAsync(HttpMethod.Delete, $"/admin/codes/{code}")).Should().Be(HttpStatusCode.NotFound);
         (await SendAsync(HttpMethod.Delete, "/admin/codes/123")).Should().Be(HttpStatusCode.BadRequest);
 
-        (await FindCodeAsync(code)).Should().BeNull();
+        (await api.FindCodeAsync(code)).Should().BeNull();
         (await CollectedAsync()).Should().Contain(collected => collected.BeerId == beer);
         using var scanned = await member.PostAsJsonAsync(
             new Uri("/me/scans", UriKind.Relative),
@@ -320,7 +320,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
             new { beer = (Guid?)null, isPack = true, format = (string?)null, volumeCentiliters = (decimal?)null });
 
         answer.Should().Be(HttpStatusCode.NoContent);
-        (await FindCodeAsync(code)).Should().Be(BeerCode.OfPack(code, beer: null));
+        (await api.FindCodeAsync(code)).Should().Be(BeerCode.OfPack(code, beer: null));
     }
 
     [Theory]
@@ -353,7 +353,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
         await MergeAsync(kept, duplicate);
         await MergeAsync(kept, photographed);
 
-        (await FindBeerAsync(kept))!.MainPhoto.Should().Be(photo);
+        (await api.FindBeerAsync(kept))!.MainPhoto.Should().Be(photo);
     }
 
     [Fact]
@@ -370,8 +370,8 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
         var answer = await MergeAsync(kept, duplicate);
 
         answer.Should().Be(HttpStatusCode.NoContent);
-        (await FindBeerAsync(duplicate)).Should().BeNull();
-        (await FindCodeAsync(duplicateCode))!.BeerId.Should().Be(kept);
+        (await api.FindBeerAsync(duplicate)).Should().BeNull();
+        (await api.FindCodeAsync(duplicateCode))!.BeerId.Should().Be(kept);
         var collected = await CollectedAsync();
         collected.Should().NotContain(beer => beer.BeerId == duplicate);
         collected.Where(beer => beer.BeerId == kept).Select(beer => beer.Formats.Count).Should().BeEquivalentTo([2, 1]);
@@ -410,8 +410,8 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
         (await refusal.Content.ReadAsStringAsync(TestContext.Current.CancellationToken))
             .Should().Contain("\"code\":\"onlyOneAlcoholFree\"");
 
-        (await FindBeerAsync(strong)).Should().NotBeNull();
-        (await FindBeerAsync(free)).Should().NotBeNull();
+        (await api.FindBeerAsync(strong)).Should().NotBeNull();
+        (await api.FindBeerAsync(free)).Should().NotBeNull();
     }
 
     [Fact]
@@ -436,7 +436,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
         var beer = await api.AddBeerAsync();
 
         (await MergeAsync(beer, beer)).Should().Be(HttpStatusCode.BadRequest);
-        (await FindBeerAsync(beer)).Should().NotBeNull();
+        (await api.FindBeerAsync(beer)).Should().NotBeNull();
     }
 
     [Fact]
@@ -450,8 +450,8 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
         var answer = await SendAsync(HttpMethod.Delete, $"/admin/beers/{beer.Value}");
 
         answer.Should().Be(HttpStatusCode.NoContent);
-        (await FindBeerAsync(beer)).Should().BeNull();
-        (await FindCodeAsync(code)).Should().BeNull();
+        (await api.FindBeerAsync(beer)).Should().BeNull();
+        (await api.FindCodeAsync(code)).Should().BeNull();
         (await CollectedAsync()).Should().NotContain(collected => collected.BeerId == beer);
     }
 
@@ -465,7 +465,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
 
         await SendAsync(HttpMethod.Delete, $"/admin/beers/{beer.Value}");
 
-        (await FindCodeAsync(code)).Should().Be(BeerCode.OfPack(code, null));
+        (await api.FindCodeAsync(code)).Should().Be(BeerCode.OfPack(code, null));
     }
 
     [Fact]
@@ -481,7 +481,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
             await Task.WhenAll(move, deletion);
 
             (await deletion).Should().Be(HttpStatusCode.NoContent);
-            (await FindCodeAsync(code) is not null).Should().Be(await move == HttpStatusCode.NoContent);
+            (await api.FindCodeAsync(code) is not null).Should().Be(await move == HttpStatusCode.NoContent);
         }
     }
 
@@ -545,12 +545,8 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
             .GetValueOrDefault();
     }
 
-    private static async Task<ProfileResponse> ReadProfileAsync(HttpClient client) =>
-        await client.GetFromJsonAsync<ProfileResponse>(
-            new Uri("/me", UriKind.Relative),
-            ApiJson.Options,
-            TestContext.Current.CancellationToken)
-        ?? throw new InvalidOperationException("The profile is empty.");
+    private static Task<ProfileResponse> ReadProfileAsync(HttpClient client) =>
+        client.ReadAsync<ProfileResponse>("/me");
 
     private static async Task ScanAsync(HttpClient member, Gtin code, string format = "can50", Guid? scan = null)
     {
@@ -586,12 +582,6 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
         using var response = await _admin.SendAsync(request, TestContext.Current.CancellationToken);
         return response.StatusCode;
     }
-
-    private Task<Beer?> FindBeerAsync(BeerId id) => api.InDatabaseAsync(context =>
-        context.Beers.SingleOrDefaultAsync(beer => beer.Id == id, TestContext.Current.CancellationToken));
-
-    private Task<BeerCode?> FindCodeAsync(Gtin gtin) => api.InDatabaseAsync(context =>
-        context.BeerCodes.SingleOrDefaultAsync(code => code.Gtin == gtin, TestContext.Current.CancellationToken));
 
     private Task<List<CollectedBeer>> CollectedAsync() => api.InDatabaseAsync(context =>
         context.CollectedBeers.ToListAsync(TestContext.Current.CancellationToken));
