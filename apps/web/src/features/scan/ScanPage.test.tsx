@@ -180,7 +180,7 @@ function renderPage({ language, from = '/', asksForSeries = false }: Visit = {})
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
 
 async function add() {
-  await userEvent.click(await screen.findByRole('button', { name: 'Ajouter à ma collection' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Je l’ajoute' }))
 }
 
 async function addFromCollection() {
@@ -455,12 +455,17 @@ describe('ScanPage', () => {
     expect(screen.getByText('Envoyée par Inès')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
     expect(screen.getByRole('list', { name: 'Chez tes amis' })).toHaveTextContent('Lucas')
+    expect(await axe(container)).toHaveNoViolations()
+    await press('Plus d’actions')
     expect(screen.getByRole('link', { name: 'Voir la bière' })).toHaveAttribute(
       'href',
       '/app/collection/factice',
     )
-    expect(await axe(container)).toHaveNoViolations()
-    await press('Scanner une autre')
+    expect(screen.queryByRole('button', { name: 'Pas la bonne ?' })).not.toBeInTheDocument()
+    await userEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Fermer' }),
+    )
+    await press('Scanner')
     expect(scanner.scan).toHaveBeenCalledOnce()
     expect(requests.map(({ route }) => route)).toEqual([LOOK_UP])
     expect(keptBeers(client)).toEqual([])
@@ -527,9 +532,9 @@ describe('ScanPage', () => {
       newTraits: { color: null, style: 'ipa', brand: null },
     })
     renderPage()
-    expect(await screen.findByText('Ta première IPA')).toBeInTheDocument()
-    expect(screen.getByText('+20 XP')).toBeInTheDocument()
+    expect(await screen.findByText('+20 XP')).toBeInTheDocument()
     expect(screen.getByText(/encore 30 XP/)).toBeInTheDocument()
+    expect(screen.queryByText('Ta première IPA')).not.toBeInTheDocument()
   })
 
   it('keeps the opinion when the addition fails, and sends what it became', async () => {
@@ -571,10 +576,7 @@ describe('ScanPage', () => {
     })
     renderPage()
     await add()
-    expect(screen.getByRole('button', { name: 'Ajouter à ma collection' })).toHaveAttribute(
-      'aria-busy',
-      'true',
-    )
+    expect(screen.getByRole('button', { name: 'Je l’ajoute' })).toHaveAttribute('aria-busy', 'true')
   })
 
   it('offers the format that the member does not have', async () => {
@@ -698,7 +700,7 @@ describe('ScanPage', () => {
     renderPage({ asksForSeries: true })
     await add()
     expect(await screen.findByRole('heading', { name: 'Ajoutée !' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Scanner une autre' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Scanner' })).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
@@ -730,9 +732,7 @@ describe('ScanPage', () => {
     await screen.findByRole('heading', { name: 'Ajoutée !' })
     expect(beer).toBeInTheDocument()
     expect(picture).toBeInTheDocument()
-    expect(
-      screen.queryByRole('button', { name: 'Ajouter à ma collection' }),
-    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Je l’ajoute' })).not.toBeInTheDocument()
   })
 
   it('leaves a scanned beer for the collection, without adding it', async () => {
@@ -821,7 +821,7 @@ describe('ScanPage', () => {
     await screen.findByRole('heading', { name: 'Nouvelle bière' })
     onlineManager.setOnline(false)
     await add()
-    await userEvent.click(await screen.findByRole('button', { name: 'Scanner une autre' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Scanner' }))
     onlineManager.setOnline(true)
     await client.resumePausedMutations()
     expect(requests.map(({ route }) => route)).toEqual([LOOK_UP])
@@ -970,7 +970,8 @@ describe('ScanPage', () => {
     readCode()
     stubApi({ [LOOK_UP]: () => Response.json(notOwned) })
     const { router } = renderPage()
-    await userEvent.click(await screen.findByRole('link', { name: 'Voir la bière' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Plus d’actions' }))
+    await userEvent.click(screen.getByRole('link', { name: 'Voir la bière' }))
     expect(screen.getByText('The page of the beer')).toBeInTheDocument()
     await act(() => router.navigate(-1))
     expect(router.state.location.pathname).toBe('/')
@@ -1024,7 +1025,7 @@ describe('ScanPage', () => {
     await press('Envoyer')
     await screen.findByRole('heading', { name: 'C’est noté' })
     expect(client.getQueryState(COLLECTION_KEY)?.isInvalidated).toBe(true)
-    await press('Scanner une autre')
+    await press('Scanner')
     expect(scanner.scan).toHaveBeenCalledOnce()
   })
 
@@ -1140,7 +1141,7 @@ describe('ScanPage', () => {
     ).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Voir la bière' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Voir ma collection' })).toBeInTheDocument()
-    await press('Scanner une autre')
+    await press('Scanner')
     expect(scanner.scan).toHaveBeenCalledOnce()
   })
 
@@ -1175,7 +1176,7 @@ describe('ScanPage', () => {
     await screen.findByRole('heading', { name: 'Ajoutée !' })
     await userEvent.click(document.querySelectorAll('[data-star]')[2] as HTMLElement)
     expect(await screen.findByRole('alert')).toHaveTextContent('Ta note a glissé')
-    await press('Scanner une autre')
+    await press('Scanner')
     expect(await screen.findByRole('heading', { name: 'Nouvelle bière' })).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
@@ -1186,7 +1187,6 @@ describe('ScanPage', () => {
     const { container } = renderPage()
     await add()
     const seeLevel = await screen.findByRole('button', { name: 'Voir mon niveau' })
-    expect(screen.getByRole('link', { name: 'Voir la bière' })).toBeInTheDocument()
     await userEvent.click(seeLevel)
     expect(screen.getByRole('heading', { name: 'Niveau gagné' })).toHaveFocus()
     expect(screen.getByRole('heading', { name: 'Tu passes au niveau 6' })).toBeInTheDocument()

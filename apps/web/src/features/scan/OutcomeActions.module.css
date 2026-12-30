@@ -1,35 +1,33 @@
-.main {
+.actions {
+  --button-font-size: clamp(var(--font-size-sm), 4.8vw, var(--font-size-button));
   --button-gutter: var(--space-2);
 
   position: var(--main-action-position, static);
   bottom: calc(var(--space-2) + var(--safe-bottom));
   z-index: var(--layer-content);
-  margin-top: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2-5);
+  margin-top: var(--space-4);
 }
 
-.main::before {
+.actions::before {
   position: absolute;
-  inset: 50% calc(-1 * var(--page-gutter)) calc(-1 * var(--space-2) - var(--safe-bottom));
+  inset: calc(-1 * var(--space-6)) calc(-1 * var(--page-gutter))
+    calc(-1 * var(--space-2) - var(--safe-bottom));
   z-index: -1;
   display: var(--main-action-backdrop, none);
-  background: var(--color-beer-end);
+  background: linear-gradient(transparent, var(--color-beer-end) 40%);
   content: '';
   pointer-events: none;
 }
 
-.others {
-  --button-font-size: clamp(var(--font-size-sm), 4.2vw, var(--font-size-md));
-  --button-gutter: var(--space-1);
-
-  position: relative;
-  z-index: var(--layer-content);
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2-5);
-  margin-top: var(--space-3);
-}
-
-.others > :is(a, button) {
+.actions > :is(a, button) {
   flex: 1 0 auto;
   width: auto;
+  max-width: 100%;
+}
+
+.actions > :last-child {
+  flex-grow: 2;
 }

@@ -281,6 +281,44 @@ describe('Addition', () => {
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
   })
 
+  it('puts the opinion first, then the XP, then the friends, then the buttons', () => {
+    renderNewBeer(blonde, {
+      newTraits: { color: 'black', style: null, brand: null },
+      sentBy: [sentByWith()],
+    })
+    const inOrder = [
+      screen.getByRole('slider', { name: 'Ta note' }),
+      screen.getByText('Ta première noire'),
+      screen.getByText('Niveau 5'),
+      screen.getByText('Inès te l’avait envoyée'),
+      screen.getByRole('button', { name: 'Scanner' }),
+      screen.getByRole('link', { name: 'Voir la bière' }),
+    ]
+    for (const [index, after] of inOrder.slice(1).entries()) {
+      const position = inOrder[index]?.compareDocumentPosition(after)
+      expect(position).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    }
+  })
+
+  it('leaves the page of the beer to the three dots when a level is gained', async () => {
+    renderNewBeer(blonde, { earned: 35 })
+    expect(screen.getByRole('button', { name: 'Voir mon niveau' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Voir la bière' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Plus d’actions' }))
+    expect(screen.getByRole('link', { name: 'Voir la bière' })).toHaveAttribute(
+      'href',
+      '/app/collection/la-factice-blonde',
+    )
+    expect(screen.getByRole('button', { name: 'Pas la bonne ?' })).toBeInTheDocument()
+  })
+
+  it('keeps the page of a beer just written in the three dots, without any correction', async () => {
+    renderNewBeer(blonde, { earned: 35, isNeverSeen: true })
+    await userEvent.click(screen.getByRole('button', { name: 'Plus d’actions' }))
+    expect(screen.getByRole('link', { name: 'Voir la bière' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Pas la bonne ?' })).not.toBeInTheDocument()
+  })
+
   it('puts the page of the beer first and another scan second', async () => {
     const onScanAgain = renderNewBeer(blonde)
     expect(screen.getByRole('link', { name: 'Voir la bière' })).toHaveAttribute(
@@ -288,7 +326,7 @@ describe('Addition', () => {
       '/app/collection/la-factice-blonde',
     )
     expect(screen.queryByRole('link', { name: 'Voir ma collection' })).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Scanner une autre' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Scanner' }))
     expect(onScanAgain).toHaveBeenCalledOnce()
   })
 

@@ -1,8 +1,9 @@
 .collar {
   position: absolute;
-  inset: 0;
+  bottom: calc(-1 * var(--space-2-5));
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: min(64cqw, 82cqh);
   overflow: visible;
 }
 
@@ -39,12 +40,23 @@
   opacity: var(--opacity-foam-shadow);
 }
 
+.bead {
+  fill: var(--color-foam-bead);
+  stroke: var(--color-foam-shade);
+  stroke-width: 2;
+}
+
+.shine {
+  fill: var(--color-foam-shine);
+}
+
 .layer {
-  transform-origin: 195px 506px;
+  transform-origin: 195px 212px;
   animation: swell var(--reveal-foam) ease-out both;
 }
 
 .back {
+  fill: var(--color-foam-shade);
   animation-delay: var(--reveal-foam-back-at);
 }
 
@@ -59,6 +71,7 @@
 }
 
 .base {
+  fill: var(--color-foam);
   animation-delay: var(--reveal-foam-base-at);
 }
 

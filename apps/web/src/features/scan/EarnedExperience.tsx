@@ -1,5 +1,4 @@
 import type { Progress } from '@/shared/api/client'
-import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './EarnedExperience.module.css'
 
@@ -9,18 +8,14 @@ type EarnedExperienceProps = {
 }
 
 export function EarnedExperience({ experience, progress }: EarnedExperienceProps) {
-  const texts = useTexts()
-  const { level, levelProgress, remainingExperience } = progress
+  const { newBeer } = useTexts()
   return (
-    <>
-      <div className={styles.words}>
-        <p>
-          <strong>{texts.newBeer.level(level)}</strong>,{' '}
-          {texts.newBeer.remaining(remainingExperience)}
-        </p>
-        <p>{texts.newBeer.earned(experience)}</p>
-      </div>
-      <ProgressBar ratio={levelProgress} ariaLabel={texts.newBeer.level(level)} />
-    </>
+    <div className={styles.words}>
+      <p>
+        <strong>{newBeer.level(progress.level)}</strong>,{' '}
+        {newBeer.remaining(progress.remainingExperience)}
+      </p>
+      <p className={styles.earned}>{newBeer.earned(experience)}</p>
+    </div>
   )
 }

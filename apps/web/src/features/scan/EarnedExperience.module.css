@@ -1,11 +1,17 @@
 .words {
   display: flex;
-  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 0 var(--space-3);
+  gap: var(--space-3);
   padding: var(--space-2-5) 0 var(--space-1-5);
 }
 
 .words strong {
   font-weight: var(--font-weight-heavy);
+}
+
+.earned {
+  flex: none;
+  font: var(--font-label);
+  font-size: var(--font-size-lg);
 }

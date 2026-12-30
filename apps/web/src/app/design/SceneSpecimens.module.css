@@ -15,7 +15,8 @@
 }
 
 .collar {
-  aspect-ratio: 390 / 528;
+  aspect-ratio: 390 / 300;
+  container-type: size;
 }
 
 .band {
