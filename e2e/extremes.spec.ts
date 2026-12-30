@@ -14,6 +14,12 @@ const linesOf = (text: Locator) =>
     (element) => element.clientHeight / Number.parseFloat(getComputedStyle(element).lineHeight),
   )
 
+const edgesOf = (element: Locator) =>
+  element.evaluate((shown) => {
+    const { left, right, top, bottom } = shown.getBoundingClientRect()
+    return { left, right, top, bottom }
+  })
+
 test.use({
   viewport: { width: 320, height: 568 },
   contextOptions: { reducedMotion: 'reduce' },
@@ -99,10 +105,10 @@ for (const width of [320, 360, 393]) {
         const button = page.getByRole('button', { name: /^Classer par/ })
         const rank = page.getByText('au monde')
         await expect(rank).toBeVisible()
-        const [words, pill] = await Promise.all([rank.boundingBox(), button.boundingBox()])
-        expect((words?.x ?? width) + (words?.width ?? width)).toBeLessThan(pill?.x ?? 0)
-        expect(words?.y).toBeLessThan((pill?.y ?? 0) + (pill?.height ?? 0))
-        expect((pill?.x ?? width) + (pill?.width ?? width)).toBeLessThan(width)
+        const [words, pill] = await Promise.all([edgesOf(rank), edgesOf(button)])
+        expect(words.right).toBeLessThan(pill.left)
+        expect(words.top).toBeLessThan(pill.bottom)
+        expect(pill.right).toBeLessThan(width)
       }
     })
 

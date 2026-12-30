@@ -1,36 +1,16 @@
 .pill {
-  display: flex;
   flex: none;
-  align-items: center;
+}
+
+.pill > button {
   gap: var(--space-2);
   min-height: var(--tap-target-min);
-  padding-inline: var(--space-3-5);
+  padding: 0 var(--space-3-5);
   border: 0;
   border-radius: var(--radius-full);
-  background: var(--color-accent);
-  box-shadow: var(--shadow-hard);
-  color: var(--color-on-accent);
   font: inherit;
   font-weight: var(--font-weight-bold);
   white-space: nowrap;
-  cursor: pointer;
-  transition:
-    translate var(--duration-pop) var(--ease-pop),
-    scale var(--duration-pop) var(--ease-pop),
-    box-shadow var(--duration-pop) var(--ease-pop);
-}
-
-.pill:active {
-  translate: 0 var(--press-depth);
-  scale: 0.97;
-  box-shadow: 0 0 0 var(--color-shadow);
-  transition-duration: var(--duration-fast);
-  transition-timing-function: var(--ease-standard);
-}
-
-.pill:focus-visible,
-.choice:focus-visible {
-  box-shadow: var(--shadow-focus);
 }
 
 .icon {
@@ -53,27 +33,15 @@
   font: inherit;
   text-align: start;
   cursor: pointer;
-}
-
-.disc {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--space-10);
-  height: var(--space-10);
-  border-radius: var(--radius-full);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
   transition: scale var(--duration-pop) var(--ease-pop);
 }
 
-.disc > svg {
-  width: var(--space-5);
-  height: var(--space-5);
+.choice:active {
+  scale: 0.97;
 }
 
-.choice:active > .disc {
-  scale: 0.9;
+.choice:focus-visible {
+  box-shadow: var(--shadow-focus);
 }
 
 .name {
@@ -89,12 +57,12 @@
 }
 
 @media (max-width: 22rem) {
-  .pill {
+  .pill > button {
     gap: var(--space-1);
     padding-inline: var(--space-3);
   }
 
-  .pill > :first-child {
+  .pill > button > :first-child {
     display: none;
   }
 }

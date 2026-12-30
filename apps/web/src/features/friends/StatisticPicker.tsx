@@ -13,7 +13,9 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useState } from 'react'
+import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
+import { IconDisc } from '@/shared/components/IconDisc/IconDisc'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { STATISTICS, type Statistic } from '@/shared/domain/statistic'
 import { vibrate } from '@/shared/feedback/vibrations'
@@ -50,7 +52,6 @@ type ChoiceProps = {
 
 function Choice({ statistic, isChosen, rank, onChoose }: ChoiceProps) {
   const { leaderboard } = usePageTexts()
-  const Icon = ICONS[statistic]
   return (
     <button
       type="button"
@@ -58,9 +59,7 @@ function Choice({ statistic, isChosen, rank, onChoose }: ChoiceProps) {
       aria-current={isChosen || undefined}
       onClick={onChoose}
     >
-      <span className={styles.disc}>
-        <Icon aria-hidden="true" />
-      </span>
+      <IconDisc icon={ICONS[statistic]} />
       <span className={styles.name}>{leaderboard.statistics[statistic]}</span>
       {isChosen && <Check className={styles.check} aria-hidden="true" />}{' '}
       {rank !== null && <RankNumber rank={rank} />}
@@ -85,17 +84,13 @@ export function StatisticPicker({ statistic, rankIn, onChoose, onOpen }: Statist
   }
   return (
     <>
-      <button
-        type="button"
-        className={styles.pill}
-        aria-label={leaderboard.sortedBy(name)}
-        aria-haspopup="dialog"
-        onClick={open}
-      >
-        <Icon className={styles.icon} aria-hidden="true" />
-        {name}
-        <ChevronDown className={styles.icon} aria-hidden="true" />
-      </button>
+      <span className={styles.pill}>
+        <Button aria-label={leaderboard.sortedBy(name)} aria-haspopup="dialog" onClick={open}>
+          <Icon className={styles.icon} aria-hidden="true" />
+          {name}
+          <ChevronDown className={styles.icon} aria-hidden="true" />
+        </Button>
+      </span>
       <Sheet
         open={isOpen}
         title={leaderboard.sortBy}

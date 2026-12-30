@@ -5,15 +5,18 @@ const FIRST_PLACES = 3
 export const ROWS = 5
 const LONGEST_WHOLE_RANKING = 7
 
-export function rankPiles(piles: readonly Pile[], statistic: Statistic): readonly WorldPlace[] {
-  return piles
+const placedIn =
+  (piles: readonly Pile[], statistic: Statistic) =>
+  (pile: Pile, position: number): WorldPlace => ({
+    ...pile,
+    place: position + 1,
+    rank: 1 + piles.filter(({ scores }) => scores[statistic] > pile.scores[statistic]).length,
+  })
+
+export const rankPiles = (piles: readonly Pile[], statistic: Statistic): readonly WorldPlace[] =>
+  piles
     .toSorted((one, other) => other.scores[statistic] - one.scores[statistic])
-    .map((pile, position) => ({
-      ...pile,
-      place: position + 1,
-      rank: 1 + piles.filter(({ scores }) => scores[statistic] > pile.scores[statistic]).length,
-    }))
-}
+    .map(placedIn(piles, statistic))
 
 export function foldRanking(places: readonly WorldPlace[]): readonly WorldPlace[] {
   if (places.length <= LONGEST_WHOLE_RANKING) return places
