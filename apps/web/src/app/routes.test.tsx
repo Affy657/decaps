@@ -449,11 +449,10 @@ describe('routes', () => {
 
   it('keeps the focus on the section chosen among those of the friends', async () => {
     renderAt('/app/activity')
-    const sections = () => within(screen.getByRole('navigation', { name: 'Amis' }))
-    await screen.findByRole('navigation', { name: 'Amis' })
-    await userEvent.click(sections().getByRole('link', { name: 'Classement' }))
+    const sections = await screen.findByRole('navigation', { name: 'Amis' })
+    await userEvent.click(within(sections).getByRole('link', { name: 'Classement' }))
     await waitFor(() => {
-      const chosen = sections().getByRole('link', { name: 'Classement' })
+      const chosen = screen.getByRole('link', { name: 'Classement' })
       expect(chosen).toHaveAttribute('aria-current', 'page')
       expect(chosen).toHaveFocus()
     })

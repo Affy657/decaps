@@ -5,10 +5,10 @@ import styles from './BreweriesInSight.module.css'
 import { findBreweries, foundCountries, isPlaced } from './foundBreweries'
 import { GroupMark } from './GroupMark'
 import { groupBreweries, steadyScale } from './groups'
+import { groupsInSight } from './groupsInSight'
 import { Land } from './Land'
 import { startOf } from './startOfMap'
 import { useSize } from './useSize'
-import { toScreen } from './view'
 
 type BreweriesInSightProps = {
   readonly breweries: readonly MappedBrewery[]
@@ -27,8 +27,8 @@ export function BreweriesInSight({ breweries, collection }: BreweriesInSightProp
   return (
     <div ref={ref} className={styles.sight} aria-hidden="true">
       <Land drawn={view} size={size} found={found} />
-      {groups.map((group) => (
-        <GroupMark key={group.id} group={group} place={toScreen(group, view, size)} />
+      {groupsInSight(groups, { view, size }).map(({ group, place }) => (
+        <GroupMark key={group.id} group={group} place={place} />
       ))}
     </div>
   )
