@@ -49,6 +49,6 @@ test('the changes of a member reach the admin as one, who accepts a part of them
 
   await page.goto('/app/collection')
   await page.getByRole('link', { name: new RegExp(`^${right}`) }).click()
-  await expect(page.getByText('6,5 %')).toBeVisible()
+  await expect(page.getByText('6,5 %', { exact: true })).toBeVisible()
   await expect(page.getByText('Ambrée', { exact: true })).toBeHidden()
 })
