@@ -18,19 +18,19 @@ import { OtherStyles } from './OtherStyles'
 
 function StyleGuide({ style }: { readonly style: BeerStyle }) {
   const { beer, common } = useTexts()
-  const { styleGuide } = usePageTexts()
+  const { guide, styleGuide } = usePageTexts()
   const { what, origin } = styleGuide.styles[style]
   const goBack = useGoBack(PATHS.collection)
   const collection = useCollectionQuery()
   return (
     <Screen title={capitalized(beer.styles[style])} titleRef={focusOnMount} onBack={goBack}>
       <FoamPanel>
-        <GuideSection title={styleGuide.what}>
+        <GuideSection title={guide.what}>
           <Card>
             <p>{what}</p>
           </Card>
         </GuideSection>
-        <GuideSection title={styleGuide.origin}>
+        <GuideSection title={guide.origin}>
           <Card>
             <p>{origin}</p>
           </Card>

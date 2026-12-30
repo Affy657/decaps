@@ -1,7 +1,7 @@
 import { dayInSentenceIn } from '../days'
 import { browserNames, systemNames } from '../deviceNames'
 import type { NotificationTrial } from '@/shared/api/client'
-import type { BeerStyle } from '@/shared/domain/beer'
+import type { BeerColor, BeerStyle } from '@/shared/domain/beer'
 import { countOf, dateFormat, dayFormat, numberFormat, ofName, withFirst } from '../frenchWording'
 
 const dayInSentence = dayInSentenceIn('fr-FR')
@@ -447,12 +447,49 @@ export const fr = {
       keep: 'Garder le blâme',
     },
   },
-  styleGuide: {
+  guide: {
     what: 'Ce que c’est',
     origin: 'D’où ça vient',
     yourBeers: 'Tes bières',
     none: 'Tu n’en as pas dans ta collection.',
     seeInCollection: 'Voir dans ma collection',
+  },
+  colorGuide: {
+    otherColors: 'Les autres couleurs',
+    colors: {
+      blonde: {
+        what: 'Une bière faite avec des céréales séchées doucement, qui gardent une couleur de paille ou d’or. C’est la couleur la plus courante, mais elle ne dit pas tout du goût\u00a0: une pils et une triple sont blondes toutes les deux, et elles ne se ressemblent pas.',
+        origin:
+          'En Europe centrale, presque toutes les bières étaient brunes avant 1840, car on séchait les céréales au-dessus d’un feu difficile à régler. De l’air chaud, sans flamme, les a gardées claires. En 1842, à Pilsen, aujourd’hui en Tchéquie, un brasseur bavarois en a tiré une lager dorée que l’on a ensuite copiée partout.',
+      },
+      white: {
+        what: 'Une bière de blé, souvent trouble. Elle est plutôt jaune pâle que blanche, et son voile vient du blé et de la levure. Elle est un peu acidulée, avec des notes d’agrumes et d’épices en Belgique, de banane et de clou de girofle en Allemagne.',
+        origin:
+          'D’Allemagne et de Belgique. En Bavière, on l’a appelée blanche parce qu’elle était plus pâle que les brunes. À Hoegaarden, en Belgique, la dernière brasserie qui en faisait a fermé en 1957. Pierre Celis, un laitier de la ville, l’a relancée en 1966.',
+      },
+      amber: {
+        what: 'Une bière cuivrée, entre la blonde et la brune. Ses céréales ont chauffé un peu plus fort, et une partie a souvent caramélisé, d’où un léger goût de caramel et de pain grillé. C’est une couleur, pas une recette\u00a0: une pale ale, une bière de garde ou une lager peuvent être ambrées.',
+        origin:
+          'De plusieurs pays. En 1841, près de Vienne, Anton Dreher a vendu une lager ambrée, grâce à une façon anglaise de sécher les céréales à l’air chaud. Dans le nord de la France, beaucoup de bières de garde sont ambrées aussi.',
+      },
+      red: {
+        what: 'Une bière aux reflets rouges, qui viennent de céréales caramélisées ou d’une petite part de céréales très grillées. Certaines sont douces, avec un goût de caramel, d’autres sont acides. Une bière aux cerises ou aux framboises peut aussi être rouge, à cause des fruits.',
+        origin:
+          'De Belgique et d’Irlande, surtout. En Flandre-Occidentale, des rouges acides vieillissent un an ou plus, souvent dans de grands fûts de chêne. Les rousses d’Irlande sont plus douces, et personne ne sait vraiment quand elles sont nées.',
+      },
+      brown: {
+        what: 'Une bière faite avec des céréales séchées plus fort ou grillées, qui rappellent le pain, la noisette, le caramel ou le chocolat. Brune ne veut pas dire forte, car une brune peut être plus légère qu’une blonde.',
+        origin:
+          'C’était la couleur la plus courante en Europe centrale avant les blondes. À Londres, on parlait déjà de «\u00a0brown ale\u00a0» à la fin du XVIIe siècle. Munich a gardé sa lager brune, la dunkel, un mot allemand qui veut dire «\u00a0foncé\u00a0».',
+      },
+      black: {
+        what: 'Une bière si foncée que la lumière passe à peine. Une petite part de céréales très grillées suffit à la colorer, et donne des notes de café ou de chocolat noir. Elle n’est pas plus forte pour autant\u00a0: beaucoup font autour de 5\u00a0%.',
+        origin:
+          'D’Angleterre, d’Irlande et d’Allemagne, surtout. En 1817, Daniel Wheeler a trouvé comment griller les céréales dans un tambour, comme le café, et les brasseurs de Londres s’en sont vite servis pour leur porter. L’Allemagne a sa lager noire, la schwarzbier.',
+      },
+    } satisfies Record<BeerColor, { what: string; origin: string }>,
+  },
+  styleGuide: {
     otherStyles: 'Les autres styles',
     styles: {
       lager: {

@@ -18,17 +18,17 @@ type MyBeersOfStyleProps = {
 
 export function MyBeersOfStyle({ style, beers }: MyBeersOfStyleProps) {
   const { collection } = useTexts()
-  const { styleGuide } = usePageTexts()
+  const { guide } = usePageTexts()
   const mine = beers.filter((beer) => beer.style === style)
   if (mine.length === 0) {
     return (
-      <GuideSection title={styleGuide.yourBeers}>
-        <p>{styleGuide.none}</p>
+      <GuideSection title={guide.yourBeers}>
+        <p>{guide.none}</p>
       </GuideSection>
     )
   }
   return (
-    <GuideSection title={styleGuide.yourBeers} aside={collection.beers(mine.length)}>
+    <GuideSection title={guide.yourBeers} aside={collection.beers(mine.length)}>
       <ul className={styles.latest}>
         {sortBeers(mine, 'newest')
           .slice(0, MOST_SHOWN)
@@ -39,7 +39,7 @@ export function MyBeersOfStyle({ style, beers }: MyBeersOfStyleProps) {
           ))}
       </ul>
       <ButtonLink variant="secondary" to={filteredCollectionPath(style)}>
-        {styleGuide.seeInCollection}
+        {guide.seeInCollection}
       </ButtonLink>
     </GuideSection>
   )
