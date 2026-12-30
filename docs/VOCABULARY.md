@@ -50,6 +50,7 @@ These words are the ones of the interface, in its two languages. The other words
 | Abonnements | Following | The members that you follow | Amis, suivis |
 | Abonnés | Followers | The members who follow you | Fans |
 | Membre depuis | Member since | The sign-up date | Arrivé sur l'appli |
+| (not displayed) | Welcome tour | The four pages that show the app to a new member, before their first opening of the collection | Onboarding, tutoriel |
 | Statistiques | Statistics | The figures of a profile | Stats |
 | XP | XP | What an addition to the collection or a contribution to the catalog earns | Points |
 | Première fois | First time | The first beer of a color, a style or a brand in a collection | Succès, exploit |

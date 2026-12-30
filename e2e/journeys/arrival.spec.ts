@@ -17,6 +17,12 @@ test('an invited person creates a profile with an email code, then erases the ac
   await page.getByText('J’ai 18 ans ou plus').click()
   await page.getByRole('radio', { name: 'Verte' }).check()
   await page.getByRole('button', { name: 'Créer mon profil' }).click()
+  for (const title of ['Scanne tes bières', 'Remplis tes albums', 'Suis tes amis']) {
+    await expect(page.getByRole('heading', { name: title })).toBeVisible()
+    await page.getByRole('button', { name: 'Suivant' }).click()
+  }
+  await expect(page.getByText('+10 XP')).toBeVisible()
+  await page.getByRole('button', { name: 'C’est parti' }).click()
   await expect(page).toHaveURL('/app/collection')
 
   await page.goto('/app/settings')

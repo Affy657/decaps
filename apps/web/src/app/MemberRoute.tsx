@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, type ComponentType } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { keepAskedPage } from '@/features/account/inviter'
 import { isPasskeyOfferDue } from '@/features/account/passkeyOffer'
@@ -9,6 +9,8 @@ import { StrikeWarning } from '@/features/strikes/StrikeWarning'
 import { SuspendedPage } from '@/features/strikes/SuspendedPage'
 import { useHasReadEveryStrike } from '@/features/strikes/useStrikes'
 import { PATHS } from '@/shared/paths'
+import { isWelcomeTourDue } from '@/shared/welcomeTour'
+import { FirstOpening } from './FirstOpening'
 import { ProfileGate } from './ProfileGate'
 
 const PasskeyOfferSheet = lazy<ComponentType>(async () => {
@@ -52,6 +54,8 @@ function PasskeyOfferOnce() {
 
 function MemberPages() {
   useKeepNotifications()
+  const [isTouring, setIsTouring] = useState(isWelcomeTourDue)
+  if (isTouring) return <FirstOpening onLeave={() => setIsTouring(false)} />
   return (
     <>
       <Outlet />

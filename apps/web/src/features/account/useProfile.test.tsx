@@ -10,6 +10,7 @@ import { areStrikesKnown, rememberStrikes } from '@/shared/strikesKnown'
 import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { keepShownNumber, readShownNumber } from '@/shared/shownNumbers'
 import { forgetNotifyingPhone, stubNotifyingPhone } from '@/shared/test/notifyingPhone'
+import { expectWelcomeTour, isWelcomeTourDue } from '@/shared/welcomeTour'
 import { isProfile } from './copiedProfile'
 import { useOpenSession } from './useOpenSession'
 import { useCreateProfile, useEditProfile, useSignOut } from './useProfile'
@@ -60,6 +61,12 @@ describe('what the phone knows of a member', () => {
     rememberStrikes()
     await signOut()
     expect(areStrikesKnown()).toBe(false)
+  })
+
+  it('does not show the next member the tour that they did not finish', async () => {
+    expectWelcomeTour()
+    await signOut()
+    expect(isWelcomeTourDue()).toBe(false)
   })
 
   it('does not count the numbers of the next member from those of the last one', async () => {
@@ -117,5 +124,6 @@ describe('what the phone knows of a member', () => {
     act(() => result.current.mutate({ username, badgeColor, language, adultConfirmed: true }))
     await waitFor(() => expect(client.getQueryData(['profile'])).toEqual(SAMPLE_PROFILE))
     expect(client.getQueryData(COLLECTION_KEY)).toBeUndefined()
+    expect(isWelcomeTourDue()).toBe(true)
   })
 })

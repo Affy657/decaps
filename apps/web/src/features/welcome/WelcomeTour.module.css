@@ -1,0 +1,67 @@
+.tour {
+  --screen-foam-height: var(--tour-foam-height);
+
+  position: relative;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  overflow-x: clip;
+  touch-action: pan-y pinch-zoom;
+}
+
+.picture {
+  --arrival: 100%;
+
+  display: grid;
+  justify-items: center;
+  width: var(--tour-picture-width);
+  animation: arrive var(--duration-sheet) var(--ease-land) backwards;
+}
+
+.backward {
+  --arrival: -100%;
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding-block: var(--space-1);
+}
+
+.dot {
+  width: var(--tour-dot-size);
+  height: var(--tour-dot-size);
+  border-radius: var(--radius-full);
+  background: var(--color-line);
+}
+
+.current {
+  width: var(--space-6);
+  background: var(--color-cap);
+}
+
+.skip {
+  position: absolute;
+  top: calc(var(--safe-top) + var(--space-3));
+  right: var(--space-3);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(var(--arrival));
+  }
+}
+
+@media (max-height: 45rem) {
+  .picture {
+    zoom: 0.8;
+  }
+}
+
+@media (max-height: 38rem) {
+  .picture {
+    zoom: 0.62;
+  }
+}

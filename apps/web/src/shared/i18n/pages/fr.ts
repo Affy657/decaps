@@ -17,6 +17,31 @@ const weekFormat = new Intl.DateTimeFormat('fr-FR', {
 const timeFormat = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short' })
 
 export const fr = {
+  welcomeTour: {
+    skip: 'Passer',
+    next: 'Suivant',
+    start: 'C’est parti',
+    page: (page: number, total: number) => `Page ${page} sur ${total}`,
+    pages: {
+      scan: {
+        title: 'Scanne tes bières',
+        text: 'Vise le code-barres. La bière rejoint ta collection, avec ta note.',
+      },
+      albums: {
+        title: 'Remplis tes albums',
+        text: 'Une marque, une région, un thème\u00a0: à toi de trouver toutes les bières.',
+      },
+      friends: {
+        title: 'Suis tes amis',
+        text: 'Tu verras leurs trouvailles, et ta place au classement.',
+      },
+      level: {
+        title: 'Monte de niveau',
+        text: 'Chaque nouveauté rapporte des\u00a0XP. Reprendre la même bière n’en rapporte pas.',
+      },
+    },
+    albums: { full: 'Les Factice', started: 'Tour de Bretagne' },
+  },
   notifications: {
     periods: {
       today: 'Aujourd’hui',
@@ -1205,6 +1230,7 @@ export const fr = {
         suspended: 'Compte suspendu',
       },
       account: {
+        welcomeTour: 'Tour de l’appli',
         passkeyOffer: 'Passkey proposée',
         passkeyOfferFailed: 'Passkey proposée, création en panne',
         noPasskey: 'Aucune passkey',

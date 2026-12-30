@@ -31,6 +31,7 @@ const FEATURE_EDGES = {
   ],
   styles: ['collection', 'friends'],
   tools: ['account', 'beers', 'collection', 'friends'],
+  welcome: ['beers', 'collection', 'scan', 'series'],
 }
 
 const ALLOWED_DIRECTIVE = /^\s*(oxlint-|@ts-expect-error|\/ <reference)/

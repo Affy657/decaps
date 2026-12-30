@@ -13,6 +13,7 @@ import { forgetDrinkLog } from '@/shared/drinkLog'
 import { forgetRecentBeers } from '@/shared/recentBeers'
 import { forgetShownNumbers } from '@/shared/shownNumbers'
 import { forgetStrikes } from '@/shared/strikesKnown'
+import { expectWelcomeTour, forgetWelcomeTour } from '@/shared/welcomeTour'
 import {
   closeSession,
   createProfile,
@@ -35,6 +36,7 @@ function forgetLastMember(queryClient: QueryClient): void {
   forgetComparedPrices()
   forgetStrikes()
   forgetShownNumbers()
+  forgetWelcomeTour()
   forgetCopies()
   queryClient.getMutationCache().clear()
   queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== PROFILE_KEY[0] })
@@ -70,6 +72,7 @@ export function useCreateProfile() {
       forgetSignUp()
       expectPasskeyOffer()
       forgetLastMember(queryClient)
+      expectWelcomeTour()
       showProfile(queryClient, profile)
     },
   })

@@ -94,6 +94,8 @@ test('an invited person goes from the link to a new profile', async ({ page }) =
   await expect(page.getByRole('checkbox')).toBeChecked()
   await page.getByRole('radio', { name: 'Verte' }).check()
   await page.getByRole('button', { name: 'Créer mon profil' }).click()
+  await expect(page.getByRole('heading', { name: 'Scanne tes bières' })).toBeFocused()
+  await page.getByRole('button', { name: 'Passer' }).click()
   await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()
 })
 

@@ -44,6 +44,7 @@ describe('the simulated cases', () => {
       'failure',
       'fromMemory',
       'overflowing',
+      'welcomeTour',
       'passkeyOffer',
       'passkeyOfferFailed',
     ],

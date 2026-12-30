@@ -553,6 +553,18 @@ export async function openWithKnownPasskey(page: Page, address: string) {
   await expect(page.getByRole('button', { name: 'Utiliser ma passkey' })).toBeVisible()
 }
 
+export const turnWelcomeTourTo =
+  (title: string) =>
+  async (page: Page, address: string): Promise<void> => {
+    await keepOnPhone(page, 'welcome-tour', 'due')
+    await openAsMember(page, address)
+    const heading = page.getByRole('heading', { name: title })
+    await expect(page.getByRole('button', { name: 'Passer' })).toBeVisible()
+    while (!(await heading.isVisible())) {
+      await page.getByRole('button', { name: 'Suivant' }).click()
+    }
+  }
+
 export async function openPasskeyOffer(page: Page, address: string) {
   await giveFingerprintReader(page)
   await keepOnPhone(page, 'passkey-offer', 'due')
