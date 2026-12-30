@@ -234,11 +234,6 @@ export const en: Texts = {
   brewery: {
     title: 'Brewery',
     place: (city, country) => `${city}, ${country}`,
-    since: (year) => `Since ${year}`,
-    yourBeers: 'Your beers',
-    outOf: (count, total) => `${count} out of ${total}`,
-    totalHint: 'We count the beers of this brewery that are in Décaps’. It may make others.',
-    noneYet: 'None so far',
   },
   taste: {
     title: 'Taste',
@@ -1116,22 +1111,14 @@ export const en: Texts = {
     seeAll: 'See every series',
     advanced: () => 'One step closer',
   },
-  map: {
+  breweries: {
     title: 'Breweries',
-    info: 'A brewery counts as soon as you have one of its beers. When nobody knows yet who brews a beer, it is not on the map.',
-    outOf: (count: number, total: number) => `${count} of ${total}`,
-    found: (count: number, total: number) =>
-      `${count} of ${countOf(total, 'brewery', 'breweries')}`,
     discovered: (count: number) => countOf(count, 'found', 'found'),
-    around: (city: string) => `Around ${city}`,
-    countries: (count: number) => `${count} countries`,
-    group: (name: string, count: string) => `${name}, ${count}`,
+  },
+  map: {
+    title: 'Map',
+    ofBreweries: 'Map of the breweries',
     toFind: 'still to find',
-    closer: 'Zoom in',
-    farther: 'Zoom out',
-    seeAll: 'Back to every country',
-    emptyTitle: 'The map is all white',
-    emptyText: 'The mapmaker is still looking for a pencil. Come back soon.',
   },
   wishes: {
     title: 'Wish list',

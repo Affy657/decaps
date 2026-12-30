@@ -4,7 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
-import { breweryIn } from '@/features/map/testBreweries'
+import { breweryIn } from '@/features/breweries/testBreweries'
 import type { OwnedBeer, Series, SeriesCategory } from '@/shared/api/client'
 import { PATHS, seriesPath } from '@/shared/paths'
 import { refusal, stubApi } from '@/shared/test/answers'
@@ -79,6 +79,7 @@ function openAt(
       { path: PATHS.series, Component: AllSeriesPage },
       { path: seriesPath(':seriesId'), Component: SeriesPage },
       { path: PATHS.breweries, element: PATHS.breweries },
+      { path: PATHS.map, element: PATHS.map },
       { path: PATHS.wishes, element: PATHS.wishes },
     ],
     { initialEntries: [address] },
@@ -132,6 +133,7 @@ describe('AllSeriesPage', () => {
       'Thèmes',
       'Envies 1',
       'Brasseries 1',
+      'Carte des brasseries',
     ])
   })
 
@@ -154,17 +156,29 @@ describe('AllSeriesPage', () => {
     expect(cratesIn('Liste d’envies')).toEqual([['Bière b', '/app/collection/b']])
   })
 
-  it('ends with the breweries of the map', async () => {
-    openAt(PATHS.series, answering([TRIO]), [])
-    expect(await screen.findByRole('link', { name: 'Brasseries' })).toHaveAttribute(
+  it('shows the first breweries on a shelf, those found first', async () => {
+    openAt(PATHS.series, answering([TRIO]), ['leurre blonde'])
+    expect(await screen.findByRole('link', { name: 'Brasseries, 1 trouvée' })).toHaveAttribute(
       'href',
       '/app/breweries',
+    )
+    expect(cratesIn('Brasseries')).toEqual([
+      ['Leurre, 1 bière', '/app/breweries/leurre'],
+      ['Fable, à trouver', '/app/breweries/fable'],
+    ])
+  })
+
+  it('ends with the map of the breweries', async () => {
+    openAt(PATHS.series, answering([TRIO]), [])
+    expect(await screen.findByRole('link', { name: 'Carte des brasseries' })).toHaveAttribute(
+      'href',
+      '/app/map',
     )
     expect(await screen.findAllByText('?')).toHaveLength(2)
   })
 
   it.each([
-    ['Brasseries', PATHS.breweries],
+    ['Carte des brasseries', PATHS.map],
     ['Liste d’envies', PATHS.wishes],
   ])('leads to « %s » from the top of the page', async (name, address) => {
     openAt(PATHS.series, answering([]), [])

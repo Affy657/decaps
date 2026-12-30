@@ -2,6 +2,7 @@ import { ChevronRight, MapPin } from 'lucide-react'
 import { memo } from 'react'
 import { Link } from 'react-router'
 import { BeerFrame } from '@/features/beers/BeerFrame'
+import type { FoundBrewery } from '@/features/breweries/foundBreweries'
 import { IconLabel } from '@/features/breweries/IconLabel'
 import { favoriteFormatOf } from '@/features/collection/collectedBeer'
 import { Button } from '@/shared/components/Button/Button'
@@ -11,7 +12,6 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { breweryPath } from '@/shared/paths'
 import { useFoldedList } from '@/shared/useFoldedList'
 import styles from './BreweryRows.module.css'
-import type { FoundBrewery } from './foundBreweries'
 
 const SHOWN_BEERS = 2
 const FOLDED_BREWERIES = 8

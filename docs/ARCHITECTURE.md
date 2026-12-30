@@ -191,7 +191,7 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 | My beer | `PUT`, `DELETE /me/collection/{beer}/rating`, `PUT /me/collection/{beer}/taste`, `PUT`, `DELETE /me/collection/{beer}/like` |
 | Beer page | `GET /beers/{beer}`, `GET /breweries/{brewery}` |
 | Series | `GET /series` |
-| Map | `GET /breweries` |
+| Breweries and map | `GET /breweries` |
 | Friends | `GET /members?username=`, `GET /members/{username}`, `GET /profile-photos/{profilePhoto}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/blocked-members`, `PUT`, `DELETE /me/blocked-members/{username}`, `GET /me/leaderboard`, `GET /me/leaderboard/world`, `GET /me/feed`, `PUT`, `DELETE /members/{username}/collection/{beer}/cheer`, `POST /members/{username}/reports` |
 | Sending a beer | `GET`, `POST /me/collection/{beer}/recipients`, `GET /me/sent-beers` |
 | Notifications | `GET /me/notifications`, `GET /me/notifications/new`, `PUT /me/notifications/seen`, `GET` and `PUT /me/notifications/muted` |
@@ -343,8 +343,8 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 |---|---|---|
 | `beers` | Crimped frame, thumbnail, beer page | nothing |
 | `collection` | Cards, list, sorting, filters, rating, taste, deletion, a beer that only friends have, sending a beer | `beers`, `outage` |
-| `breweries` | The page of a brewery | `beers`, `collection`, `friends` |
-| `series` | The series and the formats to complete on their shelves, a category, one series, the ones that a new beer moves on | `beers`, `collection`, `friends`, `map`, `notifications` |
+| `breweries` | The wall of the breweries, and the page of one | `beers`, `collection`, `friends` |
+| `series` | The series and the formats to complete on their shelves, a category, one series, the ones that a new beer moves on | `beers`, `breweries`, `collection`, `friends`, `map`, `notifications` |
 | `map` | The map of the breweries, and those of a place or a country | `beers`, `breweries`, `collection`, `friends` |
 | `scan` | Camera, code by hand, results | `beers`, `collection`, `identify`, `account`, `series` |
 | `identify` | Photo, name, format, blocked additions | `beers`, `account` |

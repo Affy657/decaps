@@ -261,6 +261,7 @@ describe('routes', () => {
     ['/app/activity', 'Amis'],
     ['/app/series', 'Séries'],
     ['/app/breweries', 'Brasseries'],
+    ['/app/map', 'Carte'],
     ['/app/wishes', 'Liste d’envies'],
     ['/app/breweries/factice', 'Brasserie de la Factice'],
   ])('opens %s', async (path, title) => {

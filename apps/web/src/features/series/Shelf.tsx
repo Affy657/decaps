@@ -7,14 +7,14 @@ import styles from './Shelf.module.css'
 
 type ShelfProps = {
   readonly title: string
-  readonly count: number
+  readonly count?: number
   readonly achievement?: string
   readonly to: string
   readonly info?: string | undefined
   readonly children: ReactNode
 }
 
-export function Shelf({ title, count, achievement, to, info, children }: ShelfProps) {
+export function Shelf({ title, count = 0, achievement, to, info, children }: ShelfProps) {
   const { common, series } = useTexts()
   const isAchieved = achievement !== undefined && count > 0
   return (
