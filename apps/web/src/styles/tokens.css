@@ -417,7 +417,6 @@
   --option-cap-size: calc(2 * var(--phone-rem));
   --toggle-width: calc(3.75 * var(--phone-rem));
   --app-icon-size: calc(5 * var(--phone-rem));
-  --cheer-width: calc(4.75 * var(--phone-rem));
   --glasses-width: calc(2.625 * var(--phone-rem));
   --formats-icon-size: calc(1.25 * var(--phone-rem));
   --heart-size: calc(2.125 * var(--phone-rem));
@@ -440,7 +439,6 @@
   --recipient-row-height: calc(7.25 * var(--phone-rem));
   --notification-lines: 4;
   --notified-photo-width: calc(3.125 * var(--phone-rem));
-  --sent-photo-width: clamp(calc(4.25 * var(--phone-rem)), 21.5vw, calc(5.25 * var(--phone-rem)));
   --progress-height: calc(0.75 * var(--phone-rem));
   --badge-size-lg: clamp(calc(6 * var(--phone-rem)), 17dvh, calc(9.125 * var(--phone-rem)));
   --badge-initial-size: clamp(calc(2.5 * var(--phone-rem)), 7.5dvh, calc(4 * var(--phone-rem)));

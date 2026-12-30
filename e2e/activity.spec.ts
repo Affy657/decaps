@@ -46,16 +46,18 @@ for (const width of [320, 440]) {
   test.describe(`on a phone of ${width} px`, () => {
     test.use({ viewport: { width, height: 700 }, contextOptions: { reducedMotion: 'reduce' } })
 
-    test('the only beer of a day has its words beside its photo', async ({ page }) => {
-      await openActivity(page, ['Pipeau'])
-      const { photo, name, cheer } = await edgesOfBeer(page, 'Pipeau')
-      expect(name.left).toBeGreaterThan(photo.right)
-      expect(cheer.left).toBeGreaterThan(photo.right)
-      expect(cheer.top).toBeGreaterThanOrEqual(name.bottom)
-      expect(cheer.bottom).toBeLessThan(photo.bottom)
+    test('a beer keeps its photo, its name and its button on one line', async ({ page }) => {
+      await openActivity(page, [LONG_NAME, 'Pipeau'])
+      for (const beer of [LONG_NAME, 'Pipeau']) {
+        const { photo, name, cheer } = await edgesOfBeer(page, beer)
+        expect(name.left).toBeGreaterThan(photo.right)
+        expect(cheer.left).toBeGreaterThan(name.right)
+        expect(cheer.right).toBeLessThan(width)
+        expect(cheer.top).toBeLessThan(photo.bottom)
+      }
     })
 
-    test('the only beer of a day opens from its words and from its photo', async ({ page }) => {
+    test('a beer opens from its words and from its photo', async ({ page }) => {
       for (const target of ['words', 'photo']) {
         await openActivity(page, ['Pipeau'])
         if (target === 'words') await page.getByRole('link', { name: 'Pipeau' }).click()
@@ -67,19 +69,12 @@ for (const width of [320, 440]) {
       }
     })
 
-    test('a long name keeps clear of the button and of the edge', async ({ page }) => {
-      await openActivity(page, [LONG_NAME])
-      const { name, cheer } = await edgesOfBeer(page, LONG_NAME)
-      expect(cheer.top).toBeGreaterThanOrEqual(name.bottom)
-      expect(name.right).toBeLessThan(width)
-    })
-
-    test('two beers stand side by side, each with its words below', async ({ page }) => {
+    test('two beers stand one under the other, their buttons in a column', async ({ page }) => {
       await openActivity(page, ['Pipeau', 'Sornette'])
       const first = await edgesOfBeer(page, 'Pipeau')
       const second = await edgesOfBeer(page, 'Sornette')
-      expect(first.cheer.top).toBeGreaterThan(first.photo.bottom)
-      expect(second.photo.left).toBeGreaterThan(first.photo.right)
+      expect(second.photo.top).toBeGreaterThan(first.photo.bottom)
+      expect(second.cheer.left).toBe(first.cheer.left)
     })
   })
 }

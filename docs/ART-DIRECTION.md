@@ -278,6 +278,14 @@ The pages were put back in order on 2026-12-29, with the same look, see [0068](a
 | All the piles, in the other view | Every member in a row that scrolls sideways, opened on your pile |
 | Who follows you | Two members that you do not follow yet, with the button to follow them. "Tout voir" leads to all of them. In every list, "Suivre" becomes a square button with a check once the member is followed, which leaves the room to the username |
 
+The activity was drawn again on 2026-12-30, and Adrien chose among three drawings.
+
+| On a card of the activity | What it does |
+|---|---|
+| The first line | The badge of the friend, what they did, and the day. It opens their profile |
+| One line for each beer | Its small photo, its name, "Du jamais vu" for a discovery, the cap of the rating, and the button to raise a glass, with the number of people who did. Four beers at most, then "Voir les 3 autres" |
+| A beer sent or tasted | The same card, with one beer: the word of the friend, or both ratings side by side, yours on the white cap |
+
 The wish list was built on 2026-12-29 without a drawing. It shows its beers in the same frames as the collection, three in a row on a phone. Adrien wants nothing more above the beers of the collection, which already gives a lot of its screen to its buttons.
 
 The series were drawn on 2026-12-29 in three directions. On 2026-12-30, Adrien chose among three drawings to put them on shelves, larger than in the drawing.

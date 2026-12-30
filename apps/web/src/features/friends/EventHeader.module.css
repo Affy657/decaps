@@ -1,0 +1,24 @@
+.header {
+  --cap-size: var(--count-cap-size);
+  --cap-font-size: var(--font-size-cap-md);
+  --cap-shadow-drop: var(--shadow-drop);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+}
+
+.words {
+  flex: 1;
+  min-width: 0;
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+.day {
+  flex: none;
+  max-width: 40%;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}

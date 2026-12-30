@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**The activity of your friends reads card by card**: one card for each friend and day, one line for each beer, and the number of people who raised their glass.",
+  "news": {
+    "fr": "L’actualité de tes potes se lit carte par carte : une ligne par bière, sa note et le nombre de verres levés.",
+    "en": "The activity of your friends now reads card by card: one line per beer, its rating and how many glasses were raised."
+  }
+}

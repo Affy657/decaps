@@ -1,14 +1,16 @@
 .button {
-  display: grid;
-  place-items: center;
-  justify-self: var(--cheer-align, center);
-  width: 100%;
-  max-width: var(--cheer-width);
+  --glasses-width: calc(1.875 * var(--phone-rem));
+
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: calc(3.875 * var(--phone-rem));
   height: var(--tap-target-min);
-  margin-top: var(--space-2);
+  padding-inline: var(--space-2);
   border-radius: var(--radius-full);
-  background: var(--color-surface-raised);
-  box-shadow: var(--shadow-hard);
+  background: var(--color-pill);
   color: var(--color-text);
   cursor: pointer;
   transition:
@@ -30,11 +32,14 @@
   color: var(--color-on-accent);
 }
 
+.count {
+  font: var(--font-label);
+}
+
 .names {
-  padding-top: var(--space-2);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-tight);
-  overflow-wrap: anywhere;
-  text-align: var(--cheer-align, center);
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
 }

@@ -18,6 +18,7 @@ export function CheerButton({ beer, onToggle }: CheerButtonProps) {
   const { activity } = texts
   const { username, beerName, cheers } = beer
   const names = activity.cheeredBy(cheers.yours, cheers.others)
+  const count = cheers.others.length + Number(cheers.yours)
   const toggle = () => {
     vibrate(cheers.yours ? 'tap' : 'success')
     onToggle()
@@ -33,6 +34,7 @@ export function CheerButton({ beer, onToggle }: CheerButtonProps) {
         onClick={toggle}
       >
         <ClinkingGlasses isClinking={cheers.yours} />
+        {count > 0 && <span className={styles.count}>{count}</span>}
       </button>
       {names !== null && (
         <p id={id} className={styles.names}>
