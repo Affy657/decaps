@@ -2,6 +2,7 @@ import { BottleWine } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import styles from './FrameGrid.module.css'
+import { pourOf } from './pour'
 
 const placesOf = (count: number) => Array.from({ length: count }, (_, place) => place)
 
@@ -39,13 +40,7 @@ export function FillingFrames({ count }: { readonly count: number }) {
   return (
     <FrameGrid>
       {placesOf(count).map((place) => (
-        <div
-          key={place}
-          style={{
-            '--pour-delay': `${-0.7 * place}s`,
-            '--pour-level': `${30 + ((place * 17) % 45)}%`,
-          }}
-        >
+        <div key={place} style={pourOf(place)}>
           <CrimpedFrame shape="portrait" look="filling" />
           <span className={styles.name} />
         </div>

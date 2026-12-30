@@ -2,4 +2,12 @@
   --cap-shadow-opacity: 0;
   --cap-color: var(--color-ghost);
   --color-outline: var(--color-ghost-line);
+
+  animation: glow var(--duration-sheen) ease-in-out infinite;
+}
+
+@keyframes glow {
+  50% {
+    opacity: var(--ghost-glow);
+  }
 }

@@ -332,12 +332,12 @@ export const friendsCases = {
   podium: caseAt(PATHS.friends, ({ username }) => ({
     'GET /me/leaderboard': answering([...PODIUM_FRIENDS, myPile(username)]),
   })),
-  firstInTheWorld: caseAt(PATHS.friends, ({ username }) => ({
+  firstInTheWorld: caseAt(PATHS.worldLeaderboard, ({ username }) => ({
     'GET /me/leaderboard/world': answering(worldAround(username, 1)),
   })),
-  outOfTheWorld: caseAt(PATHS.friends, { 'GET /me/leaderboard/world': answering(WORLD) }),
-  emptyWorld: caseAt(PATHS.friends, { 'GET /me/leaderboard/world': answering([]) }),
-  worldFailure: caseAt(PATHS.friends, { 'GET /me/leaderboard/world': BROKEN }),
+  outOfTheWorld: caseAt(PATHS.worldLeaderboard, { 'GET /me/leaderboard/world': answering(WORLD) }),
+  emptyWorld: caseAt(PATHS.worldLeaderboard, { 'GET /me/leaderboard/world': answering([]) }),
+  worldFailure: caseAt(PATHS.worldLeaderboard, { 'GET /me/leaderboard/world': BROKEN }),
   crowd: caseAt(PATHS.friends, ({ username }) => ({
     'GET /me/leaderboard': answering([...CROWD_OF_FRIENDS, myPile(username)]),
     'GET /me/following': answering(CROWD_FOLLOWED),

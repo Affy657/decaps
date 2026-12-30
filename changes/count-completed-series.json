@@ -2,7 +2,7 @@
   "kind": "changed",
   "changelog": "**What you completed, on each shelf of the series**: the number next to a category counts the series you completed, and no longer how many there are.",
   "news": {
-    "fr": "À côté de chaque catégorie, tu vois maintenant combien de séries tu as complétées.",
-    "en": "Next to each category, you now see how many series you have completed."
+    "fr": "À côté de chaque catégorie, tu vois maintenant combien d’albums tu as complétés.",
+    "en": "Next to each category, you now see how many albums you have completed."
   }
 }

@@ -28,7 +28,7 @@ test('the rank of a new beer stays inside its cap with five figures', async ({ p
 test('the ranks of a leaderboard stay apart from the badges with five figures', async ({
   page,
 }) => {
-  await openAtExtremes(page, '/app/friends')
+  await openAtExtremes(page, '/app/friends/world')
   const world = page.getByRole('list', { name: 'Le monde' })
   const mine = world.getByRole('link', { name: /^Toi/ })
   await expect(mine).toBeVisible()

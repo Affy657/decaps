@@ -23,7 +23,7 @@ describe('BottomBar', () => {
     const links = openBar('/app/collection').getAllByRole('link')
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
       ['Collection', '/app/collection'],
-      ['Séries', '/app/series'],
+      ['Albums', '/app/series'],
       ['Scanner', '/app/scan'],
       ['Amis', '/app/activity'],
       ['Profil', '/app/profile'],
@@ -33,9 +33,9 @@ describe('BottomBar', () => {
   it.each([
     ['/app/collection', 'Collection'],
     ['/app/collection/postiche', 'Collection'],
-    ['/app/series', 'Séries'],
-    ['/app/breweries', 'Séries'],
-    ['/app/wishes', 'Séries'],
+    ['/app/series', 'Albums'],
+    ['/app/breweries', 'Albums'],
+    ['/app/wishes', 'Albums'],
     ['/app/activity', 'Amis'],
     ['/app/friends', 'Amis'],
     ['/app/profile', 'Profil'],

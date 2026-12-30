@@ -28,6 +28,8 @@ const NEW_NOTIFICATIONS_REQUEST = /\/api\/me\/notifications\/new$/
 const MUTED_NOTIFICATIONS_REQUEST = /\/api\/me\/notifications\/muted$/
 const RECIPIENTS_REQUEST = /\/api\/me\/collection\/[^/]+\/recipients$/
 const PUBLIC_BEER_REQUEST = /\/api\/beers\/[^/]+\/public$/
+const OPENING_REQUEST = /\/api\/(me|me\/strikes|me\/notifications\/new|health\/ready)$/
+
 export const PROFILE = {
   username: 'Adrien',
   badgeColor: 'green',
@@ -585,6 +587,20 @@ export async function openSuspended(page: Page, address: string): Promise<void> 
 export async function openAsMember(page: Page, address: string): Promise<void> {
   await answerMember(page)
   await page.goto(address)
+}
+
+export async function openWhileWaiting(page: Page, address: string): Promise<() => void> {
+  await answerMember(page)
+  const waiting: (() => void)[] = []
+  const answered = new Promise<void>((resolve) => {
+    waiting.push(resolve)
+  })
+  await page.route(API_REQUEST, async (route) => {
+    if (!OPENING_REQUEST.test(route.request().url())) await answered
+    await route.fallback()
+  })
+  await page.goto(address)
+  return () => waiting.forEach((answer) => answer())
 }
 
 export async function openFormats(page: Page, address: string, container: string): Promise<void> {

@@ -321,7 +321,7 @@ test('the state of a sent beer leaves its name on one line', async ({ page }) =>
 
 for (const { address, tab } of [
   { address: '/app/collection', tab: 'Collection' },
-  { address: '/app/series', tab: 'Séries' },
+  { address: '/app/series', tab: 'Albums' },
 ]) {
   test(`the labels of the bottom bar stay apart on "${tab}"`, async ({ page }) => {
     await openLongTexts(page, address)

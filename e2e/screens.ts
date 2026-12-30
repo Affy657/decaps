@@ -82,6 +82,7 @@ export const SCREENS = [
     '/app/extras',
     '/app/extras?layout=list',
     '/app/friends',
+    '/app/friends/world',
     '/app/friends/search',
     '/app/profile',
     '/app/profile/edit',
@@ -172,9 +173,9 @@ export const SCREENS = [
     open: openThen('En savoir plus : Les formats'),
   },
   {
-    address: '/app/friends',
+    address: '/app/friends/world',
     name: 'what the leaderboard counts',
-    open: openThen('En savoir plus : Classement'),
+    open: openThen('En savoir plus : Classement mondial'),
   },
   {
     address: '/app/collection/beer-of-a-friend',

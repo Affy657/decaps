@@ -1,7 +1,7 @@
 import { Globe, Trophy, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { PATHS, worldLeaderboardPath } from '@/shared/paths'
+import { PATHS } from '@/shared/paths'
 import styles from './PlaceTiles.module.css'
 import { RankFigure } from './RankFigure'
 import { useMyRanks } from './useMyRanks'
@@ -36,7 +36,7 @@ export function PlaceTiles() {
         title={friends.yourFriends}
       />
       <PlaceTile
-        to={worldLeaderboardPath}
+        to={PATHS.worldLeaderboard}
         icon={Globe}
         rank={inTheWorld}
         among={friends.inTheWorld}

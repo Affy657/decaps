@@ -252,14 +252,15 @@ describe('routes', () => {
   })
 
   it.each([
-    ['/app/friends', 'Classement'],
+    ['/app/friends', 'Classement entre\u00a0amis'],
+    ['/app/friends/world', 'Classement mondial'],
     ['/app/friends/search', 'Trouver un ami'],
     ['/app/friends/following', 'Tes potes'],
     ['/app/friends/followers', 'Tes potes'],
     ['/app/members/Lucas', 'Lucas'],
     ['/app/members/Lucas/comparison/beers', 'En commun'],
     ['/app/activity', 'Amis'],
-    ['/app/series', 'Séries'],
+    ['/app/series', 'Albums'],
     ['/app/breweries', 'Brasseries'],
     ['/app/wishes', 'Liste d’envies'],
     ['/app/breweries/factice', 'Brasserie de la Factice'],

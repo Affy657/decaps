@@ -11,6 +11,7 @@ export const PATHS = {
   series: '/app/series',
   activity: '/app/activity',
   friends: '/app/friends',
+  worldLeaderboard: '/app/friends/world',
   findFriend: '/app/friends/search',
   following: '/app/friends/following',
   followers: '/app/friends/followers',
@@ -55,13 +56,9 @@ export const PATHS = {
 
 export const SERIES_PAGES = [PATHS.series, PATHS.breweries, PATHS.wishes] as const
 
-export const FRIENDS_PAGES = [PATHS.activity, PATHS.friends] as const
+export const FRIENDS_PAGES = [PATHS.activity, PATHS.friends, PATHS.worldLeaderboard] as const
 
 export const TAB_PAGES = [PATHS.collection, PATHS.series, PATHS.activity, PATHS.profile] as const
-
-export const WORLD_SECTION = 'world'
-
-export const worldLeaderboardPath = `${PATHS.friends}#${WORLD_SECTION}`
 
 export const LEVEL_KEY = 'level'
 

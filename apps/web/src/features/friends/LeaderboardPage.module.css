@@ -1,0 +1,20 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  padding: var(--space-3) var(--page-gutter) var(--space-10);
+}
+
+.loading {
+  font: var(--font-section);
+}
+
+.rows,
+.choices {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.nobody {
+  font: var(--font-label);
+}

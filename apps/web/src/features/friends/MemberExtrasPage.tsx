@@ -4,7 +4,8 @@ import { GhostFrames } from '@/features/beers/FrameGrid'
 import { ArrangedBeers } from '@/features/collection/ArrangedBeers'
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import { CollectionHeader } from '@/features/collection/CollectionHeader'
-import { LoadingCollection } from '@/features/collection/LoadingCollection'
+import { LoadingBeers } from '@/features/collection/LoadingCollection'
+import { LoadingHeader } from '@/features/collection/LoadingHeader'
 import { MemoryNotice } from '@/features/collection/MemoryNotice'
 import { EXTRA_SHELF } from '@/features/extras/extraShelf'
 import { FramedExtra } from '@/features/extras/FramedExtra'
@@ -55,9 +56,16 @@ function MemberCans({ username, extras }: MemberCansProps) {
   }
   return (
     <>
-      <CollectionHeader title={title} onBack={goBack} />
+      {extras.isLoading ? (
+        <LoadingHeader title={title} onBack={goBack} shelf={EXTRA_SHELF} />
+      ) : (
+        <CollectionHeader title={title} onBack={goBack} />
+      )}
       <div className={styles.content}>
-        <Loaded query={extras} loading={<LoadingCollection text={memberExtras.loading} />}>
+        <Loaded
+          query={extras}
+          loading={<LoadingBeers text={memberExtras.loading} shelf={EXTRA_SHELF} />}
+        >
           {() => <EmptyPanel picture={<GhostFrames count={GHOSTS} />} title={words.emptyTitle} />}
         </Loaded>
       </div>

@@ -55,7 +55,7 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | Ratings | From 0.5 to 5 stars, and a heart, on the beers of your own collection. |
 | Taste | Five flavors from 1 to 5: bitter, sweet, sour, fruity, roasted (2026-12-25). Noting them is optional. The page of a beer shows the average of every member who noted them, from three members so that none is recognized, one profile per beer whatever the format. |
 | Wish list | On the page of a beer that you do not have, **"I'd like to taste it"** keeps it in your list (2026-12-29), whether a friend sent it or you saw it on a profile. Nobody else sees the list, it gives no XP, and a beer leaves it by itself once it joins your collection, see [decision 0053](adr/0053-a-wish-list-that-empties-itself.md). |
-| Series | Lists of beers that go together, written by us (2026-12-29): every version of a beer, a brewery, a theme. A long list is sorted, searched and filtered by category. A beer fills its place once it is in the collection, and the missing ones show their name. No XP, no badge, no end date, see [decision 0063](adr/0063-series-of-chosen-beers.md). A "Formats" filter gathers the beers of the collection that exist in several formats, see [decision 0067](adr/0067-formats-still-to-find.md). |
+| Series | Called **Albums** in the app since 2026-12-30. Lists of beers that go together, written by us (2026-12-29): every version of a beer, a brewery, a theme. A long list is sorted, searched and filtered by category. A beer fills its place once it is in the collection, and the missing ones show their name. No XP, no badge, no end date, see [decision 0063](adr/0063-series-of-chosen-beers.md). A "Formats" filter gathers the beers of the collection that exist in several formats, see [decision 0067](adr/0067-formats-still-to-find.md). |
 | Map | The breweries of the catalog on a map drawn by the app (2026-12-29). A brewery is found once one of its beers is in the collection, and its country lights up. No XP, no badge, see [0066](adr/0066-map-of-the-breweries.md). |
 | Reporting | A member can report a profile. Their name is never shown. The admin sees what was reported until they answer, even if the member changed it. |
 | Feedback | A member sends an idea, a problem or a question from the settings (2026-12-25). It reaches the admin with their username, and no email leaves. |
@@ -241,7 +241,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 - Beer page: photo, formats, style, alcohol content, units of alcohol per format, rating, taste, heart, the friends who have it, and the totals of all the members. A link opens it without an account, with the totals and the average taste only.
 - Delete a format or the beer, with an undo.
 - Wish list: the beers to find, kept from the page of a beer that you do not have. It opens from the tab of the series.
-- Series: lists of beers to complete, that open from the bottom bar. The screen of a new beer names those that move on.
+- Series, shown as "Albums": lists of beers to complete, that open from the bottom bar. The screen of a new beer names those that move on.
 - Map: where the beers come from. The breweries found and those left to find, by place and by country. It opens from the tab of the series.
 
 **Friends**

@@ -25,21 +25,55 @@ const FEATURE_FILE = /[\\/]src[\\/]features[\\/](?<feature>\w+)[\\/]/
 const FIRST_LOAD_FILE = /[\\/]src[\\/](?:main|shared[\\/]i18n[\\/](?:fr|en))\.tsx?$/
 
 type ModuleGraph = {
-  readonly getModuleInfo: (file: string) => { readonly importers: readonly string[] } | null
+  readonly getModuleInfo: (
+    file: string,
+  ) => { readonly code: string | null; readonly importers: readonly string[] } | null
 }
 
-function isInFirstLoad(file: string, graph: ModuleGraph): boolean {
-  const files = new Set([file])
-  for (const reached of files) {
-    if (FIRST_LOAD_FILE.test(reached)) return true
-    for (const importer of graph.getModuleInfo(reached)?.importers ?? []) files.add(importer)
+const ICON_INDEX = /[\\/]lucide-react\.mjs$/
+const ICON_FILE = /\/icons\/[^/]+$/
+const ICON_EXPORT = /^export \{(?<names>.+)\} from '\.(?<icon>\/icons\/.+)';$/gm
+
+function iconReaders(index: string, graph: ModuleGraph): ReadonlyMap<string, readonly string[]> {
+  const { code, importers = [] } = graph.getModuleInfo(index) ?? {}
+  const readersOf = new Map<string, string[]>()
+  for (const reader of importers) {
+    for (const word of new Set(graph.getModuleInfo(reader)?.code?.match(/\w+/g))) {
+      readersOf.set(word, [...(readersOf.get(word) ?? []), reader])
+    }
   }
-  return false
+  return new Map(
+    [...(code ?? '').matchAll(ICON_EXPORT)].map(({ groups: { names = '', icon = '' } = {} }) => [
+      icon,
+      (names.match(/(?<=default as )\w+/g) ?? []).flatMap((name) => readersOf.get(name) ?? []),
+    ]),
+  )
 }
 
-function groupOf(file: string, graph: ModuleGraph): string {
-  const feature = FEATURE_FILE.exec(file)?.groups?.feature ?? 'shared'
-  return isInFirstLoad(file, graph) ? feature : `${feature}Later`
+function groupByFirstLoad(): (file: string, graph: ModuleGraph) => string {
+  let icons: ReadonlyMap<string, readonly string[]> | undefined
+
+  const readersOf = (file: string, graph: ModuleGraph): readonly string[] => {
+    const importers = graph.getModuleInfo(file)?.importers ?? []
+    const index = importers.find((importer) => ICON_INDEX.test(importer))
+    if (index === undefined) return importers
+    icons ??= iconReaders(index, graph)
+    return icons.get(ICON_FILE.exec(file)?.[0] ?? '') ?? importers
+  }
+
+  const isInFirstLoad = (file: string, graph: ModuleGraph): boolean => {
+    const files = new Set([file])
+    for (const reached of files) {
+      if (FIRST_LOAD_FILE.test(reached)) return true
+      for (const reader of readersOf(reached, graph)) files.add(reader)
+    }
+    return false
+  }
+
+  return (file, graph) => {
+    const feature = FEATURE_FILE.exec(file)?.groups?.feature ?? 'shared'
+    return isInFirstLoad(file, graph) ? feature : `${feature}Later`
+  }
 }
 
 const TEXTS_FILE = /[\\/]shared[\\/]i18n[\\/](?<language>\w+)\.ts$/
@@ -148,7 +182,7 @@ export default defineConfig(({ mode }) => ({
               includeDependenciesRecursively: false,
             },
             {
-              name: groupOf,
+              name: groupByFirstLoad(),
               test: /[\\/](?:src[\\/](?:features|shared)|lucide-react)[\\/]/,
               minShareCount: 2,
               includeDependenciesRecursively: false,
