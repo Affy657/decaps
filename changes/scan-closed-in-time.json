@@ -1,4 +1,0 @@
-{
-  "kind": "fixed",
-  "changelog": "**A scan closed while it restarts stays closed**: it no longer comes back, nor shows a camera problem, behind the code you are typing."
-}
