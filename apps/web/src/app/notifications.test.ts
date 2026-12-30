@@ -62,27 +62,40 @@ describe('visitFromNotifications', () => {
     vi.useRealTimers()
   })
 
-  it('visits the page that a notification asks for, and no other message', () => {
+  function openApp(shownPath = '/app/collection') {
     const worker = new EventTarget()
-    const visit = vi.fn()
-    visitFromNotifications(worker, visit)
-    worker.dispatchEvent(new MessageEvent('message', { data: { visit: '/app/members/Lucas' } }))
-    worker.dispatchEvent(new MessageEvent('message', { data: 'something else' }))
-    worker.dispatchEvent(new MessageEvent('message', { data: { visit: 1 } }))
+    const app = { shownPath: () => shownPath, visit: vi.fn(), readAgain: vi.fn() }
+    visitFromNotifications(worker, app)
+    const receive = (data: unknown) => worker.dispatchEvent(new MessageEvent('message', { data }))
+    return { ...app, receive }
+  }
+
+  it('visits the page that a notification asks for, and no other message', () => {
+    const { visit, readAgain, receive } = openApp()
+    receive({ visit: '/app/members/Lucas' })
+    receive('something else')
+    receive({ visit: 1 })
     expect(visit.mock.calls).toEqual([['/app/members/Lucas']])
+    expect(readAgain).not.toHaveBeenCalled()
+  })
+
+  it('reads again the page that is already open, instead of opening it twice', () => {
+    const { visit, readAgain, receive } = openApp('/app/members/Lucas')
+    receive({ visit: '/app/members/Lucas' })
+    expect(readAgain).toHaveBeenCalledOnce()
+    expect(visit).not.toHaveBeenCalled()
   })
 
   it('makes the page read the server again, because something happened there', () => {
     vi.useFakeTimers({ now: Date.now() + 1000 })
     const readingOfNow = { state: { dataUpdatedAt: Date.now() } }
     expect(freshness(readingOfNow)).toBeGreaterThan(0)
-    const worker = new EventTarget()
-    visitFromNotifications(worker, vi.fn())
-    worker.dispatchEvent(new MessageEvent('message', { data: { visit: '/app/activity' } }))
+    openApp().receive({ visit: '/app/activity' })
     expect(freshness(readingOfNow)).toBe(0)
   })
 
   it('does without a browser that keeps no app', () => {
-    expect(() => visitFromNotifications(undefined, vi.fn())).not.toThrow()
+    const app = { shownPath: () => '/app', visit: vi.fn(), readAgain: vi.fn() }
+    expect(() => visitFromNotifications(undefined, app)).not.toThrow()
   })
 })
