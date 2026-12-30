@@ -258,7 +258,7 @@ describe('routes', () => {
     ['/app/members/Lucas', 'Lucas'],
     ['/app/members/Lucas/comparison/beers', 'En commun'],
     ['/app/activity', 'Amis'],
-    ['/app/series', 'Séries'],
+    ['/app/series', 'Albums'],
     ['/app/breweries', 'Brasseries'],
     ['/app/wishes', 'Liste d’envies'],
     ['/app/breweries/factice', 'Brasserie de la Factice'],
