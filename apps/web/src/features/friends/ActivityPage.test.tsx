@@ -51,6 +51,13 @@ const theButton = () => screen.findByRole('button', { name: 'Trinquer avec Inès
 describe('ActivityPage', () => {
   afterEach(() => vi.unstubAllGlobals())
 
+  it('leads to the search of a friend', async () => {
+    answerWith([])
+    const { router } = openFriends('/app/activity')
+    await userEvent.click(await screen.findByRole('button', { name: 'Trouver un ami' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/friends/search'))
+  })
+
   it('tells who uncapped what, and when', async () => {
     answerWith([
       friendBeerWith({ beerName: 'La Factice Blonde', rating: 4.5, addedAt: today }),
