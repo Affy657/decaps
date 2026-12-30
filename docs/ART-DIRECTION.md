@@ -266,12 +266,7 @@ A beer that you do not have opens the same page without the heart, the rating an
 
 A link opens the same page without an account. It only keeps the beer, the totals and the average taste of all the members, with a button that opens the app.
 
-The pages were put back in order on 2026-12-29, with the same look, see [0068](adr/0068-pages-by-section.md). Two tabs of the bottom bar hold several pages, that a row of names joins under the title:
-
-| Tab of the bottom bar | Its pages, the first one opens |
-|---|---|
-| Séries | "Séries", "Brasseries" with the map, "Envies" |
-| Amis | "Actualité", "Classement" |
+The pages were put back in order on 2026-12-29, with the same look, see [0068](adr/0068-pages-by-section.md). "Amis" holds two pages, "Actualité" then "Classement", that a row of names joins under the title. "Séries" had such a row until 2026-12-30, when Adrien took it away: its shelves lead to its pages.
 
 "Amis" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup.
 
@@ -283,13 +278,15 @@ The pages were put back in order on 2026-12-29, with the same look, see [0068](a
 | All the piles, in the other view | Every member in a row that scrolls sideways, opened on your pile |
 | Who follows you | Two members that you do not follow yet, with the button to follow them. "Tout voir" leads to all of them. In every list, "Suivre" becomes a square button with a check once the member is followed, which leaves the room to the username |
 
-The wish list was built on 2026-12-29 without a drawing. It shows its beers in the same frames as the collection, three in a row on a phone, and is the last tab of the series. Adrien wants nothing more above the beers of the collection, which already gives a lot of its screen to its buttons.
+The wish list was built on 2026-12-29 without a drawing. It shows its beers in the same frames as the collection, three in a row on a phone. Adrien wants nothing more above the beers of the collection, which already gives a lot of its screen to its buttons.
 
-The series were drawn on 2026-12-29 in three directions, and Adrien chose this one the same day.
+The series were drawn on 2026-12-29 in three directions. On 2026-12-30, Adrien chose among three drawings to put them on shelves, larger than in the drawing.
 
 | Screen | What it does |
 |---|---|
-| Series | One crate for each series: its beers stand behind a brown plank that gives the title and the count. A missing beer is the pale dashed outline of its format, never a photo. Eight beers at most stand in a crate, in the same share as the whole series. A complete crate turns yellow with a green check. Those already started come first |
+| Series | One shelf for each category, that slides sideways, eight crates at most, those already started first. The name of a shelf opens the whole category. Below, one shelf for the wish list and one for the map of the breweries. Two buttons next to the title lead there at once |
+| A crate | The beers of a series stand behind a plank that gives the title and the count. A missing beer is the pale dashed outline of its format, never a photo. Eight beers at most stand in a crate, in the same share as the whole series. The plank is white as long as nothing is found, brown once started, and yellow with a green check when it is complete |
+| A category | All its crates, with the search, which looks in every category, and the order |
 | A series | The count and its bar on a white card, then the beers in the frames of the collection, in the order of the series. A missing one is a pale frame with the dashed outline, and a bookmark when it is on the wish list. The foam below says why these beers go together |
 | A new beer, after a scan | In the card of the XP, one row for each series that moves on, three at most |
 

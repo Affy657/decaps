@@ -6,6 +6,8 @@ describe('fittingWords', () => {
     ['La Factice Blonde', '7'],
     ['Extraordinaire Ambrée', '14'],
     ['Brune-Magnifique', '10'],
+    ['28\u00a0séries', '9'],
+    ['1\u202f083', '5'],
     ['', '1'],
   ])('measures the longest word of %j', (title, longest) => {
     expect(fittingWords(title)).toMatchObject({ '--longest-word': longest })

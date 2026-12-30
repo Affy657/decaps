@@ -461,6 +461,7 @@ export const EXTREME_SCREENS = [
     '/app/breweries/extreme',
     '/app/wishes',
     '/app/series',
+    '/app/series?category=brand',
     '/app/series?category=formats',
     '/app/series/series-0',
     '/app/series/series-1',
