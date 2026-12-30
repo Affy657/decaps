@@ -18,7 +18,7 @@ A beer has a color, a style, a strength and a brewery. It gives XP, counts in th
 - **No XP, no place in the leaderboard nor in the shared tastes, no news in the activity**, and none of the limits of additions, since a can already in our catalog earns nothing.
 - **A closed list of families**, which starts with the energy drinks. Another family is a decision, with its own words.
 - **The shelf opens from a card at the top of the profile**, and looks like the collection. Adrien ruled out one more row on the page of the collection, which is already crowded.
-- **Only the member sees their extras.** Their friends see beers.
+- **Only the member sees their extras.** Their friends see beers. Since [0077](0077-every-collection-of-a-member-is-open.md), the others see them too.
 - Nothing in the app speaks of mixing an energy drink with alcohol.
 
 ## Alternatives ruled out

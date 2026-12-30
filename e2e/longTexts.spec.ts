@@ -211,7 +211,7 @@ test('the figures of a member stay in their column', async ({ page }) => {
         averageRating: null,
         level: 143,
         commonBeerCount: 318,
-        extraCount: 1_204,
+        extraCount: 1204,
       },
     }),
   )

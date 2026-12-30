@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useProfile } from '@/features/account/useProfile'
 import { shownName } from '@/features/beers/shownName'
 import { filteredMemberCollectionPath } from '@/features/collection/collectionView'
@@ -67,13 +68,18 @@ function TheirPiles({ member }: { readonly member: MemberProfile }) {
   )
 }
 
-export function MemberDetails({ member }: { readonly member: MemberProfile }) {
+type MemberDetailsProps = {
+  readonly member: MemberProfile
+  readonly seriesFigure: ReactNode
+}
+
+export function MemberDetails({ member, seriesFigure }: MemberDetailsProps) {
   const { admin, memberCollection } = useTexts()
   const isAdmin = useProfile().data?.isAdmin === true
   const { username, beerCount, commonBeerCount } = member
   return (
     <>
-      <MemberFigures member={member} />
+      <MemberFigures member={member} seriesFigure={seriesFigure} />
       {commonBeerCount > 0 && <Agreement username={username} />}
       <TheirFavorites favorites={member.favorites} />
       <FoamPanel>

@@ -192,7 +192,7 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 | Beer page | `GET /beers/{beer}`, `GET /breweries/{brewery}` |
 | Series | `GET /series` |
 | Map | `GET /breweries` |
-| Friends | `GET /members?username=`, `GET /members/{username}`, `GET /profile-photos/{profilePhoto}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/blocked-members`, `PUT`, `DELETE /me/blocked-members/{username}`, `GET /me/leaderboard`, `GET /me/leaderboard/world`, `GET /me/feed`, `PUT`, `DELETE /members/{username}/collection/{beer}/cheer`, `POST /members/{username}/reports` |
+| Friends | `GET /members?username=`, `GET /members/{username}`, `GET /members/{username}/extras`, `GET /profile-photos/{profilePhoto}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/blocked-members`, `PUT`, `DELETE /me/blocked-members/{username}`, `GET /me/leaderboard`, `GET /me/leaderboard/world`, `GET /me/feed`, `PUT`, `DELETE /members/{username}/collection/{beer}/cheer`, `POST /members/{username}/reports` |
 | Sending a beer | `GET`, `POST /me/collection/{beer}/recipients`, `GET /me/sent-beers` |
 | Notifications | `GET /me/notifications`, `GET /me/notifications/new`, `PUT /me/notifications/seen`, `GET` and `PUT /me/notifications/muted` |
 | Admin | `GET /admin/second-check`, `POST`, `PUT /admin/second-check/key`, `POST /admin/second-check/proofs`, `GET /admin/reviews`, `GET /admin/additions/{addition}/photo`, `PUT /admin/additions/{addition}/approval`, `PUT /admin/additions/{addition}/rejection`, `PUT /admin/claims/{claim}/approval`, `PUT /admin/claims/{claim}/rejection`, `PUT /admin/change-requests/{changeRequest}/approval`, `PUT /admin/change-requests/{changeRequest}/rejection`, `GET /admin/members/{username}/additions`, `PUT`, `DELETE /admin/members/{username}/addition-block`, `PUT`, `DELETE /admin/members/{username}/strikes/{strike}`, `GET`, `POST /admin/beers`, `GET`, `PUT`, `DELETE /admin/beers/{beer}`, `PUT /admin/beers/{beer}/formats/{format}/photo`, `PUT /admin/beers/{beer}/info`, `GET /admin/breweries`, `PUT /admin/breweries/{brewery}`, `GET /admin/catalog-gaps`, `GET /admin/usage`, `POST /admin/beers/merge`, `PUT`, `DELETE /admin/codes/{gtin}`, `PUT /admin/codes/{gtin}/replacement`, `PUT /admin/codes/{gtin}/beer`, `GET /admin/reports/{report}/photo`, `PUT /admin/reports/{report}/approval`, `PUT /admin/reports/{report}/rejection`, `PUT /admin/feedback/{feedback}/handling`, `GET`, `DELETE /admin/assistant`, `POST /admin/assistant/authorizations`, `DELETE /admin/assistant/facts/{fact}` |
@@ -344,11 +344,11 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `beers` | Crimped frame, thumbnail, beer page | nothing |
 | `collection` | Cards, list, sorting, filters, rating, taste, deletion, a beer that only friends have, sending a beer | `beers`, `outage` |
 | `breweries` | The page of a brewery | `beers`, `collection`, `friends` |
-| `series` | The series and the formats to complete on their shelves, a category, one series, the ones that a new beer moves on | `beers`, `collection`, `friends`, `map`, `notifications` |
+| `series` | The series and the formats to complete on their shelves, a category, one series, the shelves of another member, the ones that a new beer moves on | `beers`, `collection`, `friends`, `map`, `notifications`, `profile` |
 | `map` | The map of the breweries, and those of a place or a country | `beers`, `breweries`, `collection`, `friends` |
 | `scan` | Camera, code by hand, results | `beers`, `collection`, `identify`, `account`, `series` |
 | `identify` | Photo, name, format, blocked additions | `beers`, `account` |
-| `friends` | Friends, leaderboard, activity feed, a member's profile, with the comparison, and their collection, the blocked members | `beers`, `account`, `collection`, `notifications`, `profile` |
+| `friends` | Friends, leaderboard, activity feed, a member's profile, with the comparison, their collection and their cans, the blocked members | `beers`, `account`, `collection`, `extras`, `notifications`, `profile` |
 | `notifications` | The bell and the rows of the notifications received | `beers` |
 | `profile` | My profile, favorites, sharing | `beers`, `collection`, `account`, `notifications`, `outage` |
 | `account` | Arrival, sign-in, settings, language, theme, notifications, installation, account deletion | `beers` |

@@ -193,7 +193,7 @@ export const GREAT_COLLECTOR: MemberProfile = {
   averageRating: 4.5,
   level: 143,
   commonBeerCount: 318,
-  extraCount: 1_204,
+  extraCount: 1204,
 }
 
 export const LUCAS_BEERS: MemberBeer[] = COLLECTION.beers.map(

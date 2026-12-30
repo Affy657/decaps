@@ -1,6 +1,13 @@
 import type { Page } from '@playwright/test'
 import { BEER_FORMATS } from '../apps/web/src/shared/domain/format'
-import { answerMember, CATALOG_BEER, NOTIFICATION_KINDS, PROFILE, thenTouching } from './account'
+import {
+  answerMember,
+  CATALOG_BEER,
+  NOTIFICATION_KINDS,
+  PROFILE,
+  seenByOthers,
+  thenTouching,
+} from './account'
 import { takePhoto } from './beerPhoto'
 import { showToCamera } from './camera'
 import { SAMPLE_COLLECTION } from './sampleCollection'
@@ -84,6 +91,7 @@ const extras = many(BEERS, (place) => ({
   rating: 4.5,
   liked: true,
 }))
+const THEIR_EXTRAS = seenByOthers(extras)
 const colors = ['blonde', 'white', 'amber', 'red', 'brown', 'black'].map((color, place) => ({
   color,
   beerCount: 12_345 - place * 2000,
@@ -290,6 +298,8 @@ const ANSWERS: Record<string, unknown> = {
   '/api/members/Lucas': profileOf(WIDEST_USERNAME),
   '/api/members/Lucas/collection': THEIR_BEERS,
   [`/api/members/${WIDEST_USERNAME}/collection`]: THEIR_BEERS,
+  '/api/members/Lucas/extras': THEIR_EXTRAS,
+  [`/api/members/${WIDEST_USERNAME}/extras`]: THEIR_EXTRAS,
   '/api/beers': many(5, (place) => ({
     id: `beer-${place}`,
     name: nameAt(place),
@@ -487,6 +497,10 @@ export const EXTREME_SCREENS = [
     '/app/profile/sent-beers',
     '/app/members/Lucas',
     '/app/members/Lucas/collection',
+    '/app/members/Lucas/series',
+    '/app/members/Lucas/series?category=brand',
+    '/app/members/Lucas/extras',
+    '/app/members/Lucas/extras?layout=list',
     '/app/members/Lucas/comparison/beers',
     '/app/settings',
     '/app/settings/devices',

@@ -12,15 +12,15 @@ import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { matchesSearch } from '@/shared/matchesSearch'
 import { NearbyItem } from '@/shared/nearby/NearbyItem'
-import { PATHS } from '@/shared/paths'
 import { ResultCount } from '@/shared/ResultCount'
 import { useAddressedSearch } from '@/shared/useAddressedSearch'
 import { useGoBack } from '@/shared/useGoBack'
 import { SERIES_ORDERS, sortCrates, type CrateCategory, type SeriesOrder } from './arrangedCrates'
 import styles from './CategoryPage.module.css'
 import { Crate } from './Crate'
-import { LoadedSeries } from './LoadedSeries'
-import { useArrangement } from './useArrangement'
+import { LoadedMemberSeries } from './LoadedMemberSeries'
+import { LoadedSeries, type LoadedSeriesProps } from './LoadedSeries'
+import { shelvesPath, useArrangement } from './useArrangement'
 import { useCrates } from './useCrates'
 
 const holdsFormats = (category: CrateCategory) => category === 'formats'
@@ -101,7 +101,12 @@ function Tools({ label, toggle }: ToolsProps) {
   )
 }
 
-export function CategoryPage({ category }: { readonly category: CrateCategory }) {
+type CategoryPageProps = {
+  readonly category: CrateCategory
+  readonly username?: string
+}
+
+export function CategoryPage({ category, username }: CategoryPageProps) {
   const { series: texts } = useTexts()
   const { order } = useArrangement()
   const [search, setSearch] = useAddressedSearch()
@@ -110,18 +115,23 @@ export function CategoryPage({ category }: { readonly category: CrateCategory })
     setIsSearching(text !== null)
     setSearch(text ?? '')
   })
+  const showCrates: LoadedSeriesProps['children'] = (series, collection) => (
+    <Crates {...{ category, order, search, series, collection }} />
+  )
   const label = holdsFormats(category) ? texts.searchBeer : texts.search
   return (
     <Screen
       title={texts.categoryNames[category]}
-      onBack={useGoBack(PATHS.series)}
+      onBack={useGoBack(shelvesPath(username))}
       aboveBar
       aside={<Tools label={label} toggle={toggle} />}
     >
       <ToolSearch label={label} search={toggle} />
-      <LoadedSeries>
-        {(series, collection) => <Crates {...{ category, order, search, series, collection }} />}
-      </LoadedSeries>
+      {username === undefined ? (
+        <LoadedSeries>{showCrates}</LoadedSeries>
+      ) : (
+        <LoadedMemberSeries username={username}>{showCrates}</LoadedMemberSeries>
+      )}
     </Screen>
   )
 }

@@ -5,6 +5,7 @@ const API_REQUEST = /^https?:\/\/[^/]+\/api\//
 const PROFILE_REQUEST = /\/api\/me$/
 const MEMBER_REQUEST = /\/api\/members\/Lucas$/
 const MEMBER_COLLECTION_REQUEST = /\/api\/members\/Lucas\/collection$/
+const MEMBER_EXTRAS_REQUEST = /\/api\/members\/Lucas\/extras$/
 const PUBLIC_PROFILE_REQUEST = /\/api\/profiles\/lucas$/
 const COLLECTION_REQUEST = /\/api\/me\/collection$/
 const LEADERBOARD_REQUEST = /\/api\/me\/leaderboard$/
@@ -110,6 +111,9 @@ export const EXTRAS = ['Original', 'Citron', 'Myrtille', 'Pastèque', 'Abricot']
     liked: place % 2 === 0,
   }),
 )
+
+export const seenByOthers = (extras: typeof EXTRAS) =>
+  extras.map(({ liked: _liked, ...seen }) => seen)
 
 export const SENT_BY = {
   username: 'Inès',
@@ -413,6 +417,9 @@ export async function answerMember(page: Page): Promise<void> {
   await page.route(PROFILE_REQUEST, (route) => route.fulfill({ json: PROFILE }))
   await page.route(MEMBER_REQUEST, (route) => route.fulfill({ json: LUCAS }))
   await page.route(MEMBER_COLLECTION_REQUEST, (route) => route.fulfill({ json: LUCAS_BEERS }))
+  await page.route(MEMBER_EXTRAS_REQUEST, (route) =>
+    route.fulfill({ json: seenByOthers(EXTRAS.slice(0, LUCAS.extraCount)) }),
+  )
   await page.route(BEER_REQUEST, (route) => route.fulfill({ json: CATALOG_BEER }))
   await page.route(BREWERIES_REQUEST, (route) => route.fulfill({ json: MAPPED_BREWERIES }))
   await page.route(BREWERY_REQUEST, (route) => route.fulfill({ json: BREWERY }))

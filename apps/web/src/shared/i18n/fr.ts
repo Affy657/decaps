@@ -10,6 +10,8 @@ import { OUTAGE_TEXTS } from './outage'
 import { someNames } from './someNames'
 import { waitIn } from './wait'
 
+const FIRST_SHORTENED = 10_000
+
 const decimalFormat = new Intl.NumberFormat('fr-FR')
 const shortFormat = new Intl.NumberFormat('fr-FR', { notation: 'compact' })
 const averageFormat = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1 })
@@ -102,6 +104,9 @@ const colorGroups: Record<BeerColor, string> = {
   brown: 'Brunes',
   black: 'Noires',
 }
+
+const shortNumber = (count: number) =>
+  (count < FIRST_SHORTENED ? decimalFormat : shortFormat).format(count)
 
 const beersCount = (count: number) => countOf(count, 'bière', 'bières')
 const formatsCount = (count: number) => countOf(count, 'format', 'formats')
@@ -384,8 +389,6 @@ export const fr = {
     figures: {
       beers: (count: number): string => (count > 1 ? 'bières' : 'bière'),
       formats: (count: number): string => (count > 1 ? 'formats' : 'format'),
-      average: 'moyenne',
-      level: 'niveau',
     },
     otherColor: 'Autre',
     missing: 'Ce membre n’existe pas',
@@ -519,6 +522,17 @@ export const fr = {
     title: (name: string) => `Collection ${ofName(name)}`,
     loading: 'Sa collection arrive.',
     emptyTitle: 'Pas encore de bière',
+  },
+  memberExtras: {
+    screen: 'Hors-\u2060série d’un membre',
+    title: (name: string) => `Hors-\u2060série ${ofName(name)}`,
+    loading: 'Ses hors-\u2060série arrivent.',
+  },
+  memberSeries: {
+    screen: 'Albums d’un membre',
+    title: (name: string) => `Albums ${ofName(name)}`,
+    emptyTitle: 'Pas encore d’album',
+    emptyText: 'Pas un seul de commencé pour l’instant.',
   },
   activity: {
     title: 'Actualité',
@@ -803,7 +817,7 @@ export const fr = {
     add: 'Je l’ajoute',
     added: 'Ajoutée !',
     level: (level: number) => `Niveau ${level}`,
-    remaining: (experience: number) => `encore ${decimalFormat.format(experience)}\u00a0XP`,
+    remaining: (experience: number) => `encore ${shortNumber(experience)}\u00a0XP`,
     earned: (experience: number) => `+${experience} XP`,
     firstColors,
     firstStyles,
@@ -1072,6 +1086,7 @@ export const fr = {
   series: {
     title: 'Séries',
     count: (count: number) => countOf(count, 'série', 'séries').replace(/ (?=s)/, '\u00a0'),
+    noun: (count: number): string => (count > 1 ? 'albums' : 'album'),
     one: 'Série',
     info: 'Une série réunit des bières qui vont ensemble : toutes les versions d’une même bière, une brasserie, un thème. Une bière compte dès qu’elle est dans ta collection, quel que soit son format.',
     formatsInfo:

@@ -6,3 +6,4 @@ export const PROFILES_KEY = [...FRIENDS_KEY, 'profiles']
 
 export const profileKey = (username: string) => [...PROFILES_KEY, username]
 export const memberCollectionKey = (username: string) => [...FRIENDS_KEY, 'collections', username]
+export const memberExtrasKey = (username: string) => [...FRIENDS_KEY, 'extras', username]

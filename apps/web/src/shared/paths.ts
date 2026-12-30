@@ -96,6 +96,10 @@ export const memberPath = (username: string) => `${PATHS.members}/${encodeURICom
 
 export const memberCollectionPath = (username: string) => `${memberPath(username)}/collection`
 
+export const memberExtrasPath = (username: string) => `${memberPath(username)}/extras`
+
+export const memberSeriesPath = (username: string) => `${memberPath(username)}/series`
+
 export const commonBeersPath = (username: string) => `${memberPath(username)}/comparison/beers`
 
 export const profileLinkPath = (username: string) => `/${encodeURIComponent(username)}`

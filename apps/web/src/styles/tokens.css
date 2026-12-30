@@ -376,6 +376,8 @@
   --path-badge-size: calc(4 * var(--phone-rem));
   --path-line-width: calc(0.5 * var(--phone-rem));
   --figure-line: calc(0.125 * var(--phone-rem));
+  --level-height: calc(4.75 * var(--phone-rem));
+  --level-bar-height: calc(1.125 * var(--phone-rem));
   --figures-height: calc(6.75 * var(--phone-rem));
   --own-pile-width: min(calc(2.75 * var(--phone-rem)), 11.5vw);
   --own-band-height: calc(4.75 * var(--phone-rem));
@@ -452,6 +454,7 @@
   --title-letter: 0.66;
   --title-lines: 5;
   --detail-share: 0.5625;
+  --detail-letter: 0.54;
   --cap-words-share: 0.8;
   --name-lines: 3;
   --beer-columns: repeat(auto-fill, minmax(max(28%, 5rem), 1fr));

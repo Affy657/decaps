@@ -390,13 +390,29 @@ const memberRoutes: RouteObject[] = [
       forgetInviter()
       return null
     },
-    lazy: async () => ({ Component: (await import('@/features/friends/memberPages')).MemberPage }),
+    lazy: async () => ({
+      Component: (await import('./pages/MemberProfilePage')).MemberProfilePage,
+    }),
   },
   {
     path: `${PATHS.members}/:username/collection`,
     ...named(({ memberCollection }) => memberCollection.screen),
     lazy: async () => ({
       Component: (await import('@/features/friends/memberPages')).MemberCollectionPage,
+    }),
+  },
+  {
+    path: `${PATHS.members}/:username/extras`,
+    ...named(({ memberExtras }) => memberExtras.screen),
+    lazy: async () => ({
+      Component: (await import('@/features/friends/memberPages')).MemberExtrasPage,
+    }),
+  },
+  {
+    path: `${PATHS.members}/:username/series`,
+    ...named(({ memberSeries }) => memberSeries.screen),
+    lazy: async () => ({
+      Component: (await import('@/features/series/seriesPages')).MemberSeriesPage,
     }),
   },
   {

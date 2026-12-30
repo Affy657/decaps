@@ -9,7 +9,7 @@ const FEATURE_EDGES = {
   extras: ['beers', 'collection', 'outage'],
   feedback: ['account', 'friends', 'profile'],
   game: ['collection'],
-  friends: ['account', 'beers', 'collection', 'notifications', 'profile'],
+  friends: ['account', 'beers', 'collection', 'extras', 'notifications', 'profile'],
   map: ['beers', 'breweries', 'collection', 'friends'],
   notifications: ['beers'],
   outage: ['beers'],
@@ -17,7 +17,7 @@ const FEATURE_EDGES = {
   identify: ['account', 'beers', 'collection', 'extras'],
   strikes: ['account'],
   scan: ['account', 'beers', 'collection', 'extras', 'identify', 'series'],
-  series: ['beers', 'collection', 'friends', 'map', 'notifications'],
+  series: ['beers', 'collection', 'friends', 'map', 'notifications', 'profile'],
   simulations: [
     'account',
     'admin',

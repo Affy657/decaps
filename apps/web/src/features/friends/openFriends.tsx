@@ -12,6 +12,7 @@ import { FindFriendPage } from './FindFriendPage'
 import { FollowersPage, FollowingPage } from './MembersPage'
 import { FriendsPage } from './FriendsPage'
 import { MemberCollectionPage } from './MemberCollectionPage'
+import { MemberExtrasPage } from './MemberExtrasPage'
 import { MemberPage } from './MemberPage'
 
 const PAGES = [
@@ -19,9 +20,10 @@ const PAGES = [
   { path: PATHS.findFriend, Component: FindFriendPage },
   { path: PATHS.following, Component: FollowingPage },
   { path: PATHS.followers, Component: FollowersPage },
-  { path: `${PATHS.members}/:username`, Component: MemberPage },
+  { path: `${PATHS.members}/:username`, element: <MemberPage seriesFigure="Their series" /> },
   { path: `${PATHS.members}/:username/comparison/beers`, Component: CommonBeersPage },
   { path: `${PATHS.members}/:username/collection`, Component: MemberCollectionPage },
+  { path: `${PATHS.members}/:username/extras`, Component: MemberExtrasPage },
   { path: `${PATHS.collection}/:beerId`, element: 'A beer' },
   { path: PATHS.blockedMembers, loader: loadPageTexts, Component: BlockedMembersPage },
   { path: PATHS.activity, Component: ActivityPage },

@@ -1005,7 +1005,7 @@ export const fr = {
       {
         title: 'Ce que voient les autres membres',
         paragraphs: [
-          'Ton pseudo, ta pastille, ta photo, ta description, tes favoris, ta collection et tes notes. Jamais ton adresse email.',
+          'Ton pseudo, ta pastille, ta photo, ta description, tes favoris, ta collection, tes canettes hors-série et tes notes. Jamais ton adresse email.',
           'Tous les membres voient ton pseudo dans le classement mondial si tu es dans les 100 premiers, et ceux qui te suivent ou te précèdent aussi. Tu peux en sortir dans les réglages.',
           'Quand tu trinques avec un ami, lui et ceux qui le suivent voient ton pseudo sous sa bière.',
           'Quand une info ou une photo que tu envoies est acceptée, ton pseudo s’affiche sur la fiche de la bière.',
@@ -1302,6 +1302,10 @@ export const fr = {
         newMember: 'Profil sans bière',
         uncheckedBeers: 'Collection avec des bières en vérification',
         stuckBlocking: 'Blocage en panne',
+        memberManySeries: 'Albums d’un ami, 40 commencés',
+        memberNoSeries: 'Ami sans aucun album',
+        memberManyExtras: 'Hors-\u2060série d’un ami, 180 canettes',
+        memberNoExtra: 'Ami sans hors-\u2060série',
         greatCollector: 'Profil avec plus de mille bières',
         nothingInCommon: 'Rien en commun',
         fewCommonRatings: 'Peu de notes en commun',
