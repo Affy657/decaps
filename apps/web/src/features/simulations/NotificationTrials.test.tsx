@@ -40,7 +40,7 @@ describe('the real notifications of the test button', () => {
     ['Quelqu’un te suit', 'newFollower'],
     ['On trinque avec toi', 'cheerReceived'],
     ['On t’envoie une bière', 'beerReceived'],
-    ['On goûte ta bière envoyée', 'beerTasted'],
+    ['On goûte ta bière', 'beerTasted'],
     ['Ton ajout est validé', 'additionApproved'],
     ['Ta photo est validée', 'photoApproved'],
     ['Ton info est validée', 'changeApproved'],

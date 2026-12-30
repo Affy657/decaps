@@ -1379,7 +1379,7 @@ describe('ScanPage', () => {
     readCode()
     answerWith(400, { status: 400, code: 'invalidGtin' })
     renderPage({ language: 'en' })
-    expect(await screen.findByRole('alert')).toHaveTextContent('This barcode is not valid.')
+    expect(await screen.findByRole('alert')).toHaveTextContent('This barcode isn’t valid.')
   })
 
   it('does not mistake a missing route for a missing beer', async () => {

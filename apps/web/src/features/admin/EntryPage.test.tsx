@@ -87,10 +87,10 @@ describe('EntryPage', () => {
 
   it('keeps what I typed during a detour', async () => {
     const { router } = correct(wholeEntryWith(), { 'GET /admin/beers': () => Response.json([]) })
-    await userEvent.type(await screen.findByLabelText('Variante'), ' Rouge')
+    await userEvent.type(await screen.findByLabelText('Version'), ' Rouge')
     await act(() => router.navigate('/app/admin/merge?beer=canular-cerise&name=Canular'))
     await act(() => router.navigate(-1))
-    expect(await screen.findByLabelText('Variante')).toHaveValue('Cerise Rouge')
+    expect(await screen.findByLabelText('Version')).toHaveValue('Cerise Rouge')
   })
 
   it('says what is missing instead of saving', async () => {

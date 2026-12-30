@@ -571,7 +571,7 @@ export async function openPasskeyOffer(page: Page, address: string) {
   await answerMember(page)
   await page.route(STRIKES_REQUEST, (route) => route.fulfill({ json: [] }))
   await page.goto(address)
-  await expect(page.getByRole('dialog', { name: 'La prochaine fois, sans code ?' })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Te connecter sans code ?' })).toBeVisible()
 }
 
 export async function openDisconnectionOfOthers(page: Page, address: string) {
