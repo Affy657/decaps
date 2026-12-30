@@ -30,6 +30,15 @@ internal static class CatalogReads
             .Where(known => !context.Additions.Any(addition =>
                 addition.BeerId == known.Id && addition.Status != ReviewStatus.Rejected));
 
+    public static async Task<IReadOnlySet<BeerId>> ReadToFindAsync(
+        this DecapsDbContext context,
+        IReadOnlyCollection<BeerId> among,
+        CancellationToken cancellationToken) =>
+        await context.BeersToFind()
+            .Where(known => among.Contains(known.Id))
+            .Select(known => known.Id)
+            .ToHashSetAsync(cancellationToken);
+
     public static async Task<bool> IsNeverSeenAsync(
         this DecapsDbContext context,
         BeerId beer,
@@ -86,6 +95,8 @@ internal static class CatalogReads
         var formats = collected.OrderByDescending(same => same.Count).ThenBy(same => same.Format)
             .Concat(sold.OrderByDescending(same => same.Count).ThenBy(same => same.Format))
             .ToLookup(same => same.BeerId, same => (BeerFormat?)same.Format);
-        return [.. beers.Select(beer => new ShownBeer(beer, formats[beer.Id].FirstOrDefault()))];
+        var toFind = await context.ReadToFindAsync(shown, cancellationToken);
+        return [.. beers.Select(beer =>
+            new ShownBeer(beer, formats[beer.Id].FirstOrDefault(), toFind.Contains(beer.Id)))];
     }
 }

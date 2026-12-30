@@ -115,6 +115,11 @@ public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
     public Task<bool> IsToFindAsync(BeerId beer, CancellationToken cancellationToken) =>
         context.BeersToFind().AnyAsync(known => known.Id == beer, cancellationToken);
 
+    public Task<IReadOnlySet<BeerId>> ReadToFindAsync(
+        IReadOnlyCollection<BeerId> among,
+        CancellationToken cancellationToken) =>
+        context.ReadToFindAsync(among, cancellationToken);
+
     public async Task<IReadOnlyList<Beer>> ReadAllAsync(CancellationToken cancellationToken) =>
         await context.Beers.AsNoTracking()
             .OrderBy(beer => EF.Property<string>(beer, BeerConfiguration.NameKey))

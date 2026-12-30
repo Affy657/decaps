@@ -38,6 +38,7 @@ public sealed class PublicBeerEndpointsTests(PostgresApiFixture api) : IClassFix
             CatalogPhotos: [],
             [BeerFormat.Can50],
             new BeerTotalsResponse(MemberCount: 3, RatingCount: 3, AverageRating: 4.5m, LikeCount: 1),
+            IsToFind: false,
             new TasteProfileResponse(Members: 3, Bitter: 4, Sweet: null, Sour: null, Fruity: null, Roasted: null)));
     }
 

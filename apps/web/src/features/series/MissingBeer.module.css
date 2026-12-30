@@ -5,13 +5,6 @@
   display: block;
 }
 
-.outline {
-  position: absolute;
-  inset: 13% 0;
-  display: grid;
-  place-items: center;
-}
-
 .wish {
   position: absolute;
   top: var(--badge-overhang);

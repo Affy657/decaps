@@ -12,6 +12,7 @@ import { BeerOutage, MissingBeer } from './BeerMessages'
 import { BeerPanel } from './BeerPanel'
 import { BeerStage } from './BeerStage'
 import { LoadingBeer } from './LoadingBeer'
+import { Mystery } from './Mystery'
 import { OtherMembers } from './OtherMembers'
 import styles from './PublicBeerPage.module.css'
 import { useFormatsOnStage } from './shownFormats'
@@ -40,6 +41,7 @@ function VisitedBeer({ beer }: { readonly beer: PublicBeer }) {
         />
       }
     >
+      {beer.isToFind && <Mystery />}
       <AboutBeer
         beer={beer}
         reader="visitor"

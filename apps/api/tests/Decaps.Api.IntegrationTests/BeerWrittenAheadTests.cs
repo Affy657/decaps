@@ -4,11 +4,15 @@ using Decaps.Api.Beers;
 using Decaps.Api.Collections;
 using Decaps.Api.Friends;
 using Decaps.Api.Reviews;
+using Decaps.Api.Series;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Breweries;
 using Decaps.Domain.Reviews;
+using Decaps.Domain.Series;
 using Decaps.Tests;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Query;
 
 namespace Decaps.Api.IntegrationTests;
 
@@ -27,9 +31,7 @@ public sealed class BeerWrittenAheadTests(PostgresApiFixture api) : IClassFixtur
         _lucas = await api.CreateMemberClientAsync();
         _beer = await api.AddBeerAsync();
         _code = (await api.AddCodeAsync(_beer)).Value;
-        await api.InDatabaseAsync(context => context.Beers
-            .Where(beer => beer.Id == _beer)
-            .ExecuteUpdateAsync(change => change.SetProperty(beer => beer.IsWrittenAhead, true), Cancelled));
+        await ChangeAsync(change => change.SetProperty(beer => beer.IsWrittenAhead, true));
     }
 
     public ValueTask DisposeAsync()
@@ -68,9 +70,7 @@ public sealed class BeerWrittenAheadTests(PostgresApiFixture api) : IClassFixtur
     public async Task Stays_out_of_the_suggestions_for_its_own_code_until_it_is_found()
     {
         var name = $"Postiche {Guid.CreateVersion7().ToString("N")[^8..]}";
-        await api.InDatabaseAsync(context => context.Beers
-            .Where(beer => beer.Id == _beer)
-            .ExecuteUpdateAsync(change => change.SetProperty(beer => beer.Name, name), Cancelled));
+        await ChangeAsync(change => change.SetProperty(beer => beer.Name, name));
         (await SuggestedForItsCodeAsync()).Should().BeFalse();
 
         await FindAsync(_adrien);
@@ -167,16 +167,102 @@ public sealed class BeerWrittenAheadTests(PostgresApiFixture api) : IClassFixtur
     }
 
     [Fact]
-    public async Task Says_on_its_page_that_nobody_found_it_yet()
+    public async Task Keeps_what_we_wrote_out_of_its_page_until_it_is_found()
     {
-        (await IsToFindAsync()).Should().BeTrue();
+        var brewery = await DescribeAsync();
+
+        var toFind = await ReadPageAsync();
+        await FindAsync(_adrien);
+        var found = await ReadPageAsync();
+
+        (toFind.IsToFind, toFind.Name, toFind.Style, toFind.Color, toFind.AlcoholByVolume)
+            .Should().Be((true, "Postiche Lune", null, null, null));
+        (toFind.Info!.Brewery!.Id, toFind.Info.Story).Should().Be((brewery.Value, null));
+        (found.IsToFind, found.Style, found.Color, found.AlcoholByVolume)
+            .Should().Be((false, BeerStyle.Abbey, BeerColor.Brown, 8.5m));
+        found.Info!.Story!.English.Should().Be("Brewed on the dark side.");
+
+        Task<BeerResponse> ReadPageAsync() => _lucas.ReadAsync<BeerResponse>($"/api/beers/{_beer.Value}");
+    }
+
+    [Fact]
+    public async Task Keeps_what_we_wrote_from_the_visitors_until_it_is_found()
+    {
+        await DescribeAsync();
+        using var visitor = api.CreateClient();
+
+        var toFind = await ReadPageAsync();
+        await FindAsync(_adrien);
+        var found = await ReadPageAsync();
+
+        (toFind.IsToFind, toFind.Name, toFind.Style, toFind.Color, toFind.AlcoholByVolume)
+            .Should().Be((true, "Postiche Lune", null, null, null));
+        (found.IsToFind, found.Style, found.Color, found.AlcoholByVolume)
+            .Should().Be((false, BeerStyle.Abbey, BeerColor.Brown, 8.5m));
+
+        Task<PublicBeerResponse> ReadPageAsync() =>
+            visitor.ReadAsync<PublicBeerResponse>($"/api/beers/{_beer.Value}/public");
+    }
+
+    [Fact]
+    public async Task Keeps_its_color_out_of_its_series_until_it_is_found()
+    {
+        var series = await WriteSeriesAsync();
+        (await ReadInSeriesAsync()).Should().Be((true, null));
 
         await FindAsync(_adrien);
 
-        (await IsToFindAsync()).Should().BeFalse();
+        (await ReadInSeriesAsync()).Should().Be((false, BeerColor.Brown));
 
-        async Task<bool> IsToFindAsync() =>
-            (await _lucas.ReadAsync<BeerResponse>($"/api/beers/{_beer.Value}")).IsToFind;
+        async Task<(bool IsToFind, BeerColor? Color)> ReadInSeriesAsync()
+        {
+            var beer = (await _lucas.ReadAsync<SeriesResponse[]>("/series"))
+                .Single(shown => shown.Id == series.Value)
+                .Beers.Single(shown => shown.Id == _beer.Value);
+            return (beer.IsToFind, beer.Color);
+        }
+    }
+
+    [Fact]
+    public async Task Keeps_its_color_out_of_the_wishes_until_it_is_found()
+    {
+        using var wished = await _lucas.PutAsync(
+            new Uri($"/me/wishes/{_beer.Value}", UriKind.Relative),
+            content: null,
+            Cancelled);
+        wished.EnsureSuccessStatusCode();
+        (await ReadWishAsync()).Should().Be((true, null));
+
+        await FindAsync(_adrien);
+
+        (await ReadWishAsync()).Should().Be((false, BeerColor.Brown));
+
+        async Task<(bool IsToFind, BeerColor? Color)> ReadWishAsync()
+        {
+            var wish = (await _lucas.ReadAsync<WishedBeerResponse[]>("/me/wishes")).Should().ContainSingle().Subject;
+            return (wish.IsToFind, wish.Color);
+        }
+    }
+
+    [Fact]
+    public async Task Keeps_its_facts_out_of_the_suggestions_until_it_is_found()
+    {
+        var name = $"Postiche {Guid.CreateVersion7().ToString("N")[^8..]} 0,0 %";
+        await ChangeAsync(change => change
+            .SetProperty(beer => beer.Name, name)
+            .SetProperty(beer => beer.AlcoholByVolume, 0m));
+        (await ReadSuggestionAsync()).Should().Be((true, null, null, true));
+
+        await FindAsync(_adrien);
+
+        (await ReadSuggestionAsync()).Should().Be((false, BeerColor.Brown, 0m, true));
+
+        async Task<(bool IsToFind, BeerColor? Color, decimal? AlcoholByVolume, bool AlcoholFree)> ReadSuggestionAsync()
+        {
+            var beer = (await _lucas.ReadAsync<BeerSuggestionResponse[]>($"/beers?search={Uri.EscapeDataString(name)}"))
+                .Single(suggested => suggested.Id == _beer.Value);
+            return (beer.IsToFind, beer.Color, beer.AlcoholByVolume, beer.AlcoholFree);
+        }
     }
 
     [Fact]
@@ -238,6 +324,43 @@ public sealed class BeerWrittenAheadTests(PostgresApiFixture api) : IClassFixtur
             context.BeerCodes.AsNoTracking().SingleAsync(known => known.BeerId == _beer, Cancelled));
         (code.Format, code.FormatPickedBy is not null).Should().Be((BeerFormat.Bottle33, isPicked));
     }
+
+    private async Task<BreweryId> DescribeAsync()
+    {
+        await ChangeAsync(change => change
+            .SetProperty(beer => beer.Style, BeerStyle.Abbey)
+            .SetProperty(beer => beer.AlcoholByVolume, 8.5m));
+        var brewery = await api.AddBreweryAsync();
+        await SaveAsync(new BeerInfo
+        {
+            BeerId = _beer,
+            BreweryId = brewery,
+            Story = Story.Tell("Brassée sur la face cachée.", "Brewed on the dark side."),
+        });
+        return brewery;
+    }
+
+    private async Task<SeriesId> WriteSeriesAsync()
+    {
+        var id = new SeriesId(Guid.CreateVersion7());
+        await SaveAsync(BeerSeries.Compose(
+            id,
+            SeriesCategory.Theme,
+            SeriesTitle.Name($"Les lunes {id.Value.ToString("N")[^12..]}", "The moons")!,
+            story: null,
+            [_beer, await api.AddBeerAsync()],
+            DateTimeOffset.UtcNow)!);
+        return id;
+    }
+
+    private Task<int> SaveAsync(object entity) => api.InDatabaseAsync(context =>
+    {
+        context.Add(entity);
+        return context.SaveChangesAsync(Cancelled);
+    });
+
+    private Task<int> ChangeAsync(Action<UpdateSettersBuilder<Beer>> change) => api.InDatabaseAsync(context =>
+        context.Beers.Where(beer => beer.Id == _beer).ExecuteUpdateAsync(change, Cancelled));
 
     private async Task DecideAsync(string decision)
     {

@@ -20,7 +20,21 @@ public sealed record BeerAmongFriends(
 {
     public SeenBeer SeenBeer => SeenBeer.Of(Beer, IsHidden);
 
-    public DescribedInfo? SeenInfo => IsHidden ? null : Info;
+    public BeerFacts SeenFacts
+    {
+        get
+        {
+            var facts = BeerFacts.Of(Beer, IsToFind);
+            return IsHidden ? facts with { Style = null, AlcoholByVolume = null } : facts;
+        }
+    }
+
+    public DescribedInfo? SeenInfo => (IsHidden, IsToFind) switch
+    {
+        (true, _) => null,
+        (_, true) => Info is null ? null : Info with { Story = null },
+        _ => Info,
+    };
 
     public IReadOnlyList<Username> SeenCompletedBy => IsHidden ? [] : CompletedBy;
 }

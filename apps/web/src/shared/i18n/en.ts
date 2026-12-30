@@ -202,6 +202,7 @@ export const en: Texts = {
     send: 'Send',
   },
   beer: {
+    unknown: '?',
     colors: beerColors,
     styles: beerStyles,
     containerKinds,
@@ -1034,6 +1035,8 @@ export const en: Texts = {
     removeRating: 'Remove my rating',
     about: 'The beer',
     traits: 'Color, style and strength',
+    mystery: 'Still a mystery',
+    photo: 'Photo',
     yourFormats: 'Your formats',
     everyFormat: 'Every format!',
     formatsFound: (count, total) => `${count} of ${countOf(total, 'format', 'formats')}`,

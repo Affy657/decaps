@@ -33,6 +33,7 @@ const SUGGESTION = {
   alcoholByVolume: 4.5,
   alcoholFree: false,
   catalogPhoto: null,
+  isToFind: false,
 } as const
 
 const SUGGESTED = /^Canular Cerise Rouge, 4,5/
@@ -553,6 +554,15 @@ describe('AddBeer', () => {
     expect(screen.queryByRole('button', { name: SUGGESTED })).not.toBeInTheDocument()
     await vi.waitFor(() => expect(searchBeers).toHaveBeenLastCalledWith('bobard', null, GTIN))
     expect(screen.queryByRole('button', { name: SUGGESTED })).not.toBeInTheDocument()
+  })
+
+  it('suggests with a question mark a beer that nobody found yet', async () => {
+    const toFind = { ...SUGGESTION, color: null, alcoholByVolume: null, isToFind: true }
+    vi.mocked(searchBeers).mockResolvedValue([toFind])
+    await reachEntry()
+    await typeName('canu')
+    const suggested = await screen.findByRole('button', { name: 'Canular Cerise' })
+    expect(suggested).toHaveTextContent('?Canular Cerise')
   })
 
   it('moves the focus along the entry', async () => {

@@ -271,13 +271,14 @@ const PIPEAU_WISH: ShownBeer = {
   color: CATALOG_BEER.color,
   format: 'bottle33',
   catalogPhoto: null,
+  isToFind: false,
 }
 
 export const WISHES: WishedBeer[] = [
   PIPEAU_WISH,
   { ...PIPEAU_WISH, id: 'galejade', name: 'Galéjade', color: 'white', format: 'can50' },
   { ...PIPEAU_WISH, id: 'sornette', name: LONG_NAME, color: 'red', format: 'bottle75' },
-  { ...PIPEAU_WISH, id: 'calembour', name: 'Calembour', color: null, format: null },
+  { ...PIPEAU_WISH, id: 'calembour', name: 'Calembour', color: null, format: null, isToFind: true },
 ]
 
 const shownBeerOf = ({ id, name, color, formats, catalogPhoto }: OwnedBeer): ShownBeer => ({
@@ -286,6 +287,7 @@ const shownBeerOf = ({ id, name, color, formats, catalogPhoto }: OwnedBeer): Sho
   color,
   format: formats[0]?.format ?? null,
   catalogPhoto,
+  isToFind: false,
 })
 
 export const UNCHECKED_BEER: CatalogBeer = {
@@ -300,6 +302,24 @@ export const UNCHECKED_BEER: CatalogBeer = {
   isChecked: false,
   info: null,
   tasteProfile: null,
+}
+
+export const BEER_TO_FIND: CatalogBeer & { readonly name: string } = {
+  ...CATALOG_BEER,
+  id: 'calembour',
+  name: 'Calembour',
+  brand: 'Calembour',
+  style: null,
+  color: null,
+  alcoholByVolume: null,
+  friends: [],
+  totals: { memberCount: 0, ratingCount: 0, averageRating: null, likeCount: 0 },
+  isToFind: true,
+  tasteProfile: null,
+  info: {
+    brewery: { id: 'factice', name: 'Brasserie de la Factice', country: 'be' },
+    story: null,
+  },
 }
 
 export const MANY_WISHES: WishedBeer[] = HUGE_COLLECTION.beers.map(shownBeerOf)
@@ -352,9 +372,19 @@ const UNTOUCHED_SERIES: Series = {
   beers: [
     missingBeer('Galéjade', { color: 'white', format: 'can50' }),
     missingBeer('Sornette', { color: 'red', format: 'bottle75' }),
-    missingBeer('Calembour', { color: null, format: null }),
+    missingBeer('Calembour', { color: null, format: null, isToFind: true }),
     missingBeer('Carabistouille', { color: 'black', format: 'can33' }),
   ],
+}
+
+export const SERIES_OF_MYSTERIES: Series = {
+  ...SERIES_TO_FILL,
+  id: 'mysteries',
+  beers: SERIES_TO_FILL.beers.concat(
+    missingBeer('Calembour', { color: null, format: null, isToFind: true }),
+    missingBeer('Carabistouille', { color: null, format: 'can33', isToFind: true }),
+    missingBeer(LONG_NAME, { color: null, format: 'bottle75', isToFind: true }),
+  ),
 }
 
 const LONGEST_SERIES: Series = {

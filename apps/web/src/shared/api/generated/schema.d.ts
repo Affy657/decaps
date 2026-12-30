@@ -1766,7 +1766,7 @@ export interface components {
             /** Format: date-time */
             addedAt: string;
             photo: string;
-            lookAlikes: components["schemas"]["BeerSuggestionResponse"][];
+            lookAlikes: components["schemas"]["ReviewedBeerResponse"][];
             similarCode: null | components["schemas"]["SimilarCodeResponse"];
         };
         ApiProblem: {
@@ -1875,6 +1875,7 @@ export interface components {
             alcoholByVolume: null | number;
             alcoholFree: boolean;
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+            isToFind: boolean;
         };
         BeerToCompleteResponse: {
             /** Format: uuid */
@@ -2068,8 +2069,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             gtin: string;
-            disputed: components["schemas"]["BeerSuggestionResponse"];
-            right: null | components["schemas"]["BeerSuggestionResponse"];
+            disputed: components["schemas"]["ReviewedBeerResponse"];
+            right: null | components["schemas"]["ReviewedBeerResponse"];
             name: null | string;
             member: null | string;
             /** Format: date-time */
@@ -2624,6 +2625,7 @@ export interface components {
             catalogPhotos: components["schemas"]["FormatPhotoResponse"][];
             formats: components["schemas"]["BeerFormat"][];
             totals: components["schemas"]["BeerTotalsResponse"];
+            isToFind: boolean;
             tasteProfile: null | components["schemas"]["TasteProfileResponse"];
         };
         PublicProfileResponse: {
@@ -2692,6 +2694,16 @@ export interface components {
         };
         /** @enum {unknown} */
         ReviewStatus: "toCheck" | "approved" | "rejected";
+        ReviewedBeerResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            color: null | components["schemas"]["BeerColor"];
+            /** Format: double */
+            alcoholByVolume: null | number;
+            alcoholFree: boolean;
+            catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+        };
         ReviewsResponse: {
             additions: components["schemas"]["AdditionToCheckResponse"][];
             extras: components["schemas"]["ExtraToCheckResponse"][];
@@ -2877,10 +2889,11 @@ export interface components {
             color: null | components["schemas"]["BeerColor"];
             format: null | components["schemas"]["BeerFormat"];
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+            isToFind: boolean;
         };
         SimilarCodeResponse: {
             gtin: string;
-            beer: null | components["schemas"]["BeerSuggestionResponse"];
+            beer: null | components["schemas"]["ReviewedBeerResponse"];
         };
         StoryTexts: {
             french: string;
@@ -3002,6 +3015,7 @@ export interface components {
             color: null | components["schemas"]["BeerColor"];
             format: null | components["schemas"]["BeerFormat"];
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+            isToFind: boolean;
         };
         WorldPlaceResponse: {
             /** Format: int32 */

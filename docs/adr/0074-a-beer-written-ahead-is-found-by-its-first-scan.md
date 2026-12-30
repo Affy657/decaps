@@ -18,6 +18,7 @@ We wrote hundreds of pages from public sources, see [0038](0038-common-beers-fro
 7. **Our page never shows up during that first scan.** The suggestions under the name, and the question about a beer that looks like it, leave out the one that the code is waiting for. Under any other code they still offer it, so that no second page is born.
 8. **The member can say that it is another beer**, as with any known beer, because our barcode may be wrong. A beer that they created themselves still offers no such correction.
 9. **A beer that we wrote without its barcode is recognized by its name.** Its code is unknown for good, so the form offers our page like any other. The member who picks it discovers it. When they miss it and type a new beer, the admin merges the two, and the member discovers it all the same.
+10. **Until then, only its name and its brewery are shown.** The API leaves out the color, the style, the strength and the story that we wrote, and says `isToFind`: on its page, for a member as for a visitor, in the series, in the wishes and in the suggestions under a name. The app draws a question mark in their place. The admin and Claude still see everything, and "alcohol free" stays in the suggestions, so that two beers are never mixed up. Adrien chose the question marks on 2026-12-30 over a page to complete without them, and over our facts under an "unchecked" stamp.
 
 ## Alternatives ruled out
 
@@ -28,6 +29,8 @@ We wrote hundreds of pages from public sources, see [0038](0038-common-beers-fro
 
 ## Consequences
 
+- At first, most of the beers left to find in a series carry a question mark. They go away one by one, as members add these beers.
+- A series still draws the outline of the format that we gave to the code. It says a can or a bottle, and nothing more.
 - The first member does more than before: a photo, a name and a format, instead of one press.
 - Two members who arrive together share nothing: the second one gets the ordinary page, and the photo they just took is erased.
 - An energy drink whose code we gave to a beer by mistake is refused as an oddity. Only the admin can free the code.

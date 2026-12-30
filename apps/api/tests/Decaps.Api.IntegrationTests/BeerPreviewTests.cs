@@ -43,6 +43,11 @@ public sealed class BeerPreviewTests
         Rating.TryCreate(4.5m, out var rating);
         var opinions = Enumerable.Range(0, members)
             .Select(member => new BeerOpinion(member < ratings ? rating : null, IsLiked: false));
-        return new PublicBeer(new Beer { Id = Lune, Name = name }, [], new BeerTotals([.. opinions]), TasteProfile: null);
+        return new PublicBeer(
+            new Beer { Id = Lune, Name = name },
+            IsToFind: false,
+            [],
+            new BeerTotals([.. opinions]),
+            TasteProfile: null);
     }
 }

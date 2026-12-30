@@ -19,6 +19,7 @@ const KNOWN = {
   alcoholByVolume: 4.5,
   alcoholFree: false,
   catalogPhoto: null,
+  isToFind: false,
 } as const
 const draftWith = (changes: Partial<Draft>): Draft => ({
   ...EMPTY_DRAFT,

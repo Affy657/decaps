@@ -232,6 +232,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             .ToListAsync(cancellationToken);
         return new PublicBeer(
             described,
+            await context.BeersToFind().AnyAsync(known => known.Id == beer, cancellationToken),
             formats,
             await ReadTotalsAsync(beer, cancellationToken),
             await context.ReadTasteProfileAsync(beer, cancellationToken));

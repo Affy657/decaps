@@ -3,6 +3,7 @@ import type { BeerFormat } from '@/shared/domain/format'
 import { cutOutOf, ownPhotoOf, type PicturedBeer } from './beerPhotos'
 import { BeerSilhouette } from './BeerSilhouette'
 import { BrandCap } from './BrandCap'
+import { OutlinedFrame } from './OutlinedFrame'
 
 export type BeerFrameProps = {
   readonly beer: PicturedBeer
@@ -11,6 +12,7 @@ export type BeerFrameProps = {
 }
 
 export function BeerFrame({ beer, format, formatCount = 1 }: BeerFrameProps) {
+  if (beer.isToFind === true) return <OutlinedFrame format={format} isToFind />
   const framesBehind = formatCount - 1
   const fallback =
     format === null ? (

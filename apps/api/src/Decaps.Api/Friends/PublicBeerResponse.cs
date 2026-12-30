@@ -14,16 +14,18 @@ public sealed record PublicBeerResponse(
     IReadOnlyList<FormatPhotoResponse> CatalogPhotos,
     IReadOnlyList<BeerFormat> Formats,
     BeerTotalsResponse Totals,
+    bool IsToFind,
     TasteProfileResponse? TasteProfile)
 {
     public static PublicBeerResponse From(PublicBeer shown) => new(
         shown.Beer.Name,
-        shown.Beer.Style,
-        shown.Beer.Color,
-        shown.Beer.AlcoholByVolume,
+        shown.Facts.Style,
+        shown.Facts.Color,
+        shown.Facts.AlcoholByVolume,
         CatalogPhotoResponse.Of(shown.Beer),
         FormatPhotoResponse.From(shown.Beer),
         shown.Formats,
         BeerTotalsResponse.ForVisitors(shown.Totals),
+        shown.IsToFind,
         TasteProfileResponse.From(shown.TasteProfile));
 }
