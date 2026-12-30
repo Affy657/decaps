@@ -3,13 +3,14 @@ using Decaps.Application.Notifications;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Notifications;
 
 namespace Decaps.Application.Friends;
 
 public sealed class RaiseCheer(
     ICheerStore cheers,
     IMemberStore members,
-    NotifyMember notifyMember,
+    NotifyOnceADay notifyOnceADay,
     TimeProvider time)
 {
     public async Task<bool> ExecuteAsync(
@@ -27,8 +28,8 @@ public sealed class RaiseCheer(
         if (await cheers.TryAddAsync(cheer, cancellationToken))
         {
             var cheering = await members.ReadAsync(member, CancellationToken.None);
-            await notifyMember.ExecuteAsync(
-                newBeer.Friend,
+            await notifyOnceADay.ExecuteAsync(
+                SentNotification.OfCheer(member, newBeer.Friend, beer, cheer.RaisedAt),
                 new Notification.CheerReceived(cheering.Username, beer, newBeer.Name),
                 CancellationToken.None);
         }

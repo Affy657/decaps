@@ -803,6 +803,10 @@ export const fr = {
             text: 'La bière concernée, jusqu’à ce que tu changes d’avis, que ton ami retire sa bière ou que l’un de vous supprime son compte.',
           },
           {
+            name: 'Les notifications que tu déclenches',
+            text: 'Quand tu suis un membre ou que tu trinques avec lui, on retient le jour et l’heure, pour ne pas le prévenir deux fois. C’est effacé au bout de deux jours au plus.',
+          },
+          {
             name: 'Les bières que tu envoies',
             text: 'À quel ami, quand, avec quel mot et le jour où il la goûte, jusqu’à la suppression de ton compte ou du sien.',
           },
@@ -1112,6 +1116,8 @@ export const fr = {
         factsMissing: 'Fiche presque vide',
         factNotSent: 'Fiche presque vide, envoi raté',
         suggestChange: 'Changement à proposer',
+        tooManyCorrections: 'Trop de changements proposés',
+        correctionsBlocked: 'Changements bloqués',
         beerRemoved: 'Bière retirée du catalogue',
         styleWithoutBeer: 'Style sans bière',
         styleFull: 'Style très rempli',
