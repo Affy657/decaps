@@ -11,11 +11,16 @@ export type SimulatedAnswer<Body> =
   | { readonly kind: 'broken' }
 
 type InTurn<Body> = readonly [SimulatedAnswer<Body>, ...SimulatedAnswer<Body>[]]
-export type SimulatedReplies<Body> = SimulatedAnswer<Body> | InTurn<Body>
+type OnceSent<Body> = {
+  readonly write: SimulatedRoute
+  readonly before: SimulatedAnswer<Body>
+  readonly after: SimulatedAnswer<Body>
+}
+export type SimulatedReplies<Body> = SimulatedAnswer<Body> | InTurn<Body> | OnceSent<Body>
 type Method = 'get' | 'post' | 'put' | 'patch' | 'delete'
 type Path = keyof paths
 
-type Route = {
+export type SimulatedRoute = {
   [Address in Path]: {
     [Verb in Method]: [paths[Address][Verb]] extends [undefined]
       ? never
@@ -31,7 +36,7 @@ type BodyIn<Answers> = {
     : never
 }[keyof Answers]
 
-type BodyOf<Name extends Route> = Name extends `${infer Verb} ${infer Address}`
+type BodyOf<Name extends SimulatedRoute> = Name extends `${infer Verb} ${infer Address}`
   ? Address extends Path
     ? Lowercase<Verb> extends keyof paths[Address]
       ? paths[Address][Lowercase<Verb>] extends { responses: infer Answers }
@@ -42,7 +47,7 @@ type BodyOf<Name extends Route> = Name extends `${infer Verb} ${infer Address}`
   : never
 
 export type SimulatedAnswers = {
-  readonly [Name in Route]?: SimulatedReplies<BodyOf<Name>>
+  readonly [Name in SimulatedRoute]?: SimulatedReplies<BodyOf<Name>>
 }
 
 const API_START = '/api'
@@ -58,12 +63,19 @@ const isRoute = (name: string, route: string) =>
 const isInTurn = <Body>(answer: SimulatedReplies<Body>): answer is InTurn<Body> =>
   Array.isArray(answer)
 
+const isOnceSent = <Body>(answer: SimulatedReplies<Body>): answer is OnceSent<Body> =>
+  'write' in answer
+
 function plannedFor(running: RunningSimulation, route: string): SimulatedAnswer<unknown> | null {
   const planned = Object.entries(running.simulation.answers ?? {}).find(([name]) =>
     isRoute(name, route),
   )
   if (planned === undefined) return null
   const [name, answer] = planned
+  if (isOnceSent<unknown>(answer)) {
+    const isSent = [...running.writes].some((write) => isRoute(answer.write, write))
+    return isSent ? answer.after : answer.before
+  }
   if (!isInTurn<unknown>(answer)) return answer
   const turn = running.turns.get(name) ?? 0
   running.turns.set(name, turn + 1)
@@ -93,7 +105,9 @@ export async function answerSimulated(
   request: Request,
   signal: AbortSignal,
 ): Promise<Response> {
-  const answer = plannedFor(running, routeOf(request))
+  const route = routeOf(request)
+  const answer = plannedFor(running, route)
+  if (request.method !== 'GET') running.writes.add(route)
   if (running.simulation.isOffline === true) return toResponse({ kind: 'broken' }, signal)
   if (answer !== null) return toResponse(answer, signal)
   if (request.method === 'GET') return globalThis.fetch(request, { signal })

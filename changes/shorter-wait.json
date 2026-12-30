@@ -1,4 +1,0 @@
-{
-  "kind": "changed",
-  "changelog": "**Following, raising a glass or sending a beer answers sooner** when the notification service of a phone is slow: the app waits two seconds at most, down from five."
-}

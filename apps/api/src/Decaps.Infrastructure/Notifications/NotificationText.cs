@@ -53,12 +53,12 @@ public sealed record NotificationText(string Title, string Language, string Tag,
             WithName($"{sender.Value} sent you a beer", ": ", name),
             $"sent-by-{sender.Value}",
             new Uri(app, $"/app/collection/{beer.Value}")),
-        Notification.BeerTasted(var friend, var name) => Write(
+        Notification.BeerTasted(var friend, var beer, var name) => Write(
             language,
             $"{friend.Value} a goûté ta bière : {name}",
             $"{friend.Value} tried your beer: {name}",
             $"tasted-by-{friend.Value}",
-            new Uri(app, "/app/activity")),
+            new Uri(app, $"/app/collection/{beer.Value}")),
         _ => throw new ArgumentOutOfRangeException(nameof(notification), notification, "It has no text."),
     };
 

@@ -21,5 +21,5 @@ public abstract record Notification
 
     public sealed record BeerReceived(Username Sender, BeerId Beer, string? CheckedName) : Notification;
 
-    public sealed record BeerTasted(Username Friend, string Name) : Notification;
+    public sealed record BeerTasted(Username Friend, BeerId Beer, string Name) : Notification;
 }

@@ -37,10 +37,12 @@ const string ContractGenerator = "GetDocument.Insider";
 const string MigrateCommand = "migrate";
 const string EraseExpiredCommand = "erase-expired";
 const string ForgetAdminKeysCommand = "forget-admin-keys";
+const long HeaviestRequest = 1024 * 1024;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.TrackErrors(builder.Configuration);
+builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = HeaviestRequest);
 builder.Services.AddApiProblems();
 builder.Services.AddOpenApi(options => options
     .AddSchemaTransformer<EnumSchemas>()

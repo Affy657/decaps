@@ -2,7 +2,7 @@ import { onlineManager, type QueryKey } from '@tanstack/react-query'
 import type { ApiErrorCode } from '../api/errors'
 import type { Gtin } from '../domain/gtin'
 import type { PhotoProblem } from '../domain/photoProblem'
-import type { SimulatedAnswers } from './simulatedAnswers'
+import type { SimulatedAnswer, SimulatedAnswers, SimulatedRoute } from './simulatedAnswers'
 
 type Remembered = { readonly key: QueryKey; readonly data: unknown; readonly readAt: number }
 
@@ -24,6 +24,7 @@ export type RunningSimulation = {
   readonly simulation: Simulation
   readonly kept: Map<string, string | null>
   readonly turns: Map<string, number>
+  readonly writes: Set<string>
   readonly isArrived: boolean
 }
 
@@ -37,6 +38,12 @@ export const answeringLast = <Body>(body: Body) => ({ kind: 'lastBody', body }) 
 
 export const refusing = (status: number, code: ApiErrorCode) =>
   ({ kind: 'refusal', status, code }) as const
+
+export const onceSent = <Body>(
+  write: SimulatedRoute,
+  before: SimulatedAnswer<Body>,
+  after: SimulatedAnswer<Body>,
+) => ({ write, before, after })
 
 let running: RunningSimulation | null = null
 let started = 0
@@ -60,6 +67,7 @@ export function startSimulation(simulation: Simulation): void {
     simulation,
     kept: new Map(Object.entries(simulation.kept ?? {})),
     turns: new Map(),
+    writes: new Set(),
     isArrived: false,
   })
 }

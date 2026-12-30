@@ -2,8 +2,16 @@ import { expect, test, type Page } from '@playwright/test'
 import { openAsAdmin } from './admin'
 import { shootBeer, takePhoto } from './beerPhoto'
 import { showToCamera } from './camera'
-import { findCutTexts, widthOf } from './fit'
+import { crashOf, findCutTexts, widthOf } from './fit'
 import { CODE } from './scan'
+
+type Case = {
+  readonly place: string
+  readonly name: string
+  readonly width: number | undefined
+}
+
+type Places = Readonly<Record<string, readonly string[]>>
 
 const PLACES = [
   'Bière trouvée',
@@ -26,6 +34,37 @@ const NEVER_OPENS = 'Ouverture lente'
 const LOADING = 'Chargement'
 const LOSES_NETWORK = 'Ajout sans réseau'
 const CASE_MS = 8000
+const FORMAT_TO_CHOOSE = 'Format à choisir'
+const FOUND_BEERS = [
+  'Nouvelle bière',
+  'Nouvelle bière, des séries avancent',
+  'Nouvelle bière, fiche presque vide',
+  'Nouvelle bière, sans photo',
+  'Bière que personne n’avait',
+  'Beaucoup d’amis l’ont',
+  'Bière envoyée par un ami',
+  'Nouveau format',
+  'Nouveau format, quatre déjà là',
+  FORMAT_TO_CHOOSE,
+  'Nom très long',
+  'Nouvelle capsule',
+  'Passage de niveau',
+  'Toute première bière',
+]
+const REFUSED_BEERS = ['Ajout en panne', 'Limite d’ajouts atteinte']
+const ADDED: Places = {
+  'Bière trouvée': FOUND_BEERS,
+  'Limites et pannes': [...REFUSED_BEERS, LOSES_NETWORK],
+}
+const LEADING_TO_BEER: Places = {
+  'Bière trouvée': [...FOUND_BEERS, 'Bière déjà dans la collection'],
+  'Limites et pannes': REFUSED_BEERS,
+}
+const NEARLY_EMPTY = /presque vide/i
+const WITHOUT_PHOTO: Places = {
+  'Bière trouvée': ['Nouvelle bière, fiche presque vide', 'Nouvelle bière, sans photo'],
+  Collection: ['Bière sans photo', 'Fiche presque vide', 'Fiche presque vide, envoi raté'],
+}
 const POOR_PHOTOS: Readonly<Record<string, string>> = {
   'Photo trop sombre': 'On n’y voit rien !',
   'Photo sous une lumière colorée': 'Ambiance boîte de nuit',
@@ -57,6 +96,8 @@ async function openCases(page: Page, place: string) {
   await sheetOf(page).getByRole('button', { name: place, exact: true }).click()
   return sheetOf(page).locator('fieldset').last().getByRole('button')
 }
+
+const isAmong = (places: Places, { place, name }: Case) => places[place]?.includes(name) ?? false
 
 const visitOf = (page: Page) => page.evaluate(() => JSON.stringify(window.history.state))
 
@@ -96,21 +137,22 @@ async function checkFit(page: Page, name: string, width: number | undefined) {
   await page.screenshot({ path: pictureOf(name) })
 }
 
-async function checkCase(page: Page, name: string, width: number | undefined) {
+async function checkCase(page: Page, { name, width }: Case) {
   const previousVisit = await visitOf(page)
   await sheetOf(page).getByRole('button', { name, exact: true }).click()
   await expect(sheetOf(page)).toBeHidden()
   await expect.poll(() => visitOf(page), name).not.toBe(previousVisit)
   await waitForCase(page, name)
+  await expect(crashOf(page), name).toHaveCount(name === CRASH ? 1 : 0)
   await checkFit(page, name, width)
 }
 
-async function checkAddition(page: Page, name: string, width: number | undefined) {
+async function checkAddition(page: Page, simulated: Case) {
+  const { name, width } = simulated
   const add = page.getByRole('button', { name: 'Je l’ajoute' })
-  if (!(await add.isVisible())) return
-  const can = page.getByRole('radio', { name: 'Canette' })
-  if (await can.isVisible()) {
-    await can.check()
+  if (!isAmong(ADDED, simulated)) return expect(add, name).toHaveCount(0)
+  if (name === FORMAT_TO_CHOOSE) {
+    await page.getByRole('radio', { name: 'Canette' }).check()
     await page.getByRole('radio', { name: '50 cl' }).check()
   }
   await add.click()
@@ -119,13 +161,14 @@ async function checkAddition(page: Page, name: string, width: number | undefined
   await checkFit(page, `${name}, once added`, width)
 }
 
-async function checkPageOfBeer(page: Page, name: string, width: number | undefined) {
-  if (name === LOSES_NETWORK) return
+async function checkPageOfBeer(page: Page, simulated: Case) {
+  const { name, width } = simulated
   const see = page.getByRole('link', { name: 'Voir la bière' })
+  if (name === LOSES_NETWORK) return
+  if (!isAmong(LEADING_TO_BEER, simulated)) return expect(see, name).toHaveCount(0)
   if (await page.getByRole('button', { name: 'Voir mon niveau' }).isVisible()) {
     await page.getByRole('button', { name: 'Plus d’actions' }).click()
   }
-  if (!(await see.isVisible())) return
   const beer = (await page.getByRole('heading', { level: 2 }).first().textContent()) ?? ''
   await see.click()
   await expect(page).toHaveURL(/\/app\/collection\/[^/]+$/)
@@ -135,22 +178,23 @@ async function checkPageOfBeer(page: Page, name: string, width: number | undefin
   await checkFit(page, `${name}, page of the beer`, width)
 }
 
-async function checkPhoto(page: Page, name: string, width: number | undefined) {
-  const missing = page.getByRole('button', { name: /^Il manque .* et / })
-  if (await missing.isVisible()) await missing.click()
+async function checkPhoto(page: Page, simulated: Case) {
+  const { name, width } = simulated
   const take = page.getByRole('link', { name: /^(Il manque sa|Sa) photo/ })
-  if (!(await take.isVisible())) return
+  if (!isAmong(WITHOUT_PHOTO, simulated)) return expect(take, name).toHaveCount(0)
+  if (NEARLY_EMPTY.test(name)) await page.getByRole('button', { name: /^Il manque .* et / }).click()
   await take.click()
   await takePhoto(page)
   await checkFit(page, `${name}, once taken`, width)
   await page.getByRole('button', { name: 'Envoyer' }).click()
   await page.getByRole('button', { name: 'Voir la bière' }).click()
-  await expect(take).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'Merci pour la photo !' })).toBeHidden()
   await waitForCase(page, name)
+  await expect(page.getByText(/^Il manque .*photo/), name).toHaveCount(0)
   await checkFit(page, `${name}, once sent`, width)
 }
 
-async function checkPoorPhoto(page: Page, name: string, width: number | undefined) {
+async function checkPoorPhoto(page: Page, { name, width }: Case) {
   if (!(name in POOR_PHOTOS)) return
   await shootBeer(page)
   await expect(page.getByRole('heading', { name: POOR_PHOTOS[name] })).toBeVisible()
@@ -173,14 +217,18 @@ for (const place of PLACES) {
     await openAsAdmin(page, START)
     const names = await (await openCases(page, place)).allTextContents()
     expect(names).not.toEqual([])
+    for (const places of [ADDED, LEADING_TO_BEER, WITHOUT_PHOTO]) {
+      expect(names).toEqual(expect.arrayContaining([...(places[place] ?? [])]))
+    }
     test.setTimeout(test.info().timeout + names.length * CASE_MS)
     for (const name of names) {
       await test.step(name, async () => {
-        await checkCase(page, name, viewport?.width)
-        await checkAddition(page, name, viewport?.width)
-        await checkPageOfBeer(page, name, viewport?.width)
-        await checkPhoto(page, name, viewport?.width)
-        await checkPoorPhoto(page, name, viewport?.width)
+        const simulated = { place, name, width: viewport?.width }
+        await checkCase(page, simulated)
+        await checkAddition(page, simulated)
+        await checkPageOfBeer(page, simulated)
+        await checkPhoto(page, simulated)
+        await checkPoorPhoto(page, simulated)
         await leaveCase(page, name)
         await openCases(page, place)
       })

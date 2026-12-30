@@ -3,7 +3,7 @@ import { startSigningIn } from './account'
 import { ADMIN_SCREENS, openAsAdmin } from './admin'
 import { EXTREME_ADMIN_SCREENS } from './adminExtremes'
 import { EXTREME_SCREENS } from './extremes'
-import { findCutTexts, widthOf } from './fit'
+import { crashOf, findCutTexts, widthOf } from './fit'
 import { SCREENS } from './screens'
 
 test.use({ contextOptions: { reducedMotion: 'reduce' }, serviceWorkers: 'block' })
@@ -31,6 +31,7 @@ const checkThatItFits = (name: string, open: (page: Page) => Promise<void>) => {
     await open(page)
     await expect(page.getByRole('heading').first()).toBeVisible()
     await page.waitForLoadState('networkidle')
+    await expect(crashOf(page)).toHaveCount(0)
     expect(await widthOf(page)).toBe(viewport?.width)
     await expect.poll(() => findCutTexts(page)).toEqual([])
   })

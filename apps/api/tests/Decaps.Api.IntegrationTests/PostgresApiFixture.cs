@@ -74,6 +74,14 @@ public sealed class PostgresApiFixture(PostgresServer server) : IAsyncLifetime
     public HttpClient CreateClient() =>
         Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
+    public WebApplicationFactory<Program> StartOnTheNetwork()
+    {
+        var factory = Factory.WithWebHostBuilder(_ => { });
+        factory.UseKestrel(0);
+        factory.StartServer();
+        return factory;
+    }
+
     public HttpClient CreateClientWithSession(string token)
     {
         var client = CreateClient();

@@ -1,8 +1,0 @@
-{
-  "kind": "fixed",
-  "changelog": "**A first visit on a bad connection no longer ends on a blank page**: the app loads again by itself, or offers a button to do it.",
-  "news": {
-    "fr": "Une première visite avec peu de réseau ne reste plus sur une page blanche.",
-    "en": "A first visit on a weak connection no longer stays on a blank page."
-  }
-}

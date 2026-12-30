@@ -40,7 +40,11 @@ reloadOnUpdate(navigator.serviceWorker, document, {
   reload: () => location.reload(),
 })
 lookForUpdates(document, navigator.serviceWorker)
-visitFromNotifications(navigator.serviceWorker, (path) => void router.navigate(path))
+visitFromNotifications(navigator.serviceWorker, {
+  shownPath: () => location.pathname,
+  visit: (path) => void router.navigate(path),
+  readAgain: () => void queryClient.invalidateQueries(),
+})
 
 const reportError = startErrorTracking(
   import.meta.env.VITE_SENTRY_DSN,
