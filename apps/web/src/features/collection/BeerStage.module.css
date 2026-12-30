@@ -64,10 +64,36 @@
   padding-top: var(--space-10);
 }
 
-.onlyFormat {
+.formats {
+  position: relative;
+  z-index: var(--layer-content);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
   padding-top: var(--space-2);
+}
+
+.formats > button {
+  flex: none;
+  margin-inline-end: var(--space-1);
+}
+
+.formats > button > svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.onlyFormat {
+  min-width: 0;
+  padding-inline-start: var(--page-gutter);
   font-weight: var(--font-weight-bold);
   text-align: center;
+}
+
+.onlyFormat:last-child {
+  padding-inline-end: var(--page-gutter);
 }
 
 .foam {

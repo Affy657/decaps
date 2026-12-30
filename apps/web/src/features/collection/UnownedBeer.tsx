@@ -9,6 +9,7 @@ import { BeerMenu } from './BeerMenu'
 import { BeerPanel } from './BeerPanel'
 import { BeerStage } from './BeerStage'
 import { CompletedBy } from './CompletedBy'
+import { FormatsGuide } from './FormatsGuide'
 import { OtherMembers } from './OtherMembers'
 import { PanelLink } from './PanelLink'
 import { SentByFriends } from './SentByFriends'
@@ -52,6 +53,7 @@ export function UnownedBeer({ beer: known, notice }: UnownedBeerProps) {
           beer={beer}
           onStage={onStage}
           formatsTitle={beerPage.friendsFormats}
+          formatsGuide={<FormatsGuide />}
           info={
             known.name === null
               ? { ariaLabel: common.about(beer.name.toLowerCase()), text: beerPage.unchecked }

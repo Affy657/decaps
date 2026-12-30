@@ -7,6 +7,7 @@ import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { NewMark } from './NewMark'
 import { notifiedPath } from './notifiedPath'
 import styles from './NotificationRow.module.css'
 
@@ -45,7 +46,7 @@ export function NotificationRow({ notification, now }: NotificationRowProps) {
             <BeerFrame beer={beer} format={beer.format} />
           </span>
         )}
-        {isNew && <span className={styles.mark} role="img" aria-label={notifications.isNew} />}
+        {isNew && <NewMark label={notifications.isNew} />}
       </Link>
     </li>
   )

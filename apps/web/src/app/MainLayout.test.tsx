@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { BeerPage } from '@/features/collection/BeerPage'
 import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
+import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import { heldAnswer, refusal, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { MainLayout } from './MainLayout'
@@ -18,7 +19,7 @@ describe('MainLayout', () => {
   it('says on every page that a rating is not saved, until it is', async () => {
     stubApi({ ...COLLECTION, 'PUT /me/collection/postiche/rating': refusal(500, 'unexpected') })
     const children = [
-      { path: '/app/collection/:beerId', Component: BeerPage },
+      { path: '/app/collection/:beerId', loader: loadPageTexts, Component: BeerPage },
       { path: '/app/activity', element: 'The friends' },
     ]
     const router = createMemoryRouter([{ Component: MainLayout, children }], {

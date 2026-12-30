@@ -1709,6 +1709,12 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("beer_id");
 
+                    b.Property<DateTimeOffset>("JoinedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("joined_at")
+                        .HasDefaultValueSql("now()");
+
                     b.Property<int>("Place")
                         .HasColumnType("integer")
                         .HasColumnName("place");

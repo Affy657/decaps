@@ -1,20 +1,24 @@
 import { Beer, ChevronRight, Factory, Hop } from 'lucide-react'
-import { useId, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { DescribedBeer } from '@/features/beers/beerFacts'
 import { TasteBars } from '@/features/beers/TasteBars'
 import type { BeerInfo, TasteProfile } from '@/shared/api/client'
 import { capitalized } from '@/shared/capitalized'
+import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
 import { alcoholUnitsIn } from '@/shared/domain/alcohol'
 import type { BeerFormat } from '@/shared/domain/format'
 import { countryName } from '@/shared/i18n/countryName'
+import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { breweryPath, stylePath } from '@/shared/paths'
+import { breweryPath } from '@/shared/paths'
 import styles from './AboutBeer.module.css'
+import type { CollectionFilter } from './collectionFilters'
 import { filteredCollectionPath } from './collectionView'
 import { DoneMark } from './DoneMark'
 import type { FormatPlace } from './formatPlaces'
+import { GuideSheet } from './GuideSheet'
 import { SeparatedCard } from './SeparatedCard'
 
 function AlcoholUnits({ units }: { readonly units: number }) {
@@ -62,31 +66,63 @@ const NO_PLACE: readonly FormatPlace[] = []
 
 type Reader = 'owner' | 'member' | 'visitor'
 
-type GuidesProps = Pick<DescribedBeer, 'color' | 'style'> & { readonly reader: Reader }
+type GuidedFactProps = {
+  readonly fact: CollectionFilter
+  readonly name: string
+  readonly icon: ReactNode
+  readonly guide: { readonly what: string; readonly origin: string }
+  readonly isOwned: boolean
+}
 
-function Guides({ color, style, reader }: GuidesProps) {
+function GuidedFact({ fact, name, icon, guide, isOwned }: GuidedFactProps) {
+  const words = usePageTexts().guide
+  const [isOpen, setIsOpen] = useState(false)
+  return (
+    <li>
+      <button type="button" className={styles.link} onClick={() => setIsOpen(true)}>
+        {icon}
+        <span className={styles.words}>{name}</span>
+        <ChevronRight className={styles.icon} aria-hidden="true" />
+      </button>
+      <GuideSheet open={isOpen} title={name} onClose={() => setIsOpen(false)}>
+        <p>{guide.what}</p>
+        <h3>{words.origin}</h3>
+        <p>{guide.origin}</p>
+        {isOwned && (
+          <ButtonLink variant="secondary" to={filteredCollectionPath(fact)}>
+            {words.seeInCollection}
+          </ButtonLink>
+        )}
+      </GuideSheet>
+    </li>
+  )
+}
+
+type GuidesProps = Pick<DescribedBeer, 'color' | 'style'> & { readonly isOwned: boolean }
+
+function Guides({ color, style, isOwned }: GuidesProps) {
   const { beer, beerPage } = useTexts()
-  const leadsToColor = color !== null && reader === 'owner'
-  const leadsToStyle = style !== null && reader !== 'visitor'
-  if (!leadsToColor && !leadsToStyle) return null
+  const { guide } = usePageTexts()
+  if (color === null && style === null) return null
   return (
     <ul className={styles.guides} aria-label={beerPage.colorAndStyle}>
-      {leadsToColor && (
-        <li>
-          <PartLink
-            to={filteredCollectionPath(color)}
-            icon={<i className={styles.color} style={{ '--beer-color': `var(--beer-${color})` }} />}
-          >
-            {beer.colors[color]}
-          </PartLink>
-        </li>
+      {color !== null && (
+        <GuidedFact
+          fact={color}
+          name={beer.colors[color]}
+          icon={<i className={styles.color} style={{ '--beer-color': `var(--beer-${color})` }} />}
+          guide={guide.colors[color]}
+          isOwned={isOwned}
+        />
       )}
-      {leadsToStyle && (
-        <li>
-          <PartLink to={stylePath(style)} icon={<Hop className={styles.icon} aria-hidden="true" />}>
-            {capitalized(beer.styles[style])}
-          </PartLink>
-        </li>
+      {style !== null && (
+        <GuidedFact
+          fact={style}
+          name={capitalized(beer.styles[style])}
+          icon={<Hop className={styles.icon} aria-hidden="true" />}
+          guide={guide.styles[style]}
+          isOwned={isOwned}
+        />
       )}
     </ul>
   )
@@ -157,7 +193,9 @@ export function AboutBeer({
       <SeparatedCard>
         {tasteProfile !== null && <TasteBars profile={tasteProfile} />}
         <Figures beer={beer} format={format} {...(places !== undefined && { places })} />
-        <Guides color={beer.color} style={beer.style} reader={reader} />
+        {reader !== 'visitor' && (
+          <Guides color={beer.color} style={beer.style} isOwned={reader === 'owner'} />
+        )}
         <Origin info={info} />
       </SeparatedCard>
     </section>

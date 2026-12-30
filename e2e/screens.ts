@@ -66,8 +66,6 @@ export const SCREENS = [
     '/app/collection/la-factice-blonde',
     '/app/collection/beer-of-a-friend',
     '/app/breweries/factice',
-    '/app/styles/farmhouse',
-    '/app/styles/lager',
     '/app/wishes',
     '/app/series',
     '/app/series/liars',
@@ -139,6 +137,21 @@ export const SCREENS = [
     open: openFavoriteFormats,
   },
   { address: '/app/collection/sornette', name: 'the taste of a beer', open: openTasteSheet },
+  {
+    address: '/app/collection/la-factice-ambree',
+    name: 'what a color is',
+    open: openThen(/^Ambrée$/),
+  },
+  {
+    address: '/app/collection/beer-of-a-friend',
+    name: 'what a style is',
+    open: openThen(/^Fruitée$/),
+  },
+  {
+    address: '/app/collection/la-factice-ambree',
+    name: 'what the formats change',
+    open: openThen('En savoir plus : Les formats'),
+  },
   ...['Bouteille', 'Canette', 'Fût'].map((container) => ({
     address: '/app/collection/sornette/formats/bottle25',
     name: `the choice of a format, ${container}`,

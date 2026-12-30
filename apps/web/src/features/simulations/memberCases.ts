@@ -12,7 +12,6 @@ import {
   memberPath,
   PATHS,
   seriesPath,
-  stylePath,
 } from '@/shared/paths'
 import { beerKey } from '@/features/collection/useBeer'
 import { WISHES_KEY } from '@/features/collection/useWishes'
@@ -78,15 +77,12 @@ import { daysFromNow } from './daysFromNow'
 const FORBIDDEN = 403
 const NOT_FOUND = 404
 const TOO_MANY = 429
-const OPENED_STYLE = 'ipa'
 const FEW_BEERS = LUCAS_BEERS.slice(0, 2)
 
 const LAST_NIGHT = new Date().setHours(-3, 20)
 const COPIED_COLLECTION = { ...COLLECTION, beers: COLLECTION.beers.map(toCollectedBeer) }
 
 const fromLastNight = (key: QueryKey, data: unknown) => ({ key, data, readAt: LAST_NIGHT })
-
-const inOpenedStyle = (beer: OwnedBeer): OwnedBeer => ({ ...beer, style: OPENED_STYLE })
 
 const missingFacts = (answers: SimulatedAnswers) =>
   caseAt(
@@ -263,16 +259,6 @@ export const collectionCases = {
   beerRemoved: caseAt(beerPath(CATALOG_BEER.id), {
     'GET /beers/{beer}': refusing(NOT_FOUND, 'unknownBeer'),
   }),
-  styleWithoutBeer: caseAt(stylePath(OPENED_STYLE), {
-    'GET /me/collection': answering(EMPTY_COLLECTION),
-  }),
-  styleFull: caseAt(stylePath(OPENED_STYLE), {
-    'GET /me/collection': answering({
-      ...HUGE_COLLECTION,
-      beers: HUGE_COLLECTION.beers.map(inOpenedStyle),
-    }),
-  }),
-  styleFailure: caseAt(stylePath(OPENED_STYLE), { 'GET /me/collection': BROKEN }),
 }
 
 export const activityCases = {

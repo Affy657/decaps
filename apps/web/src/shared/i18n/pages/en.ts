@@ -1,6 +1,7 @@
 import { dayInSentenceIn, momentIn } from '../days'
 import { browserNames, passkeyManagerNames, systemNames } from '../deviceNames'
 import { countOf, dateFormat, dayFormat, numberFormat } from '../englishWording'
+import type { BeerColor } from '@/shared/domain/beer'
 import type { PageTexts } from '../pageTexts'
 
 const dayInSentence = dayInSentenceIn('en-US')
@@ -462,13 +463,41 @@ export const en: PageTexts = {
       keep: 'Keep the strike',
     },
   },
-  styleGuide: {
-    what: 'What it is',
+  guide: {
     origin: 'Where it comes from',
-    yourBeers: 'Your beers',
-    none: 'You have none in your collection.',
     seeInCollection: 'See in my collection',
-    otherStyles: 'The other styles',
+    colors: {
+      blonde: {
+        what: 'A beer made with grain that was dried gently, so it keeps the color of straw or gold. It is the most common color, but it does not tell you everything about the taste: a pilsner and a tripel are both blond, and they are nothing alike.',
+        origin:
+          'In central Europe, almost every beer was brown before 1840, because grain was dried over a fire that was hard to control. Hot air, without a flame, kept it pale. In 1842, in Plzeň, now in Czechia, a Bavarian brewer used it for a golden lager that was then copied everywhere.',
+      },
+      white: {
+        what: 'A wheat beer, often cloudy. It is pale yellow rather than white, and the haze comes from the wheat and the yeast. It is slightly tart, with notes of citrus and spice in Belgium, and of banana and clove in Germany.',
+        origin:
+          'From Germany and Belgium. In Bavaria, people called it white because it was paler than the brown ones. In Hoegaarden, in Belgium, the last brewery that made it closed in 1957. Pierre Celis, a milkman from the town, brought it back in 1966.',
+      },
+      amber: {
+        what: 'A copper beer, between blond and brown. Its grain was heated a little more, and part of it often caramelized, hence a light taste of caramel and toast. It is a color, not a recipe: a pale ale, a bière de garde or a lager can be amber.',
+        origin:
+          'From several countries. In 1841, near Vienna, Anton Dreher sold an amber lager, thanks to an English way of drying grain with hot air. In the north of France, many bières de garde are amber too.',
+      },
+      red: {
+        what: 'A beer with red glints, which come from caramelized grain or from a small share of heavily roasted grain. Some are mild and taste of caramel, others are sour. A beer with cherries or raspberries can be red too, because of the fruit.',
+        origin:
+          'From Belgium and Ireland, mostly. In West Flanders, sour red beers age for a year or more, often in large oak barrels. The red ales of Ireland are milder, and nobody really knows when they first appeared.',
+      },
+      brown: {
+        what: 'A beer made with grain that was dried hotter or roasted, which brings bread, hazelnut, caramel or chocolate to mind. Brown does not mean strong, since a brown beer can be lighter than a blond one.',
+        origin:
+          'It was the most common color in central Europe before the blond beers. In London, people were already saying “brown ale” in the late 17th century. Munich kept its brown lager, the dunkel, which means “dark” in German.',
+      },
+      black: {
+        what: 'A beer so dark that light hardly gets through. A small share of heavily roasted grain is enough to color it, and brings notes of coffee or dark chocolate. That does not make it stronger: many are around 5%.',
+        origin:
+          'From England, Ireland and Germany, mostly. In 1817, Daniel Wheeler found how to roast grain in a drum, like coffee, and the London brewers soon used it for their porter. Germany has its own black lager, the schwarzbier.',
+      },
+    } satisfies Record<BeerColor, { what: string; origin: string }>,
     styles: {
       lager: {
         what: 'A beer that ferments in the cold, then rests in a cool place. It is the most common family in the world, and pilsner is part of it. It usually tastes clean, with few fruit aromas.',
@@ -525,6 +554,16 @@ export const en: PageTexts = {
         origin:
           'People in Bavaria were already drinking it around 1900, under the name Radler, which means “cyclist”. The story goes that an innkeeper invented it for cyclists near Munich in 1922, but older texts mention it.',
       },
+    },
+    formats: {
+      title: 'Formats',
+      light:
+        'What holds the beer changes its taste, because of light. It spoils the hops and makes the beer smell like a skunk. A can or a keg lets nothing through. Brown glass protects well, green or clear glass hardly at all.',
+      quantity: 'How much',
+      units:
+        'At the same strength, a bigger format holds more alcohol. At 5%, 33\u00a0cl counts for 1.3 units, 50\u00a0cl for 2 and 75\u00a0cl for 3. A 75\u00a0cl bottle fills three 25\u00a0cl glasses, so it is a good one to share.',
+      origin:
+        'The can came long after the bottle. An American brewery, Krueger, sold the first canned beers in 1935.',
     },
   },
   calculators: {
@@ -1167,9 +1206,6 @@ export const en: PageTexts = {
         tooManyCorrections: 'Too many changes suggested',
         correctionsBlocked: 'Changes blocked',
         beerRemoved: 'Beer removed from the catalog',
-        styleWithoutBeer: 'Style without a beer',
-        styleFull: 'Style with many beers',
-        styleFailure: 'Style, collection down',
       },
       activity: {
         empty: 'No activity',

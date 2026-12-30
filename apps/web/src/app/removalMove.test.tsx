@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { BeerPage } from '@/features/collection/BeerPage'
 import { CollectionPage } from '@/features/collection/CollectionPage'
 import { catalogBeerWith, collectionOf, ownedBeer } from '@/features/collection/testBeers'
+import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import { stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { moveScreens } from './screenMoves'
@@ -36,7 +37,7 @@ it('removes a beer once its page has left the screen', async () => {
   const router = createMemoryRouter(
     [
       { path: '/app/collection', Component: CollectionPage },
-      { path: '/app/collection/:beerId', Component: BeerPage },
+      { path: '/app/collection/:beerId', loader: loadPageTexts, Component: BeerPage },
     ],
     { initialEntries: ['/app/collection/pipeau'] },
   )
