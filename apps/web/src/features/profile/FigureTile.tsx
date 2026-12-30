@@ -25,8 +25,12 @@ type CountProps = {
 function Count({ count, risesAs }: CountProps) {
   const { common } = useTexts()
   if (count === undefined) return <GhostNumber />
-  if (risesAs === undefined) return <>{common.number(count)}</>
-  return <RisingNumber name={risesAs} value={count} write={common.number} />
+  const { number: write } = common
+  return risesAs === undefined ? (
+    <>{write(count)}</>
+  ) : (
+    <RisingNumber name={risesAs} value={count} write={write} />
+  )
 }
 
 type FigureTileProps = CountProps & {
