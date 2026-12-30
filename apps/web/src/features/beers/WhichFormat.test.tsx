@@ -18,12 +18,11 @@ const confirmation = () => screen.queryByRole('button', { name: 'Valider ce form
 const choose = (name: string) => userEvent.click(screen.getByRole('radio', { name }))
 
 describe('WhichFormat', () => {
-  it('names the chosen format in full, then confirms it', async () => {
+  it('confirms the chosen format', async () => {
     const { container, onChoose } = open()
     expect(confirmation()).not.toBeInTheDocument()
     await choose('33 cl')
     await choose('Trapue')
-    expect(screen.getByText('Bouteille trapue')).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.click(screen.getByRole('button', { name: 'Valider ce format' }))
     expect(onChoose).toHaveBeenCalledWith('stubbyBottle33')

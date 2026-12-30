@@ -1,5 +1,6 @@
 import { QueryClient } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -36,9 +37,10 @@ function open(answer: () => Response, client = newClient()) {
     { initialEntries: [PATHS.notifications] },
   )
   const Client = withClient(client)
+  const path = () => router.state.location.pathname
   const { container } = render(<RouterProvider router={router} />, { wrapper: Client })
   const seen = () => requests.filter(({ route }) => route === 'PUT /me/notifications/seen')
-  return { container, client, seen }
+  return { container, client, path, seen }
 }
 
 const listing =
@@ -153,6 +155,12 @@ describe('NotificationsPage', () => {
     const { beer } = received('beerReceived')
     open(listing(received('beerReceived', { beer: beer && { ...beer, name: null } })))
     expect(await screen.findByRole('link')).toHaveTextContent('Bière en vérification')
+  })
+
+  it('leads to the choice of what rings', async () => {
+    const { path } = open(listing())
+    await userEvent.click(await screen.findByRole('button', { name: 'Choisir mes notifications' }))
+    expect(path()).toBe('/app/settings/notifications')
   })
 
   it('invites to find a friend while nothing came', async () => {

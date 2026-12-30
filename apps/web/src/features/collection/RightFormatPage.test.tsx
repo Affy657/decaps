@@ -48,9 +48,11 @@ describe('RightFormatPage', () => {
       },
     })
     const { container, router } = open()
-    await screen.findByRole('heading', { name: 'Quel format ?' })
+    await screen.findByRole('heading', { name: 'Quel format\u00a0?' })
     expect(screen.getByText('Postiche')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'En savoir plus : Quel format ?' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: 'En savoir plus : Quel format\u00a0?' }),
+    )
     expect(screen.getByText(/il change aussi pour les autres membres/)).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: 'Canette' })).toBeChecked()
     expect(screen.getByRole('radio', { name: '33 cl' })).toBeChecked()
@@ -67,7 +69,7 @@ describe('RightFormatPage', () => {
       'GET /me/collection': () => Response.json(collectionOf(beerIn('can33'))),
     })
     open()
-    await screen.findByRole('heading', { name: 'Quel format ?' })
+    await screen.findByRole('heading', { name: 'Quel format\u00a0?' })
     await confirm()
     expect(await screen.findByText('The beer page')).toBeInTheDocument()
     expect(requests).toHaveLength(1)
@@ -79,7 +81,7 @@ describe('RightFormatPage', () => {
       [CORRECTION]: refusal(500, 'unexpected'),
     })
     open()
-    await screen.findByRole('heading', { name: 'Quel format ?' })
+    await screen.findByRole('heading', { name: 'Quel format\u00a0?' })
     await choose('50 cl')
     await confirm()
     expect(await screen.findByRole('alert')).toBeInTheDocument()

@@ -4,7 +4,12 @@ using Decaps.Domain.Notifications;
 
 namespace Decaps.Application.Notifications;
 
-public sealed class NotifyMember(IDeviceStore devices, IMemberStore members, IPushSender push, TimeProvider time)
+public sealed class NotifyMember(
+    IDeviceStore devices,
+    IMemberStore members,
+    IMutedNotificationStore muted,
+    IPushSender push,
+    TimeProvider time)
 {
     public Task<int> ExecuteAsync(MemberId member, Notification notification, CancellationToken cancellationToken) =>
         ExecuteAsync([member], notification, cancellationToken);
@@ -17,7 +22,7 @@ public sealed class NotifyMember(IDeviceStore devices, IMemberStore members, IPu
         var reached = new List<(Device Device, MemberLanguage Language)>();
         foreach (var member in recipients)
         {
-            reached.AddRange(await ReadDevicesAsync(member, cancellationToken));
+            reached.AddRange(await ReadDevicesAsync(member, notification.Kind, cancellationToken));
         }
 
         var outcomes = await Task.WhenAll(
@@ -37,10 +42,11 @@ public sealed class NotifyMember(IDeviceStore devices, IMemberStore members, IPu
 
     private async Task<IEnumerable<(Device Device, MemberLanguage Language)>> ReadDevicesAsync(
         MemberId member,
+        NotificationKind kind,
         CancellationToken cancellationToken)
     {
         var reached = await devices.ReadAsync(member, time.GetUtcNow(), cancellationToken);
-        if (reached.Count == 0)
+        if (reached.Count == 0 || (await muted.ReadAsync(member, cancellationToken)).Contains(kind))
         {
             return [];
         }

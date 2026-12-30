@@ -429,7 +429,7 @@ describe('routes', () => {
     ['/app/collection', "Collection | Décaps'"],
     ['/app/scan', "Scanner | Décaps'"],
     ['/app/settings', "Réglages | Décaps'"],
-    ['/app/collection/postiche/formats/bottle33', "Quel format ? | Décaps'"],
+    ['/app/collection/postiche/formats/bottle33', "Quel format\u00a0? | Décaps'"],
     ['/nowhere/else', "Cette page s’est évaporée | Décaps'"],
   ])('names the window at %s', async (path, title) => {
     renderAt(path)

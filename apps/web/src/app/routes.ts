@@ -264,6 +264,14 @@ const memberRoutes: RouteObject[] = [
     }),
   },
   {
+    path: PATHS.notificationSettings,
+    ...named(({ notifications }) => notifications.title),
+    loader: loadPageTexts,
+    lazy: async () => ({
+      Component: (await import('./pages/settingsPages')).NotificationSettingsPage,
+    }),
+  },
+  {
     path: PATHS.myData,
     ...named(({ settings }) => settings.myData),
     loader: loadPageTexts,
@@ -341,7 +349,7 @@ const memberRoutes: RouteObject[] = [
     ...named(({ notifications }) => notifications.title),
     loader: loadPageTexts,
     lazy: async () => ({
-      Component: (await import('./pages/NotificationsPage')).NotificationsPage,
+      Component: (await import('./pages/settingsPages')).NotificationsPage,
     }),
   },
   {

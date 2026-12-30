@@ -420,6 +420,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/notifications/muted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadMutedNotifications"];
+        put: operations["MuteNotifications"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/photos/{photo}/{size}": {
         parameters: {
             query?: never;
@@ -2352,6 +2368,12 @@ export interface components {
             /** Format: uuid */
             duplicate: string;
         };
+        MutedNotificationsBody: {
+            kinds: components["schemas"]["NotificationKind"][];
+        };
+        MutedNotificationsResponse: {
+            kinds: components["schemas"]["NotificationKind"][];
+        };
         NewBeerBody: {
             /** Format: uuid */
             id: string;
@@ -2419,6 +2441,7 @@ export interface components {
             devices: number;
             /** Format: int32 */
             reached: number;
+            isMuted: boolean;
         };
         OpinionBody: {
             /** Format: double */
@@ -4123,6 +4146,75 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SeenNotificationsBody"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadMutedNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MutedNotificationsResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    MuteNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MutedNotificationsBody"];
             };
         };
         responses: {

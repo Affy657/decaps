@@ -1,4 +1,6 @@
+import { Settings2 } from 'lucide-react'
 import { useId } from 'react'
+import { useNavigate } from 'react-router'
 import { GhostFrames } from '@/features/beers/FrameGrid'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
@@ -13,6 +15,7 @@ import {
 } from '@/features/notifications/useReceivedNotifications'
 import type { ReceivedNotification } from '@/shared/api/client'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
+import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
@@ -84,11 +87,24 @@ function ReceivedNotifications({ received, now }: ReceivedNotificationsProps) {
 
 export function NotificationsPage() {
   const { notifications } = useTexts()
+  const { choose } = usePageTexts().notifications
+  const navigate = useNavigate()
   const goBack = useGoBack(PATHS.profile)
   const query = useReceivedNotifications()
   const now = new Date(useCurrentTime(query.dataUpdatedAt))
   return (
-    <Screen title={notifications.title} onBack={goBack}>
+    <Screen
+      title={notifications.title}
+      onBack={goBack}
+      aside={
+        <IconButton
+          icon={Settings2}
+          ariaLabel={choose}
+          variant="highlighted"
+          onClick={() => void navigate(PATHS.notificationSettings)}
+        />
+      }
+    >
       <Loaded query={query} loading={<LoadingMembers />}>
         {(received) => <ReceivedNotifications received={received} now={now} />}
       </Loaded>

@@ -3,32 +3,6 @@
   gap: var(--space-3);
 }
 
-.stage {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-6);
-  height: var(--format-stage-height);
-}
-
-.large {
-  animation: swell var(--duration-pop) var(--ease-pop);
-}
-
-.large > svg {
-  width: auto;
-  height: var(--format-stage-height);
-}
-
-.name {
-  display: grid;
-  font-weight: var(--font-weight-bold);
-}
-
-.name strong {
-  font: var(--font-heading);
-}
-
 .containers,
 .volumes,
 .shapes {
@@ -96,18 +70,20 @@
   overflow-wrap: anywhere;
 }
 
+.answer:has(.drawing) {
+  justify-content: end;
+  padding: var(--space-3) var(--space-1) var(--space-2);
+}
+
 .drawing {
-  padding-top: var(--space-2);
+  display: grid;
+  place-items: end center;
+  height: var(--format-drawing-height);
 }
 
 .drawing > svg {
   width: auto;
-  height: var(--format-drawing-height);
-}
-
-.answer:has(.drawing) {
-  justify-content: start;
-  padding-bottom: var(--space-2);
+  height: calc(var(--drawing-ratio) * var(--format-drawing-height));
 }
 
 .others {
@@ -117,8 +93,7 @@
   color: inherit;
 }
 
-@keyframes swell {
-  from {
-    scale: 0.8;
-  }
+.dots {
+  width: var(--space-6);
+  height: var(--space-6);
 }

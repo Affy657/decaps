@@ -27,6 +27,10 @@ const answersOf = (group: string) =>
   within(screen.getByRole('group', { name: group })).getAllByRole('radio')
 const choose = (name: string) => userEvent.click(screen.getByRole('radio', { name }))
 const showOthers = () => userEvent.click(screen.getByRole('button', { name: /autres volumes/ }))
+const drawingOf = (name: string) =>
+  screen.getByRole('radio', { name }).closest('label')?.querySelector('svg')
+const heightOf = (name: string) =>
+  Number(drawingOf(name)?.parentElement?.style.getPropertyValue('--drawing-ratio'))
 const shapes = () => screen.queryByRole('group', { name: 'Forme' })
 
 describe('FormatPicker', () => {
@@ -58,6 +62,24 @@ describe('FormatPicker', () => {
     expect(scrolled.mock.contexts).toEqual([shapes()])
     await choose('Trapue')
     expect(onChange).toHaveBeenLastCalledWith('stubbyBottle33')
+  })
+
+  it('draws the chosen shape on its volume', async () => {
+    open()
+    const ordinary = drawingOf('33 cl')?.innerHTML
+    await choose('33 cl')
+    await choose('Trapue')
+    expect(drawingOf('33 cl')?.innerHTML).toBe(drawingOf('Trapue')?.innerHTML)
+    await choose('50 cl')
+    expect(drawingOf('33 cl')?.innerHTML).toBe(ordinary)
+  })
+
+  it('draws a larger volume taller, up to the height of the tile', async () => {
+    open()
+    expect(heightOf('25 cl')).toBeLessThan(heightOf('33 cl'))
+    expect(heightOf('75 cl')).toBeLessThan(heightOf('1,5 L'))
+    await showOthers()
+    expect(heightOf('18 L')).toBe(1)
   })
 
   it('asks for no shape when the volume has a single one', async () => {

@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { KeyRound } from 'lucide-react'
 import { useMemo, type ReactNode } from 'react'
 import { useLoaderData } from 'react-router'
@@ -31,11 +32,13 @@ function WaysToSignIn({ googleAddress }: { readonly googleAddress: string }) {
           {home.usePasskey}
         </Button>
       )}
-      <ButtonLink to={googleAddress} variant="secondary" reloadDocument={!isSimulated}>
-        <GoogleMark />
-        {home.signInWithGoogle}
-      </ButtonLink>
-      <ButtonLink to={PATHS.signIn} variant={knowsOne ? 'secondary' : 'primary'}>
+      <div className={clsx(styles.google, !knowsOne && styles.first)}>
+        <ButtonLink to={googleAddress} variant="secondary" reloadDocument={!isSimulated}>
+          <GoogleMark />
+          {home.signInWithGoogle}
+        </ButtonLink>
+      </div>
+      <ButtonLink to={PATHS.signIn} variant="ghost">
         {home.signInByEmail}
       </ButtonLink>
       {!knowsOne && canAsk && (

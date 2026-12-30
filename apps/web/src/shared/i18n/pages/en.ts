@@ -34,6 +34,20 @@ export const en: PageTexts = {
       photoApproved: 'Your photo is approved, thanks:',
       changeApproved: 'Your fact is on the page, thanks:',
     },
+    choose: 'Choose my notifications',
+    onThisPhone: 'On this phone',
+    info: 'What you mute no longer rings, but stays in the bell. Each kind is set for all your devices, and the first switch for this phone only.',
+    friends: 'Your friends',
+    additions: 'Your additions',
+    kinds: {
+      newFollower: 'Someone follows you',
+      cheerReceived: 'Someone raises a glass with you',
+      beerReceived: 'Someone sends you a beer',
+      beerTasted: 'Someone tries the beer you sent',
+      additionApproved: 'Your addition is approved',
+      photoApproved: 'Your photo is approved',
+      changeApproved: 'Your fact is approved',
+    },
     emptyTitle: 'Nothing to report',
     emptyText:
       'When a friend follows you, raises a glass with you or sends you a beer, it shows here.',
@@ -961,6 +975,10 @@ export const en: PageTexts = {
             text: 'Your message and your username, which only the admin reads, until you delete your account.',
           },
           {
+            name: 'The kinds of notifications you mute',
+            text: 'So that your devices stay quiet, until you turn them back on or delete your account.',
+          },
+          {
             name: 'The notification address of your phone',
             text: 'If you turn on notifications, until you turn them off, disconnect this phone or delete your account.',
           },
@@ -1113,23 +1131,15 @@ export const en: PageTexts = {
     notifications: {
       title: 'Notifications',
       leaving: 'It leaves in 5\u00a0seconds, lock your phone.',
-      outcome: ({ devices, reached }) => {
+      outcome: ({ devices, reached, isMuted }) => {
         if (devices === 0)
           return 'No device to notify. Turn notifications on in the settings first.'
+        if (isMuted) return 'You muted this kind of notification.'
         if (reached === 0) return 'None of your devices accepted it.'
         const sent = `Sent to ${countOf(reached, 'device', 'devices')}`
         return reached === devices ? `${sent}.` : `${sent} out of ${devices}.`
       },
       prove: 'Enter a code',
-      kinds: {
-        newFollower: 'A member follows you',
-        cheerReceived: 'A glass raised to your new beer',
-        beerReceived: 'Someone sends you a beer',
-        beerTasted: 'A friend tried your beer',
-        additionApproved: 'Your beer is approved',
-        photoApproved: 'Your photo is approved',
-        changeApproved: 'Your fact is approved',
-      },
     },
     cases: {
       strikes: {
@@ -1151,6 +1161,9 @@ export const en: PageTexts = {
         nobodyBlocked: 'No blocked member',
         stuckUnblocking: 'Unblocking fails',
         stuckDevice: 'Device that cannot be disconnected',
+        mutedKinds: 'A few notifications muted',
+        stuckMuting: 'Choice of notifications that fails',
+        brokenKinds: 'Choice of notifications that cannot be read',
         hugeData: 'My data, with 180 beers',
         emptyData: 'My data, without any beer',
         brokenData: 'My data that cannot be read',

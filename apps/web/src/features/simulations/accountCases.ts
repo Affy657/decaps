@@ -80,6 +80,11 @@ export const accountCases = {
     'DELETE /me/sessions': BROKEN,
     'DELETE /me/sessions/{session}': BROKEN,
   }),
+  mutedKinds: caseAt(PATHS.notificationSettings, {
+    'GET /me/notifications/muted': answering({ kinds: ['cheerReceived', 'photoApproved'] }),
+  }),
+  stuckMuting: caseAt(PATHS.notificationSettings, { 'PUT /me/notifications/muted': BROKEN }),
+  brokenKinds: caseAt(PATHS.notificationSettings, { 'GET /me/notifications/muted': BROKEN }),
   blockedMembers: caseAt(PATHS.blockedMembers),
   manyBlocked: caseAt(PATHS.blockedMembers, {
     'GET /me/blocked-members': answering(CROWD_BLOCKED),

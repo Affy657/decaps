@@ -1,3 +1,5 @@
 export { DevicesPage } from './DevicesPage'
 export { MemberSettingsPage } from './MemberSettingsPage'
 export { MyDataPage } from './MyDataPage'
+export { NotificationSettingsPage } from './NotificationSettingsPage'
+export { NotificationsPage } from './NotificationsPage'

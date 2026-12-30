@@ -1,6 +1,27 @@
 {
   "versions": [
     {
+      "version": "0.48.0",
+      "date": "2026-12-30",
+      "added": [
+        {
+          "fr": "Choisis tes notifications une par une dans les réglages. Celles que tu coupes ne sonnent plus, mais restent dans la cloche.",
+          "en": "Choose your notifications one by one in the settings. The ones you mute no longer ring, but stay in the bell."
+        }
+      ],
+      "changed": [
+        {
+          "fr": "Pour choisir un format, chaque volume montre sa bouteille, sa canette ou son fût.",
+          "en": "When you choose a format, every volume shows its bottle, its can or its keg."
+        },
+        {
+          "fr": "Sur l’accueil, « Continuer avec Google » passe en premier. Le code par email reste juste en dessous.",
+          "en": "On the home, “Continue with Google” comes first. The code by email stays right below."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.47.0",
       "date": "2026-12-30",
       "added": [

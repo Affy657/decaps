@@ -1,4 +1,5 @@
 import { clsx } from 'clsx'
+import { Ellipsis } from 'lucide-react'
 import { useRef, useState, type ReactNode, type Ref } from 'react'
 import { flushSync } from 'react-dom'
 import { CoveringRadio } from '@/shared/components/CoveringRadio/CoveringRadio'
@@ -16,17 +17,16 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { formatsOf, isUsual, usualVolumesOf, volumesOf } from './formatChoices'
 import styles from './FormatPicker.module.css'
 
-const DRAWN_FORMATS: Record<ContainerKind, BeerFormat> = {
-  bottle: 'bottle33',
-  can: 'can33',
-  keg: 'keg500',
-}
+const FULL_HEIGHT_VOLUMES: Record<ContainerKind, number> = { bottle: 100, can: 100, keg: 3000 }
+
+const heightOf = (format: BeerFormat) =>
+  Math.min(1, Math.cbrt(volumeOf(format) / FULL_HEIGHT_VOLUMES[containerOf(format)]))
 
 type AnswerProps = {
   readonly question: 'container' | 'volume' | 'shape'
   readonly value: string | number
   readonly checked: boolean
-  readonly drawing?: BeerFormat | undefined
+  readonly drawing?: BeerFormat | null | undefined
   readonly onChoose: () => void
   readonly children: ReactNode
 }
@@ -39,8 +39,8 @@ function Answer({ question, value, checked, drawing, onChoose, children }: Answe
   return (
     <label className={clsx(styles.answer, styles[question])}>
       <CoveringRadio name={question} value={value} checked={checked} onChange={choose} />
-      {drawing !== undefined && (
-        <span className={styles.drawing}>
+      {drawing && (
+        <span className={styles.drawing} style={{ '--drawing-ratio': heightOf(drawing) }}>
           <FormatIcon format={drawing} />
         </span>
       )}
@@ -49,38 +49,17 @@ function Answer({ question, value, checked, drawing, onChoose, children }: Answe
   )
 }
 
-type StageProps = {
-  readonly format: BeerFormat | null
-  readonly drawing: BeerFormat
-}
-
-function Stage({ format, drawing }: StageProps) {
-  const { beer } = useTexts()
-  return (
-    <div className={styles.stage}>
-      <span key={drawing} className={styles.large}>
-        <FormatIcon format={drawing} />
-      </span>
-      {format !== null && (
-        <p className={styles.name}>
-          <strong>{beer.volume(volumeOf(format))}</strong>
-          {beer.formatKinds[FORMAT_KINDS[format]]}
-        </p>
-      )}
-    </div>
-  )
-}
-
 type VolumesProps = {
   readonly container: ContainerKind
-  readonly chosen: number | null
+  readonly format: BeerFormat | null
   readonly readOnly: boolean
   readonly onChoose: (volume: number) => void
 }
 
-function Volumes({ container, chosen, readOnly, onChoose }: VolumesProps) {
+function Volumes({ container, format, readOnly, onChoose }: VolumesProps) {
   const { beer, whichFormat } = useTexts()
   const listRef = useRef<HTMLFieldSetElement>(null)
+  const chosen = format === null ? null : volumeOf(format)
   const [isUnfolded, setIsUnfolded] = useState(chosen !== null && !isUsual(container, chosen))
   const all = volumesOf(container)
   const usual = usualVolumesOf(container)
@@ -104,6 +83,7 @@ function Volumes({ container, chosen, readOnly, onChoose }: VolumesProps) {
           question="volume"
           value={volume}
           checked={volume === chosen}
+          drawing={volume === chosen ? format : formatsOf(container, volume)[0]}
           onChoose={() => onChoose(volume)}
         >
           {beer.volume(volume)}
@@ -116,6 +96,7 @@ function Volumes({ container, chosen, readOnly, onChoose }: VolumesProps) {
           aria-label={whichFormat.otherVolumes(hiddenCount)}
           onClick={unfold}
         >
+          <Ellipsis className={styles.dots} aria-hidden="true" />
           {whichFormat.others}
         </button>
       )}
@@ -159,7 +140,6 @@ function Shapes({ ref, shapes, chosen, readOnly, onChoose }: ShapesProps) {
 type FormatPickerProps = {
   readonly format: BeerFormat | null
   readonly startsWith?: ContainerKind
-  readonly staged?: boolean
   readonly readOnly?: boolean
   readonly onChange: (format: BeerFormat | null) => void
 }
@@ -167,7 +147,6 @@ type FormatPickerProps = {
 export function FormatPicker({
   format,
   startsWith = 'bottle',
-  staged = false,
   readOnly = false,
   onChange,
 }: FormatPickerProps) {
@@ -188,7 +167,6 @@ export function FormatPicker({
 
   return (
     <div className={styles.picker}>
-      {staged && <Stage format={format} drawing={format ?? DRAWN_FORMATS[container]} />}
       <fieldset
         className={styles.containers}
         aria-label={whichFormat.container}
@@ -200,7 +178,6 @@ export function FormatPicker({
             question="container"
             value={kind}
             checked={kind === container}
-            drawing={staged ? undefined : DRAWN_FORMATS[kind]}
             onChoose={() => showContainer(kind)}
           >
             {beer.formatKinds[kind]}
@@ -210,7 +187,7 @@ export function FormatPicker({
       <Volumes
         key={container}
         container={container}
-        chosen={volume}
+        format={format}
         readOnly={readOnly}
         onChoose={chooseVolume}
       />

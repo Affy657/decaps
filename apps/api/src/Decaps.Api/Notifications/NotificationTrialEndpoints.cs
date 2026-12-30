@@ -21,7 +21,7 @@ public static class NotificationTrialEndpoints
         ClaimsPrincipal user,
         TryNotification tryNotification)
     {
-        var (devices, reached) = await tryNotification.ExecuteAsync(user.GetMemberId(), body.Kind);
-        return TypedResults.Ok(new NotificationTrialResponse(devices, reached));
+        var (devices, reached, isMuted) = await tryNotification.ExecuteAsync(user.GetMemberId(), body.Kind);
+        return TypedResults.Ok(new NotificationTrialResponse(devices, reached, isMuted));
     }
 }

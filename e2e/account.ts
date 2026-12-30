@@ -24,6 +24,7 @@ const SERIES_REQUEST = /\/api\/series$/
 const SENT_BEERS_REQUEST = /\/api\/me\/sent-beers$/
 const NOTIFICATIONS_REQUEST = /\/api\/me\/notifications$/
 const NEW_NOTIFICATIONS_REQUEST = /\/api\/me\/notifications\/new$/
+const MUTED_NOTIFICATIONS_REQUEST = /\/api\/me\/notifications\/muted$/
 const RECIPIENTS_REQUEST = /\/api\/me\/collection\/[^/]+\/recipients$/
 const PUBLIC_BEER_REQUEST = /\/api\/beers\/[^/]+\/public$/
 export const PROFILE = {
@@ -426,6 +427,11 @@ export async function answerMember(page: Page): Promise<void> {
   await page.route(SERIES_REQUEST, (route) => route.fulfill({ json: SERIES }))
   await page.route(SENT_BEERS_REQUEST, (route) => route.fulfill({ json: SENT_BEERS }))
   await page.route(NOTIFICATIONS_REQUEST, (route) => route.fulfill({ json: NOTIFICATIONS }))
+  await page.route(MUTED_NOTIFICATIONS_REQUEST, (route) =>
+    route.request().method() === 'PUT'
+      ? route.fulfill({ status: 204 })
+      : route.fulfill({ json: { kinds: ['cheerReceived'] } }),
+  )
   await page.route(NEW_NOTIFICATIONS_REQUEST, (route) => route.fulfill({ json: { count: 3 } }))
   await page.route(RECIPIENTS_REQUEST, (route) =>
     route.request().method() === 'POST'

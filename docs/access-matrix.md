@@ -94,6 +94,8 @@ No session opens `POST /mcp`, not even the one of the admin: it takes the token 
 | `GET /me/notifications` | 401 | yes | 403 | yes | yes |
 | `GET /me/notifications/new` | 401 | yes | 403 | yes | yes |
 | `PUT /me/notifications/seen` | 401 | yes | 403 | yes | yes |
+| `GET /me/notifications/muted` | 401 | yes | 403 | yes | yes |
+| `PUT /me/notifications/muted` | 401 | yes | 403 | yes | yes |
 | `GET /me/sessions` | 401 | yes | 403 | yes | yes |
 | `DELETE /me/sessions` | 401 | yes | 403 | yes | yes |
 | `DELETE /me/sessions/{session}` | 401 | 404 | 403 | yes | 404 |

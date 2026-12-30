@@ -1,29 +1,20 @@
 import { Bell } from 'lucide-react'
+import { ADDITION_KINDS, FRIEND_KINDS } from '@/features/account/notificationKinds'
 import { Problem } from '@/features/account/Problem'
 import { SettingsRow } from '@/features/account/SettingsRow'
 import { isProofMissing } from '@/features/admin/recentProof'
-import type { NotificationKind } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import type { PageTexts } from '@/shared/i18n/pageTexts'
 import styles from './SimulationSheet.module.css'
 import { useNotificationTrial } from './useNotificationTrial'
 
-const KINDS: readonly NotificationKind[] = [
-  'newFollower',
-  'cheerReceived',
-  'beerReceived',
-  'beerTasted',
-  'additionApproved',
-  'photoApproved',
-  'changeApproved',
-]
-
 type NotificationTrialsProps = {
   readonly texts: PageTexts['simulations']['notifications']
+  readonly names: PageTexts['notifications']['kinds']
   readonly onProve: () => void
 }
 
-export function NotificationTrials({ texts, onProve }: NotificationTrialsProps) {
+export function NotificationTrials({ texts, names, onProve }: NotificationTrialsProps) {
   const { mutate, data: trial, error, isPending } = useNotificationTrial()
   return (
     <div className={styles.trials}>
@@ -40,13 +31,8 @@ export function NotificationTrials({ texts, onProve }: NotificationTrialsProps) 
         )}
       </div>
       <fieldset className={styles.cases} disabled={isPending}>
-        {KINDS.map((kind) => (
-          <SettingsRow
-            key={kind}
-            icon={Bell}
-            label={texts.kinds[kind]}
-            onClick={() => mutate(kind)}
-          />
+        {[...FRIEND_KINDS, ...ADDITION_KINDS].map((kind) => (
+          <SettingsRow key={kind} icon={Bell} label={names[kind]} onClick={() => mutate(kind)} />
         ))}
       </fieldset>
     </div>

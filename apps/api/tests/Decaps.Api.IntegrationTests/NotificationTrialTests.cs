@@ -9,6 +9,8 @@ public sealed class NotificationTrialTests(PostgresApiFixture api) : IClassFixtu
 {
     private static readonly Uri Trial = new("/admin/notifications/trial", UriKind.Relative);
 
+    private static readonly string[] Muted = ["cheerReceived"];
+
     private readonly FakeDevice _phone = new();
 
     private static CancellationToken Cancelled => TestContext.Current.CancellationToken;
@@ -29,6 +31,24 @@ public sealed class NotificationTrialTests(PostgresApiFixture api) : IClassFixtu
         trial.GetProperty("reached").GetInt32().Should().Be(1);
         var shown = _phone.ShownBy(api.Push).Should().ContainSingle().Subject;
         shown.GetProperty("title").GetString().Should().StartWith("Admin a trinqué à ta découverte : ");
+    }
+
+    [Fact]
+    public async Task Tells_the_admin_that_this_kind_is_muted()
+    {
+        using var admin = await api.CreateAdminClientAsync();
+        await _phone.RegisterAsync(admin);
+        using var muted = await admin.PutAsJsonAsync(
+            new Uri("/me/notifications/muted", UriKind.Relative),
+            new { kinds = Muted },
+            Cancelled);
+        muted.EnsureSuccessStatusCode();
+
+        using var answer = await admin.PostAsJsonAsync(Trial, new { kind = "cheerReceived" }, Cancelled);
+
+        var trial = await answer.Content.ReadFromJsonAsync<JsonElement>(Cancelled);
+        trial.GetProperty("isMuted").GetBoolean().Should().BeTrue();
+        _phone.ShownBy(api.Push).Should().BeEmpty();
     }
 
     [Fact]

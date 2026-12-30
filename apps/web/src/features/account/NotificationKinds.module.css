@@ -1,0 +1,27 @@
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.title {
+  font: var(--font-section);
+}
+
+.kinds {
+  min-width: 0;
+  border: 0;
+}
+
+.kinds .rows > * {
+  padding-block: var(--space-1);
+}
+
+.rows > :not(:first-child) {
+  border-top: 2px dashed var(--color-line);
+  border-radius: 0;
+}
+
+.kinds:disabled .rows > * {
+  opacity: var(--opacity-locked);
+}
