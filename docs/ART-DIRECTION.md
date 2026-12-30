@@ -293,6 +293,8 @@ The activity was drawn again on 2026-12-30, and Adrien chose among three drawing
 
 The wish list was built on 2026-12-29 without a drawing. It shows its beers in the same frames as the collection, three in a row on a phone. Adrien wants nothing more above the beers of the collection, which already gives a lot of its screen to its buttons.
 
+The suggestions of the search fields were drawn on 2026-12-30: a list under the field, pills, and the word completed inside the field. Adrien asked for text only, so that typing the start of a brand leads to all its beers. A suggestion filters the page, it does not open a beer, and says nothing more than a name.
+
 The series were drawn on 2026-12-29 in three directions. On 2026-12-30, Adrien chose among three drawings to put them on shelves, larger than in the drawing. The same day, he chose "Albums" as their name in the app, over "Quêtes" and "Caisses". The drawings stay the same.
 
 | Screen | What it does |

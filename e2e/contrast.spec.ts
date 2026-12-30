@@ -49,6 +49,8 @@ test('the measure skips a text that is not shown over another one', async ({ pag
   expect(await findWeakTexts(page)).toEqual([])
 })
 
+const IN_FRONT = `${SHEET_IN_FRONT}, ul[aria-label="Suggestions"]`
+
 const FIELD_WITH_A_MOVING_EDGE = `
   <input
     value="Factice"
@@ -123,8 +125,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expect(page.getByRole('heading').first()).toBeVisible()
         await page.waitForLoadState('networkidle')
         await showWholePage(page)
-        const isBehindSheet = (await page.locator(SHEET_IN_FRONT).count()) > 0
-        expect(await findWeakTexts(page, isBehindSheet ? SHEET_IN_FRONT : 'body')).toEqual([])
+        const isBehind = (await page.locator(IN_FRONT).count()) > 0
+        expect(await findWeakTexts(page, isBehind ? IN_FRONT : 'body')).toEqual([])
       })
     }
   })

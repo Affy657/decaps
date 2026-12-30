@@ -228,7 +228,8 @@ describe('AllSeriesPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Chercher un album' }))
     expect(screen.getByRole('searchbox')).toHaveFocus()
     expect(titlesShown()).toHaveLength(2)
-    await userEvent.type(screen.getByRole('searchbox'), 'série 12')
+    await userEvent.type(screen.getByRole('searchbox'), 'série 1')
+    await userEvent.click(screen.getByRole('button', { name: 'Série 12, 1 résultat' }))
     expect(titlesShown()).toEqual(['Série 12'])
 
     await userEvent.type(screen.getByRole('searchbox'), '0000')
@@ -275,6 +276,7 @@ describe('AllSeriesPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Chercher une bière' }))
     expect(titlesShown()).toEqual(['Bière c', 'Bière b', 'Bière a'])
     await userEvent.type(screen.getByRole('searchbox'), 'bière a')
+    expect(screen.queryByRole('button', { name: /^Série/ })).not.toBeInTheDocument()
     expect(titlesShown()).toEqual(['Bière a'])
     await userEvent.type(screen.getByRole('searchbox'), '0000')
     expect(screen.getAllByText('Aucune bière à ce nom')).not.toHaveLength(0)

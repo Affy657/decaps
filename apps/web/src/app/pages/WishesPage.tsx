@@ -73,6 +73,7 @@ export function WishesPage() {
               nameOf={({ name }) => name}
               label={wishes.search}
               nothing={wishes.nothing}
+              isSuggesting
             >
               {(found) => <WishList wishes={found} />}
             </SearchedList>

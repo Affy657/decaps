@@ -19,6 +19,7 @@ import {
   openWithStrike,
   openWithoutNetwork,
   openWithoutServer,
+  thenSearching,
   thenTouching,
 } from './account'
 import { BEER_PHOTO_SCREENS } from './beerPhoto'
@@ -105,6 +106,16 @@ export const SCREENS = [
     '/app/scan',
     '/app/game',
   ].map((address) => ({ address, name: address, open: openAsMember })),
+  {
+    address: '/app/collection?search=la',
+    name: 'what the search of the collection suggests',
+    open: thenSearching(openAsMember),
+  },
+  {
+    address: '/app/breweries?search=br',
+    name: 'what the search of the breweries suggests',
+    open: thenSearching(openAsMember),
+  },
   { address: '/app/profile', name: 'my level', open: openMyLevel },
   { address: '/app/profile', name: 'my formats', open: openThen(/formats$/) },
   {

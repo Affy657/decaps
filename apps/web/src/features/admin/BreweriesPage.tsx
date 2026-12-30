@@ -38,6 +38,7 @@ function BreweryList({ breweries }: { readonly breweries: readonly BreweryEntry[
         nameOf={({ name }) => name}
         label={admin.searchBrewery}
         nothing={admin.noBreweryFound}
+        isSuggesting
       >
         {(found) => (
           <div className={styles.section}>

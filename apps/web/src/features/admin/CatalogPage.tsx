@@ -69,6 +69,7 @@ export function CatalogPage() {
               nameOf={({ name }) => name}
               label={admin.searchBeer}
               nothing={admin.noBeerTitle}
+              isSuggesting
             >
               {(found) => <BeerList beers={found} />}
             </SearchedList>

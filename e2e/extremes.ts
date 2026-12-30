@@ -6,6 +6,7 @@ import {
   CATALOG_BEER,
   NOTIFICATION_KINDS,
   PROFILE,
+  thenSearching,
   thenTouching,
 } from './account'
 import { takePhoto } from './beerPhoto'
@@ -510,6 +511,11 @@ export const EXTREME_SCREENS = [
     address,
     name: address,
     open: openToVisitorAtExtremes,
+  })),
+  ...['/app/collection?search=a', '/app/wishes?search=a'].map((address) => ({
+    address,
+    name: `the suggestions of ${address}`,
+    open: thenSearching(openAtExtremes),
   })),
   { address: '/app/game', name: 'a huge record', open: openGame },
   {

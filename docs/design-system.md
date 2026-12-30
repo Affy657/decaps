@@ -176,6 +176,8 @@ The label, the control and its help. It gives the control its identifier, its li
 
 A round field with a magnifier, that searches as you type. `focused` opens the keyboard when it appears: use it right after a tap, never on the way back to a screen. `close` adds the cross, and the Escape key does the same.
 
+`names` are what the list can show. The field then suggests, under it, up to five texts that go on with what is typed, each with its number of results: first what several names share, such as a brand, then whole names. A suggestion writes itself in the field and never opens anything. The field of the members has none, because its results are already names.
+
 The list that it filters says how many items are left with `ResultCount`, from `shared`: nothing shows, a screen reader hears it.
 
 ### SelectField

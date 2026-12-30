@@ -52,7 +52,7 @@ export function BeerPicker({ choices, onPick }: BeerPickerProps) {
 
   return (
     <div className={styles.picker}>
-      {isLong && <SearchField label={collection.search} value={search} onChange={setSearch} />}
+      {isLong && <SearchField label={collection.search} value={search} names={[...choices.values()].map(nameOf)} onChange={setSearch} />}
       <ResultCount count={search === '' ? null : found.length} nothing={collection.noMatchTitle} />
       <Button variant="ghost" fullWidth onClick={() => onPick(EMPTY_DRAFT)}>
         <Pencil className={styles.icon} aria-hidden="true" />

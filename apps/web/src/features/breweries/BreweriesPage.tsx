@@ -20,8 +20,10 @@ import styles from './BreweriesPage.module.css'
 import { BreweryTile } from './BreweryTile'
 import { isFound, type FoundBrewery } from './foundBreweries'
 import { LoadedBreweries } from './LoadedBreweries'
+import { useMappedBreweries } from './useMappedBreweries'
 
 const MISSING_FRAMES = 3
+const NO_NAMES: readonly string[] = []
 
 type SectionProps = {
   readonly title: string
@@ -72,6 +74,7 @@ export function BreweriesPage() {
   const { breweries, map } = useTexts()
   const { breweries: texts } = usePageTexts()
   const navigate = useNavigate()
+  const names = useMappedBreweries().data?.map(({ name }) => name) ?? NO_NAMES
   const [search, setSearch] = useAddressedSearch()
   const [isSearching, setIsSearching] = useState(search !== '')
   const toggle = useSearchToggle(isSearching ? search : null, (text) => {
@@ -95,7 +98,7 @@ export function BreweriesPage() {
         </>
       }
     >
-      <ToolSearch label={texts.search} search={toggle} />
+      <ToolSearch label={texts.search} names={names} search={toggle} />
       <LoadedBreweries>
         {(known) =>
           known.length === 0 ? (

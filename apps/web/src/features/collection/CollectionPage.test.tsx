@@ -248,6 +248,22 @@ describe('CollectionPage', () => {
     expect(router.state.location.search).toBe('?layout=cards&order=newest')
   })
 
+  it('suggests how to go on, and shows every beer of the chosen text', async () => {
+    const { router } = open()
+    await userEvent.click(screen.getByRole('button', { name: 'Chercher une bière' }))
+    await userEvent.keyboard('rou')
+    await userEvent.click(screen.getByRole('button', { name: 'Rouge Test, 1 résultat' }))
+    expect(shownBeers()).toEqual(['Rouge Test'])
+    expect(screen.queryByRole('list', { name: 'Suggestions' })).not.toBeInTheDocument()
+    expect(new URLSearchParams(router.state.location.search).get('search')).toBe('Rouge Test')
+  })
+
+  it('suggests only among the filtered beers', async () => {
+    open('/app/collection?filters=blonde&search=rou')
+    await userEvent.click(screen.getByRole('searchbox'))
+    expect(screen.queryByRole('list', { name: 'Suggestions' })).not.toBeInTheDocument()
+  })
+
   it('finds the search again on the way back, without opening the keyboard', () => {
     open('/app/collection?search=rouge')
     expect(screen.getByRole('searchbox')).toHaveValue('rouge')

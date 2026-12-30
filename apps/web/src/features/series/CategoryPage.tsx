@@ -1,8 +1,9 @@
 import { ArrowDownUp } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import { OrderChoice } from '@/features/collection/OrderChoice'
 import { SearchButton } from '@/features/collection/SearchButton'
+import { useCollectionQuery } from '@/features/collection/useCollection'
 import { ToolSearch } from '@/features/collection/ToolSearch'
 import { useSearchToggle, type SearchToggle } from '@/features/collection/useSearchToggle'
 import { Screen } from '@/features/friends/Screen'
@@ -19,11 +20,29 @@ import { useGoBack } from '@/shared/useGoBack'
 import { SERIES_ORDERS, sortCrates, type CrateCategory, type SeriesOrder } from './arrangedCrates'
 import styles from './CategoryPage.module.css'
 import { Crate } from './Crate'
+import type { ShownCrate } from './crates'
 import { LoadedSeries } from './LoadedSeries'
 import { useArrangement } from './useArrangement'
 import { useCrates } from './useCrates'
+import { useSeries } from './useSeries'
+
+const NO_SERIES: readonly Series[] = []
+const NO_BEERS: readonly CollectedBeer[] = []
 
 const holdsFormats = (category: CrateCategory) => category === 'formats'
+
+const isSearchedFrom = (category: CrateCategory) => (crate: ShownCrate) =>
+  holdsFormats(crate.category) === holdsFormats(category)
+
+function useCrateNames(category: CrateCategory): readonly string[] {
+  const { data: series = NO_SERIES } = useSeries()
+  const { data: collection } = useCollectionQuery()
+  const crates = useCrates(series, collection?.beers ?? NO_BEERS)
+  return useMemo(
+    () => crates.filter(isSearchedFrom(category)).map(({ title }) => title),
+    [crates, category],
+  )
+}
 
 type CratesProps = {
   readonly category: CrateCategory
@@ -40,7 +59,7 @@ function Crates({ category, order, search, series, collection }: CratesProps) {
   const shown = sortCrates(
     useCrates(series, collection).filter((crate) =>
       isSearched
-        ? holdsFormats(crate.category) === holdsFormats(category) && matches(crate.title)
+        ? isSearchedFrom(category)(crate) && matches(crate.title)
         : crate.category === category,
     ),
     order,
@@ -118,7 +137,7 @@ export function CategoryPage({ category }: { readonly category: CrateCategory })
       aboveBar
       aside={<Tools label={label} toggle={toggle} />}
     >
-      <ToolSearch label={label} search={toggle} />
+      <ToolSearch label={label} names={useCrateNames(category)} search={toggle} />
       <LoadedSeries>
         {(series, collection) => <Crates {...{ category, order, search, series, collection }} />}
       </LoadedSeries>

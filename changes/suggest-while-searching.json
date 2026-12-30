@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**Suggestions in the search**: type the start of a name, and the search offers the brand, then each name.",
+  "news": {
+    "fr": "La recherche devine la suite : écris le début d’une marque, et toutes ses bières sortent d’un coup.",
+    "en": "The search guesses the rest: type the start of a brand, and all its beers come out at once."
+  }
+}

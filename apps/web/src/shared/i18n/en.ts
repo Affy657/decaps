@@ -193,6 +193,7 @@ export const en: Texts = {
     about: (subject) => `More about: ${subject}`,
     more: (count) => (count > 1 ? `See the ${count} others` : 'See the other one'),
     results: (count) => countOf(count, 'result', 'results'),
+    suggestions: 'Suggestions',
     back: 'Back',
     unreachable: 'The server is ignoring us. Check your connection, then try again.',
     appName: "Décaps'",
