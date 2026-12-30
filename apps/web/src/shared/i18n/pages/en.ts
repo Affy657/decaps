@@ -82,7 +82,7 @@ export const en: PageTexts = {
       },
       water: {
         drawing: 'A bottle of water, crossed out',
-        title: 'Van Damme said it',
+        title: 'Excellent choice',
         phrases: ['“Water, in 20 or 30 years, there won’t be any left.”'],
       },
       anything: {

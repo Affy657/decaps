@@ -86,7 +86,7 @@ export const fr = {
       },
       water: {
         drawing: 'Une bouteille d’eau, barrée',
-        title: 'Van Damme l’a dit',
+        title: 'Excellent choix',
         phrases: ['«\u00a0L’eau, dans 20 ou 30 ans, y en aura plus.\u00a0»'],
       },
       anything: {

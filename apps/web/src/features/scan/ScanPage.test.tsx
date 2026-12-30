@@ -1102,7 +1102,7 @@ describe('ScanPage', () => {
     readCode(beerCode('3068320124544'))
     answerWith(200, UNKNOWN_CODE, codeRoute('03068320124544'))
     renderPage()
-    await screen.findByRole('heading', { name: 'Van Damme l’a dit' })
+    await screen.findByRole('heading', { name: 'Excellent choix' })
     expect(scanner.stop).not.toHaveBeenCalled()
     await press('Si, c’est une bière')
     expect(await screen.findByRole('heading', { name: 'Nouveau code' })).toBeInTheDocument()
