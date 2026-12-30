@@ -1,6 +1,8 @@
 .caps {
   --level-cap-size: min(66cqw, 58cqh);
   --landing-at: var(--reveal-beer-at);
+  --landed-at: calc(var(--landing-at) + 0.7 * var(--reveal-level-cap));
+  --burst-at: var(--landed-at);
 
   position: absolute;
   bottom: 12cqh;
@@ -20,14 +22,19 @@
   --cap-font-size: var(--font-size-level);
 
   position: relative;
+  z-index: 1;
 }
 
 .smallCap {
   --cap-size: calc(var(--level-cap-size) * var(--size) / 100);
+  --aside: calc(var(--level-cap-size) * var(--across) / 100);
+  --below: calc(var(--level-cap-size) * var(--down) / 100);
 
   position: absolute;
   top: calc(50% + var(--down) * 1% - var(--cap-size) / 2);
   left: calc(50% + var(--across) * 1% - var(--cap-size) / 2);
+  animation: emerge var(--reveal-small-cap)
+    calc(var(--landed-at) + var(--order) * var(--reveal-small-cap-step)) both;
 }
 
 .words {
@@ -48,4 +55,39 @@
 
 .path {
   margin-top: var(--space-4);
+}
+
+@keyframes emerge {
+  0% {
+    z-index: 0;
+    opacity: 0;
+    transform: translate(calc(-1 * var(--aside)), calc(-1 * var(--below))) scale(0.5)
+      rotate(-160deg);
+    animation-timing-function: var(--ease-standard);
+  }
+
+  1% {
+    opacity: 1;
+  }
+
+  55% {
+    z-index: 0;
+    transform: translate(calc(0.22 * var(--aside)), calc(0.22 * var(--below))) scale(0.9)
+      rotate(-20deg);
+    animation-timing-function: var(--ease-sway);
+  }
+
+  56% {
+    z-index: 1;
+  }
+
+  80% {
+    transform: scale(1.2);
+  }
+
+  100% {
+    z-index: 1;
+    opacity: 1;
+    transform: none;
+  }
 }

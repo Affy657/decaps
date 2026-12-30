@@ -1,3 +1,5 @@
+import { sequenceFrom } from '../../sequence'
+
 export type Bubble = { readonly x: number; readonly y: number; readonly radius: number }
 
 type Row = {
@@ -9,14 +11,6 @@ type Row = {
 
 const WIDTH = 390
 const MIDDLE = WIDTH / 2
-
-function sequenceFrom(seed: number) {
-  let state = seed
-  return () => {
-    state = (state * 16_807) % 2_147_483_647
-    return state / 2_147_483_647
-  }
-}
 
 const nextOfPuffs = sequenceFrom(7)
 

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef } from 'react'
+import { wantsLessMotion } from '@/shared/lessMotion'
 import { onTheWay, type View } from './view'
 
 const GLIDE_MS = 420
-const LESS_MOTION = '(prefers-reduced-motion: reduce)'
 
 const slowingDown = (share: number) => 1 - (1 - share) ** 3
 
@@ -14,7 +14,7 @@ export function useGlide(show: (view: View) => void, arrive: (view: View) => voi
 
   const glide = (from: View, to: View) => {
     stop()
-    if (matchMedia(LESS_MOTION).matches) {
+    if (wantsLessMotion()) {
       show(to)
       arrive(to)
       return

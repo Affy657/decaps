@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
+import { wantsLessMotion } from '@/shared/lessMotion'
 
 const RESIZE_MS = 420
 const CAP_POPS_AT_MS = 1500
-const LESS_MOTION = '(prefers-reduced-motion: reduce)'
 
 export function useStageResize(step: string, waitsForCap: boolean) {
   const stageRef = useRef<HTMLDivElement>(null)
@@ -21,7 +21,7 @@ export function useStageResize(step: string, waitsForCap: boolean) {
   useLayoutEffect(() => {
     const stage = stageRef.current
     const from = shownHeight.current
-    if (stage === null || from === null || matchMedia(LESS_MOTION).matches) return undefined
+    if (stage === null || from === null || wantsLessMotion()) return undefined
     const resizing = stage.animate(
       { height: [`${from}px`, `${stage.offsetHeight}px`] },
       {
