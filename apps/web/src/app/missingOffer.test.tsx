@@ -10,7 +10,7 @@ const LONGER_THAN_A_SUSPENSE_MS = 800
 
 const loadSheet = vi.hoisted(() => vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))))
 
-vi.mock('@/features/account/PasskeyOfferSheet', loadSheet)
+vi.mock('@/features/account/signInPages', loadSheet)
 
 afterEach(() => localStorage.clear())
 
