@@ -619,7 +619,6 @@ export const fr = {
     },
   },
   calculators: {
-    title: 'Calculateurs',
     whichBeer: 'Quelle bière ?',
     choose: 'Choisir dans ma collection',
     change: (beer: string) => `Changer de bière : ${beer}`,
@@ -989,6 +988,7 @@ export const fr = {
         title: 'Ce que voient les autres membres',
         paragraphs: [
           'Ton pseudo, ta pastille, ta photo, ta description, tes favoris, ta collection et tes notes. Jamais ton adresse email.',
+          'Tous les membres voient ton pseudo dans le classement mondial si tu es dans les 100 premiers, et ceux qui te suivent ou te précèdent aussi. Tu peux en sortir dans les réglages.',
           'Quand tu trinques avec un ami, lui et ceux qui le suivent voient ton pseudo sous sa bière.',
           'Quand une info ou une photo que tu envoies est acceptée, ton pseudo s’affiche sur la fiche de la bière.',
           'Quand tu goûtes une bière qu’un ami t’a envoyée, il en est prévenu.',
@@ -1278,6 +1278,10 @@ export const fr = {
       friends: {
         alone: 'Aucun ami',
         podium: 'Trois au classement',
+        firstInTheWorld: 'N°\u202f1 au monde',
+        outOfTheWorld: 'Sorti du classement mondial',
+        emptyWorld: 'Classement mondial vide',
+        worldFailure: 'Classement mondial en panne',
         crowd: 'Beaucoup d’amis',
         fromMemory: 'Sans réseau, classement gardé',
         collectionFromMemory: 'Sans réseau, collection d’un ami gardée',

@@ -49,7 +49,7 @@ const swipe = () =>
 describe('moveBetween', () => {
   it.each([
     ['/app/collection', '/app/profile', NavigationType.Push, 'tab'],
-    ['/app/friends', '/app/activity', NavigationType.Replace, 'tab'],
+    ['/app/activity', '/app/friends', NavigationType.Push, 'forward'],
     ['/app/series', '/app/breweries', NavigationType.Push, 'forward'],
     ['/app/wishes', '/app/series', NavigationType.Pop, 'back'],
     ['/app/series', '/app/series/full', NavigationType.Push, 'forward'],

@@ -1,0 +1,31 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { Globe } from 'lucide-react'
+import { WORLD_KEY } from '@/shared/api/friendKeys'
+import { useTexts } from '@/shared/i18n/useTexts'
+import { Problem } from './Problem'
+import { SettingsToggle } from './SettingsRow'
+import { useEditProfile, useProfile } from './useProfile'
+
+export function WorldLeaderboardSetting() {
+  const { settings } = useTexts()
+  const queryClient = useQueryClient()
+  const { data: profile } = useProfile()
+  const { mutate, isPending, variables, error } = useEditProfile()
+  if (!profile) return null
+  const change = (inWorldLeaderboard: boolean) =>
+    mutate(
+      { inWorldLeaderboard },
+      { onSettled: () => void queryClient.invalidateQueries({ queryKey: WORLD_KEY }) },
+    )
+  return (
+    <>
+      <SettingsToggle
+        icon={Globe}
+        label={settings.worldLeaderboard}
+        on={(isPending ? variables.inWorldLeaderboard : null) ?? profile.inWorldLeaderboard}
+        onChange={change}
+      />
+      <Problem error={error} />
+    </>
+  )
+}

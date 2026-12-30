@@ -3,23 +3,8 @@
   gap: var(--space-3);
 }
 
-.line {
-  --cap-size: var(--count-cap-size);
-
-  display: flex;
-  align-items: center;
-  gap: var(--space-2-5);
-}
-
 .picture {
   --frame-width: calc(3 * var(--phone-rem));
 
   width: var(--frame-width);
-}
-
-.words {
-  width: 50%;
-  height: var(--space-3-5);
-  border-radius: var(--radius-full);
-  background: var(--color-separator);
 }

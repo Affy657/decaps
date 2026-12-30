@@ -10,7 +10,7 @@ import { countColors, rankColors } from './collectionStatistics'
 import { ColorPiles } from './ColorPiles'
 import { EmptyProfile } from './EmptyProfile'
 import { favoriteBeersOf } from './favoriteChoice'
-import { LoadingLevel, LoadingProfile } from './LoadingProfile'
+import { LoadingFigures, LoadingLevel, LoadingProfile } from './LoadingProfile'
 import { MemberSince } from './MemberSince'
 import { MyFavorites } from './MyFavorites'
 import { MyFigures } from './MyFigures'
@@ -18,6 +18,7 @@ import { MyLevel } from './MyLevel'
 import { ProfileHeader } from './ProfileHeader'
 import styles from './ProfilePage.module.css'
 import { SentBeers } from './SentBeers'
+import { ToolTiles } from './ToolTiles'
 
 type MyBeersProps = {
   readonly collection: Collection
@@ -44,24 +45,38 @@ function MyBeers({ collection, memberSince }: MyBeersProps) {
 
 type ProfileScreenProps = {
   readonly profile: Profile
+  readonly people: ReactNode
   readonly tier?: Tier | null
   readonly level?: ReactNode
+  readonly figures?: ReactNode
   readonly children: ReactNode
 }
 
-function ProfileScreen({ profile, tier = null, level, children }: ProfileScreenProps) {
+function ProfileScreen({
+  profile,
+  people,
+  tier = null,
+  level,
+  figures,
+  children,
+}: ProfileScreenProps) {
   return (
     <main className={styles.page}>
       <Bubbles moving behindPage />
       <ProfileHeader profile={profile} tier={tier}>
+        {people}
         {level}
       </ProfileHeader>
-      <div className={styles.content}>{children}</div>
+      <div className={styles.content}>
+        {figures}
+        <ToolTiles />
+        {children}
+      </div>
     </main>
   )
 }
 
-export function ProfilePage() {
+export function ProfilePage({ children }: { readonly children?: ReactNode }) {
   const { data: profile } = useProfile()
   const { collection, problem, retry } = useCollection()
   if (!profile) return null
@@ -71,10 +86,11 @@ export function ProfilePage() {
     return (
       <ProfileScreen
         profile={profile}
+        people={children}
         tier={collection.progress.tier}
         level={<MyLevel {...collection} profile={profile} />}
+        figures={<MyFigures beers={collection.beers} />}
       >
-        <MyFigures beers={collection.beers} />
         {collection.beers.length === 0 ? (
           <EmptyProfile memberSince={memberSince} />
         ) : (
@@ -85,13 +101,18 @@ export function ProfilePage() {
   }
   if (problem !== null) {
     return (
-      <ProfileScreen profile={profile}>
+      <ProfileScreen profile={profile} people={children}>
         <OutageScreen problem={problem} onRetry={retry} />
       </ProfileScreen>
     )
   }
   return (
-    <ProfileScreen profile={profile} level={<LoadingLevel />}>
+    <ProfileScreen
+      profile={profile}
+      people={children}
+      level={<LoadingLevel />}
+      figures={<LoadingFigures />}
+    >
       <LoadingProfile />
     </ProfileScreen>
   )

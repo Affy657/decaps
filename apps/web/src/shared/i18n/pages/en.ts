@@ -613,7 +613,6 @@ export const en: PageTexts = {
     },
   },
   calculators: {
-    title: 'Calculators',
     whichBeer: 'Which beer?',
     choose: 'Choose from my collection',
     change: (beer) => `Change the beer: ${beer}`,
@@ -979,6 +978,7 @@ export const en: PageTexts = {
         title: 'What other members see',
         paragraphs: [
           'Your username, your badge, your photo, your description, your favorites, your collection and your ratings. Never your email address.',
+          'Every member sees your username in the world leaderboard if you are among the first 100, and so do those just above and below you. You can leave it in the settings.',
           'When you raise a glass with a friend, they and the people who follow them see your username under their beer.',
           'When a fact or a photo that you send is accepted, your username shows on the page of the beer.',
           'When you try a beer that a friend sent you, they are told.',
@@ -1267,6 +1267,10 @@ export const en: PageTexts = {
       friends: {
         alone: 'No friends',
         podium: 'Three on the leaderboard',
+        firstInTheWorld: 'First in the world',
+        outOfTheWorld: 'Out of the world leaderboard',
+        emptyWorld: 'Empty world leaderboard',
+        worldFailure: 'World leaderboard failing',
         crowd: 'Many friends',
         fromMemory: 'No connection, leaderboard kept',
         collectionFromMemory: 'No connection, collection of a friend kept',

@@ -1,44 +1,47 @@
-import { act, screen, waitFor } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { profileKey } from '@/shared/api/friendKeys'
-import { refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
+import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { openFriends } from './openFriends'
 import { memberWith } from './testFriends'
 
-const title = () => screen.findByRole('heading', { level: 1 })
+const PROFILE_ROUTE = { 'GET /me': () => Response.json(SAMPLE_PROFILE) }
+
+const count = (name: string) => screen.findByRole('link', { name })
 
 describe('FollowingPage', () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it('keeps a member in sight after unfollowing, so that a slip can be undone', async () => {
+  it('lists who I follow under both counts, and leads to each of them', async () => {
     stubApi({
+      ...PROFILE_ROUTE,
       'GET /me/following': () => Response.json([memberWith(), memberWith({ username: 'Manon' })]),
-      'DELETE /me/following/Manon': () => new Response(null, { status: 204 }),
+      'GET /me/followers': () => Response.json([memberWith()]),
     })
     const { container } = openFriends('/app/friends/following')
-    await userEvent.click(await screen.findByRole('button', { name: 'Ne plus suivre Manon' }))
-    expect(await screen.findByRole('button', { name: 'Suivre Manon' })).toBeInTheDocument()
-    expect(await title()).toHaveTextContent('1 ami')
+    expect(await screen.findByRole('link', { name: 'Manon, 41 bières' })).toHaveAttribute(
+      'href',
+      '/app/members/Manon',
+    )
+    expect(await count('2 abonnements')).toHaveAttribute('aria-current', 'page')
+    expect(await count('1 abonné')).not.toHaveAttribute('aria-current')
+    expect(screen.queryByRole('button', { name: /uivre / })).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('keeps them in sight even after the page of a member who is gone', async () => {
-    let friends = [memberWith({ username: 'Manon' })]
+  it('switches to who follows me without a step more in the history', async () => {
     stubApi({
-      'GET /members/Lucas': refusal(404, 'unknownMember'),
-      'GET /me/following': () => Response.json(friends),
-      'DELETE /me/following/Manon': () => {
-        friends = []
-        return new Response(null, { status: 204 })
-      },
+      ...PROFILE_ROUTE,
+      'GET /me/following': () => Response.json([memberWith()]),
+      'GET /me/followers': () => Response.json([memberWith({ username: 'Manon' })]),
     })
-    const { router, client } = openFriends('/app/members/Lucas')
-    await waitFor(() => expect(client.getQueryState(profileKey('Lucas'))?.status).toBe('error'))
+    const { router } = openFriends('/app/friends/search')
     await act(() => router.navigate('/app/friends/following'))
-    await userEvent.click(await screen.findByRole('button', { name: 'Ne plus suivre Manon' }))
-    expect(await screen.findByRole('button', { name: 'Suivre Manon' })).toBeInTheDocument()
+    await userEvent.click(await count('1 abonné'))
+    expect(await screen.findByRole('link', { name: 'Manon, 41 bières' })).toBeInTheDocument()
+    await act(() => router.navigate(-1))
+    expect(router.state.location.pathname).toBe('/app/friends/search')
   })
 
   it('leads to the search when I follow nobody', async () => {
@@ -53,16 +56,25 @@ describe('FollowersPage', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('counts who follows me and lets me follow them back', async () => {
+    const followed = [memberWith({ username: 'Manon' })]
     const requests = stubApi({
+      ...PROFILE_ROUTE,
       'GET /me/followers': () =>
         Response.json([memberWith({ followed: false }), memberWith({ username: 'Manon' })]),
-      'PUT /me/following/Lucas': () => new Response(null, { status: 204 }),
+      'GET /me/following': () => Response.json(followed),
+      'PUT /me/following/Lucas': () => {
+        followed.push(memberWith())
+        return new Response(null, { status: 204 })
+      },
     })
     const { container } = openFriends('/app/friends/followers')
+    expect(await count('1 abonnement')).toBeInTheDocument()
     await userEvent.click(await screen.findByRole('button', { name: 'Suivre Lucas' }))
     expect(await screen.findByRole('button', { name: 'Ne plus suivre Lucas' })).toBeInTheDocument()
-    expect(await title()).toHaveTextContent('2 te suivent')
-    expect(requests.at(-1)?.route).toBe('PUT /me/following/Lucas')
+    expect(await count('2 abonnés')).toHaveAttribute('aria-current', 'page')
+    expect(screen.getAllByRole('button', { name: /uivre / })).toHaveLength(1)
+    expect(await count('2 abonnements')).toBeInTheDocument()
+    expect(requests.map(({ route }) => route)).toContain('PUT /me/following/Lucas')
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -90,7 +102,7 @@ describe('FollowersPage', () => {
     await userEvent.type(field, 'lucas12')
     expect(screen.getByRole('listitem')).toHaveTextContent('Lucas12')
     expect(screen.getByText('1 résultat')).toBeInTheDocument()
-    expect(await title()).toHaveTextContent('14 te suivent')
+    expect(await count('14 abonnés')).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.type(field, '34')
     expect(screen.queryByRole('listitem')).not.toBeInTheDocument()

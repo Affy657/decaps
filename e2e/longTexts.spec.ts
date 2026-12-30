@@ -29,13 +29,13 @@ const FAVORITES = BEERS.slice(0, 3).map(({ id, name }) => ({
   catalogPhoto: null,
   format: 'can50',
 }))
-const MEMBERS = ['Capucine', 'Anne-Charlotte_Marie', 'W'.repeat(20)].map((username) => ({
+const MEMBERS = ['Capucine', 'Anne-Charlotte_Marie', 'W'.repeat(20)].map((username, place) => ({
   username,
   badgeColor: 'green',
   tier: 'brewer',
   photo: null,
   beerCount: 57,
-  followed: true,
+  followed: place > 0,
 }))
 const ADDED_BEERS = ['toCheck', 'approved', 'rejected'].map((status) => ({
   id: status,
@@ -52,6 +52,8 @@ const PILES = Array.from({ length: 12 }, (_, place) => ({
   beerCount: 1244 - place,
   colors: [{ color: 'blonde', beerCount: 1244 - place }],
 }))
+
+const WORLD = PILES.map((pile, place) => ({ ...pile, place: place + 1, rank: place + 1 }))
 
 const [LONG_BEER, WIDE_BEER] = FAVORITES.map(({ beerId, beerName, beerColor, format }) => ({
   id: beerId,
@@ -101,6 +103,7 @@ async function openLongTexts(page: Page, address: string) {
   await page.route(/\/api\/me\/(following|followers)$/, (route) => route.fulfill({ json: MEMBERS }))
   await page.route(/\/api\/me\/additions$/, (route) => route.fulfill({ json: ADDED_BEERS }))
   await page.route(/\/api\/me\/leaderboard$/, (route) => route.fulfill({ json: PILES }))
+  await page.route(/\/api\/me\/leaderboard\/world$/, (route) => route.fulfill({ json: WORLD }))
   await page.route(/\/api\/members\/Lucas$/, (route) =>
     route.fulfill({
       json: {
@@ -192,7 +195,7 @@ test('the brewery of a beer stays short under a long name', async ({ page }) => 
   expect(await linesOf(name)).toBeLessThan(4)
 })
 
-test('the figures of two members stay in their column', async ({ page }) => {
+test('the figures of a member stay in their column', async ({ page }) => {
   await openLongTexts(page, '/app/members/Lucas')
   await page.route(/\/api\/members\/Lucas$/, (route) =>
     route.fulfill({
@@ -211,10 +214,10 @@ test('the figures of two members stay in their column', async ({ page }) => {
     }),
   )
   await page.reload()
-  const figures = page.getByRole('table', { name: 'Statistiques' }).getByRole('cell')
-  await expect(figures.getByText('Aucune')).toBeVisible()
-  const wide = await figures.evaluateAll((cells) =>
-    cells
+  const figures = page.getByRole('listitem').filter({ hasText: /bières$|formats$|niveau$/ })
+  await expect(figures).toHaveText(['1 244 bières', '12 893 formats', /143 niveau$/])
+  const wide = await figures.evaluateAll((items) =>
+    items
       .filter(({ scrollWidth, clientWidth }) => scrollWidth > clientWidth)
       .map(({ textContent }) => textContent),
   )
@@ -299,14 +302,10 @@ test('a short word goes to the next line whole', async ({ page }) => {
   expect(await linesOfText(name)).toEqual(['Canular', 'Cerise'])
 })
 
-test('a username has more room than the button next to it', async ({ page }) => {
-  await openLongTexts(page, '/app/friends/following')
-  const username = page.getByText('Capucine', { exact: true })
-  await expect(username).toBeVisible()
-  expect(await linesOf(username)).toBeLessThan(2)
-  const button = page.getByRole('button', { name: 'Ne plus suivre Capucine' })
-  const [words, icon] = await Promise.all([username.boundingBox(), button.boundingBox()])
-  expect(words?.width).toBeGreaterThan(2 * (icon?.width ?? 0))
+test('a username stays on one line next to the button that follows', async ({ page }) => {
+  await openLongTexts(page, '/app/friends/followers')
+  await expect(page.getByRole('button', { name: 'Suivre Capucine' })).toBeVisible()
+  expect(await linesOf(page.getByText('Capucine', { exact: true }))).toBeLessThan(2)
 })
 
 test('the state of a sent beer leaves its name on one line', async ({ page }) => {

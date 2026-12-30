@@ -43,7 +43,7 @@ test('a member sends a beer to a friend, who wishes for it, finds it, and the an
   await friendPage.goto('/app/wishes')
   await expect(friendPage.getByRole('heading', { name: 'Rien à chasser' })).toBeVisible()
   await friendPage.goto('/app/activity')
-  await expect(friendPage.getByRole('link', { name: 'Actualité' })).toBeVisible()
+  await expect(friendPage.getByRole('heading', { name: 'Amis', level: 1 })).toBeVisible()
   await expect(friendPage.getByRole('link', { name: /t’envoie une bière/ })).toHaveCount(0)
   await home.close()
 

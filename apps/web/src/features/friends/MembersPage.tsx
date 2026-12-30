@@ -8,9 +8,11 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { EmptyPanel } from './EmptyPanel'
+import { FindFriendButton } from './FriendsScreen'
 import { Loaded } from './Loaded'
 import { LoadingMembers, MemberList } from './MemberList'
 import styles from './MembersPage.module.css'
+import { PeopleCounts } from './PeopleCounts'
 import { Screen } from './Screen'
 import { SearchedList } from './SearchedList'
 import { ShareMyLink } from './ShareMyLink'
@@ -18,16 +20,26 @@ import { useFollowers, useFollowing } from './useFriends'
 
 type MembersPageProps = {
   readonly query: UseQueryResult<readonly MemberSummary[]>
-  readonly titleOf: (members: readonly MemberSummary[]) => string
   readonly empty: ReactNode
 }
 
-function MembersPage({ query, titleOf, empty }: MembersPageProps) {
+function MembersPage({ query, empty }: MembersPageProps) {
   const texts = useTexts()
-  const goBack = useGoBack(PATHS.friends)
-  const title = query.data === undefined ? texts.friends.title : titleOf(query.data)
+  const goBack = useGoBack(PATHS.profile)
   return (
-    <Screen title={title} onBack={goBack}>
+    <Screen
+      title={texts.friends.people}
+      onBack={goBack}
+      aside={
+        <>
+          <FindFriendButton />
+          <ShareMyLink />
+        </>
+      }
+    >
+      <div className={styles.counts}>
+        <PeopleCounts place="page" />
+      </div>
       <Loaded query={query} loading={<LoadingMembers />}>
         {(members) =>
           members.length === 0 ? (
@@ -61,7 +73,6 @@ export function FollowingPage() {
   return (
     <MembersPage
       query={useFollowing()}
-      titleOf={(members) => friends.following(members.filter(({ followed }) => followed).length)}
       empty={
         <EmptyPanel picture={<FriendsCap />} title={friends.noFollowingTitle}>
           <ShareMyLink button={friends.shareMyLink} />
@@ -79,7 +90,6 @@ export function FollowersPage() {
   return (
     <MembersPage
       query={useFollowers()}
-      titleOf={(members) => friends.followers(members.length)}
       empty={
         <EmptyPanel picture={<FriendsCap />} title={friends.noFollowersTitle}>
           <ShareMyLink button={friends.shareMyLink} />

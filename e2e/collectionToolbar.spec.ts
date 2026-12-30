@@ -64,6 +64,9 @@ for (const address of ['/app/series', '/app/series?category=theme']) {
     await page.goto(address)
     const title = page.getByRole('heading', { level: 1 })
     await expect(title).toHaveText(address === '/app/series' ? '20\u00a0séries' : 'Thèmes')
+    await page.evaluate(async () => {
+      await document.fonts.ready
+    })
     const lines = await title.evaluate((heading) => {
       const words = document.createRange()
       words.selectNodeContents(heading)

@@ -17,6 +17,7 @@ import {
   wholeEntryWith,
 } from '@/features/admin/testReviews'
 import { catalogBeerWith, collectionOf, ownedBeer } from '@/features/collection/testBeers'
+import { memberWith } from '@/features/friends/testFriends'
 import { keepLanguageChoice, type Language } from '@/shared/i18n/languages'
 import { refusal, SAMPLE_PROFILE, stubApi, visitor } from '@/shared/test/answers'
 import { forgetNotifyingPhone, stubNotifyingPhone } from '@/shared/test/notifyingPhone'
@@ -250,10 +251,10 @@ describe('routes', () => {
   })
 
   it.each([
-    ['/app/friends', 'Amis'],
+    ['/app/friends', 'Classement'],
     ['/app/friends/search', 'Trouver un ami'],
-    ['/app/friends/following', '0 ami'],
-    ['/app/friends/followers', '0 te suit'],
+    ['/app/friends/following', 'Tes potes'],
+    ['/app/friends/followers', 'Tes potes'],
     ['/app/members/Lucas', 'Lucas'],
     ['/app/members/Lucas/comparison/beers', 'En commun'],
     ['/app/activity', 'Amis'],
@@ -265,6 +266,7 @@ describe('routes', () => {
     stubApi({
       'GET /me': () => Response.json(SAMPLE_PROFILE),
       'GET /me/leaderboard': () => Response.json([]),
+      'GET /me/leaderboard/world': () => Response.json([]),
       'GET /me/following': () => Response.json([]),
       'GET /me/followers': () => Response.json([]),
       'GET /me/feed': () => Response.json([]),
@@ -333,22 +335,28 @@ describe('routes', () => {
     expect(address()).toBe('/app/news')
   })
 
-  it('leads a member from the settings to the tools and back', async () => {
-    const address = renderAt('/app/settings')
-    await userEvent.click(await screen.findByRole('link', { name: 'Outils' }))
-    expect(await screen.findByRole('heading', { name: 'Outils', level: 1 })).toBeInTheDocument()
-    expect(address()).toBe('/app/tools')
-    await userEvent.click(screen.getByRole('link', { name: 'Prix d’une unité d’alcool' }))
+  it('leads a member from the profile to each tool and back', async () => {
+    const address = renderAt('/app/profile')
+    await userEvent.click(await screen.findByRole('link', { name: 'Prix de l’unité' }))
     expect(await screen.findByLabelText('Prix (€)')).toBeInTheDocument()
     expect(address()).toBe('/app/tools/unit-price')
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
-    await userEvent.click(await screen.findByRole('link', { name: 'Taux d’alcoolémie' }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Taux d’alcool' }))
     expect(await screen.findByLabelText('Ton poids (kg)')).toBeInTheDocument()
     expect(address()).toBe('/app/tools/blood-alcohol')
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
-    expect(await screen.findByRole('heading', { name: 'Outils', level: 1 })).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('link', { name: 'Repères' }))
+    expect(await screen.findByRole('heading', { name: 'Repères', level: 1 })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
-    await waitFor(() => expect(address()).toBe('/app/settings'))
+    await waitFor(() => expect(address()).toBe('/app/profile'))
+  })
+
+  it('gives the number to call for a friend who is unwell in one touch', async () => {
+    renderAt('/app/profile')
+    await userEvent.click(await screen.findByRole('link', { name: 'Un ami va mal' }))
+    const sheet = within(await screen.findByRole('dialog', { name: 'Un ami va mal' }))
+    expect(sheet.getByRole('link', { name: 'Appeler le 15' })).toHaveAttribute('href', 'tel:15')
   })
 
   it('hides the admin pages from the other members', async () => {
@@ -447,15 +455,20 @@ describe('routes', () => {
     await waitFor(() => expect(title).toHaveFocus())
   })
 
-  it('keeps the focus on the section chosen among those of the friends', async () => {
-    renderAt('/app/activity')
-    const sections = await screen.findByRole('navigation', { name: 'Amis' })
-    await userEvent.click(within(sections).getByRole('link', { name: 'Classement' }))
-    await waitFor(() => {
-      const chosen = screen.getByRole('link', { name: 'Classement' })
-      expect(chosen).toHaveAttribute('aria-current', 'page')
-      expect(chosen).toHaveFocus()
+  it('leads from my profile to who I follow and who follows me', async () => {
+    stubApi({
+      ...MEMBER,
+      'GET /me/following': () => Response.json([memberWith()]),
+      'GET /me/followers': () => Response.json([memberWith(), memberWith({ username: 'Manon' })]),
     })
+    const address = renderAt('/app/profile')
+    expect(await screen.findByRole('link', { name: '1 abonnement' })).toHaveAttribute(
+      'href',
+      '/app/friends/following',
+    )
+    await userEvent.click(await screen.findByRole('link', { name: '2 abonnés' }))
+    expect(await screen.findByRole('link', { name: /^Manon/ })).toBeInTheDocument()
+    expect(address()).toBe('/app/friends/followers')
   })
 
   it('leaves the focus on the bar that stays from one screen to the next', async () => {

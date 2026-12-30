@@ -67,7 +67,7 @@ public sealed class ReportTests
     {
         var hugo = SampleMembers.Of("Hugo", new EmailHash("hugo"));
         ProfileDescription.TryCreate("Ambers first.", out var description);
-        hugo.Edit(hugo.Username, hugo.BadgeColor, hugo.Language, description);
+        hugo.Edit(hugo.Username, hugo.BadgeColor, hugo.Language, description, hugo.IsInWorldLeaderboard);
         hugo.Show(ProfilePhoto.Announce(new PhotoName("a"), DateTimeOffset.UnixEpoch));
         return hugo;
     }

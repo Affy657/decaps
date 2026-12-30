@@ -49,6 +49,7 @@ test('the admin approves an added beer, and handles a reported profile', async (
   const office = await browser.newContext({ storageState: ADMIN_STATE })
   const admin = await office.newPage()
   await admin.goto(`/app/members/${author}`)
+  await admin.getByRole('button', { name: 'Plus d’actions' }).click()
   await admin.getByRole('button', { name: `Signaler ${author}` }).click()
   await admin.getByRole('button', { name: 'Envoyer le signalement' }).click()
   await expect(admin.getByRole('dialog', { name: 'Signalement envoyé' })).toBeVisible()

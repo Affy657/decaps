@@ -1,7 +1,6 @@
 import type { Page } from '@playwright/test'
 import {
   openAbuseWarning,
-  openAllPiles,
   openAsMember,
   openAsVisitor,
   openDisconnection,
@@ -99,7 +98,6 @@ export const SCREENS = [
     '/app/scan',
     '/app/game',
   ].map((address) => ({ address, name: address, open: openAsMember })),
-  { address: '/app/friends', name: 'all the piles', open: openAllPiles },
   { address: '/app/profile', name: 'my level', open: openMyLevel },
   { address: '/app/profile', name: 'my formats', open: openThen(/formats$/) },
   {
@@ -201,7 +199,7 @@ export const SCREENS = [
   {
     address: '/app/members/Lucas',
     name: 'blocking a member',
-    open: openThen('Bloquer Lucas'),
+    open: openThen('Plus d’actions', 'Bloquer Lucas'),
   },
   { address: '/', name: 'the home of a phone with a passkey', open: openWithKnownPasskey },
   { address: '/app/collection', name: 'the offer of a passkey', open: openPasskeyOffer },

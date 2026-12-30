@@ -2,6 +2,18 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.47.0] - 2026-12-30
+
+### Added
+
+- **A leaderboard of the world**, next to the one of your friends, both on one page: the first places, and yours between your neighbors. It counts different beers, never drinks, and the settings let you leave it.
+
+### Changed
+
+- **Who you follow and who follows you open from your profile**, with their two counts, and the friends page starts with your ranks.
+- **The profile of a friend looks like yours**, with their figures on one card, and reporting or blocking behind three dots.
+- **The tools are on your profile**: the blood alcohol level, the price of a unit, the facts about alcohol, and the numbers to call when a friend is unwell.
+
 ## [0.46.0] - 2026-12-30
 
 ### Added

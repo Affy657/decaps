@@ -6,7 +6,13 @@ import type { SentBeers } from '@/shared/api/client'
 import { heldAnswer, refusal, stubApi } from '@/shared/test/answers'
 import { stubVibrator, removeVibrator } from '@/shared/test/vibrator'
 import { openFriends } from './openFriends'
-import { friendBeerWith, receivedBeerWith, sentBeersWith, tastedBeerWith } from './testFriends'
+import {
+  friendBeerWith,
+  pileWith,
+  receivedBeerWith,
+  sentBeersWith,
+  tastedBeerWith,
+} from './testFriends'
 
 const today = new Date().toISOString()
 
@@ -21,11 +27,14 @@ const answerWith = (feed: readonly unknown[], sent: Partial<SentBeers> = {}) =>
 const SENT_BEERS = 'GET /me/sent-beers'
 const stubFeed = (answers: Parameters<typeof stubApi>[0]) =>
   stubApi({ [SENT_BEERS]: () => Response.json(sentBeersWith()), ...answers })
-const NEW_NOTIFICATIONS = 'GET /me/notifications/new'
+const AROUND_THE_NEWS: ReadonlySet<string> = new Set([
+  'GET /me',
+  'GET /me/notifications/new',
+  'GET /me/leaderboard',
+  'GET /me/leaderboard/world',
+])
 const newsRoutes = (requests: ReturnType<typeof stubApi>) =>
-  requests
-    .map(({ route }) => route)
-    .filter((route) => route !== 'GET /me' && route !== NEW_NOTIFICATIONS)
+  requests.map(({ route }) => route).filter((route) => !AROUND_THE_NEWS.has(route))
 const routesButSent = (requests: ReturnType<typeof stubApi>) =>
   newsRoutes(requests).filter((route) => route !== SENT_BEERS)
 const replying = (json: unknown) => () => Response.json(json)
@@ -41,6 +50,13 @@ const theButton = () => screen.findByRole('button', { name: 'Trinquer avec Inès
 
 describe('ActivityPage', () => {
   afterEach(() => vi.unstubAllGlobals())
+
+  it('leads to the search of a friend', async () => {
+    answerWith([])
+    const { router } = openFriends('/app/activity')
+    await userEvent.click(await screen.findByRole('button', { name: 'Trouver un ami' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/friends/search'))
+  })
 
   it('tells who uncapped what, and when', async () => {
     answerWith([
@@ -262,6 +278,37 @@ describe('ActivityPage', () => {
         ]),
       )
     })
+  })
+
+  it('says my rank among friends and in the world, and leads to each of them', async () => {
+    const me = pileWith({ username: 'Adrien', isYou: true, beerCount: 5 })
+    stubFeed({
+      'GET /me/feed': replying([friendBeerWith()]),
+      'GET /me/leaderboard': replying([pileWith(), pileWith({ username: 'Zoé' }), me].toReversed()),
+      'GET /me/leaderboard/world': replying([{ ...me, place: 128, rank: 128 }]),
+    })
+    const { container } = openFriends('/app/activity')
+    expect(await screen.findByRole('link', { name: 'N°\u202f1 entre amis' })).toHaveAttribute(
+      'href',
+      '/app/friends',
+    )
+    expect(await screen.findByRole('link', { name: '128e au monde' })).toHaveAttribute(
+      'href',
+      '/app/friends#world',
+    )
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('leads to both rankings even when I have no rank yet', async () => {
+    stubFeed({
+      'GET /me/feed': replying([]),
+      'GET /me/leaderboard': replying([pileWith({ isYou: true, beerCount: 0 })]),
+      'GET /me/leaderboard/world': replying([]),
+    })
+    openFriends('/app/activity')
+    await screen.findByRole('heading', { name: 'C’est le calme plat' })
+    expect(screen.getByRole('link', { name: 'Tes amis' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Le monde' })).toBeInTheDocument()
   })
 
   it('folds a long day after four beers', async () => {

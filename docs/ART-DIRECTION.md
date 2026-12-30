@@ -103,15 +103,12 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 - **After an addition**, about 2 seconds: the cap shakes, pops, foam sprays and swells, the beer sticks on, the cap falls back and becomes "47e bière".
 - **A level gained**: the big cap falls from the top of the screen, turning, with four small caps that stay around it. When the level gives a new ring, the badge of the member falls in its place, with the ring on.
 - **A beer that you already have, a new format**: the round cap and the format tag fall from the top of the screen, turning.
-- **The piles of caps**, on the podium, in the view of all the piles, and without a friend: every cap falls from the top of the screen, the bottom one first, all the piles at the same time.
-- **A pile that is touched**, on the podium and in the view of all the piles: it sways like a real one, its top cap goes askew by 8 degrees, then the page of the member opens. The badge and the name open it at once.
 - **A bubble that is touched** bursts into six drops, and rises again from the bottom later. The finger may land next to it, since the bubbles are small. A bubble hidden by the page, or under a button, is left alone.
-- **The cap "en commun"**, between the two badges, spins twice like a coin, and its back is blank. The beers in common open when it lands.
 - **The envelope** of the sign-in code shakes, and its seal rattles.
 - **Under the finger**: buttons, chips and choices sink, then spring back. The stars fill one after the other on a tap, and grow under a finger that slides. A heart bursts into short rays. Two glasses lean and clink under the new beer of a friend.
 - **A panel** slides up with its foam and slides down when it closes, while the page lights up again.
 - **From a screen to the next**: a page slides in from the right and leaves the same way, a tab fades in while its mark slides along the bar, the scan rises from the bottom. The photo of a beer grows from its tile into its page, and shrinks back. A swipe that the phone already animates is left alone.
-- **What you gathered arrives in turn**: the bars that compare two members grow from each side, the bars of the leaderboard fill one after the other, and the beers unfolded in the activity pop one by one.
+- **What you gathered arrives in turn**: the bars of the leaderboard fill one after the other, and the beers unfolded in the activity pop one by one.
 - **Loading**: the frames fill with beer.
 - **Reduced motion**: if the phone asks for it, the screen arrives finished.
 
@@ -124,7 +121,6 @@ Both live in `shared/feedback`. The settings turn off each one on its own, on th
 | The cap shakes, pops, then falls back | "pschitt", then a clink | three small ones, a strong one, then a medium one |
 | A new format, or the rating of a beer already there | clink when the cap lands | medium |
 | A level gained | "pschitt" | two, the second stronger |
-| A pile of caps, or the cap "en commun", that is touched | clink | medium |
 | A bubble that bursts | none | one tiny |
 | The envelope that shakes | none | small |
 | A code read by the camera | none | one long |
@@ -134,7 +130,7 @@ Both live in `shared/feedback`. The settings turn off each one on its own, on th
 | A pack, a wrong code, a fifth favorite, an error | none | two equal ones |
 
 - **Only the cap makes a sound.** The rest is felt, so that the app stays discreet in a bar.
-- **A button that only opens a page does not vibrate**: when everything vibrates, nothing is noticed. The cap "en commun" does, because it spins first.
+- **A button that only opens a page does not vibrate**: when everything vibrates, nothing is noticed.
 - **The sounds are computed**, not recorded: no file to load, and no license.
 - **On an iPhone**, a site cannot vibrate, so the setting is hidden there. The sounds follow its silent switch.
 
@@ -152,7 +148,7 @@ Cute little drawings, blue or pink background, except the test flask of the admi
 - **Rating**: the finger slides along the stars by halves, and the cap with the figure follows above it. A tap is worth a whole star, tapping it again a half less. Sliding before the first star clears it, like "Retirer ma note". Chosen by Adrien on 2026-12-25 over buttons for more and less.
 - **Taste**: one row under the stars opens a sheet, with five caps per flavor. Touching the same cap again clears the flavor. The average of the members is five bars with their figure, on the page of the beer.
 - **Deletion**: a sheet lists the formats, with "Supprimer toute la bière" at the bottom.
-- **Leaderboard**: stacks of caps in the colors of the beers. Drawn again on 2026-12-25, see below.
+- **Leaderboard**: one row for each member, with a bar in the colors of their beers. Drawn again on 2026-12-30, see below.
 - **"Taper le code"** replaces "Saisir le code". It accepts 8 or 13 digits.
 - **After a scan**, one screen and one step, asked by Adrien on 2026-12-29: the stars, the heart, the taste and the XP to earn are already there, and "Je l'ajoute" saves them with the beer. Nothing is added before that button. It stays at the bottom of a small phone, over what scrolls.
 - **The celebration plays on that same screen**: the beer and its opinion stay where they are, the cap lands and pops, the foam rises, the title turns into "Ajoutée !", the level fills, and "Voir la bière" takes the place of the button. A limit or a lost network also answers there, keeps the opinion, and the beer shakes its head.
@@ -229,25 +225,28 @@ The admin is the only part laid out for a computer too, asked by Adrien on 2026-
 | From top to bottom | What it does |
 |---|---|
 | The badge or the photo, half on the foam | Opens the changes of the profile. The sharing and the settings are on each side |
+| Who you follow and who follows you | Two white pills with their count. Each one opens its list |
 | The level, on a single line | Shows the level and its bar, and opens its details: the member's cap with the XP, the path of the six rings in two rows, those earned, the next one and the others, then what gives how much, then the first times, with the XP of each and the colors and the styles still to find |
 | The figures, on one card | Beers, formats, average rating and Hors-série. Each one opens what it counts: the collection, the sheet of the formats, the beers from the best rated, the cans. "Séries" and "Envies" left the profile for the bottom bar, see [0068](adr/0068-pages-by-section.md) |
+| The tools, on one card | Four buttons: the blood alcohol level, the price of a unit, the facts about alcohol, and a friend who is unwell, in red. They stay there without a beer and without the network, because prevention must not be searched for. Adrien took them out of the settings on 2026-12-30 and chose this place among three |
 | The favorites | The first one in large, the three others in a column, with their names beside them |
 | The beers, in piles of caps | One pile for each color, the tallest first, 10 caps at most. A pile opens the collection on its color, and a color still missing is a ghost. The piles stand still: Adrien took their fall away on 2026-12-25 |
 
-The profile of another member was drawn again on 2026-12-28. Adrien chose it among three drawings, because it opens on both members. It replaces the one of the mockup, and the sign-up date closes it too.
+The profile of another member was drawn again on 2026-12-30. Adrien chose it among three drawings, because it reads like your own. It replaces the one of 2026-12-28, which faced the figures of both members.
 
 | From top to bottom | What it does |
 |---|---|
-| The two badges, yours smaller, and the cap of the beers in common | The cap opens those beers. It is the only tilted element of the screen |
+| The badge or the photo, half on the foam | The way back and the three dots are on each side. The dots hold what is rare: report and block |
 | "Suivre", or "Dans tes amis" once followed | The big button becomes a small white pill, and a tap on it stops following |
-| The figures of both members | Beers, formats, level and average rating, with a bar shared between the two. A figure that is missing leaves its bar empty. The last line says how much your ratings agree, and its "i" says how it is counted |
+| The figures, on one card | Beers, formats, average rating and level. The beers open their collection, the others only inform. The average is left out while they rated nothing |
+| "95 % d'accord", on its own card | How much your ratings agree. Its button says how it is counted |
 | Their favorites | The first one in large, as on your profile. A single favorite has its name beside it |
 | "En commun", on the foam | The beer that divides you the most, then three others with both ratings. "Tout voir" opens the whole list when there are more |
 | Their beers, in piles of caps | The same piles as on your profile, standing still. A pile opens their collection on its color, "Tout voir" opens it whole |
 
-A member without a beer only shows the badges, the figures and "Pas encore de bière". Without a beer in common, the agreement and "En commun" leave the page.
+A member without a beer only shows the badge, the button to follow and "Pas encore de bière". Without a beer in common, the agreement and "En commun" leave the page.
 
-The comparison had a page of its own until 2026-12-28, which repeated this one. Adrien asked for a single page, and chose to keep the figures at the top rather than two piles face to face. Its former address opens the profile.
+The comparison had a page of its own until 2026-12-28, which repeated this one. Adrien asked for a single page. Its former address opens the profile.
 
 The beer page was drawn again on 2026-12-30. Adrien chose it among three drawings, because the ratings of the friends show without a touch. It replaces the one of 2026-12-25.
 
@@ -266,17 +265,15 @@ A beer that you do not have opens the same page without the heart, the rating an
 
 A link opens the same page without an account. It only keeps the beer, the totals and the average taste of all the members, with a button that opens the app.
 
-The pages were put back in order on 2026-12-29, with the same look, see [0068](adr/0068-pages-by-section.md). "Amis" holds two pages, "Actualité" then "Classement", that a row of names joins under the title. "Séries" had such a row until 2026-12-30, when Adrien took it away: its shelves lead to its pages.
+The pages were put back in order on 2026-12-29, with the same look, see [0068](adr/0068-pages-by-section.md). "Amis" and "Séries" had a row of names under their title until 2026-12-30, when Adrien took both away: what a page shows leads to the next one.
 
-"Amis" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup.
+"Amis" was drawn again on 2026-12-30. Adrien asked for a ranking of the whole world and for one clear place to find who follows whom, and chose each page among several drawings.
 
-| From top to bottom | What it does |
+| Page | What it holds |
 |---|---|
-| The buttons next to the title | See all the piles or go back to the podium, find a friend, share your link. The phone remembers the view. With three members or fewer, the podium holds everyone and there is no other view |
-| The podium | The first three in piles of caps, 13 caps at most, the first one in the middle. Each badge wears its rank, and equal piles share it. A free place leads to the search |
-| The other places, on the foam | One row each, with a bar in the colors of the beers. A long ranking stops after seven rows and always shows yours, between its neighbors when it is further down. "Voir tout le classement" opens the rest |
-| All the piles, in the other view | Every member in a row that scrolls sideways, opened on your pile |
-| Who follows you | Two members that you do not follow yet, with the button to follow them. "Tout voir" leads to all of them. In every list, "Suivre" becomes a square button with a check once the member is followed, which leaves the room to the username |
+| "Amis" | Two white tiles above the activity: your rank among your friends, and in the world. Each one opens its ranking |
+| "Classement" | Both ranks on one card, then two cards of rows, "Tes amis" and "Le monde". A row holds the rank, the badge, the name, a bar in the colors of the beers and their number. Yours is on yellow. A long ranking shows the first five, or the first three then you between your neighbors, and a white pill unfolds it. Without a friend, the first card invites them |
+| "Tes potes" | Opened by the two counts of the profile, "abonnements" and "abonnés", which stay at the top of the page to go from one to the other. The members stand in rows on a white card, and "Suivre" only shows next to someone you do not follow. "Ne plus suivre" is on their profile |
 
 The activity was drawn again on 2026-12-30, and Adrien chose among three drawings.
 
@@ -298,12 +295,11 @@ The series were drawn on 2026-12-29 in three directions. On 2026-12-30, Adrien c
 | A series | The count and its bar on a white card, then the beers in the frames of the collection, in the order of the series. A missing one is a pale frame with the dashed outline, and a bookmark when it is on the wish list. The foam below says why these beers go together |
 | A new beer, after a scan | In the card of the XP, one row for each series that moves on, three at most |
 
-"Outils" was built on 2026-12-25 without a drawing, from the same blocks. It opens from the settings.
+"Repères" was built on 2026-12-25 without a drawing, from the same blocks. It opens from the profile. The red button of the profile opens it on the sheet of the friend who is unwell, so that the call is two touches away.
 
 | From top to bottom | What it does |
 |---|---|
 | A friend who is unwell | Alone on top, because it is the only one that cannot wait. Its sheet opens on the calls: 15 as the main button, 112 as a pill |
-| The calculators, one row each on a white card | Each one opens its own page |
 | The facts about alcohol, one row each | The legal limits to drive, new license included, the unit of alcohol, how the level goes down, the limits for your health and the helpline. The row gives the key figure, and opens a sheet with the rest, its figures in tiles |
 | The sources | A pill for each official site in the sheet, and the day when the figures were checked at the bottom of the page |
 

@@ -33,14 +33,12 @@ export function Agreement({ username }: { readonly username: string }) {
     text: comparison.tastesRule(FEWEST_RATED_BEERS, PERCENT_LOST_PER_STAR),
   }
   return (
-    <div className={styles.agreement}>
-      <div className={styles.line}>
-        {both && (
-          <WithInfo info={rule}>
-            <AgreementBar tastes={commonTastesOf(both.mine, both.theirs)} />
-          </WithInfo>
-        )}
-      </div>
+    <div className={styles.agreement} data-surface="light">
+      {both && (
+        <WithInfo info={rule}>
+          <AgreementBar tastes={commonTastesOf(both.mine, both.theirs)} />
+        </WithInfo>
+      )}
     </div>
   )
 }

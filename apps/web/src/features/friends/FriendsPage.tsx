@@ -1,116 +1,150 @@
-import { ChartNoAxesColumnDecreasing, Search, Trophy } from 'lucide-react'
-import { SectionHeading } from '@/features/profile/SectionHeading'
+import { Globe, Search, Users, type LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
+import type { Pile } from '@/shared/api/client'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
-import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
-import { IconButton } from '@/shared/components/IconButton/IconButton'
+import { Card } from '@/shared/components/Card/Card'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { PATHS } from '@/shared/paths'
-import { AllPiles } from './AllPiles'
+import { PATHS, WORLD_SECTION } from '@/shared/paths'
+import { useGoBack } from '@/shared/useGoBack'
 import { EmptyMessage } from './EmptyPanel'
 import styles from './FriendsPage.module.css'
-import { FriendsScreen } from './FriendsScreen'
+import { GhostBadge } from './GhostBadge'
+import { GhostRow } from './GhostRow'
 import { Loaded } from './Loaded'
-import { MyFollowers } from './MyFollowers'
-import { OtherPlaces } from './OtherPlaces'
-import { GhostPodium, Podium } from './Podium'
-import { PODIUM_PLACES, rankPiles, type RankedPile } from './ranking'
+import { MyPlaces } from './MyPlaces'
+import { rankPiles } from './ranking'
+import { Ranking } from './Ranking'
+import { Screen } from './Screen'
 import { ShareMyLink } from './ShareMyLink'
-import { useLeaderboard } from './useFriends'
-import { useLeaderboardView, type LeaderboardView } from './useLeaderboardView'
+import { useLeaderboard, useWorldLeaderboard } from './useFriends'
 
-type ViewButtonProps = {
-  readonly view: LeaderboardView
-  readonly onShow: (view: LeaderboardView) => void
+const GHOST_ROWS = 5
+const FIRST_OF_THE_WORLD = 100
+
+type SectionProps = {
+  readonly id?: string
+  readonly icon: LucideIcon
+  readonly title: string
+  readonly children: ReactNode
 }
 
-function ViewButton({ view, onShow }: ViewButtonProps) {
-  const { friends } = useTexts()
-  const isPodium = view === 'podium'
+function Section({ id, icon: Icon, title, children }: SectionProps) {
   return (
-    <IconButton
-      icon={isPodium ? ChartNoAxesColumnDecreasing : Trophy}
-      ariaLabel={isPodium ? friends.seeAllPiles : friends.seePodium}
-      variant="highlighted"
-      onClick={() => onShow(isPodium ? 'piles' : 'podium')}
-    />
+    <section id={id} className={styles.section}>
+      <h2 className={styles.heading}>
+        <Icon className={styles.icon} aria-hidden="true" />
+        {title}
+      </h2>
+      {children}
+    </section>
   )
 }
 
-function LoadingPiles() {
-  const { friends } = useTexts()
+function GhostRanking() {
   return (
-    <>
-      <output className={styles.loading}>{friends.stacking}</output>
-      <GhostPodium />
-      <FoamPanel>{null}</FoamPanel>
-    </>
+    <Card className={styles.rows}>
+      {Array.from({ length: GHOST_ROWS }, (_, place) => (
+        <GhostRow key={place}>
+          <GhostBadge />
+        </GhostRow>
+      ))}
+    </Card>
   )
 }
 
 function LookForFriends() {
   const { friends } = useTexts()
   return (
-    <EmptyMessage title={friends.aloneTitle}>
-      <div className={styles.choices}>
-        <ShareMyLink button={friends.share} />
-        <ButtonLink variant="secondary" to={PATHS.findFriend}>
-          <Search aria-hidden="true" />
-          {friends.search}
-        </ButtonLink>
-      </div>
-    </EmptyMessage>
+    <Card>
+      <EmptyMessage title={friends.aloneTitle}>
+        <div className={styles.choices}>
+          <ShareMyLink button={friends.share} />
+          <ButtonLink variant="secondary" to={PATHS.findFriend}>
+            <Search aria-hidden="true" />
+            {friends.search}
+          </ButtonLink>
+        </div>
+      </EmptyMessage>
+    </Card>
   )
 }
 
-function RankingHeading({ friendCount }: { readonly friendCount: number }) {
+function LoadingRankings() {
   const { friends } = useTexts()
   return (
-    <div className={styles.heading}>
-      <SectionHeading
-        title={friends.leaderboard}
-        info={{ title: friends.leaderboard, text: friends.leaderboardRule }}
-      >
-        <ButtonLink variant="ghost" to={PATHS.following}>
-          {friends.following(friendCount)}
-        </ButtonLink>
-      </SectionHeading>
+    <div className={styles.page}>
+      <output className={styles.loading}>{friends.counting}</output>
+      <GhostRanking />
+      <GhostRanking />
     </div>
   )
 }
 
-type RankingProps = {
-  readonly piles: readonly RankedPile[]
-  readonly view: LeaderboardView
+function FriendsRanking({ piles }: { readonly piles: readonly Pile[] }) {
+  const { friends } = useTexts()
+  return (
+    <Section icon={Users} title={friends.yourFriends}>
+      {piles.length > 1 ? (
+        <Ranking
+          name="leaderboard"
+          title={friends.yourFriends}
+          places={rankPiles(piles)}
+          seeWhole={friends.seeAllPlaces(piles.length)}
+        />
+      ) : (
+        <LookForFriends />
+      )}
+    </Section>
+  )
 }
 
-function Ranking({ piles, view }: RankingProps) {
-  const others = piles.slice(PODIUM_PLACES)
-  const friendCount = piles.length - 1
-  const hasPodium = view === 'podium' || others.length === 0
+function WorldRanking() {
+  const { friends } = useTexts()
   return (
-    <>
-      {friendCount > 0 && <RankingHeading friendCount={friendCount} />}
-      {hasPodium ? <Podium piles={piles.slice(0, PODIUM_PLACES)} /> : <AllPiles piles={piles} />}
-      <FoamPanel>
-        <div className={styles.panel}>
-          {friendCount === 0 && <LookForFriends />}
-          {hasPodium && <OtherPlaces piles={others} />}
-          <MyFollowers />
-        </div>
-      </FoamPanel>
-    </>
+    <Section id={WORLD_SECTION} icon={Globe} title={friends.world}>
+      <Loaded query={useWorldLeaderboard()} loading={<GhostRanking />}>
+        {(places) =>
+          places.length > 0 ? (
+            <Ranking
+              name="world"
+              title={friends.world}
+              places={places}
+              seeWhole={
+                places.length < FIRST_OF_THE_WORLD
+                  ? friends.seeAllPlaces(places.length)
+                  : friends.seeFirstPlaces(FIRST_OF_THE_WORLD)
+              }
+            />
+          ) : (
+            <Card>
+              <p className={styles.nobody}>{friends.nobodyInTheWorld}</p>
+            </Card>
+          )
+        }
+      </Loaded>
+    </Section>
   )
 }
 
 export function FriendsPage() {
-  const leaderboard = useLeaderboard()
-  const { view, show } = useLeaderboardView()
-  const hasOtherView = (leaderboard.data?.length ?? 0) > PODIUM_PLACES
+  const { friends } = useTexts()
+  const goBack = useGoBack(PATHS.activity)
   return (
-    <FriendsScreen aside={hasOtherView && <ViewButton view={view} onShow={show} />}>
-      <Loaded query={leaderboard} loading={<LoadingPiles />}>
-        {(piles) => <Ranking piles={rankPiles(piles)} view={view} />}
+    <Screen
+      title={friends.leaderboard}
+      onBack={goBack}
+      aboveBar
+      info={{ title: friends.leaderboard, text: friends.leaderboardRule }}
+    >
+      <Loaded query={useLeaderboard()} loading={<LoadingRankings />}>
+        {(piles) => (
+          <div className={styles.page}>
+            <MyPlaces />
+            <FriendsRanking piles={piles} />
+            <WorldRanking />
+          </div>
+        )}
       </Loaded>
-    </FriendsScreen>
+    </Screen>
   )
 }

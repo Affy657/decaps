@@ -282,10 +282,12 @@ const memberRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('./pages/NewsPage')).NewsPage }),
   },
   {
-    path: PATHS.tools,
-    ...named(({ tools }) => tools.title),
+    path: PATHS.alcoholFacts,
+    ...named(({ tools }) => tools.facts),
     loader: loadPageTexts,
-    lazy: async () => ({ Component: (await import('@/features/tools/toolsPages')).ToolsPage }),
+    lazy: async () => ({
+      Component: (await import('@/features/tools/toolsPages')).AlcoholFactsPage,
+    }),
   },
   {
     path: PATHS.unitPrice,
@@ -319,14 +321,14 @@ const memberRoutes: RouteObject[] = [
     path: PATHS.editProfile,
     ...named(({ profile }) => profile.edit),
     lazy: async () => ({
-      Component: (await import('@/features/profile/EditProfilePage')).EditProfilePage,
+      Component: (await import('@/features/profile/profilePages')).EditProfilePage,
     }),
   },
   {
     path: PATHS.favorites,
     ...named(({ profile }) => profile.favorites),
     lazy: async () => ({
-      Component: (await import('@/features/profile/FavoritesPage')).FavoritesPage,
+      Component: (await import('@/features/profile/profilePages')).FavoritesPage,
     }),
   },
   {
@@ -438,21 +440,21 @@ const memberRoutes: RouteObject[] = [
         path: PATHS.profile,
         ...named(({ navigation }) => navigation.profile),
         lazy: async () => ({
-          Component: (await import('@/features/profile/ProfilePage')).ProfilePage,
+          Component: (await import('./pages/MyProfilePage')).MyProfilePage,
         }),
       },
       {
         path: PATHS.friends,
-        ...named(({ friends }) => friends.title),
+        ...named(({ friends }) => friends.leaderboard),
         lazy: async () => ({
-          Component: (await import('@/features/friends/FriendsPage')).FriendsPage,
+          Component: (await import('@/features/friends/friendsPages')).FriendsPage,
         }),
       },
       {
         path: PATHS.activity,
         ...named(({ activity }) => activity.title),
         lazy: async () => ({
-          Component: (await import('@/features/friends/ActivityPage')).ActivityPage,
+          Component: (await import('@/features/friends/friendsPages')).ActivityPage,
         }),
       },
     ],

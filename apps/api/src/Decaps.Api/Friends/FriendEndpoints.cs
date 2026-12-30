@@ -32,6 +32,9 @@ public static class FriendEndpoints
         routes.MapGet("/me/leaderboard", ReadLeaderboardAsync)
             .WithName("ReadLeaderboard")
             .ProducesApiProblem(StatusCodes.Status401Unauthorized);
+        routes.MapGet("/me/leaderboard/world", ReadWorldLeaderboardAsync)
+            .WithName("ReadWorldLeaderboard")
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized);
         routes.MapGet("/me/feed", ReadFeedAsync)
             .WithName("ReadFeed")
             .ProducesApiProblem(StatusCodes.Status401Unauthorized);
@@ -100,6 +103,15 @@ public static class FriendEndpoints
     {
         var piles = await readLeaderboard.ExecuteAsync(user.GetMemberId(), cancellationToken);
         return TypedResults.Ok(piles.Select(PileResponse.From).ToArray());
+    }
+
+    private static async Task<Ok<WorldPlaceResponse[]>> ReadWorldLeaderboardAsync(
+        ClaimsPrincipal user,
+        IWorldLeaderboard world,
+        CancellationToken cancellationToken)
+    {
+        var places = await world.ReadAsync(user.GetMemberId(), cancellationToken);
+        return TypedResults.Ok(places.Select(WorldPlaceResponse.From).ToArray());
     }
 
     private static async Task<Ok<FriendBeerResponse[]>> ReadFeedAsync(

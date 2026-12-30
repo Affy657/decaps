@@ -1,3 +1,3 @@
 export { BloodAlcoholPage } from './BloodAlcoholPage'
-export { ToolsPage } from './ToolsPage'
+export { AlcoholFactsPage } from './AlcoholFactsPage'
 export { UnitPricePage } from './UnitPricePage'

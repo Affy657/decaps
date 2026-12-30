@@ -45,7 +45,9 @@ These words are the ones of the interface, in its two languages. The other words
 | Série | Series | A list of precise beers that go together, to complete. A `BeerSeries` in the API, and each of its beers has a `Place` | Collection, défi, set |
 | Catégorie | Category | What a series is about: `Brand`, `Style`, `Region` or `Theme`, shown as Marques, Styles, Voyages and Thèmes. A `SeriesCategory` in the API | Type, famille |
 | Favoris | Favorites | The 4 beers highlighted on the profile | Top |
-| Classement | Leaderboard | The different beers, between you and your friends | Rang |
+| Classement | Leaderboard | The different beers, between you and your friends, or between all the members in the world leaderboard | Rang |
+| Abonnements | Following | The members that you follow | Amis, suivis |
+| Abonnés | Followers | The members who follow you | Fans |
 | Membre depuis | Member since | The sign-up date | Arrivé sur l'appli |
 | Statistiques | Statistics | The figures of a profile | Stats |
 | XP | XP | What an addition to the collection or a contribution to the catalog earns | Points |
@@ -65,7 +67,7 @@ These words are the ones of the interface, in its two languages. The other words
 | (not displayed) | Mailbox | Where several written forms of an address arrive, such as with a `+tag` | Alias |
 | Nouveautés | What's new | What each version of the app brought, for the members | Changelog, notes de version |
 | Notification | Notification | What another member did that concerns you, or the approval of what you sent. The phone shows it if you turned them on, and the app keeps it for 30 days, as a `ReceivedNotification` in the code | Alerte, push |
-| Outils | Tools | The area for what helps around beer, without being in a collection | Utilitaires |
+| Outils | Tools | The four buttons of the profile for what helps around beer, without being in a collection | Utilitaires |
 | Jeu des capsules | Cap game | The game that waits for the network with the member | Mini-jeu, easter egg |
 | Calculateur | Calculator | A page of the tools that works out a figure from what the member types | Simulateur, outil |
 | Bière bue | Drink | An amount of beer and its strength, in a calculator | Conso, verre |

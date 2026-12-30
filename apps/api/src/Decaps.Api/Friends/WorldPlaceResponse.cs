@@ -1,0 +1,29 @@
+using Decaps.Api.Members;
+using Decaps.Application.Friends;
+using Decaps.Domain.Collections;
+using Decaps.Domain.Members;
+
+namespace Decaps.Api.Friends;
+
+public sealed record WorldPlaceResponse(
+    int Place,
+    int Rank,
+    string Username,
+    BadgeColor BadgeColor,
+    Tier? Tier,
+    string? Photo,
+    bool IsYou,
+    int BeerCount,
+    IReadOnlyList<ColorCountResponse> Colors)
+{
+    public static WorldPlaceResponse From(WorldPlace place) => new(
+        place.Place,
+        place.Rank,
+        place.Pile.Username.Value,
+        place.Pile.BadgeColor,
+        place.Pile.Tier,
+        ProfilePhotoEndpoints.AddressOf(place.Pile.Photo),
+        place.Pile.IsYou,
+        place.Pile.BeerCount,
+        [.. place.Pile.Colors.Select(ColorCountResponse.From)]);
+}

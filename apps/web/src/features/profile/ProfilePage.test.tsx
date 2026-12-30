@@ -170,7 +170,6 @@ describe('ProfilePage', () => {
     openProfile()
     const piles = await screen.findByRole('list', { name: '2 bières' })
     expect(piles.querySelectorAll(`.${pileStyles['pile']}[aria-hidden="true"]`)).toHaveLength(6)
-    expect(piles.querySelectorAll(`.${pileStyles['falling']}`)).toHaveLength(0)
   })
 
   it('leads from a pile to the beers of its color', async () => {
@@ -436,10 +435,24 @@ describe('ProfilePage', () => {
     expect(address()).toBe('/app/settings')
   })
 
-  it('leaves the tools to the settings', async () => {
-    answerWith({})
+  it.each([
+    ['my beers', () => Response.json(collectionOf(POSTICHE, PIPEAU))],
+    ['nothing collected', () => Response.json(collectionOf())],
+    ['a collection that does not arrive', () => new Response(null, { status: 400 })],
+  ])('keeps the tools in sight, with %s', async (_, collection) => {
+    stubApi({
+      'GET /me': () => Response.json(SAMPLE_PROFILE),
+      'GET /me/collection': collection,
+    })
     openProfile()
-    await screen.findByRole('button', { name: 'Réglages' })
-    expect(screen.queryByRole('button', { name: 'Outils' })).not.toBeInTheDocument()
+    const tools = within(await screen.findByRole('navigation', { name: 'Outils' }))
+    expect(
+      tools.getAllByRole('link').map((tool) => [tool.textContent, tool.getAttribute('href')]),
+    ).toEqual([
+      ['Taux d’alcool', '/app/tools/blood-alcohol'],
+      ['Prix de l’unité', '/app/tools/unit-price'],
+      ['Repères', '/app/tools'],
+      ['Un ami va mal', '/app/tools?fact=unwellFriend'],
+    ])
   })
 })

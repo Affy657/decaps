@@ -13,6 +13,7 @@ import {
   useFollowers,
   useFollowing,
   useLeaderboard,
+  useWorldLeaderboard,
   useMember,
   useMemberCollection,
   useSentBeers,
@@ -72,6 +73,7 @@ describe('the screens that the phone keeps', () => {
   it.each<readonly [string, string, () => unknown]>([
     ['the activity', '/me/feed', useFeed],
     ['the leaderboard', '/me/leaderboard', useLeaderboard],
+    ['the world leaderboard', '/me/leaderboard/world', useWorldLeaderboard],
     ['the beers that friends sent', '/me/sent-beers', useSentBeers],
     ['the followed members', '/me/following', useFollowing],
     ['the followers', '/me/followers', useFollowers],

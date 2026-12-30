@@ -3,7 +3,7 @@ import { Button } from '@/shared/components/Button/Button'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { beerLinkPath } from '@/shared/paths'
 import { canShare, useCopy, useShare } from '@/shared/useLinkSharing'
-import styles from './BeerMenu.module.css'
+import styles from './ActionsMenu.module.css'
 
 type ShareBeerProps = {
   readonly beer: { readonly id: string; readonly name: string }

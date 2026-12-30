@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { BeerMenu } from '@/features/collection/BeerMenu'
-import styles from '@/features/collection/BeerMenu.module.css'
+import { ActionsMenu } from '@/features/collection/ActionsMenu'
+import styles from '@/features/collection/ActionsMenu.module.css'
 import { hasGainedLevel } from '@/features/collection/progress'
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
@@ -36,7 +36,7 @@ export function ScannedBeerMenu({ beer, answer, isNeverSeen, onCorrect }: Scanne
     onCorrect(correction)
   }
   return (
-    <BeerMenu
+    <ActionsMenu
       open={isOpen}
       title={beer.name}
       onOpen={() => setIsOpen(true)}
@@ -59,6 +59,6 @@ export function ScannedBeerMenu({ beer, answer, isNeverSeen, onCorrect }: Scanne
           </Button>
         )}
       </div>
-    </BeerMenu>
+    </ActionsMenu>
   )
 }

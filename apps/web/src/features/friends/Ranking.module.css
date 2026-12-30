@@ -1,0 +1,34 @@
+.card {
+  display: grid;
+  padding-block: 0;
+  overflow: hidden;
+}
+
+.places {
+  list-style: none;
+}
+
+.place + .place {
+  border-top: 2px dashed var(--color-line);
+}
+
+.mine {
+  margin-inline: calc(-1 * var(--space-3-5));
+  padding-inline: var(--space-3-5);
+  background: var(--color-own-row);
+}
+
+.place.mine,
+.mine + .place,
+.place.afterGap {
+  border-top-color: transparent;
+}
+
+.afterGap::before {
+  display: block;
+  width: 0;
+  height: var(--space-5);
+  margin-inline-start: var(--space-3);
+  border-left: var(--space-1) dotted currentcolor;
+  content: '';
+}

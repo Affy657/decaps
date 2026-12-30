@@ -1,5 +1,6 @@
 .words {
   container-type: inline-size;
+  text-align: center;
   font-weight: var(--font-weight-bold);
   overflow-wrap: anywhere;
 }

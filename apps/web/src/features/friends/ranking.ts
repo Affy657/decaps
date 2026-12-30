@@ -1,37 +1,33 @@
-import type { Pile } from '@/shared/api/client'
+import type { Pile, WorldPlace } from '@/shared/api/client'
 
-export const PODIUM_PLACES = 3
-const ROWS = 7
-const LONGEST_WHOLE_RANKING = 9
-const ROWS_BEFORE_GAP = 4
+const FIRST_PLACES = 3
+const ROWS = 5
+const LONGEST_WHOLE_RANKING = 7
 
-export type RankedPile = Pile & { readonly rank: number }
-export type RankedRow = { readonly pile: RankedPile; readonly isAfterGap: boolean }
-
-export function rankPiles(piles: readonly Pile[]): readonly RankedPile[] {
-  return piles.map((pile) => ({
+export function rankPiles(piles: readonly Pile[]): readonly WorldPlace[] {
+  return piles.map((pile, position) => ({
     ...pile,
+    place: position + 1,
     rank: 1 + piles.filter(({ beerCount }) => beerCount > pile.beerCount).length,
   }))
 }
 
-export const isLongRanking = (piles: readonly RankedPile[]) => piles.length > LONGEST_WHOLE_RANKING
-
-export const wholeRanking = (piles: readonly RankedPile[]): readonly RankedRow[] =>
-  piles.map((pile) => ({ pile, isAfterGap: false }))
-
-export function foldRanking(piles: readonly RankedPile[]): readonly RankedRow[] {
-  if (!isLongRanking(piles)) return wholeRanking(piles)
-  const mine = piles.findIndex(({ isYou }) => isYou)
-  if (mine < ROWS) return wholeRanking(piles.slice(0, ROWS))
-  const neighbors = piles.slice(mine - 1, mine + 2)
-  return [
-    ...wholeRanking(piles.slice(0, ROWS_BEFORE_GAP)),
-    ...neighbors.map((pile, place) => ({ pile, isAfterGap: place === 0 })),
-  ]
+export function foldRanking(places: readonly WorldPlace[]): readonly WorldPlace[] {
+  if (places.length <= LONGEST_WHOLE_RANKING) return places
+  const mine = places.findIndex(({ isYou }) => isYou)
+  if (mine < ROWS) return places.slice(0, ROWS)
+  return [...places.slice(0, FIRST_PLACES), ...places.slice(mine - 1, mine + 2)]
 }
 
-export function firstHiddenPlace(rows: readonly RankedRow[]): number {
-  const gap = rows.findIndex(({ isAfterGap }) => isAfterGap)
-  return gap === -1 ? rows.length : gap
+export const firstHiddenPosition = (
+  places: readonly WorldPlace[],
+  shown: readonly WorldPlace[],
+): number => places.findIndex((place) => !shown.includes(place))
+
+export const isAfterGap = (places: readonly WorldPlace[], position: number): boolean => {
+  const before = places[position - 1]
+  return before !== undefined && places[position]?.place !== before.place + 1
 }
+
+export const myPlaceIn = (places: readonly WorldPlace[]): WorldPlace | undefined =>
+  places.find(({ isYou }) => isYou)

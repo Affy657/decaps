@@ -1,6 +1,31 @@
 {
   "versions": [
     {
+      "version": "0.47.0",
+      "date": "2026-12-30",
+      "added": [
+        {
+          "fr": "Un classement mondial rejoint celui de tes potes. Il compte les bières différentes, jamais les verres. Pas envie d’y être ? Un bouton dans les réglages.",
+          "en": "A world leaderboard joins the one of your friends. It counts different beers, never drinks. Rather stay out of it? There is a switch in the settings."
+        }
+      ],
+      "changed": [
+        {
+          "fr": "Tes abonnements et tes abonnés s’ouvrent depuis ton profil, et la page Amis commence par tes deux places au classement.",
+          "en": "Who you follow and who follows you now open from your profile, and the friends page starts with your two ranks."
+        },
+        {
+          "fr": "Le profil d’un ami ressemble au tien : ses chiffres sur une carte, puis vos goûts en commun.",
+          "en": "The profile of a friend looks like yours: their figures on one card, then your shared tastes."
+        },
+        {
+          "fr": "Les outils sont sur ton profil : taux d’alcool, prix de l’unité, repères, et qui appeler quand un ami va mal.",
+          "en": "The tools are on your profile: alcohol level, price of a unit, facts, and who to call when a friend is unwell."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.46.0",
       "date": "2026-12-30",
       "added": [],
