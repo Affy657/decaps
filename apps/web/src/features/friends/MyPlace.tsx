@@ -22,10 +22,10 @@ function Mine({ places, among, risesAs }: MineProps) {
   if (mine === undefined) return <span className={styles.sortBy}>{leaderboard.sortBy}</span>
   return (
     <span className={styles.mine}>
-      <MemberBadge member={mine} />
       <RankFigure rank={mine.rank} risesAs={risesAs}>
         {among}
       </RankFigure>
+      <MemberBadge member={mine} />
     </span>
   )
 }

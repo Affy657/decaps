@@ -93,6 +93,19 @@ for (const width of [320, 360, 393]) {
       }
     })
 
+    test('my rank and the chosen statistic share one line', async ({ page }) => {
+      for (const statistic of ['formats', 'breweries', 'discoveries']) {
+        await openAtExtremes(page, `/app/friends/world?by=${statistic}`)
+        const button = page.getByRole('button', { name: /^Classer par/ })
+        const rank = page.getByText('au monde')
+        await expect(rank).toBeVisible()
+        const [words, pill] = await Promise.all([rank.boundingBox(), button.boundingBox()])
+        expect((words?.x ?? width) + (words?.width ?? width)).toBeLessThan(pill?.x ?? 0)
+        expect(words?.y).toBeLessThan((pill?.y ?? 0) + (pill?.height ?? 0))
+        expect((pill?.x ?? width) + (pill?.width ?? width)).toBeLessThan(width)
+      }
+    })
+
     test('my level stays inside the screen', async ({ page }) => {
       await openAtExtremes(page, '/app/profile')
       const level = await page.getByRole('button', { name: /^Niveau/ }).boundingBox()

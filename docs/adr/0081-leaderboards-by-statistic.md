@@ -27,4 +27,5 @@ This replaces two choices of [0075](0075-a-leaderboard-of-the-world.md): ranking
 
 ## Consequences
 
-- Each reading of the world counts the collections of every member. MEASURE
+- Each reading of the world counts the collections of every member: 0.2 seconds for 2,000 members with 20 beers each, measured on 2026-12-30. The discoveries are a `UNION` for that reason: written with an `OR`, the same count took up to 19 seconds on tables that Postgres had not analyzed yet.
+- A stored count can still replace it without changing the contract.

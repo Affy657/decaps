@@ -7,7 +7,6 @@ import numberStyles from './RankNumber.module.css'
 export function GhostMine() {
   return (
     <span className={styles.mine} aria-hidden="true">
-      <GhostBadge />
       <span className={styles.ghostWords}>
         <span className={figureStyles.figure}>
           <span className={numberStyles.rank}>
@@ -16,6 +15,7 @@ export function GhostMine() {
           <GhostLine length="full" />
         </span>
       </span>
+      <GhostBadge />
     </span>
   )
 }

@@ -1,4 +1,5 @@
 using Decaps.Application.Friends;
+using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Domain.Series;
@@ -66,11 +67,14 @@ internal static class MemberScores
         IQueryable<CollectedBeer> owned,
         CancellationToken cancellationToken) =>
         owned
-            .Where(collected => collected.IsDiscovery || context.Additions.Any(addition =>
-                addition.MemberId == collected.MemberId
-                && addition.BeerId == collected.BeerId
-                && addition.Name != null))
-            .GroupBy(collected => collected.MemberId)
+            .Where(collected => collected.IsDiscovery)
+            .Select(collected => new { collected.MemberId, collected.BeerId })
+            .Union(owned.Join(
+                context.Additions.Where(addition => addition.Name != null),
+                collected => new { MemberId = (MemberId?)collected.MemberId, BeerId = (BeerId?)collected.BeerId },
+                addition => new { addition.MemberId, addition.BeerId },
+                (collected, _) => new { collected.MemberId, collected.BeerId }))
+            .GroupBy(found => found.MemberId)
             .Select(found => new { Member = found.Key, Count = found.Count() })
             .ToDictionaryAsync(member => member.Member, member => member.Count, cancellationToken);
 
