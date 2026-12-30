@@ -13,6 +13,7 @@ import {
   progress,
   scan,
   addScanned,
+  scanShampoo,
   unknownCode,
 } from './scan'
 
@@ -69,6 +70,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
     test('every text of a beer that looks like the new one stands out', async ({ page }) => {
       await openLookAlike(page)
       expect(await findWeakTexts(page, 'dialog[open]')).toEqual([])
+    })
+
+    test('every text about a product that is not a beer stands out', async ({ page }) => {
+      await scanShampoo(page)
+      expect(await findWeakTexts(page)).toEqual([])
     })
 
     test('every text of a wrong typed code stands out', async ({ page }) => {

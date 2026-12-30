@@ -19,7 +19,7 @@ import {
   friendWithBeer,
   ownedBeer,
 } from '@/features/collection/testBeers'
-import type { Language } from '@/shared/i18n/languages'
+import { keepLanguageChoice, type Language } from '@/shared/i18n/languages'
 import { PROFILE_KEY } from '@/shared/api/queryClient'
 import { answering, startSimulation, stopSimulation } from '@/shared/simulation/simulation'
 import { seriesOf } from '@/features/series/testSeries'
@@ -261,6 +261,7 @@ describe('ScanPage', () => {
 
   afterEach(() => {
     stopSimulation()
+    keepLanguageChoice('phone')
     onlineManager.setOnline(true)
     vi.unstubAllGlobals()
     removeVibrator()
@@ -1078,6 +1079,41 @@ describe('ScanPage', () => {
       'aria-pressed',
       'true',
     )
+  })
+
+  it('jokes about a book, which is never a beer', async () => {
+    keepLanguageChoice('fr')
+    readCode(beerCode('9782000000013'))
+    answerWith(200, UNKNOWN_CODE, codeRoute('09782000000013'))
+    const vibrator = stubVibrator()
+    const { container } = renderPage()
+    expect(await screen.findByRole('heading', { name: 'Bonne lecture\u00a0!' })).toHaveFocus()
+    expect(vibrator).toHaveBeenCalledOnce()
+    expect(screen.getByRole('img', { name: 'Un livre, barré' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Si, c’est une bière' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voir ma collection' })).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+    await press('Scanner une bière')
+    expect(scanner.scan).toHaveBeenCalledOnce()
+  })
+
+  it('adds the beer of a maker that it took for another product', async () => {
+    keepLanguageChoice('fr')
+    readCode(beerCode('3068320124544'))
+    answerWith(200, UNKNOWN_CODE, codeRoute('03068320124544'))
+    renderPage()
+    await screen.findByRole('heading', { name: 'Van Damme l’a dit' })
+    expect(scanner.stop).not.toHaveBeenCalled()
+    await press('Si, c’est une bière')
+    expect(await screen.findByRole('heading', { name: 'Nouveau code' })).toBeInTheDocument()
+    expect(scanner.stop).toHaveBeenCalled()
+  })
+
+  it('never jokes about a beer of the catalog, whoever makes it', async () => {
+    readCode(beerCode('3068320124544'))
+    answerWith(200, notOwned, codeRoute('03068320124544'))
+    renderPage()
+    expect(await screen.findByRole('heading', { name: 'Nouvelle bière' })).toBeInTheDocument()
   })
 
   it('refuses a pack', async () => {

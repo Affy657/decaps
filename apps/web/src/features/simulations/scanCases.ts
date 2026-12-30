@@ -112,6 +112,9 @@ const sendingUnknown = (
     facts,
   )
 
+const scanningOther = (digits: string) =>
+  sendingUnknown(OUTCOMES.unknownCode, [], { scannedCode: toGtin(digits, 'ean_13') })
+
 const photographing = (photoProblem: PhotoProblem) =>
   sendingUnknown(OUTCOMES.unknownCode, [], { photoProblem })
 
@@ -198,6 +201,14 @@ export const unknownCodeCases = {
   photoTooDark: photographing('dark'),
   photoTinted: photographing('tinted'),
   photoBlurry: photographing('blurry'),
+  book: scanningOther('9782000000013'),
+  toothpaste: scanningOther('8718951000018'),
+  shampoo: scanningOther('3600542000017'),
+  toiletPaper: scanningOther('3133200000017'),
+  pasta: scanningOther('8076800000016'),
+  petFood: scanningOther('3065890000018'),
+  water: scanningOther('3068320000015'),
+  anything: scanningOther('8000500000014'),
 }
 
 export const canCases = {

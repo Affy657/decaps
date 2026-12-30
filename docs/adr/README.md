@@ -86,6 +86,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0078](0078-every-collection-of-a-member-is-open.md) | Every collection of a member is open to the others | Accepted |
 | [0079](0079-the-icon-of-the-app-counts-what-is-new.md) | The icon of the app counts what is new | Accepted |
 | [0080](0080-the-logo-of-a-brewery.md) | The logo of a brewery, on its beer mat | Accepted |
+| [0081](0081-joke-about-what-is-not-a-beer.md) | Joke about what is not a beer | Accepted |
 
 ## Format
 
