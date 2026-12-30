@@ -1,16 +1,17 @@
-.link {
+.sent {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin-top: var(--space-5);
-  padding-block: var(--space-3);
-  border-top: 2px dashed var(--color-line);
-  color: inherit;
+  padding: var(--space-2-5) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-hard);
+  color: var(--color-text);
   font-weight: var(--font-weight-bold);
   text-decoration: none;
 }
 
-.link:focus-visible {
+.sent:focus-visible {
   box-shadow: var(--shadow-focus);
 }
 

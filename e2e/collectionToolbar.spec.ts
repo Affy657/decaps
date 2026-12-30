@@ -30,6 +30,7 @@ test('a format of the profile opens the collection on the beers that come in it'
   page,
 }) => {
   await openAsMember(page, '/app/profile')
+  await page.getByRole('button', { name: /formats$/ }).click()
   await page.getByRole('link', { name: /33 cl Bouteille \d/ }).click()
   await expect(page).toHaveURL('/app/collection?filters=bottle33')
   const format = page.getByRole('group', { name: 'Format' }).getByRole('button')

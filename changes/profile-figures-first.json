@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**The profile opens on its figures**: beers, formats, average and oddities on one card, right under a level that takes a single line.",
+  "news": {
+    "fr": "Ton profil commence par tes chiffres : bières, formats, moyenne et hors-série sur une seule carte.",
+    "en": "Your profile starts with your figures: beers, formats, average and oddities on a single card."
+  }
+}

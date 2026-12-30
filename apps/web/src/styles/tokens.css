@@ -380,7 +380,8 @@
   --level-badge-size: calc(5 * var(--phone-rem));
   --path-badge-size: calc(4 * var(--phone-rem));
   --path-line-width: calc(0.5 * var(--phone-rem));
-  --own-average-cap-size: calc(5.5 * var(--phone-rem));
+  --figure-line: calc(0.125 * var(--phone-rem));
+  --figures-height: calc(6.75 * var(--phone-rem));
   --own-pile-width: min(calc(2.75 * var(--phone-rem)), 11.5vw);
   --own-band-height: calc(5 * var(--phone-rem));
   --lone-favorite-width: 42%;
@@ -402,7 +403,6 @@
   --new-count-cap-size: calc(1.5625 * var(--phone-rem));
   --new-mark-size: calc(0.6875 * var(--phone-rem));
   --count-cap-size: calc(2.375 * var(--phone-rem));
-  --format-width: min(calc(6 * var(--phone-rem)), 24.5vw);
   --follow-width: calc(7.75 * var(--phone-rem));
   --follow-narrow-width: calc(6.25 * var(--phone-rem));
   --row-frame-width: clamp(calc(3.5 * var(--phone-rem)), 17.5vw, calc(4.25 * var(--phone-rem)));

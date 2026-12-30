@@ -364,9 +364,13 @@ export const fr = {
   },
   profile: {
     memberSince: (date: Date) => `Membre depuis ${monthFormat.format(date)}`,
-    averageRating: 'Note moyenne',
+    number: (value: number) => decimalFormat.format(value),
+    figures: {
+      beers: (count: number): string => (count > 1 ? 'bières' : 'bière'),
+      formats: (count: number): string => (count > 1 ? 'formats' : 'format'),
+      average: 'moyenne',
+    },
     otherColor: 'Autre',
-    allFormats: 'Tout voir',
     missing: 'Ce membre n’existe pas',
     missingText: 'Ce profil n’existe plus, ou le lien est incomplet.',
     seeFriends: 'Voir mes amis',
