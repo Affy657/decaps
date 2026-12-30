@@ -6,6 +6,9 @@ import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { Button } from '@/shared/components/Button/Button'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { Card } from '@/shared/components/Card/Card'
+import { GhostButton } from '@/shared/components/Ghosts/GhostButton'
+import { GhostLine } from '@/shared/components/Ghosts/GhostLine'
+import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import { MissingFrame } from '@/shared/components/MessageScreen/MissingFrame'
@@ -137,6 +140,35 @@ function MissingFrameSpecimen() {
   )
 }
 
+function GhostSpecimens() {
+  return (
+    <>
+      <Specimen name="Ghosts">
+        <Card>
+          <Ghosts>
+            <GhostLine length="short" />
+            <GhostLine length="full" />
+            <GhostButton />
+          </Ghosts>
+        </Card>
+      </Specimen>
+      <Specimen name="GhostLine">
+        <GhostLine length="full" />
+        <GhostLine length="long" />
+        <GhostLine />
+        <GhostLine length="short" />
+      </Specimen>
+      <Specimen name="GhostButton">
+        <GhostButton />
+        <Row>
+          <GhostButton shape="round" />
+          <GhostButton shape="chip" />
+        </Row>
+      </Specimen>
+    </>
+  )
+}
+
 export function FeedbackSpecimens() {
   const texts = useTexts()
   const { design } = usePageTexts()
@@ -213,6 +245,7 @@ export function FeedbackSpecimens() {
           <Spinner size="lg" ariaLabel={texts.common.loading} />
         </Row>
       </Specimen>
+      <GhostSpecimens />
       <PageHeaderSpecimen />
       <SheetSpecimen />
       <InfoSheetSpecimen />

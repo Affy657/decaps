@@ -10,6 +10,7 @@ import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { ChooseFavorites } from './ChooseFavorites'
 import styles from './FavoritesPage.module.css'
+import { GhostFavorites } from './GhostFavorites'
 
 type FavoritesScreenProps = {
   readonly collection: Collection | undefined
@@ -21,14 +22,19 @@ function FavoritesScreen({ collection, problem, onRetry }: FavoritesScreenProps)
   const texts = useTexts()
   const goBack = useGoBack(PATHS.profile)
   if (collection !== undefined) return <ChooseFavorites collection={collection} onBack={goBack} />
+  const header = { title: texts.favorites.title, onBack: goBack }
+  if (problem === null) {
+    return (
+      <>
+        <LoadingCollection header={header} text={texts.collection.loadingText} />
+        <GhostFavorites />
+      </>
+    )
+  }
   return (
     <>
-      <CollectionHeader title={texts.favorites.title} onBack={goBack} />
-      {problem === null ? (
-        <LoadingCollection text={texts.collection.loadingText} />
-      ) : (
-        <OutageScreen problem={problem} onRetry={onRetry} />
-      )}
+      <CollectionHeader {...header} />
+      <OutageScreen problem={problem} onRetry={onRetry} />
     </>
   )
 }

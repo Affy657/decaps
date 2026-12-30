@@ -1,4 +1,5 @@
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
+import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useCurrentTime } from '@/shared/useCurrentTime'
@@ -19,14 +20,13 @@ const GHOST_DAYS = [3, 2, 1]
 function LoadingFeed() {
   const texts = useTexts()
   return (
-    <>
-      <output className={styles.loading}>{texts.activity.loading}</output>
-      <div className={styles.cards} aria-hidden="true">
+    <Ghosts text={texts.activity.loading}>
+      <div className={styles.cards}>
         {GHOST_DAYS.map((beers) => (
           <GhostDay key={beers} beers={beers} />
         ))}
       </div>
-    </>
+    </Ghosts>
   )
 }
 

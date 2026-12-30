@@ -4,7 +4,8 @@ import { GhostFrames } from '@/features/beers/FrameGrid'
 import { ArrangedBeers } from '@/features/collection/ArrangedBeers'
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import { CollectionHeader } from '@/features/collection/CollectionHeader'
-import { LoadingCollection } from '@/features/collection/LoadingCollection'
+import { LoadingBeers } from '@/features/collection/LoadingCollection'
+import { LoadingHeader } from '@/features/collection/LoadingHeader'
 import { MemoryNotice } from '@/features/collection/MemoryNotice'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -37,11 +38,12 @@ function MemberBeers({ username, beers }: MemberBeersProps) {
       />
     )
   }
+  const Header = beers.isLoading ? LoadingHeader : CollectionHeader
   return (
     <>
-      <CollectionHeader title={title} onBack={goBack} />
+      <Header title={title} onBack={goBack} />
       <div className={styles.content}>
-        <Loaded query={beers} loading={<LoadingCollection text={texts.memberCollection.loading} />}>
+        <Loaded query={beers} loading={<LoadingBeers text={texts.memberCollection.loading} />}>
           {() => (
             <EmptyPanel
               picture={<GhostFrames count={FRAMES} />}
