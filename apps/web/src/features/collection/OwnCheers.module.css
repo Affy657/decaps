@@ -2,15 +2,10 @@
   display: flex;
   align-items: center;
   gap: var(--space-3-5);
-  margin-top: var(--space-6);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-raised);
-  box-shadow: var(--shadow-hard);
+  padding-block: var(--space-3);
 }
 
 .names {
   min-width: 0;
-  font-weight: var(--font-weight-medium);
   overflow-wrap: anywhere;
 }

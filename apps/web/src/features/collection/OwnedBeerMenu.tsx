@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from 'lucide-react'
+import { Pencil, StarOff, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/shared/components/Button/Button'
@@ -17,10 +17,11 @@ import { useRemoval, useRemovalOnLeave } from './useRemoval'
 type OwnedBeerMenuProps = {
   readonly beer: CollectedBeer
   readonly isShareable: boolean
+  readonly onRemoveRating: (() => void) | undefined
 }
 
-export function OwnedBeerMenu({ beer, isShareable }: OwnedBeerMenuProps) {
-  const { removal, suggestChange } = useTexts()
+export function OwnedBeerMenu({ beer, isShareable, onRemoveRating }: OwnedBeerMenuProps) {
+  const { beerPage, removal, suggestChange } = useTexts()
   const navigate = useNavigate()
   const remove = useRemoval()
   const removeOnLeave = useRemovalOnLeave(beer)
@@ -36,6 +37,10 @@ export function OwnedBeerMenu({ beer, isShareable }: OwnedBeerMenuProps) {
   const removeFormat = (format: BeerFormat) => {
     close()
     remove(beer, format)
+  }
+  const removeRating = () => {
+    close()
+    onRemoveRating?.()
   }
   const removeBeer = () => {
     removeOnLeave()
@@ -65,6 +70,12 @@ export function OwnedBeerMenu({ beer, isShareable }: OwnedBeerMenuProps) {
           <Pencil className={styles.icon} aria-hidden="true" />
           {suggestChange.title}
         </ButtonLink>
+        {onRemoveRating !== undefined && (
+          <Button variant="secondary" fullWidth onClick={removeRating}>
+            <StarOff className={styles.icon} aria-hidden="true" />
+            {beerPage.removeRating}
+          </Button>
+        )}
         <Button variant="danger" fullWidth onClick={() => setIsRemoving(true)}>
           <Trash2 className={styles.icon} aria-hidden="true" />
           {hasSeveral ? removal.open : removal.removeBeer}

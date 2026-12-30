@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**A lighter beer page**: the name comes before the volume, and everything below fits in three blocks: your rating, your friends, the beer. Removing a rating is now behind the three dots.",
+  "news": {
+    "fr": "La fiche d’une bière est plus claire : ta note, tes amis, puis la bière.",
+    "en": "The page of a beer is clearer: your rating, your friends, then the beer."
+  }
+}

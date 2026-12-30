@@ -1,40 +1,24 @@
-.section {
-  padding-top: var(--space-6);
-}
-
-.title {
-  padding-bottom: var(--space-2-5);
-  font: var(--font-section);
-}
-
 .totals {
-  display: grid;
-  grid-auto-columns: minmax(auto, 1fr);
-  grid-auto-flow: column;
-  padding: var(--space-3) var(--space-1);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-raised);
-  box-shadow: var(--shadow-hard);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
+  padding-block: var(--space-3);
   list-style: none;
-  text-align: center;
 }
 
-.total + .total {
-  border-left: 2px dashed var(--color-line);
-}
-
-.value {
+.total {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: var(--space-1-5);
-  font: var(--font-heading-sm);
   white-space: nowrap;
 }
 
-.value svg {
+.total strong {
+  font: var(--font-label);
+}
+
+.total svg {
   flex: none;
   width: var(--icon-size);
   height: var(--icon-size);

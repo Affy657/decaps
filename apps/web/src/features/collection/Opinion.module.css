@@ -1,5 +1,5 @@
 .section {
-  padding-top: var(--space-5);
+  padding-top: var(--space-1);
 }
 
 .heading {
@@ -11,7 +11,6 @@
   gap: var(--space-2);
   min-height: var(--tap-target-min);
   margin-bottom: var(--space-2);
-  padding-inline-end: var(--rating-cap-size);
 }
 
 .title {
@@ -24,5 +23,7 @@
 }
 
 .stars {
-  margin-bottom: var(--space-2);
+  display: grid;
+  justify-items: center;
+  padding-block: var(--space-2);
 }
