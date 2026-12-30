@@ -1,0 +1,8 @@
+{
+  "kind": "fixed",
+  "changelog": "**Pages load in their own shape**: the page of a beer, the friends, the leaderboards, the notifications and the settings show the outline of what is coming instead of a spinner.",
+  "news": {
+    "fr": "Fini le rond qui tourne sur la fiche d’une bière, chez tes amis et dans les réglages : chaque page montre déjà sa forme.",
+    "en": "No more spinner on the page of a beer, among your friends and in the settings: each page already shows its shape."
+  }
+}

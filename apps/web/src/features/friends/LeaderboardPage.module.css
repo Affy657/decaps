@@ -5,11 +5,6 @@
   padding: var(--space-3) var(--page-gutter) var(--space-10);
 }
 
-.loading {
-  font: var(--font-section);
-}
-
-.rows,
 .choices {
   display: grid;
   gap: var(--space-3);

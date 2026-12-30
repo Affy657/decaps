@@ -6,14 +6,16 @@ import { problemOf, problemText, problemTitle } from '@/shared/api/problem'
 import { findNetwork } from '@/shared/api/findNetwork'
 import { Button } from '@/shared/components/Button/Button'
 import { Chip } from '@/shared/components/Chip/Chip'
+import { GhostButton } from '@/shared/components/Ghosts/GhostButton'
+import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { ResultCount } from '@/shared/ResultCount'
 import { SearchField } from '@/shared/components/SearchField/SearchField'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
-import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { searchList } from '@/shared/searchList'
 import type { CollectedBeer } from './collectedBeer'
+import { GhostRecipients } from './GhostRecipients'
 import { RecipientRow } from './RecipientRow'
 import styles from './SendBeer.module.css'
 import { ShareBeer } from './ShareBeer'
@@ -70,9 +72,16 @@ function Recipients({ query, sending }: RecipientsProps) {
   const problem = problemOf(error, isPaused)
   if (problem === null) {
     return (
-      <div className={styles.waiting}>
-        <Spinner size="lg" ariaLabel={texts.common.loading} />
-      </div>
+      <Ghosts>
+        <div className={styles.content}>
+          <GhostRecipients />
+          <div className={styles.words}>
+            {SENT_WORDS.map((word) => (
+              <GhostButton key={word} shape="chip" />
+            ))}
+          </div>
+        </div>
+      </Ghosts>
     )
   }
   const retry = () => {
@@ -138,6 +147,14 @@ function SendingFooter({ sending }: { readonly sending: Sending }) {
   )
 }
 
+function GhostFooter() {
+  return (
+    <div className={styles.footer} aria-hidden="true">
+      <GhostButton />
+    </div>
+  )
+}
+
 type SendBeerProps = {
   readonly beer: CollectedBeer
   readonly isShareable: boolean
@@ -153,6 +170,7 @@ export function SendBeer({ beer, isShareable }: SendBeerProps) {
     setIsOpen(true)
   }
   const hasFooter = sending.canSend || sending.sentCount > 0 || sending.error !== null
+  const footer = hasFooter ? <SendingFooter sending={sending} /> : undefined
   return (
     <>
       <IconButton icon={Send} ariaLabel={texts.sending.open} variant="raised" onClick={open} />
@@ -162,7 +180,7 @@ export function SendBeer({ beer, isShareable }: SendBeerProps) {
         info={{ title: texts.sending.open, text: texts.sending.rule }}
         closeLabel={texts.common.close}
         onClose={() => setIsOpen(false)}
-        footer={hasFooter ? <SendingFooter sending={sending} /> : undefined}
+        footer={recipients.isLoading ? <GhostFooter /> : footer}
       >
         <div className={styles.content}>
           <Recipients query={recipients} sending={sending} />
