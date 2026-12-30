@@ -359,7 +359,7 @@ export const friendsCases = {
     ({ username }) => ({
       'GET /me/leaderboard': answering([...PODIUM_FRIENDS, myPile(username)]),
     }),
-    { kept: writtenNumbers({ friendsRank: 5, friendsBeers: 5 }) },
+    { kept: writtenNumbers({ friendsRank: 12, friendsBeers: 1 }) },
   ),
   firstInTheWorld: caseAt(PATHS.worldLeaderboard, ({ username }) => ({
     'GET /me/leaderboard/world': answering(worldAround(username, 1)),

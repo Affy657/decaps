@@ -1,14 +1,14 @@
 .number {
-  position: relative;
+  display: inline-grid;
 }
 
 .reached {
+  grid-area: 1 / 1;
   -webkit-text-fill-color: transparent;
 }
 
 .running {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
   white-space: nowrap;
   animation: count var(--duration-count) linear var(--count-at, var(--count-delay)) both;
 }
