@@ -8,6 +8,7 @@ import type {
   MemberSummary,
   Pile,
   ReceivedBeer,
+  Scores,
   SentBeers,
   TastedBeer,
 } from '@/shared/api/client'
@@ -43,7 +44,23 @@ export function memberWith(facts: Partial<MemberSummary> = {}): MemberSummary {
   }
 }
 
-export function pileWith(facts: Partial<Pile> = {}): Pile {
+export function scoresWith(facts: Partial<Scores> = {}): Scores {
+  return {
+    beers: 3,
+    formats: 0,
+    level: 0,
+    series: 0,
+    breweries: 0,
+    countries: 0,
+    styles: 0,
+    discoveries: 0,
+    ...facts,
+  }
+}
+
+type PileFacts = Partial<Omit<Pile, 'scores'>> & { readonly scores?: Partial<Scores> }
+
+export function pileWith({ scores, ...facts }: PileFacts = {}): Pile {
   const beerCount = facts.beerCount ?? 3
   return {
     username: 'Lucas',
@@ -53,6 +70,7 @@ export function pileWith(facts: Partial<Pile> = {}): Pile {
     isYou: false,
     beerCount,
     colors: [{ color: 'blonde', beerCount }],
+    scores: scoresWith({ beers: beerCount, ...scores }),
     ...facts,
   }
 }

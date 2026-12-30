@@ -25,6 +25,7 @@ export function WantedCaps({ queue, gone, settled }: WantedCapsProps) {
       {caps.map(({ color, place }) => (
         <svg
           key={settled + place}
+          aria-hidden="true"
           className={styles.cap}
           viewBox={CAP_BOX}
           data-color={color}

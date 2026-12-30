@@ -1,16 +1,22 @@
 import type { Pile, WorldPlace } from '@/shared/api/client'
+import type { Statistic } from '@/shared/domain/statistic'
 
 const FIRST_PLACES = 3
 export const ROWS = 5
 const LONGEST_WHOLE_RANKING = 7
 
-export function rankPiles(piles: readonly Pile[]): readonly WorldPlace[] {
-  return piles.map((pile, position) => ({
+const placedIn =
+  (piles: readonly Pile[], statistic: Statistic) =>
+  (pile: Pile, position: number): WorldPlace => ({
     ...pile,
     place: position + 1,
-    rank: 1 + piles.filter(({ beerCount }) => beerCount > pile.beerCount).length,
-  }))
-}
+    rank: 1 + piles.filter(({ scores }) => scores[statistic] > pile.scores[statistic]).length,
+  })
+
+export const rankPiles = (piles: readonly Pile[], statistic: Statistic): readonly WorldPlace[] =>
+  piles
+    .toSorted((one, other) => other.scores[statistic] - one.scores[statistic])
+    .map(placedIn(piles, statistic))
 
 export function foldRanking(places: readonly WorldPlace[]): readonly WorldPlace[] {
   if (places.length <= LONGEST_WHOLE_RANKING) return places
@@ -31,3 +37,6 @@ export const isAfterGap = (places: readonly WorldPlace[], position: number): boo
 
 export const myPlaceIn = (places: readonly WorldPlace[]): WorldPlace | undefined =>
   places.find(({ isYou }) => isYou)
+
+export const myRankAmong = (piles: readonly Pile[], statistic: Statistic): number | null =>
+  myPlaceIn(rankPiles(piles, statistic))?.rank ?? null

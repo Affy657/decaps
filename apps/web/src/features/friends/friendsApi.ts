@@ -10,14 +10,22 @@ import {
   type ReportSubject,
   type SentBeers,
   type WorldPlace,
+  type WorldRanks,
 } from '@/shared/api/client'
+import type { Statistic } from '@/shared/domain/statistic'
 
 export async function readLeaderboard(): Promise<readonly Pile[]> {
   return dataOf(await apiClient.GET('/me/leaderboard'))
 }
 
-export async function readWorldLeaderboard(): Promise<readonly WorldPlace[]> {
-  return dataOf(await apiClient.GET('/me/leaderboard/world'))
+export async function readWorldLeaderboard(statistic: Statistic): Promise<readonly WorldPlace[]> {
+  return dataOf(
+    await apiClient.GET('/me/leaderboard/world', { params: { query: { by: statistic } } }),
+  )
+}
+
+export async function readWorldRanks(): Promise<WorldRanks> {
+  return dataOf(await apiClient.GET('/me/leaderboard/world/ranks'))
 }
 
 export async function readFollowing(): Promise<readonly MemberSummary[]> {

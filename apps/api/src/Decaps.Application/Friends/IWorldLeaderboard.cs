@@ -4,5 +4,10 @@ namespace Decaps.Application.Friends;
 
 public interface IWorldLeaderboard
 {
-    Task<IReadOnlyList<WorldPlace>> ReadAsync(MemberId reader, CancellationToken cancellationToken);
+    Task<WorldRanking> ReadRankingAsync(MemberId reader, CancellationToken cancellationToken);
+
+    Task<IReadOnlyDictionary<MemberId, Pile>> ReadPilesAsync(
+        MemberId reader,
+        IReadOnlyCollection<MemberId> owners,
+        CancellationToken cancellationToken);
 }

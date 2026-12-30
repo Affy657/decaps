@@ -1,7 +1,7 @@
 import { vi } from 'vitest'
 import type { Profile } from '../api/client'
 
-type Answer = () => Response | Promise<Response>
+type Answer = (request: Request) => Response | Promise<Response>
 
 export const SAMPLE_PROFILE: Profile = {
   username: 'Adrien',
@@ -43,7 +43,7 @@ export function stubApi(answers: Readonly<Record<string, Answer>>) {
     requests.push({ route, body: await bodyOf(request) })
     const reply = answers[route]
     if (reply === undefined) throw new TypeError(`No answer for ${route}`)
-    return reply()
+    return reply(request)
   }
   vi.stubGlobal('fetch', vi.fn(answer))
   return requests
