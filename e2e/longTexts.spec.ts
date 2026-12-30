@@ -119,6 +119,7 @@ async function openLongTexts(page: Page, address: string) {
         averageRating: 3.8,
         level: 4,
         commonBeerCount: 19,
+        extraCount: 3,
       },
     }),
   )
@@ -210,6 +211,7 @@ test('the figures of a member stay in their column', async ({ page }) => {
         averageRating: null,
         level: 143,
         commonBeerCount: 318,
+        extraCount: 1_204,
       },
     }),
   )

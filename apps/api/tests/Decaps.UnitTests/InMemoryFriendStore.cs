@@ -58,6 +58,11 @@ internal sealed class InMemoryFriendStore : IFriendStore
         Username username,
         CancellationToken cancellationToken) => throw new NotSupportedException();
 
+    public Task<IReadOnlyList<MemberExtra>?> ReadExtrasAsync(
+        MemberId reader,
+        Username username,
+        CancellationToken cancellationToken) => throw new NotSupportedException();
+
     public Task<BeerAmongFriends?> ReadBeerAsync(
         MemberId member,
         BeerId beer,

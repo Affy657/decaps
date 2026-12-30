@@ -188,6 +188,7 @@ const profileOf = (username: string) => ({
   averageRating: 4.5,
   level: 156,
   commonBeerCount: 12_345,
+  extraCount: 12_345,
 })
 
 const THEIR_BEERS = beers.map((beer) => ({ ...beer, rating: 0.5 }))

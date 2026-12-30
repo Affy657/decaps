@@ -74,6 +74,7 @@ const LUCAS = {
   averageRating: 3.8,
   level: 21,
   commonBeerCount: 19,
+  extraCount: 3,
 }
 
 const [DIVISIVE_BEER, ...OTHER_BEERS] = SAMPLE_COLLECTION.beers
