@@ -290,6 +290,7 @@ const ANSWERS: Record<string, unknown> = {
         ? null
         : { latitude: ((place * 37) % 120) - 50, longitude: ((place * 61) % 340) - 170 },
     beers: beers.slice(place, place + 12).map(({ id }) => id),
+    logo: place % 3 === 0 ? null : '/src/features/breweries/sample-logos/pipeau.webp',
   })),
   '/api/breweries/extreme': {
     id: 'extreme',
@@ -299,6 +300,7 @@ const ANSWERS: Record<string, unknown> = {
     foundedIn: 1040,
     story,
     beers: beers.slice(0, 200).map(({ id }) => id),
+    logo: null,
   },
   '/api/members/Lucas': profileOf(WIDEST_USERNAME),
   '/api/members/Lucas/collection': THEIR_BEERS,

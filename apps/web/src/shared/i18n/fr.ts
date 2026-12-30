@@ -974,7 +974,7 @@ export const fr = {
         : `Trier et filtrer, ${countOf(count, 'filtre actif', 'filtres actifs')}`,
     fromMemory: (readAt: Date, now: Date) =>
       `De mémoire : ${frenchDay(readAt, now)} à ${timeFormat.format(readAt)}`,
-    colors: 'Couleurs',
+    quickFilters: 'Filtres rapides',
     all: 'Toutes',
     colorGroups,
     layout: 'Affichage',

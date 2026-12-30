@@ -13,7 +13,7 @@ export function GhostBrewery() {
     <Ghosts>
       <div className={styles.identity}>
         <div className={styles.coaster}>
-          <Coaster name="" count={0} />
+          <Coaster name="" logo={null} count={0} />
         </div>
         <div className={styles.origin}>
           <IconLabel icon={MapPin}>

@@ -1,8 +1,8 @@
 import type { Profile } from '@/shared/api/client'
-import { answering, DONE } from '@/shared/simulation/simulation'
+import { answering, DONE, onceSent } from '@/shared/simulation/simulation'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
 import { CATALOG_BEER, COLLECTION, SERIES, WISHES } from './sampleBeers'
-import { MAPPED_BREWERIES } from './sampleBreweries'
+import { LOGOS, MAPPED_BREWERIES } from './sampleBreweries'
 import { EXTRAS, seenByOthers } from './sampleExtras'
 import {
   BLOCKED,
@@ -20,7 +20,14 @@ import {
 import { NOTHING_TO_COMPLETE } from './sampleGaps'
 import { EVERY_NOTIFICATION } from './sampleNotifications'
 import { TWO_PASSKEYS } from './samplePasskeys'
-import { BREWERIES, ENTRIES, ENTRY, NOTHING_TO_CHECK, SUSPENDED_MEMBER } from './sampleReviews'
+import {
+  BREWERIES,
+  BREWERIES_WITHOUT_LOGO,
+  ENTRIES,
+  ENTRY,
+  NOTHING_TO_CHECK,
+  SUSPENDED_MEMBER,
+} from './sampleReviews'
 import { NEW_BEER } from './sampleScans'
 import { SECOND_CHECK_PASSED } from './sampleSecondCheck'
 import { TWO_SESSIONS } from './sampleSessions'
@@ -65,6 +72,7 @@ export const memberAnswers = (profile: Profile): SimulatedAnswers => ({
     foundedIn: 1897,
     story: null,
     beers: ['la-factice-blonde', 'la-factice-ambree', CATALOG_BEER.id],
+    logo: LOGOS.factice,
   }),
   'POST /me/scans': answering(NEW_BEER),
   'POST /codes': answering(NEW_BEER),
@@ -73,6 +81,10 @@ export const memberAnswers = (profile: Profile): SimulatedAnswers => ({
   'GET /admin/catalog-gaps': answering(NOTHING_TO_COMPLETE),
   'GET /admin/beers': answering(ENTRIES),
   'GET /admin/beers/{beer}': answering(ENTRY),
-  'GET /admin/breweries': answering(BREWERIES),
+  'GET /admin/breweries': onceSent(
+    'DELETE /admin/breweries/{brewery}/logo',
+    answering(BREWERIES),
+    answering(BREWERIES_WITHOUT_LOGO),
+  ),
   'GET /admin/members/{username}/additions': answering(SUSPENDED_MEMBER),
 })

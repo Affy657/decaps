@@ -52,6 +52,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/breweries/{brewery}/logos/{logo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadBreweryLogo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/codes/{gtin}": {
         parameters: {
             query?: never;
@@ -1284,6 +1300,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/breweries/{brewery}/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["RemoveBreweryLogo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/beers/{beer}/info": {
         parameters: {
             query?: never;
@@ -1936,6 +1968,7 @@ export interface components {
             foundedIn: null | number;
             story: null | components["schemas"]["StoryTexts"];
             coordinates: null | components["schemas"]["CoordinatesBody"];
+            logo: null | string;
         };
         /** @enum {unknown} */
         BreweryGap: "city" | "foundedIn" | "story" | "coordinates";
@@ -1949,6 +1982,7 @@ export interface components {
             foundedIn: null | number;
             story: null | components["schemas"]["StoryTexts"];
             beers: string[];
+            logo: null | string;
         };
         BreweryResponse: {
             /** Format: uuid */
@@ -2293,6 +2327,7 @@ export interface components {
             city: null | string;
             coordinates: null | components["schemas"]["CoordinatesBody"];
             beers: string[];
+            logo: null | string;
         };
         MemberAdditionResponse: {
             /** Format: uuid */
@@ -3147,6 +3182,45 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BreweryPageResponse"];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadBreweryLogo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brewery: string;
+                logo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unauthorized */
             401: {
@@ -7383,6 +7457,62 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    RemoveBreweryLogo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brewery: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

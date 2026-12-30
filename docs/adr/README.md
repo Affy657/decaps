@@ -82,9 +82,10 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0074](0074-a-beer-written-ahead-is-found-by-its-first-scan.md) | A beer written ahead is found by its first scan | Accepted |
 | [0075](0075-a-leaderboard-of-the-world.md) | A leaderboard of the world | Accepted |
 | [0076](0076-mute-a-kind-of-notification.md) | Mute a kind of notification | Accepted |
-| [0077](0077-a-wall-of-breweries.md) | A wall of breweries, and a page of its own for the map | Accepted |
+| [0077](0077-a-wall-of-breweries.md) | A wall of breweries, and a page of its own for the map | Accepted, completed by 0080 |
 | [0078](0078-every-collection-of-a-member-is-open.md) | Every collection of a member is open to the others | Accepted |
 | [0079](0079-the-icon-of-the-app-counts-what-is-new.md) | The icon of the app counts what is new | Accepted |
+| [0080](0080-the-logo-of-a-brewery.md) | The logo of a brewery, on its beer mat | Accepted |
 
 ## Format
 

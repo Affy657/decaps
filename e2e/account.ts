@@ -100,6 +100,7 @@ const BREWERY = {
       'Three sisters open the brewery in a former factory of theater sets. The tanks still stand behind a red curtain.',
   },
   beers: [...SAMPLE_COLLECTION.beers.slice(0, 4).map(({ id }) => id), 'beer-of-a-friend'],
+  logo: '/src/features/breweries/sample-logos/factice.webp',
 }
 
 export const EXTRAS = ['Original', 'Citron', 'Myrtille', 'Pastèque', 'Abricot'].map(
@@ -258,6 +259,7 @@ const MAPPED_BREWERIES = [
     city: 'Tournai',
     coordinates: { latitude: 50.61, longitude: 3.39 },
     beers: brewed(0, 3),
+    logo: '/src/features/breweries/sample-logos/factice.webp',
   },
   {
     id: 'bobard',
@@ -266,6 +268,7 @@ const MAPPED_BREWERIES = [
     city: 'Lyon',
     coordinates: { latitude: 45.75, longitude: 4.85 },
     beers: brewed(3, 4),
+    logo: null,
   },
   {
     id: 'mirage',
@@ -274,6 +277,7 @@ const MAPPED_BREWERIES = [
     city: 'Liège',
     coordinates: { latitude: 50.63, longitude: 5.57 },
     beers: ['nowhere'],
+    logo: '/src/features/breweries/sample-logos/pipeau.webp',
   },
   {
     id: 'songe',
@@ -282,6 +286,7 @@ const MAPPED_BREWERIES = [
     city: null,
     coordinates: null,
     beers: ['elsewhere'],
+    logo: null,
   },
 ]
 const [LUCAS_WITH_BEER, MANON_WITH_BEER] = CATALOG_BEER.friends

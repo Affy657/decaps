@@ -396,7 +396,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
                 "gtin" => code,
                 "photo" => photo.Value,
                 "addition" or "extraAddition" or "brewery" or "claim" or "changeRequest" or "report" or "fact" or "feedback" or "strike" or "session" or "passkey" => contribution.ToString(),
-                "profilePhoto" => contribution.ToString("N"),
+                "profilePhoto" or "logo" => contribution.ToString("N"),
                 "username" when IsAboutOneOff(route) => _oneOff,
                 var name => ParameterValues[name],
             }) + Queries.GetValueOrDefault(route);
