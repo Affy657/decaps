@@ -159,6 +159,7 @@ A beer that a member added reads without its name until an admin checks it, in e
 | `DELETE /me/blocked-members/{username}` | 401 | yes | 403 | yes | yes |
 | `GET /me/leaderboard` | 401 | yes | 403 | yes | yes |
 | `GET /me/leaderboard/world` | 401 | yes | 403 | yes | yes |
+| `GET /me/leaderboard/world/ranks` | 401 | yes | 403 | yes | yes |
 | `GET /beers/{beer}` | 401 | yes | 403 | yes | yes |
 | `GET /breweries` | 401 | yes | 403 | yes | yes |
 | `GET /breweries/{brewery}` | 401 | yes | 403 | yes | yes |
