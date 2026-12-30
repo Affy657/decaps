@@ -345,6 +345,31 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
         api.Photos.Photos.Count.Should().Be(photos);
     }
 
+    [Fact]
+    public async Task Keeps_the_photo_of_an_addition_out_of_what_the_night_erases()
+    {
+        await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), "Canular Cerise"));
+
+        var photo = await InDatabaseAsync(async context => (await LatestAsync(context)).Photo);
+        var announced = await InDatabaseAsync(context =>
+            context.ProfilePhotos.Select(waiting => waiting.Name).ToListAsync(TestContext.Current.CancellationToken));
+        announced.Should().NotContain(photo!.Value);
+    }
+
+    [Fact]
+    public async Task Leaves_the_photo_of_a_refused_addition_to_the_night()
+    {
+        await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), "Canular Cerise"));
+        var before = await InDatabaseAsync(context => context.ProfilePhotos.CountAsync(TestContext.Current.CancellationToken));
+        await FillTheDayAsync(AdditionLimit.Daily - 2);
+
+        using var response = await SendDuringAnotherAdditionAsync(
+            SampleForms.Addition(Guid.CreateVersion7(), NextCode(), "Canular Cerise"));
+
+        (await InDatabaseAsync(context => context.ProfilePhotos.CountAsync(TestContext.Current.CancellationToken)))
+            .Should().Be(before + 1);
+    }
+
     [Theory]
     [InlineData("eloise")]
     [InlineData("ÉLOÏSE")]

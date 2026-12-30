@@ -126,6 +126,63 @@ public sealed class CollectionPersistenceTests(PostgresApiFixture database) : IC
     }
 
     [Fact]
+    public async Task Leaves_one_discovery_when_two_members_find_a_beer_at_the_same_time()
+    {
+        var (adrien, lucas) = (Join("Adrien"), Join("Lucas"));
+        await AddAsync(adrien);
+        await AddAsync(lucas);
+        var beer = await database.AddBeerAsync();
+
+        (await TryDiscoverAsync(adrien, beer)).Should().BeTrue();
+        (await TryDiscoverAsync(lucas, beer)).Should().BeFalse();
+
+        var stored = await database.InDatabaseAsync(
+            context => context.CollectedBeers.SingleAsync(TestContext.Current.CancellationToken));
+        stored.MemberId.Should().Be(adrien.Id);
+    }
+
+    [Fact]
+    public async Task Waits_for_the_member_who_is_discovering_the_beer()
+    {
+        var lucas = Join("Lucas");
+        await AddAsync(lucas);
+        var beer = await database.AddBeerAsync();
+        await using var other = new NpgsqlConnection(database.ConnectionString);
+        await other.OpenAsync(TestContext.Current.CancellationToken);
+        await using var transaction = await other.BeginTransactionAsync(TestContext.Current.CancellationToken);
+        await using var hold = new NpgsqlCommand("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", other, transaction);
+        hold.Parameters.AddWithValue(beer.Value.ToString());
+        await hold.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+
+        var discovery = TryDiscoverAsync(lucas, beer);
+        await Task.WhenAny(discovery, Task.Delay(TimeSpan.FromSeconds(1), TestContext.Current.CancellationToken));
+
+        discovery.IsCompleted.Should().BeFalse();
+        await transaction.CommitAsync(TestContext.Current.CancellationToken);
+        (await discovery).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Lets_the_discoverer_change_a_beer_that_others_added_since()
+    {
+        var (adrien, lucas) = (Join("Adrien"), Join("Lucas"));
+        await AddAsync(adrien);
+        await AddAsync(lucas);
+        var beer = await database.AddBeerAsync();
+        await TryDiscoverAsync(adrien, beer);
+        await AddAsync(CollectedBeer.Uncap(lucas.Id, beer, ScanOf(BeerFormat.Can50)));
+
+        var isLiked = await InStoreAsync(async store =>
+        {
+            var collected = await store.FindAsync(adrien.Id, beer, TestContext.Current.CancellationToken);
+            collected!.Like(true);
+            return await store.TrySaveAsync(collected, TestContext.Current.CancellationToken);
+        });
+
+        isLiked.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task Erases_the_collection_with_its_member()
     {
         var member = Join("Adrien");
@@ -175,6 +232,19 @@ public sealed class CollectionPersistenceTests(PostgresApiFixture database) : IC
 
         (await database.InDatabaseAsync(context => context.CollectedBeers.CountAsync(TestContext.Current.CancellationToken)))
             .Should().Be(0);
+    }
+
+    private Task<bool> TryDiscoverAsync(Member member, BeerId beer) => InStoreAsync(store =>
+    {
+        var collected = CollectedBeer.Uncap(member.Id, beer, ScanOf(BeerFormat.Can50));
+        collected.Discover();
+        return store.TrySaveAsync(collected, TestContext.Current.CancellationToken);
+    });
+
+    private async Task<T> InStoreAsync<T>(Func<ICollectionStore, Task<T>> act)
+    {
+        using var scope = database.CreateScope();
+        return await act(scope.ServiceProvider.GetRequiredService<ICollectionStore>());
     }
 
     private static Member Join(string name)

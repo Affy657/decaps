@@ -15,6 +15,8 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
 
     public IReadOnlyList<Addition> Additions => _additions;
 
+    public HashSet<PhotoName> AnnouncedPhotos { get; } = [];
+
     public HashSet<BeerId> Hidden { get; } = [];
 
     public int ReadsLeft { get; set; } = int.MaxValue;
@@ -84,6 +86,12 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
 
     public Task<int> CountSinceAsync(MemberId member, DateTimeOffset since, CancellationToken cancellationToken) =>
         Task.FromResult(_additions.Count(addition => addition.MemberId == member && addition.AddedAt > since));
+
+    public Task AnnouncePhotoAsync(PhotoName photo, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        AnnouncedPhotos.Add(photo);
+        return Task.CompletedTask;
+    }
 
     public Task<AdditionOutcome> AddUnlessTooManyAsync(
         Addition addition,

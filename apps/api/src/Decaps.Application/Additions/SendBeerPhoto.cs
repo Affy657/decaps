@@ -54,6 +54,7 @@ public sealed class SendBeerPhoto(
         AdditionLimit limit)
     {
         var name = PhotoName.Generate();
+        await additions.AnnouncePhotoAsync(name, time.GetUtcNow(), CancellationToken.None);
         await photos.SaveAsync(name, photo, CancellationToken.None);
         var submission = new Submission(member, photographed.Code, photographed.Format, name, time.GetUtcNow());
         var outcome = await additions.AddUnlessTooManyAsync(

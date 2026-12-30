@@ -30,7 +30,7 @@ A message between members can also be used to harass or to spam, and nothing in 
 ## Consequences
 
 - A friend cannot add a beer that was sent to them without the sender knowing it. Collections are already visible to every member, so this reveals nothing new, and the privacy page says it.
-- An addition that answers a sent beer waits for the services of the notifications, usually under a second and 5 seconds at most.
+- An addition that answers a sent beer waits for the services of the notifications, usually under a second and 2 seconds at most.
 - Merging two beers moves what was sent to the one that stays, with the day it was tried.
 - A beer that enters a collection through a disputed code does not answer the friend who sent it.
 - Deleting an account erases what it sent and received.

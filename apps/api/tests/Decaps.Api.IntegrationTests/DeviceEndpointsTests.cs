@@ -5,8 +5,10 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using AwesomeAssertions;
+using Decaps.Application.Notifications;
 using Decaps.Domain.Members;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Decaps.Api.IntegrationTests;
 
@@ -232,6 +234,15 @@ public sealed class DeviceEndpointsTests(PostgresApiFixture api) : IClassFixture
         await FollowAsync(_lucas, Adrien);
 
         (await CountDevicesAsync()).Should().Be(kept);
+    }
+
+    [Fact]
+    public void Never_holds_a_member_back_for_more_than_two_seconds()
+    {
+        using var scope = api.CreateScope();
+        using var http = scope.ServiceProvider.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(IPushSender));
+
+        http.Timeout.Should().Be(TimeSpan.FromSeconds(2));
     }
 
     [Fact]

@@ -1,3 +1,4 @@
+using Decaps.Application;
 using Decaps.Application.Collections;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
@@ -7,22 +8,15 @@ namespace Decaps.Infrastructure.Persistence;
 
 public sealed class EfFavoriteStore(DecapsDbContext context) : IFavoriteStore
 {
-    public async Task<bool> ReplaceIfOwnedAsync(
+    public Task<bool> ReplaceIfOwnedAsync(
         MemberId member,
         Favorites favorites,
         CancellationToken cancellationToken)
     {
         var strategy = context.Database.CreateExecutionStrategy();
-        while (true)
-        {
-            var isReplaced = await strategy.ExecuteAsync(
-                cancelled => TryReplaceAsync(member, favorites, cancelled),
-                cancellationToken);
-            if (isReplaced is { } answer)
-            {
-                return answer;
-            }
-        }
+        return Attempts.UntilAnsweredAsync(() => strategy.ExecuteAsync(
+            cancelled => TryReplaceAsync(member, favorites, cancelled),
+            cancellationToken));
     }
 
     private async Task<bool?> TryReplaceAsync(MemberId member, Favorites favorites, CancellationToken cancellationToken)

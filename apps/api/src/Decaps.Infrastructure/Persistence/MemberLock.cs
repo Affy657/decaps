@@ -16,6 +16,11 @@ internal static class MemberLock
             $"SELECT pg_advisory_xact_lock(hashtextextended({code.Value}, 0))",
             cancellationToken);
 
+    public static Task LockAsync(this DecapsDbContext context, BeerId beer, CancellationToken cancellationToken) =>
+        context.Database.ExecuteSqlAsync(
+            $"SELECT pg_advisory_xact_lock(hashtextextended({beer.Value.ToString()}, 0))",
+            cancellationToken);
+
     public static Task<TResult> WithBothLockedAsync<TResult>(
         this DecapsDbContext context,
         MemberId one,

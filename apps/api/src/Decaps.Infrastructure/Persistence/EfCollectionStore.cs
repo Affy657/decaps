@@ -138,11 +138,12 @@ public sealed class EfCollectionStore(DecapsDbContext context, TimeProvider time
         }
 
         context.MarkChanged(collected);
+        var isDiscovered = collected.IsDiscovery && IsAdded(collected);
         var isSaved = await context.Database.CreateExecutionStrategy().ExecuteAsync(
             async cancelled =>
             {
                 await using var transaction = await context.Database.BeginTransactionAsync(cancelled);
-                if (!await isAllowed(cancelled))
+                if (!await isAllowed(cancelled) || (isDiscovered && !await IsStillNeverSeenAsync(collected, cancelled)))
                 {
                     context.ChangeTracker.Clear();
                     return false;
@@ -159,6 +160,18 @@ public sealed class EfCollectionStore(DecapsDbContext context, TimeProvider time
             cancellationToken);
         context.ChangeTracker.AcceptAllChanges();
         return isSaved;
+    }
+
+    private bool IsAdded(CollectedBeer collected)
+    {
+        var entry = context.Entry(collected);
+        return entry.State == EntityState.Added || entry.Property(beer => beer.ScanId).IsModified;
+    }
+
+    private async Task<bool> IsStillNeverSeenAsync(CollectedBeer collected, CancellationToken cancellationToken)
+    {
+        await context.LockAsync(collected.BeerId, cancellationToken);
+        return await IsNeverSeenAsync(collected.BeerId, collected.MemberId, cancellationToken);
     }
 
     private async Task<bool> LockAsync(CollectedBeer collected, CancellationToken cancellationToken)

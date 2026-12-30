@@ -1,3 +1,4 @@
+using Decaps.Application;
 using Decaps.Application.Beers;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
@@ -11,20 +12,15 @@ namespace Decaps.Infrastructure.Persistence;
 
 internal static class CatalogChanges
 {
-    public static async Task<CatalogChange> SaveAsync(
+    public static Task<CatalogChange> SaveAsync(
         this DecapsDbContext context,
         Func<Task<CatalogChange>> change,
-        CancellationToken cancellationToken)
-    {
-        while (true)
+        CancellationToken cancellationToken) =>
+        Attempts.UntilAnsweredAsync<CatalogChange>(async () =>
         {
             var outcome = await change();
-            if (outcome != CatalogChange.Done || await context.TrySaveChangesAsync(cancellationToken))
-            {
-                return outcome;
-            }
-        }
-    }
+            return outcome != CatalogChange.Done || await context.TrySaveChangesAsync(cancellationToken) ? outcome : null;
+        });
 
     public static Task<bool> IsToCheckAsync(
         this DecapsDbContext context,
