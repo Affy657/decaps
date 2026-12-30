@@ -5,11 +5,11 @@
   gap: var(--space-1-5);
   min-height: var(--tap-target-min);
   padding: 0 var(--space-3);
-  border: var(--chip-outline) solid var(--color-outline);
+  border: var(--chip-outline) solid var(--color-chip);
   border-radius: var(--radius-full);
-  background: var(--color-surface-raised);
+  background: var(--color-chip);
   box-shadow: var(--shadow-hard);
-  color: var(--color-text);
+  color: var(--color-on-chip);
   font-size: var(--font-size-chip);
   font-weight: var(--font-weight-bold);
   text-decoration: none;
@@ -33,6 +33,7 @@
 
 .ghost {
   border-style: dashed;
+  border-color: var(--color-outline);
   background: transparent;
   box-shadow: none;
   color: inherit;
@@ -43,17 +44,8 @@
   scale: none;
 }
 
-.filled {
-  background: var(--chip-color, var(--color-surface-raised));
-}
-
-.red,
-.brown,
-.black {
-  color: var(--color-on-alert);
-}
-
 .selected {
+  border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
@@ -63,5 +55,12 @@
   height: var(--chip-dot-size);
   border-radius: var(--radius-full);
   background: var(--chip-color);
-  box-shadow: 0 0 0 2px var(--color-text);
+  box-shadow: 0 0 0 2px currentcolor;
+}
+
+.check {
+  flex: none;
+  width: var(--chip-dot-size);
+  height: var(--chip-dot-size);
+  stroke-width: 3.5;
 }

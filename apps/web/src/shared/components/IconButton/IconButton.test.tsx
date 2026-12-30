@@ -31,6 +31,13 @@ describe('IconButton', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('writes how many choices wait behind it, and nothing for none', () => {
+    const { rerender } = render(<IconButton icon={Heart} ariaLabel="Filter" count={2} />)
+    expect(screen.getByRole('button', { name: 'Filter' })).toHaveTextContent('2')
+    rerender(<IconButton icon={Heart} ariaLabel="Filter" count={0} />)
+    expect(screen.getByRole('button', { name: 'Filter' })).toHaveTextContent('')
+  })
+
   it('is felt when it changes something, not when it only opens a page', async () => {
     vi.mocked(vibrate).mockClear()
     render(

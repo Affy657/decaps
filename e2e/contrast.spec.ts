@@ -91,7 +91,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     test('every text of an open sheet stands out from its background', async ({ page }) => {
       await openAsMember(page, '/app/collection')
-      await page.getByRole('button', { name: 'Affichage et tri' }).click()
+      await page.getByRole('button', { name: 'Trier et filtrer' }).click()
       await expect(page.getByRole('dialog')).toBeVisible()
       expect(await findWeakTexts(page, 'dialog[open]')).toEqual([])
     })

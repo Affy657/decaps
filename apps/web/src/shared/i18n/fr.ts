@@ -938,13 +938,14 @@ export const fr = {
     arrange: 'Affichage et tri',
     search: 'Chercher une bière',
     closeSearch: 'Fermer la recherche',
-    filter: 'Filtrer',
-    activeFilters: (count: number) =>
-      `Filtrer, ${countOf(count, 'filtre actif', 'filtres actifs')}`,
+    arrangeAndFilter: (count: number) =>
+      count === 0
+        ? 'Trier et filtrer'
+        : `Trier et filtrer, ${countOf(count, 'filtre actif', 'filtres actifs')}`,
     fromMemory: (readAt: Date, now: Date) =>
       `De mémoire : ${frenchDay(readAt, now)} à ${timeFormat.format(readAt)}`,
     colors: 'Couleurs',
-    all: (count: number) => `Toutes ${count}`,
+    all: 'Toutes',
     colorGroups,
     layout: 'Affichage',
     layouts: { cards: 'Cartes', list: 'Liste' },

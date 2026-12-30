@@ -1,6 +1,8 @@
 import { ArrowDownUp } from 'lucide-react'
 import chipStyles from '@/features/collection/Chips.module.css'
-import { SearchableTools } from '@/features/collection/SearchableTools'
+import { SearchButton } from '@/features/collection/SearchButton'
+import { ToolRow } from '@/features/collection/ToolRow'
+import { useSearchToggle } from '@/features/collection/useSearchToggle'
 import { centerIn } from '@/shared/centerIn'
 import { Chip } from '@/shared/components/Chip/Chip'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
@@ -28,20 +30,24 @@ function showChosen(chips: HTMLElement | null) {
 export function SeriesTools(props: SeriesToolsProps) {
   const { crates, category, search, onCategory, onSearch, onOpenOrders } = props
   const { series: texts } = useTexts()
+  const toggle = useSearchToggle(search, onSearch)
+  const label = category === 'formats' ? texts.searchBeer : texts.search
   const seriesCount = crates.filter((one) => one.category !== 'formats').length
   return (
     <div className={styles.tools}>
-      <SearchableTools
-        label={category === 'formats' ? texts.searchBeer : texts.search}
-        search={search}
-        onSearch={onSearch}
+      <ToolRow
+        label={label}
+        search={toggle}
         buttons={
-          <IconButton
-            icon={ArrowDownUp}
-            ariaLabel={texts.sort}
-            variant="raised"
-            onClick={onOpenOrders}
-          />
+          <>
+            <SearchButton label={label} search={toggle} variant="raised" />
+            <IconButton
+              icon={ArrowDownUp}
+              ariaLabel={texts.sort}
+              variant="raised"
+              onClick={onOpenOrders}
+            />
+          </>
         }
       >
         <fieldset ref={showChosen} className={chipStyles.chips} aria-label={texts.categories}>
@@ -61,7 +67,7 @@ export function SeriesTools(props: SeriesToolsProps) {
             )
           })}
         </fieldset>
-      </SearchableTools>
+      </ToolRow>
     </div>
   )
 }

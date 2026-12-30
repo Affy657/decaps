@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**The collection is easier to sort**: one row of colors, one button to sort and filter that counts the active filters, and the beers and formats on one line.",
+  "news": {
+    "fr": "Ta collection respire : une seule rangée de couleurs, et un seul bouton pour trier et filtrer.",
+    "en": "Your collection breathes: one row of colors, and one button to sort and filter."
+  }
+}
