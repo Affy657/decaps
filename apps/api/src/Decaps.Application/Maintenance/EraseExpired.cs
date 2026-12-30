@@ -15,59 +15,44 @@ public sealed class EraseExpired(IExpiredData expired, ICollectionStore collecti
     public async Task ExecuteAsync(CancellationToken cancellationToken)
     {
         var now = time.GetUtcNow();
-        var failures = new List<Exception>();
-        await TryAsync(() => expired.EraseSessionsAsync(now, cancellationToken));
-        await TryAsync(() => expired.EraseSignUpsAsync(now, cancellationToken));
-        await TryAsync(() => expired.EraseGoogleReturnsAsync(now, cancellationToken));
-        await TryAsync(() => expired.EraseLoginCodesAsync(now - LoginCodeLimits.Memory, cancellationToken));
-        await TryAsync(() => expired.EraseSignInAlertsAsync(now - SignInAlert.Memory, cancellationToken));
-        await TryAsync(() => expired.EraseSentNotificationsAsync(now - SentNotification.Memory, cancellationToken));
-        await TryAsync(() => expired.EraseAssistantAccessesAsync(AssistantAccess.ApprovalOfExpired(now), cancellationToken));
-        await TryAsync(() => expired.EraseSuspendedMembersAsync(now - Member.TimeToContest, now, cancellationToken));
-        await TryAsync(() => expired.EraseExclusionsAsync(now, cancellationToken));
-        await TryAsync(() => expired.EraseStrikesAsync(now - Strike.TimeKeptOnceExpired, cancellationToken));
-        await TryAsync(() => expired.EraseHandledReportsAsync(cancellationToken));
-        await TryAsync(() => EraseRemovedBeersAsync(now - TimeToUndo, TryAsync, cancellationToken));
-        await TryAsync(() => expired.EraseCheersWithoutBeerAsync(cancellationToken));
-        await TryAsync(() => ErasePhotosAsync(now - TimeToArrive, TryAsync, cancellationToken));
-        if (failures.Count > 0)
-        {
-            throw new AggregateException("Some expired data is still there.", failures);
-        }
-
-        async Task TryAsync(Func<Task> erase)
-        {
-            try
-            {
-                await erase();
-            }
-            catch (Exception failure) when (!cancellationToken.IsCancellationRequested)
-            {
-                failures.Add(failure);
-            }
-        }
+        var attempts = new Attempts(cancellationToken);
+        await attempts.TryAsync(() => expired.EraseSessionsAsync(now, cancellationToken));
+        await attempts.TryAsync(() => expired.EraseSignUpsAsync(now, cancellationToken));
+        await attempts.TryAsync(() => expired.EraseGoogleReturnsAsync(now, cancellationToken));
+        await attempts.TryAsync(() => expired.EraseLoginCodesAsync(now - LoginCodeLimits.Memory, cancellationToken));
+        await attempts.TryAsync(() => expired.EraseSignInAlertsAsync(now - SignInAlert.Memory, cancellationToken));
+        await attempts.TryAsync(() => expired.EraseSentNotificationsAsync(now - SentNotification.Memory, cancellationToken));
+        await attempts.TryAsync(() => expired.EraseAssistantAccessesAsync(AssistantAccess.ApprovalOfExpired(now), cancellationToken));
+        await attempts.TryAsync(() => expired.EraseSuspendedMembersAsync(now - Member.TimeToContest, now, cancellationToken));
+        await attempts.TryAsync(() => expired.EraseExclusionsAsync(now, cancellationToken));
+        await attempts.TryAsync(() => expired.EraseStrikesAsync(now - Strike.TimeKeptOnceExpired, cancellationToken));
+        await attempts.TryAsync(() => expired.EraseHandledReportsAsync(cancellationToken));
+        await attempts.TryAsync(() => EraseRemovedBeersAsync(now - TimeToUndo, attempts, cancellationToken));
+        await attempts.TryAsync(() => expired.EraseCheersWithoutBeerAsync(cancellationToken));
+        await attempts.TryAsync(() => ErasePhotosAsync(now - TimeToArrive, attempts, cancellationToken));
+        attempts.ThrowFailures("Some expired data is still there.");
     }
 
     private async Task EraseRemovedBeersAsync(
         DateTimeOffset until,
-        Func<Func<Task>, Task> tryAsync,
+        Attempts attempts,
         CancellationToken cancellationToken)
     {
         foreach (var (member, beer) in await expired.ReadRemovedBeersAsync(until, cancellationToken))
         {
-            await tryAsync(() =>
+            await attempts.TryAsync(() =>
                 collections.ChangeAsync(member, beer, collected => collected.Forget(until), cancellationToken));
         }
     }
 
     private async Task ErasePhotosAsync(
         DateTimeOffset announcedUntil,
-        Func<Func<Task>, Task> tryAsync,
+        Attempts attempts,
         CancellationToken cancellationToken)
     {
         foreach (var photo in await expired.ReadUnusedPhotosAsync(announcedUntil, cancellationToken))
         {
-            await tryAsync(async () =>
+            await attempts.TryAsync(async () =>
             {
                 await photos.EraseAsync(photo, cancellationToken);
                 await expired.ForgetPhotoAsync(photo, cancellationToken);
