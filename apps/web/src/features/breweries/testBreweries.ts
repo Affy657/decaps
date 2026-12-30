@@ -23,6 +23,7 @@ export function breweryIn(
     city,
     coordinates: city === null ? null : PLACES[city],
     beers: [`${name.toLowerCase()} blonde`],
+    logo: null,
     ...changes,
   }
 }

@@ -400,8 +400,11 @@ public sealed class PostgresApiFixture(PostgresServer server) : IAsyncLifetime
     public async Task<BreweryId> AddBreweryAsync()
     {
         var id = new BreweryId(Guid.CreateVersion7());
-        var brewery = Brewery.Describe(id, $"Brasserie {id.Value}", Country.Be, city: null, foundedIn: null, story: null);
-        await SaveAsync(brewery!);
+        var brewery = Brewery.Describe(id, $"Brasserie {id.Value}", Country.Be, city: null, foundedIn: null, story: null)!;
+        var logo = new PhotoName(id.Value.ToString("N"));
+        Photo.TryCreate(SamplePhotos.LossyWebp(BreweryLogo.Side, BreweryLogo.Side), out var picture);
+        await Photos.SaveAsync(logo.OfLogo(), picture!, CancellationToken.None);
+        await SaveAsync(brewery with { Logo = logo });
         return id;
     }
 

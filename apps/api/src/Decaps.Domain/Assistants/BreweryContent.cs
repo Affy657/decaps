@@ -5,7 +5,7 @@ namespace Decaps.Domain.Assistants;
 
 public sealed record BreweryContent(Brewery Brewery, bool IsUsed) : EntryContent
 {
-    public override UndoAnswer? KeptBecause => IsUsed ? UndoAnswer.BreweryInUse : null;
+    public override UndoAnswer? KeptBecause => IsUsed || Brewery.Logo is not null ? UndoAnswer.BreweryInUse : null;
 
     public override string? Read(CatalogField field) => field switch
     {
@@ -38,7 +38,7 @@ public sealed record BreweryContent(Brewery Brewery, bool IsUsed) : EntryContent
                 filled.FoundedIn,
                 filled.Story,
                 filled.Coordinates) is { } valid
-                ? this with { Brewery = valid }
+                ? this with { Brewery = valid with { Logo = Brewery.Logo } }
                 : null;
     }
 

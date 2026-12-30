@@ -7,11 +7,11 @@ import type { FoundBrewery } from './foundBreweries'
 
 export function BreweryTile({ brewery }: { readonly brewery: FoundBrewery }) {
   const { collection, map } = useTexts()
-  const { id, name, mine } = brewery
+  const { id, name, logo, mine } = brewery
   const state = mine.length > 0 ? collection.beers(mine.length) : map.toFind
   return (
     <Link className={styles.brewery} to={breweryPath(id)} aria-label={`${name}, ${state}`}>
-      <Coaster name={name} count={mine.length} />
+      <Coaster name={name} logo={logo} count={mine.length} />
       <span className={styles.name}>{name}</span>
     </Link>
   )

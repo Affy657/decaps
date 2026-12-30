@@ -270,6 +270,12 @@ export const fr = {
     searchBrewery: 'Chercher une brasserie',
     noBreweryFound: 'Aucune brasserie avec ce nom',
     missingBrewery: 'Cette brasserie n’existe pas',
+    removeLogo: {
+      action: 'Retirer le logo',
+      question: 'Retirer ce logo ?',
+      text: 'Les membres verront les initiales à la place, et l’image sera effacée. C’est définitif.',
+      keep: 'Garder le logo',
+    },
     breweryFacts: {
       country: 'Pays',
       name: 'Nom',
