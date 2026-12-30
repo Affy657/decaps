@@ -19,6 +19,7 @@ const DEV_TESTS = [
   'removal.spec.ts',
   'scanContrast.spec.ts',
   'secondCheck.spec.ts',
+  'shortScreens.spec.ts',
 ]
 const ONE_BROWSER_DEV_TESTS = ['accessibility.spec.ts', 'underlinedActions.spec.ts']
 const BUILD_TESTS = ['build.spec.ts', 'scan.spec.ts']

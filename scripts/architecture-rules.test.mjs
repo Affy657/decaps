@@ -122,6 +122,10 @@ describe('findCssViolations', () => {
     assert.equal(findCssViolations('.a {\n  color: var(--p-white);\n}').length, 1)
   })
 
+  it('refuses the zoom that older iPhones ignore', () => {
+    assert.equal(findCssViolations('.a {\n  zoom: 0.8;\n}').length, 1)
+  })
+
   it('refuses a hover outside its media query', () => {
     assert.equal(findCssViolations('.a:hover {\n  color: var(--color-text);\n}').length, 1)
   })

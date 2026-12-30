@@ -548,7 +548,7 @@ const giveFingerprintReader = (page: Page) =>
     })
   })
 
-const keepOnPhone = (page: Page, name: string, value: string) =>
+export const keepOnPhone = (page: Page, name: string, value: string) =>
   page.addInitScript(([key = '', kept = '']) => localStorage.setItem(key, kept), [name, value])
 
 export async function openWithKnownPasskey(page: Page, address: string) {

@@ -80,6 +80,15 @@ describe('EditProfilePage', () => {
     expect(screen.getByRole('textbox', { name: 'Description' })).toHaveValue('Rien. Si.')
   })
 
+  it('stops a username at the longest one that the server takes', async () => {
+    answerWith(() => Response.json(SAMPLE_PROFILE))
+    openProfile(EDIT)
+    const username = await screen.findByRole('textbox', { name: 'Pseudo' })
+    await userEvent.clear(username)
+    await userEvent.type(username, 'W'.repeat(25))
+    expect(username).toHaveValue('W'.repeat(20))
+  })
+
   it('sends no username when I leave mine as it is', async () => {
     const requests = answerWith(() => Response.json(SAMPLE_PROFILE))
     openProfile(EDIT)
