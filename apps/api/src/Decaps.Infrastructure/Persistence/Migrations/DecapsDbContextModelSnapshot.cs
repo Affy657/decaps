@@ -427,6 +427,11 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("founded_in");
 
+                    b.Property<string>("Logo")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("logo");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(160)

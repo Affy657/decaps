@@ -1,5 +1,6 @@
 import { FlaskConical, SlidersHorizontal, Heart, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { Heart as StickerHeart } from '@/features/collection/Heart'
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Card } from '@/shared/components/Card/Card'
@@ -59,6 +60,7 @@ function ChipSpecimen() {
       </Row>
       <Row>
         <Chip selected>{texts.collection.all}</Chip>
+        <Chip icon={<StickerHeart flat />}>{texts.collection.opinions.liked}</Chip>
         <Chip>{design.emptyTitle}</Chip>
       </Row>
     </Specimen>

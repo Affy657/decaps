@@ -10,7 +10,8 @@ public sealed record BreweryPageResponse(
     string? City,
     int? FoundedIn,
     StoryTexts? Story,
-    IReadOnlyList<Guid> Beers)
+    IReadOnlyList<Guid> Beers,
+    string? Logo)
 {
     public static BreweryPageResponse From(BreweryPage page) => new(
         page.Brewery.Id.Value,
@@ -19,5 +20,6 @@ public sealed record BreweryPageResponse(
         page.Brewery.City,
         page.Brewery.FoundedIn,
         StoryTexts.From(page.Brewery.Story),
-        [.. page.Beers.Select(beer => beer.Value)]);
+        [.. page.Beers.Select(beer => beer.Value)],
+        LogoAddress.Of(page.Brewery));
 }

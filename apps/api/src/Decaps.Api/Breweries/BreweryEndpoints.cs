@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Decaps.Api.Errors;
 using Decaps.Api.Members;
+using Decaps.Api.Photos;
 using Decaps.Application.Breweries;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
@@ -19,6 +20,10 @@ public static class BreweryEndpoints
             .WithName("ReadBrewery")
             .ProducesApiProblem(StatusCodes.Status401Unauthorized)
             .ProducesApiProblem(StatusCodes.Status404NotFound);
+        routes.MapGet("/breweries/{brewery}/logos/{logo}", ReadLogoAsync)
+            .WithName("ReadBreweryLogo")
+            .ProducesPhoto()
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized);
         var admin = routes.MapAdminGroup();
         admin.MapGet("/breweries", ReadAllAsync)
             .WithName("ReadBreweries")
@@ -27,6 +32,9 @@ public static class BreweryEndpoints
         admin.MapPut("/breweries/{brewery}", SaveAsync)
             .WithName("SaveBrewery")
             .ProducesApiProblem(StatusCodes.Status409Conflict)
+            .ProducesChangeProblems();
+        admin.MapDelete("/breweries/{brewery}/logo", RemoveLogoAsync)
+            .WithName("RemoveBreweryLogo")
             .ProducesChangeProblems();
         admin.MapPut("/beers/{beer}/info", InformAsync).WithName("InformBeer").ProducesChangeProblems();
         return routes;
@@ -49,6 +57,20 @@ public static class BreweryEndpoints
         await breweries.ReadAsync(user.GetMemberId(), new BreweryId(brewery), cancellationToken) is { } page
             ? TypedResults.Ok(BreweryPageResponse.From(page))
             : ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.Unexpected);
+
+    private static async Task<Results<FileContentHttpResult, ProblemHttpResult>> ReadLogoAsync(
+        Guid brewery,
+        string logo,
+        BreweryLogos logos,
+        HttpContext context,
+        CancellationToken cancellationToken) =>
+        context.ShowToMembers(await logos.ReadAsync(new BreweryId(brewery), logo, cancellationToken));
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> RemoveLogoAsync(
+        Guid brewery,
+        BreweryLogos logos,
+        CancellationToken cancellationToken) =>
+        ApiAnswers.AnswerOf(await logos.RemoveAsync(new BreweryId(brewery), cancellationToken));
 
     private static async Task<Ok<BreweryEntryResponse[]>> ReadAllAsync(
         IBreweries breweries,

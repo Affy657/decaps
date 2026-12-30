@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -65,6 +65,21 @@ describe('BreweriesPage', () => {
     expect(screen.getByRole('link', { name: 'Trois Mirages, à trouver' })).toHaveTextContent(
       'TMTrois Mirages',
     )
+  })
+
+  it('shows the logo of a brewery instead of its initials', async () => {
+    openWall([breweryIn('Lille', 'Ruse', { logo: '/api/breweries/ruse/logos/0a1b' })])
+    const tile = await screen.findByRole('link', { name: 'Ruse, 1 bière' })
+    expect(within(tile).getByAltText('')).toHaveAttribute('src', '/api/breweries/ruse/logos/0a1b')
+    expect(tile).toHaveTextContent('1Ruse')
+  })
+
+  it('goes back to the initials when the logo does not come', async () => {
+    openWall([breweryIn('Lille', 'Ruse', { logo: '/api/breweries/ruse/logos/0a1b' })])
+    const tile = await screen.findByRole('link', { name: 'Ruse, 1 bière' })
+    fireEvent.error(within(tile).getByAltText(''))
+    expect(tile).toHaveTextContent('R1Ruse')
+    expect(within(tile).queryByAltText('')).not.toBeInTheDocument()
   })
 
   it('has no empty section when I found none, or all of them', async () => {

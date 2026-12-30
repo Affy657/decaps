@@ -17,6 +17,7 @@ const FACTICE: Brewery = {
   foundedIn: 1897,
   story: { french: 'Trois sœurs et un rideau rouge.', english: 'Three sisters and a red curtain.' },
   beers: ['blonde', 'amber', 'white'],
+  logo: null,
 }
 
 const answerWith = (brewery: Partial<Brewery> = {}) =>
@@ -50,6 +51,16 @@ describe('BreweryPage', () => {
     answerWith({ name: 'Abbaye des Trois Bobards' })
     openBreweries(ADDRESS)
     expect(await screen.findByText('TB')).toBeInTheDocument()
+  })
+
+  it('opens on its logo when it has one', async () => {
+    answerWith({ logo: '/api/breweries/factice/logos/0a1b' })
+    const { container } = openBreweries(ADDRESS)
+    await screen.findByText('Faussebourg, Belgique')
+    expect(container.querySelector('main img')).toHaveAttribute(
+      'src',
+      '/api/breweries/factice/logos/0a1b',
+    )
   })
 
   it('shows my beers of this brewery, and how many of all I have', async () => {

@@ -74,6 +74,7 @@ const BREWERY: Brewery = {
   city: null,
   foundedIn: null,
   story: null,
+  logo: null,
   beers: [],
 }
 

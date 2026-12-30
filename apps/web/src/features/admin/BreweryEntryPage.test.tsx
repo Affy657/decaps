@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -69,6 +69,29 @@ describe('BreweryEntryPage', () => {
       city: 'Gand',
       coordinates: { latitude: 51.05, longitude: 3.72 },
     })
+  })
+
+  it('removes a logo after a confirmation, and stays on the brewery', async () => {
+    const logo = '/api/breweries/factice/logos/0a1b'
+    const { changes, router } = open(FACTICE, {
+      'GET /admin/breweries': () =>
+        Response.json([breweryWith({ logo: changes().length === 0 ? logo : null })]),
+      'DELETE /admin/breweries/factice/logo': noContent,
+    })
+    await userEvent.click(await screen.findByRole('button', { name: 'Retirer le logo' }))
+    const question = within(await screen.findByRole('dialog', { name: 'Retirer ce logo ?' }))
+    await userEvent.click(question.getByRole('button', { name: 'Retirer le logo' }))
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Retirer le logo' })).not.toBeInTheDocument(),
+    )
+    expect(changes().map(({ route }) => route)).toEqual(['DELETE /admin/breweries/factice/logo'])
+    expect(router.state.location.pathname).toBe(FACTICE)
+  })
+
+  it('has no logo to remove when the brewery has none', async () => {
+    open(FACTICE)
+    expect(await screen.findByLabelText('Nom')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Retirer le logo' })).not.toBeInTheDocument()
   })
 
   it('says what is missing, and sends nothing', async () => {

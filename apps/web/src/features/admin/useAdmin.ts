@@ -45,6 +45,7 @@ import {
   rejectExtra,
   rejectReport,
   replaceCode,
+  removeBreweryLogo,
   saveBrewery,
   searchCatalog,
   takeBackStrike,
@@ -148,6 +149,10 @@ export function useBreweries() {
 
 export function useSaveBrewery(brewery: string) {
   return useReviewChange((described: BreweryDescription) => saveBrewery(brewery, described))
+}
+
+export function useRemoveBreweryLogo(brewery: string) {
+  return useReviewChange(() => removeBreweryLogo(brewery))
 }
 
 export function useInformBeer(beer: string) {
