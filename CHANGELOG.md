@@ -2,6 +2,13 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.52.0] - 2026-12-30
+
+### Added
+
+- **Bursts of caps**: they fly out of the line of an album that you complete, and out of the big cap when you gain a level.
+- **Suggestions in the search**: type the start of a name, and the search offers the brand, then each name.
+
 ## [0.51.0] - 2026-12-30
 
 ### Added

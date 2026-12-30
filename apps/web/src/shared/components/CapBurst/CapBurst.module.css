@@ -1,0 +1,112 @@
+.burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: var(--layer-overflow);
+  pointer-events: none;
+  animation: burst var(--duration-cap-burst) var(--burst-at) both;
+}
+
+.path {
+  --rises-at: calc(var(--burst-at) + var(--late) * var(--duration-cap-burst));
+  --rising: calc(var(--rise) * var(--duration-cap-burst));
+  --dropping: calc(var(--drop) * var(--duration-cap-burst));
+
+  position: absolute;
+  animation: drift calc(var(--rising) + var(--dropping)) var(--ease-standard) var(--rises-at) both;
+}
+
+.height {
+  position: absolute;
+  animation:
+    rise var(--rising) var(--ease-thrown) var(--rises-at) both,
+    drop var(--dropping) var(--ease-falling) calc(var(--rises-at) + var(--rising)) both;
+}
+
+.cap {
+  position: absolute;
+  width: calc(var(--size) * 1vw);
+  height: calc(var(--size) * 1vw);
+  overflow: visible;
+  translate: -50% -50%;
+  animation: turn calc(var(--rising) + var(--dropping)) linear var(--rises-at) both;
+}
+
+.shadow {
+  fill: var(--color-shadow);
+  transform: translateY(7.5%);
+}
+
+.edge {
+  fill: var(--color-outline);
+}
+
+.face {
+  fill: var(--cap-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .path {
+    display: none;
+  }
+}
+
+@keyframes burst {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes drift {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+
+  1% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(calc(var(--across) * 1vw));
+  }
+}
+
+@keyframes rise {
+  to {
+    transform: translateY(calc(var(--up) * -1vh));
+  }
+}
+
+@keyframes drop {
+  to {
+    translate: 0 calc((var(--up) + 110) * 1vh);
+  }
+}
+
+@keyframes turn {
+  0% {
+    transform: scale(0.2);
+  }
+
+  12% {
+    transform: rotate(calc(var(--turn) * 0.12deg)) rotateX(50deg);
+  }
+
+  35% {
+    transform: rotate(calc(var(--turn) * 0.35deg)) rotateX(-55deg);
+  }
+
+  60% {
+    transform: rotate(calc(var(--turn) * 0.6deg)) rotateX(55deg);
+  }
+
+  80% {
+    transform: rotate(calc(var(--turn) * 0.8deg)) rotateX(-50deg);
+  }
+
+  100% {
+    transform: rotate(calc(var(--turn) * 1deg)) rotateX(40deg);
+  }
+}

@@ -1,5 +1,6 @@
 import { playSound } from '@/shared/feedback/sounds'
 import { vibrate } from '@/shared/feedback/vibrations'
+import { wantsLessMotion } from '@/shared/lessMotion'
 import { paintRound, type Paints, type Words } from './paintRound'
 import { advance, aimAt, boardOf, fitTo, startRound, type Round, type RoundEvent } from './round'
 
@@ -78,7 +79,7 @@ export function playRound(canvas: HTMLCanvasElement, game: Game): () => void {
 
   const { words, record, startsAtOnce, onStart, onPause, onChange, onEnd } = game
   const paints = paintsOf(canvas)
-  const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const isCalm = wantsLessMotion()
   const listeners = new AbortController()
   const { signal } = listeners
   const timers: ReturnType<typeof setTimeout>[] = []

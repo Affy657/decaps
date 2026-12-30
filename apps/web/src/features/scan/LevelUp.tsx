@@ -4,6 +4,7 @@ import type { Progress, Tier } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
+import { CapBurst } from '@/shared/components/CapBurst/CapBurst'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
 import { useMoments } from '@/shared/feedback/useMoments'
 import { fittingWords } from '@/shared/fittingWords'
@@ -64,16 +65,20 @@ export function LevelUp({ beerId, progress, gainedTier, onScanAgain }: LevelUpPr
       foamy
       stage={
         <div className={clsx(styles.caps, gainedTier !== null && styles.ringed)} aria-hidden="true">
+          <div className={clsx(landingStyles.fall, styles.levelCap)} onAnimationStart={landCap}>
+            {gainedTier === null ? <LevelCap level={level} /> : <TierBadge tier={gainedTier} />}
+          </div>
           {(gainedTier === null ? SMALL_CAPS : CAPS_AROUND_A_BADGE).map(
-            ({ color, across, down, size, tilt }) => (
+            ({ color, across, down, size, tilt }, order) => (
               <div
                 key={color}
-                className={clsx(landingStyles.fall, styles.smallCap)}
+                className={styles.smallCap}
                 style={{
                   '--cap-color': `var(--beer-${color})`,
                   '--across': across,
                   '--down': down,
                   '--size': size,
+                  '--order': order,
                   rotate: `${tilt}deg`,
                 }}
               >
@@ -81,9 +86,7 @@ export function LevelUp({ beerId, progress, gainedTier, onScanAgain }: LevelUpPr
               </div>
             ),
           )}
-          <div className={clsx(landingStyles.fall, styles.levelCap)} onAnimationStart={landCap}>
-            {gainedTier === null ? <LevelCap level={level} /> : <TierBadge tier={gainedTier} />}
-          </div>
+          <CapBurst />
         </div>
       }
       words={
