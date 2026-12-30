@@ -1,6 +1,30 @@
 {
   "versions": [
     {
+      "version": "0.48.1",
+      "date": "2026-12-30",
+      "added": [],
+      "changed": [
+        {
+          "fr": "Avant d’ouvrir la caméra, l’appli te montre ce qu’il faut viser : le code-barres.",
+          "en": "Before the camera opens, the app shows you what to aim at: the barcode."
+        },
+        {
+          "fr": "Les pages vides ont chacune leur objet : avis de recherche, sonnette, sous-bocks ou caisse vide.",
+          "en": "Each empty page has its own object: a wanted poster, a counter bell, coasters or an empty crate."
+        },
+        {
+          "fr": "Les réglages sont rangés en trois groupes : l’appli, ton compte, et le reste.",
+          "en": "The settings are sorted into three groups: the app, your account, and the rest."
+        },
+        {
+          "fr": "Sur une canette hors-série, le bouton pour la retirer se fait tout petit.",
+          "en": "On a Hors-série can, the button that removes it is now a small one."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.48.0",
       "date": "2026-12-30",
       "added": [
