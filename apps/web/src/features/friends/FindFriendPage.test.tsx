@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -58,7 +58,7 @@ describe('FindFriendPage', () => {
     const { router } = openFriends('/app/friends/search')
     await userEvent.type(field(), 'zoe')
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
-    expect(router.state.location.pathname).toBe('/app/friends')
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/friends'))
   })
 
   it('asks for two letters before searching', async () => {
