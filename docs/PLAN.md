@@ -307,7 +307,6 @@ Everything is in [ARCHITECTURE.md](ARCHITECTURE.md). The choices approved on 202
 | iPhone, scanning and sign-in | We assume it works, with three safety nets, and we try it before the beta. See [0001](adr/0001-pwa-rather-than-native-app.md) |
 | Extra ideas from the mockup | Four in the MVP, two right after |
 | Domain | Later, but before inviting friends: changing the address forces everyone to reinstall the app |
-| Privacy and Legal notice | Texts to be written before opening |
 
 ---
 
@@ -316,8 +315,8 @@ Everything is in [ARCHITECTURE.md](ARCHITECTURE.md). The choices approved on 202
 1. Study, scan proof of concept and AI test: done.
 2. [Code foundation](#12-the-foundation): done on 2026-11-06.
 3. Art direction and full MVP mockup: done on 2026-12-23.
-4. **Architecture and development plan**: proposed on 2026-12-23, being reviewed piece by piece with Adrien. This plan is a base: it will change during development, and that is expected.
-5. Development: [DEVELOPMENT-PLAN.md](DEVELOPMENT-PLAN.md).
+4. Architecture and development plan: reviewed with Adrien on 2026-12-23 and 2026-12-24.
+5. Development: the features of the MVP are online, and what remains before the beta is in [DEVELOPMENT-PLAN.md](DEVELOPMENT-PLAN.md#where-we-stand).
 
 ---
 

@@ -53,7 +53,7 @@ Décaps' is a PWA for friends: scan the barcode of a beer, add it to your collec
 
 ## Commands
 
-`pnpm dev` starts the whole app, see the [README](README.md). Docker is required.
+`pnpm dev` starts the whole app, see the [local development guide](docs/LOCAL-DEVELOPMENT.md). Docker is required.
 
 | Command | Use |
 |---|---|
@@ -86,6 +86,8 @@ Procedures are in `.claude/skills`: `dev-feature` to carry a feature from brief 
 - This file stays under 150 lines.
 
 ## Documents
+
+The [index](docs/README.md) lists them all. The [README](README.md) is the page that visitors and recruiters read: a change that makes it wrong corrects it, and its screenshots in `docs/images` show the app in English, with invented beers only.
 
 - **[Development plan](docs/DEVELOPMENT-PLAN.md)**: where the project stands and what comes next.
 - [Product plan](docs/PLAN.md), [backlog](docs/BACKLOG.md).

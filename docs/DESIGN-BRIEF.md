@@ -1,7 +1,6 @@
 # Décaps': art direction brief
 
-> To be pasted into a Claude Design conversation, with the files listed at the end.
-> Update of 2026-11-04: the art direction is approved (`mockups/approved-art-direction.html`) and the logo is still to be redone. This brief remains to be adapted for the UI and UX touch-ups.
+> History. This brief started the search for a look, in a Claude Design conversation. Its first answer was approved on 2026-11-04 (`mockups/approved-art-direction.html`), then replaced on 2026-12-23 by "Foam and caps": see [ART-DIRECTION.md](ART-DIRECTION.md). Several constraints below changed since, such as the levels and the photos.
 
 ## The project
 
