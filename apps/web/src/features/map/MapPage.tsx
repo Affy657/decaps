@@ -16,6 +16,7 @@ import { useGoBack } from '@/shared/useGoBack'
 import { BreweryMap } from './BreweryMap'
 import { BreweryRows } from './BreweryRows'
 import { CountryRows } from './CountryRows'
+import { GhostMap } from './GhostMap'
 import { groupBreweries, groupOf, nameGroup, steadyScale, type Group } from './groups'
 import { readSelection, readView, withSelection, withView, type Selection } from './mapAddress'
 import styles from './MapPage.module.css'
@@ -160,7 +161,7 @@ export function MapPage() {
       onBack={useGoBack(PATHS.series)}
       aboveBar
     >
-      <LoadedBreweries>
+      <LoadedBreweries loading={<GhostMap />}>
         {(breweries) =>
           breweries.length === 0 ? (
             <EmptyPanel

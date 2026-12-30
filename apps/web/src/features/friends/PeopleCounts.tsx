@@ -7,6 +7,7 @@ import styles from './PeopleCounts.module.css'
 import { useFollowers, useFollowing } from './useFriends'
 
 const UNKNOWN = '\u00a0'
+const SEVERAL = 2
 
 type PeopleCountProps = {
   readonly to: string
@@ -42,13 +43,13 @@ export function PeopleCounts({ place }: { readonly place: 'profile' | 'page' }) 
       <PeopleCount
         to={PATHS.following}
         count={following}
-        noun={friends.following(following ?? 0)}
+        noun={friends.following(following ?? SEVERAL)}
         replace={isOnPage}
       />
       <PeopleCount
         to={PATHS.followers}
         count={followers}
-        noun={friends.followers(followers ?? 0)}
+        noun={friends.followers(followers ?? SEVERAL)}
         replace={isOnPage}
       />
     </nav>

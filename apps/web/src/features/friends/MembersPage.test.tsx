@@ -10,6 +10,8 @@ const PROFILE_ROUTE = { 'GET /me': () => Response.json(SAMPLE_PROFILE) }
 
 const count = (name: string) => screen.findByRole('link', { name })
 
+const neverAnswered = () => new Promise<Response>(() => undefined)
+
 describe('FollowingPage', () => {
   afterEach(() => vi.unstubAllGlobals())
 
@@ -42,6 +44,17 @@ describe('FollowingPage', () => {
     expect(await screen.findByRole('link', { name: 'Manon, 41 bières' })).toBeInTheDocument()
     await act(() => router.navigate(-1))
     expect(router.state.location.pathname).toBe('/app/friends/search')
+  })
+
+  it('names both counts before they are known', async () => {
+    stubApi({
+      ...PROFILE_ROUTE,
+      'GET /me/following': neverAnswered,
+      'GET /me/followers': neverAnswered,
+    })
+    openFriends('/app/friends/following')
+    expect(await count('abonnements')).toBeInTheDocument()
+    expect(await count('abonnés')).toBeInTheDocument()
   })
 
   it('leads to the search when I follow nobody', async () => {

@@ -1,6 +1,7 @@
 import { useParams } from 'react-router'
 import { BeerCard } from '@/features/collection/BeerCard'
 import { FoundBeers } from '@/features/collection/FoundBeers'
+import { GhostFoundBeers } from '@/features/collection/GhostFoundBeers'
 import { StoryCard } from '@/features/collection/StoryCard'
 import { useWishes } from '@/features/collection/useWishes'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
@@ -8,6 +9,7 @@ import { EmptyCrate } from '@/features/friends/EmptyPictures'
 import { Screen } from '@/features/friends/Screen'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
+import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
 import { focusOnMount } from '@/shared/focusOnMount'
 import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -20,6 +22,8 @@ import { MissingBeer } from './MissingBeer'
 import styles from './SeriesPage.module.css'
 import { shelvesPath } from './useArrangement'
 import { useSeries } from './useSeries'
+
+const GHOST_BEERS = 6
 
 function whatRemains({ found, places, isComplete }: FilledSeries, { series }: Texts): string {
   if (isComplete) return series.full
@@ -74,6 +78,11 @@ type OneSeriesProps = {
 export function OneSeries({ seriesId, member }: OneSeriesProps) {
   const { series: texts, story } = useTexts()
   const known = useSeries().data?.find(({ id }) => id === seriesId)
+  const loading = (
+    <Ghosts>
+      <GhostFoundBeers count={known?.beers.length ?? GHOST_BEERS} />
+    </Ghosts>
+  )
   const showSeries: LoadedSeriesProps['children'] = (_, collection) =>
     known === undefined ? (
       <GoneSeries />
@@ -94,9 +103,11 @@ export function OneSeries({ seriesId, member }: OneSeriesProps) {
       onBack={useGoBack(shelvesPath(member?.username))}
     >
       {member === undefined ? (
-        <LoadedSeries>{showSeries}</LoadedSeries>
+        <LoadedSeries loading={loading}>{showSeries}</LoadedSeries>
       ) : (
-        <LoadedMemberSeries username={member.username}>{showSeries}</LoadedMemberSeries>
+        <LoadedMemberSeries username={member.username} loading={loading}>
+          {showSeries}
+        </LoadedMemberSeries>
       )}
     </Screen>
   )
