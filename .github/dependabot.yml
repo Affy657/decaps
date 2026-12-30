@@ -64,7 +64,7 @@ updates:
   - package-ecosystem: docker
     directory: /apps/api/src/Decaps.Api
     schedule:
-      interval: monthly
+      interval: weekly
     cooldown:
       default-days: 7
     commit-message:

@@ -19,7 +19,7 @@ public sealed class CreateProfile(ISignUpStore signUps, IMemberStore members, IU
             return new CreateProfileResult.SignUpExpired();
         }
 
-        if (profile.Username.IsAddressOfTheApp)
+        if (profile.Username.IsReserved)
         {
             return new CreateProfileResult.UsernameTaken();
         }

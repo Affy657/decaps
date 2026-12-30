@@ -278,7 +278,8 @@ The photo of the member stays with its addition, and ours stay on the workstatio
 
 - The photo is shrunk and redrawn on the phone, so its GPS position disappears.
 - It is sent as WebP if the browser can write it, otherwise as JPEG, which still seems to be the case for Safari.
-- The API checks the type, the dimensions (1,600 pixels at most, 640 for a profile picture) and the weight (2 MB at most), then stores the file under a name that cannot be guessed. The database hears of every photo before the storage, so that the night erases a profile picture that is not shown within the hour, or the photo of an addition that was never saved. The API also takes what the camera wrote out of a profile picture, since the other members see it.
+- The API checks the type, the dimensions (1,600 pixels at most, 640 for a profile picture) and the weight (2 MB at most), then stores the file under a name that cannot be guessed. The database hears of every photo before the storage, so that the night erases a profile picture that is not shown within the hour, or the photo of an addition that was never saved. The API also takes what the camera wrote, such as the place, out of every photo it receives.
+- Any other request weighs 1 MB at most.
 - The bucket is private. The API serves a photo itself: a beer to the member who took it, a profile picture to every member.
 - The address of such a photo changes with it, so the phone keeps it without asking again, a week at most, and erases it at sign-out, see [0061](adr/0061-keep-what-was-seen-on-the-phone.md). The address without its version still answers, and is checked at each reading.
 - On the workstation and in the tests, an emulator of Cloud Storage takes its place.
@@ -326,7 +327,7 @@ The photo of the member stays with its addition, and ours stay on the workstatio
 | `/beers/<id>` | The public page of a beer, with its totals and no name. The API serves it too, for the same preview |
 | `/privacy`, `/legal` | Public pages |
 
-Keeping everything under `/app` prevents a username from one day taking the address of a screen. What remains forbidden is a short list of words and the names that end like a file, checked by a test. A username cannot end with a dot either: messaging apps leave it out of the link.
+Keeping everything under `/app` prevents a username from one day taking the address of a screen. What remains forbidden is a short list of words and the names that end like a file, checked by a test. The names that would pass for the app or its admin, such as `Support` or `Decaps`, are refused too, however they are accented, spaced out with punctuation or written with digits. Whoever had one before keeps it. A username cannot end with a dot either: messaging apps leave it out of the link.
 
 **The features**
 

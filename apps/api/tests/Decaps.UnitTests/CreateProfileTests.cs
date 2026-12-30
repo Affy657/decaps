@@ -49,7 +49,8 @@ public sealed class CreateProfileTests
     [InlineData("API")]
     [InlineData("Privacy")]
     [InlineData("sw.js")]
-    public async Task Keeps_the_addresses_of_the_app_out_of_the_usernames(string name)
+    [InlineData("Décaps.Support")]
+    public async Task Keeps_the_addresses_and_the_names_of_the_app_out_of_the_usernames(string name)
     {
         (await CreateAsync(Start(expiresAt: Now.AddMinutes(1)), name)).Should()
             .BeOfType<CreateProfileResult.UsernameTaken>();

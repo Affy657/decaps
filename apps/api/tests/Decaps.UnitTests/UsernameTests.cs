@@ -40,6 +40,30 @@ public sealed class UsernameTests
     }
 
     [Theory]
+    [InlineData("Decaps", true)]
+    [InlineData("D3c4ps", true)]
+    [InlineData("Décaps_Officiel", true)]
+    [InlineData("SUPPORT", true)]
+    [InlineData("support-2", true)]
+    [InlineData("Modérateur", true)]
+    [InlineData("admin63", true)]
+    [InlineData("5écurité", true)]
+    [InlineData("Équipe-Décaps", true)]
+    [InlineData("app", true)]
+    [InlineData("sw.js", true)]
+    [InlineData("Décapsuleur", false)]
+    [InlineData("Supporter", false)]
+    [InlineData("Claude", false)]
+    [InlineData("Adrien", false)]
+    [InlineData("12345", false)]
+    public void Reserves_the_names_that_would_pass_for_the_app(string candidate, bool isReserved)
+    {
+        Username.TryCreate(candidate, out var username).Should().BeTrue();
+
+        username.IsReserved.Should().Be(isReserved);
+    }
+
+    [Theory]
     [InlineData("jean", true)]
     [InlineData("jean.luc", true)]
     [InlineData("jean-", true)]
