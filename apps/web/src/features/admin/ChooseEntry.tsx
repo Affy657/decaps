@@ -1,7 +1,6 @@
 import { clsx } from 'clsx'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
-import { LoadingMembers } from '@/features/friends/MemberList'
 import { useSettled } from '@/features/friends/useSettled'
 import type { CatalogEntry } from '@/shared/api/client'
 import { Cap } from '@/shared/components/Cap/Cap'
@@ -9,6 +8,7 @@ import { SearchField } from '@/shared/components/SearchField/SearchField'
 import { useAddressedSearch } from '@/shared/useAddressedSearch'
 import styles from './AdminPages.module.css'
 import { EntryRow } from './EntryRow'
+import { GhostEntries } from './GhostEntries'
 import { isSearchable, useCatalogSearch } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
 
@@ -65,7 +65,7 @@ export function ChooseEntry({ except, startWith = '', pathOf }: ChooseEntryProps
         <SearchField focused label={admin.searchBeer} value={text} onChange={searchFor} />
       </div>
       {isSearchable(name) ? (
-        <Loaded query={search} loading={<LoadingMembers />}>
+        <Loaded query={search} loading={<GhostEntries />}>
           {(entries) => (
             <Entries entries={entries.filter(({ id }) => id !== except)} pathOf={pathOf} />
           )}

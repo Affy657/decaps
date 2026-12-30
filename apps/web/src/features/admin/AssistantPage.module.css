@@ -10,6 +10,19 @@
   text-align: center;
 }
 
+.ghostWords {
+  width: 100%;
+}
+
+.ghostTitle {
+  font: var(--font-section);
+}
+
+.ghostWords > *,
+.ghostTitle > * {
+  justify-content: center;
+}
+
 .address {
   font-weight: var(--font-weight-bold);
   overflow-wrap: anywhere;

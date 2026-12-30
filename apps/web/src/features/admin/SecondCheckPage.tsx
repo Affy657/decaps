@@ -1,6 +1,5 @@
 import { KeyRound } from 'lucide-react'
 import { Loaded } from '@/features/friends/Loaded'
-import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
 import { Card } from '@/shared/components/Card/Card'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
@@ -8,6 +7,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { KeySetup } from './KeySetup'
+import { GhostCodesLeft } from './GhostCodesLeft'
 import styles from './SecondCheck.module.css'
 import { StatusTag } from './StatusTag'
 import { useKeySetup } from './useKeySetup'
@@ -41,7 +41,7 @@ export function SecondCheckPage() {
       onBack={goBack}
     >
       <div className={styles.page}>
-        <Loaded query={check} loading={<LoadingMembers />}>
+        <Loaded query={check} loading={<GhostCodesLeft />}>
           {({ recoveryCodesLeft }) => (
             <>
               {!isSettingUp && <CodesLeft count={recoveryCodesLeft} />}

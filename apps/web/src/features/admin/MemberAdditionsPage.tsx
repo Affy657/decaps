@@ -2,7 +2,6 @@ import { Ban, UserX } from 'lucide-react'
 import { useParams } from 'react-router'
 import { Problem } from '@/features/account/Problem'
 import { Loaded } from '@/features/friends/Loaded'
-import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
 import type { MemberAddition, MemberAdditions, ReviewStatus } from '@/shared/api/client'
 import { Badge } from '@/shared/components/Badge/Badge'
@@ -16,6 +15,7 @@ import { AdditionPhoto } from './AdditionPhoto'
 import pages from './AdminPages.module.css'
 import { AdminRow } from './AdminRow'
 import { ConfirmedAction } from './ConfirmedAction'
+import { GhostMemberAdditions } from './GhostMemberAdditions'
 import styles from './MemberAdditionsPage.module.css'
 import { MemberStrikes } from './MemberStrikes'
 import { StatusTag } from './StatusTag'
@@ -147,7 +147,7 @@ export function MemberAdditionsPage() {
   const additions = useMemberAdditions(username)
   return (
     <Screen title={admin.additions} onBack={goBack}>
-      <Loaded query={additions} loading={<LoadingMembers />}>
+      <Loaded query={additions} loading={<GhostMemberAdditions />}>
         {(member) => (
           <>
             <MemberHead member={member} />

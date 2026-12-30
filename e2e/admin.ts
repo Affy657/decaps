@@ -410,7 +410,7 @@ export const ADMIN_SCREENS = [
   '/app/admin/assistant/authorization',
 ]
 
-export async function openAsAdmin(page: Page, address: string): Promise<void> {
+export async function answerAdmin(page: Page): Promise<void> {
   await answerMember(page)
   for (const [path, json] of Object.entries(ANSWERS)) {
     await page.route(
@@ -418,6 +418,10 @@ export async function openAsAdmin(page: Page, address: string): Promise<void> {
       (route) => route.fulfill({ json }),
     )
   }
+}
+
+export async function openAsAdmin(page: Page, address: string): Promise<void> {
+  await answerAdmin(page)
   await page.goto(address)
   await expect(page.locator('main').locator('h2, form, li a').first()).toBeVisible()
 }

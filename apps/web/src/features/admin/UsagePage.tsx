@@ -1,8 +1,11 @@
+import { clsx } from 'clsx'
+import type { ReactNode } from 'react'
 import { Loaded } from '@/features/friends/Loaded'
-import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
 import type { Usage, WeekOfUse } from '@/shared/api/client'
 import { Card } from '@/shared/components/Card/Card'
+import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
+import { GhostLine } from '@/shared/components/Ghosts/GhostLine'
 import { WithInfo } from '@/shared/components/WithInfo/WithInfo'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -20,6 +23,8 @@ const MEASURES = [
   'followCount',
   'sentBeerCount',
 ] as const
+
+const GHOST_RATIOS = [0.3, 0.55, 0.45, 0.8, 0.65, 1]
 
 type Measure = (typeof MEASURES)[number]
 
@@ -44,21 +49,61 @@ function WeekBar({ startsOn, count, best }: WeekBarProps) {
 
 type MeasureCardProps = {
   readonly measure: Measure
-  readonly weeks: readonly WeekOfUse[]
+  readonly children: ReactNode
 }
 
-function MeasureCard({ measure, weeks }: MeasureCardProps) {
+function MeasureCard({ measure, children }: MeasureCardProps) {
   const { usage } = usePageTexts()
-  const best = Math.max(...weeks.map((week) => week[measure]))
   return (
     <Card as="section">
       <h2 className={pages.heading}>{usage.measures[measure]}</h2>
-      <ol className={styles.weeks} aria-label={usage.measures[measure]}>
-        {weeks.map((week) => (
-          <WeekBar key={week.startsOn} startsOn={week.startsOn} count={week[measure]} best={best} />
-        ))}
-      </ol>
+      {children}
     </Card>
+  )
+}
+
+type WeekBarsProps = {
+  readonly measure: Measure
+  readonly weeks: readonly WeekOfUse[]
+}
+
+function WeekBars({ measure, weeks }: WeekBarsProps) {
+  const { usage } = usePageTexts()
+  const best = Math.max(...weeks.map((week) => week[measure]))
+  return (
+    <ol className={styles.weeks} aria-label={usage.measures[measure]}>
+      {weeks.map((week) => (
+        <WeekBar key={week.startsOn} startsOn={week.startsOn} count={week[measure]} best={best} />
+      ))}
+    </ol>
+  )
+}
+
+function GhostWeekBars() {
+  return (
+    <div className={styles.weeks}>
+      {GHOST_RATIOS.map((ratio) => (
+        <div key={ratio} className={clsx(styles.week, styles.ghostWeek)}>
+          <GhostLine />
+          <span className={styles.ghostBar} style={{ '--ratio': ratio }} />
+          <GhostLine length="long" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function GhostUsage() {
+  return (
+    <Ghosts>
+      <div className={styles.measures}>
+        {MEASURES.map((measure) => (
+          <MeasureCard key={measure} measure={measure}>
+            <GhostWeekBars />
+          </MeasureCard>
+        ))}
+      </div>
+    </Ghosts>
   )
 }
 
@@ -87,11 +132,13 @@ export function UsagePage() {
       info={{ title: admin.usage, text: usage.info }}
       onBack={useGoBack(PATHS.reviews)}
     >
-      <Loaded query={useUsage()} loading={<LoadingMembers />}>
+      <Loaded query={useUsage()} loading={<GhostUsage />}>
         {({ weeks, ...returning }) => (
           <div className={styles.measures}>
             {MEASURES.map((measure) => (
-              <MeasureCard key={measure} measure={measure} weeks={weeks} />
+              <MeasureCard key={measure} measure={measure}>
+                <WeekBars measure={measure} weeks={weeks} />
+              </MeasureCard>
             ))}
             <ReturningMembers {...returning} />
           </div>

@@ -2,7 +2,6 @@ import { ChevronRight, Plus } from 'lucide-react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { Problem } from '@/features/account/Problem'
 import { Loaded } from '@/features/friends/Loaded'
-import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
 import type { CatalogEntry } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
@@ -12,6 +11,7 @@ import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
+import { GhostPair } from './GhostPair'
 import styles from './AdminPages.module.css'
 import { chosenBeer, entryPath, movedCodePath, splitPath } from './adminPaths'
 import { ChooseEntry, NoEntry } from './ChooseEntry'
@@ -68,7 +68,7 @@ function ConfirmMove({ gtin, from, to }: ConfirmMoveProps) {
 
 function BothChosen({ gtin, beer, other }: MovedCode & { readonly other: ChosenBeer }) {
   return (
-    <Loaded query={useChosenEntries([beer, other])} loading={<LoadingMembers />}>
+    <Loaded query={useChosenEntries([beer, other])} loading={<GhostPair />}>
       {([from, to]) =>
         from === undefined || to === undefined ? (
           <NoEntry />

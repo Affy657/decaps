@@ -4,7 +4,6 @@ import { Link } from 'react-router'
 import type { MemberSummary } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { Card } from '@/shared/components/Card/Card'
-import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { fittingWords } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { NearbyItem } from '@/shared/nearby/NearbyItem'
@@ -53,15 +52,6 @@ export function MemberList({ members }: { readonly members: readonly MemberSumma
           ))}
         </ul>
       </Card>
-    </div>
-  )
-}
-
-export function LoadingMembers() {
-  const texts = useTexts()
-  return (
-    <div className={styles.loading}>
-      <Spinner size="lg" ariaLabel={texts.common.loading} />
     </div>
   )
 }

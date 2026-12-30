@@ -2,7 +2,6 @@ import { clsx } from 'clsx'
 import { Beer, Bot, ChartColumn, Check, Factory, Merge, ShieldCheck } from 'lucide-react'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
-import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
 import type { SuspendedMember } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
@@ -15,6 +14,7 @@ import { useFoldedList } from '@/shared/useFoldedList'
 import { useGoBack } from '@/shared/useGoBack'
 import styles from './AdminPages.module.css'
 import { AdminRow } from './AdminRow'
+import { GhostQueues } from './GhostQueues'
 import { gapQueues, reviewQueues } from './queues'
 import { QueueSection } from './QueueSection'
 import { countReviews, useCatalogGaps, useReviews } from './useAdmin'
@@ -117,14 +117,14 @@ export function ReviewsPage() {
       {isUpToDate ? (
         <NothingToDo />
       ) : (
-        <Loaded query={reviews} loading={<LoadingMembers />}>
+        <Loaded query={reviews} loading={<GhostQueues />}>
           {(waiting) => (
             <>
               <div className={styles.board}>
                 {reviewQueues(waiting, reviews.dataUpdatedAt).map((queue) => (
                   <QueueSection key={queue.id} queue={queue} />
                 ))}
-                <Loaded query={gaps} loading={<LoadingMembers />}>
+                <Loaded query={gaps} loading={<GhostQueues count={1} />}>
                   {(found) =>
                     gapQueues(found, gaps.dataUpdatedAt).map((queue) => (
                       <QueueSection key={queue.id} queue={queue} />

@@ -1,12 +1,12 @@
 import { useReducer } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { Loaded } from '@/features/friends/Loaded'
-import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { entryPath } from './adminPaths'
+import { GhostSheet } from './GhostSheet'
 import { NewEntryForm } from './NewEntryForm'
 import { useEntry } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
@@ -20,7 +20,7 @@ type SplitProps = CreatedProps & {
 
 function SplitEntry({ gtin, beer, onCreated }: SplitProps) {
   return (
-    <Loaded query={useEntry(beer)} loading={<LoadingMembers />}>
+    <Loaded query={useEntry(beer)} loading={<GhostSheet />}>
       {({ brand }) => <NewBeer brand={brand ?? ''} moved={gtin} onCreated={onCreated} />}
     </Loaded>
   )

@@ -14,6 +14,7 @@ import { secondCheckWith } from './testReviews'
 
 const CODES = ['ABCDE-23456', 'FGHJK-78923']
 const KEY = { secret: 'TESTTESTTESTTEST', address: 'otpauth://totp/Decaps:Adrien?secret=TEST' }
+const neverAnswered = () => new Promise<Response>(() => undefined)
 const done = () => new Response(null, { status: 204 })
 
 const ClosedAdmin = () => (
@@ -54,6 +55,13 @@ describe('SecondCheckGate', () => {
   it('lets the admin in while the proof lasts', async () => {
     openGate(secondCheckWith())
     expect(await admin()).toBeInTheDocument()
+  })
+
+  it('draws the admin, not the check, until it knows which one comes', async () => {
+    openGate(CLOSED, { 'GET /admin/second-check': neverAnswered })
+    expect(await screen.findByRole('heading', { name: 'À faire' })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Chargement')
+    expect(screen.queryByText('Deuxième vérification')).not.toBeInTheDocument()
   })
 
   it('asks for the code of the app, and opens at its sixth digit', async () => {

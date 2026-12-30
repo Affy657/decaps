@@ -19,7 +19,8 @@
   overflow-wrap: anywhere;
 }
 
-.name {
+.name,
+.ghostName {
   font: var(--font-section);
 }
 
