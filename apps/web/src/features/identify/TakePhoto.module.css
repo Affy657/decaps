@@ -32,7 +32,7 @@
   grid-template-rows: auto minmax(var(--aim-beer-min-height), 1fr) auto;
   gap: var(--space-3);
   height: 100%;
-  padding: calc(var(--safe-top) + var(--space-3)) var(--page-gutter)
+  padding: calc(var(--safe-top) + var(--space-1)) var(--page-gutter)
     calc(var(--space-5) + var(--safe-bottom));
   color: var(--color-camera-text);
   text-align: center;
@@ -97,7 +97,7 @@
 
 .close {
   position: fixed;
-  top: calc(var(--safe-top) + var(--space-3));
+  top: calc(var(--safe-top) + var(--space-1));
   left: var(--space-3);
   z-index: var(--layer-content);
 }
