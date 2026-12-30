@@ -40,6 +40,7 @@ public sealed class LookUpCode(
                     known with { IsHidden = false },
                     code.Format,
                     collection,
+                    await collections.IsNeverSeenAsync(beer, member, cancellationToken),
                     await sentBeers.ReadSendersAsync(member, beer, cancellationToken))
                 : await readCode.AskForBeerAsync(member, writtenAhead: null, cancellationToken);
         }

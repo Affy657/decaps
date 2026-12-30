@@ -42,6 +42,12 @@ function answerWith(
   })
 }
 
+async function openMyLevel() {
+  openProfile()
+  await userEvent.click(await screen.findByRole('button', { name: /^Niveau 5/ }))
+  return within(screen.getByRole('dialog', { name: 'Niveau 5' }))
+}
+
 describe('ProfilePage', () => {
   afterEach(() => {
     localStorage.clear()
@@ -281,8 +287,7 @@ describe('ProfilePage', () => {
 
   it('tells what I won, then what gives XP, then what is left to find', async () => {
     answerWith({})
-    openProfile('/app/profile?level=open')
-    const details = within(await screen.findByRole('dialog', { name: 'Niveau 5' }))
+    const details = await openMyLevel()
     expect(details.getAllByRole('heading', { level: 3 }).map((title) => title.textContent)).toEqual(
       ['Tes capsules', 'Gagner des XP', 'Tes premières fois'],
     )
@@ -291,8 +296,7 @@ describe('ProfilePage', () => {
   it('names no cap before the first one', async () => {
     const { progress } = collectionOf()
     answerWith({ progress: { ...progress, tier: null } })
-    openProfile('/app/profile?level=open')
-    const details = within(await screen.findByRole('dialog', { name: 'Niveau 5' }))
+    const details = await openMyLevel()
     expect(details.getByText('120 XP')).toBeInTheDocument()
     expect(details.queryByText(/^Capsule/)).not.toBeInTheDocument()
   })
@@ -323,8 +327,8 @@ describe('ProfilePage', () => {
       remainingExperience: level > 10 ? remainingExperience : 0,
     }))
     answerWith({ tiers })
-    openProfile('/app/profile?level=open')
-    const path = within(await screen.findByRole('list', { name: 'Tes capsules' }))
+    await openMyLevel()
+    const path = within(screen.getByRole('list', { name: 'Tes capsules' }))
     expect(path.getAllByRole('listitem').map((step) => step.textContent)).toEqual([
       'ACuivreNiveau 3',
       'AArgentNiveau 6',
@@ -350,15 +354,6 @@ describe('ProfilePage', () => {
     const path = within(screen.getByRole('list', { name: 'Tes capsules' }))
     expect(path.getAllByRole('img', { name: 'Gagnée' })).toHaveLength(tiers.length)
     expect(path.queryByRole('img', { name: 'À gagner' })).not.toBeInTheDocument()
-  })
-
-  it('opens my level at once from the address that a new level gives', async () => {
-    answerWith({})
-    const { search } = openProfile('/app/profile?level=open')
-    const sheet = within(await screen.findByRole('dialog', { name: 'Niveau 5' }))
-    await userEvent.click(sheet.getByRole('button', { name: 'Fermer' }))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(search()).toBe('')
   })
 
   it('wears the ring of my tier', async () => {

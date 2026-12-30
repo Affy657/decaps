@@ -13,7 +13,6 @@ import {
   openLookAlike,
   progress,
   scan,
-  addScanned,
   sendFirstBeer,
 } from './scan'
 
@@ -37,25 +36,21 @@ test('a member rates the beer that they scanned, then adds it all in one press',
   await page.locator('[data-star="4"]').click()
   await page.getByRole('button', { name: 'Aimer cette bière' }).click()
   const addition = page.waitForRequest(/\/api\/me\/scans$/)
-  await page.getByRole('button', { name: 'Je l’ajoute' }).click()
+  await page.getByRole('button', { name: 'Ajouter la bière' }).click()
   expect((await addition).postDataJSON()).toMatchObject({ opinion: { rating: 4, liked: true } })
-  await expect(page.getByRole('heading', { name: 'Ajoutée !' })).toBeVisible()
-  await expect(page.getByRole('slider', { name: 'Ta note' })).toHaveValue('4')
+  await expect(page).toHaveURL('/app/collection/la-factice-blonde')
 })
 
-test('a member scans a beer, sees their new level, then the page of the beer', async ({ page }) => {
-  await addScanned(page, {
-    ...gained,
-    outcome: 'newBeer',
-    beerCount: 20,
-    gainedTier: 'silver',
-    progress: nextLevel,
-  })
-  await expect(page.getByRole('heading', { name: 'Ajoutée !' })).toBeVisible()
-  await page.getByRole('button', { name: 'Voir mon niveau' }).click()
-  await expect(page.getByRole('heading', { name: 'Capsule Argent' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Tu passes au niveau 6' })).toBeVisible()
-  await page.getByRole('link', { name: 'Voir la bière' }).click()
+test('a member sees the level that a beer brings, adds it, then lands on its page', async ({
+  page,
+}) => {
+  await scan(page, { ...notOwned, gainedTier: 'silver', nextProgress: nextLevel })
+  await page.route(/\/api\/me\/scans$/, (route) =>
+    route.fulfill({ json: { ...gained, outcome: 'newBeer', beerCount: 20, progress: nextLevel } }),
+  )
+  await expect(page.getByText('Capsule Argent')).toBeVisible()
+  await expect(page.getByText('Tu passes au niveau 6')).toBeVisible()
+  await page.getByRole('button', { name: 'Ajouter la bière' }).click()
   await expect(page).toHaveURL('/app/collection/la-factice-blonde')
   await expect(page.getByRole('heading', { name: 'La Factice Blonde' })).toBeInViewport()
   await page.getByRole('button', { name: 'Retour' }).click()
@@ -65,7 +60,7 @@ test('a member scans a beer, sees their new level, then the page of the beer', a
 test('a member says that the scanned beer is the wrong one, then changes their mind', async ({
   page,
 }) => {
-  await addScanned(page, { ...gained, outcome: 'newBeer', beerCount: 20, progress })
+  await scan(page, notOwned)
   await page.getByRole('button', { name: 'Plus d’actions' }).click()
   await page.getByRole('button', { name: 'Pas la bonne ?' }).click()
   const name = page.getByLabel('Nom de la bière')
@@ -73,7 +68,7 @@ test('a member says that the scanned beer is the wrong one, then changes their m
   await name.pressSequentially('Autre')
   await expect(name).toHaveValue('Autre')
   await page.getByRole('button', { name: 'Retour' }).click()
-  await expect(page.getByRole('heading', { name: 'Ajoutée !' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Nouvelle bière' })).toBeVisible()
   await page.getByRole('button', { name: 'Plus d’actions' }).click()
   await expect(page.getByRole('button', { name: 'Pas la bonne ?' })).toBeVisible()
 })
@@ -182,7 +177,7 @@ for (const [height, width] of [
     await expect(page.getByRole('heading', { name: 'Nouvelle bière' })).toBeInViewport({
       ratio: 0.8,
     })
-    await expect(page.getByRole('button', { name: 'Je l’ajoute' })).toBeInViewport({
+    await expect(page.getByRole('button', { name: 'Ajouter la bière' })).toBeInViewport({
       ratio: 0.8,
     })
   })

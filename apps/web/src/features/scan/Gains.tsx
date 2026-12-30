@@ -1,44 +1,29 @@
 import { AdvancedSeries } from '@/features/series/AdvancedSeries'
 import { Card } from '@/shared/components/Card/Card'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
-import type { BeerFormat } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { isOwned, type AdditionStep } from './beerAnswer'
+import { beerIdOf, isNew, isOwned, progressOf, type AdditionStep } from './beerAnswer'
 import { EarnedExperience } from './EarnedExperience'
 import { FirstTimes } from './FirstTimes'
 import styles from './Gains.module.css'
 import { hasDetails } from './hasDetails'
 
-type GainsProps = {
-  readonly answer: AdditionStep
-  readonly format: BeerFormat | null
-}
-
-export function Gains({ answer, format }: GainsProps) {
+export function Gains({ answer }: { readonly answer: AdditionStep }) {
   const { newBeer } = useTexts()
-  const { earnedExperience, progress } = answer
-  const isAlreadyThere =
-    answer.outcome === 'otherFormatOwned' &&
-    answer.beer.formats.some((owned) => owned.format === format)
-  if (isAlreadyThere) return null
-  const isEarned = isOwned(answer)
-  const earned = (
-    <EarnedExperience experience={earnedExperience} progress={progress} isEarned={isEarned} />
-  )
-  if (!isEarned) return earned
-  const isNew = answer.outcome === 'newBeer'
+  const { earnedExperience } = answer
+  const progress = progressOf(answer)
   return (
     <Card className={styles.gains}>
-      {isNew && hasDetails(answer.newTraits, answer.discovered) && (
+      {isNew(answer) && hasDetails(answer.newTraits, answer.discovered) && (
         <FirstTimes
           isDiscovery={answer.discovered}
           newTraits={answer.newTraits}
           experienceGains={answer.experienceGains}
         />
       )}
-      {earned}
+      <EarnedExperience experience={earnedExperience} progress={progress} />
       <ProgressBar ratio={progress.levelProgress} ariaLabel={newBeer.level(progress.level)} />
-      {isNew && <AdvancedSeries beer={answer.beer} />}
+      {isNew(answer) && <AdvancedSeries beerId={beerIdOf(answer)} isOwned={isOwned(answer)} />}
     </Card>
   )
 }

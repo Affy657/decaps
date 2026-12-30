@@ -33,12 +33,19 @@ function StagedCap({ tone = 'brown', uncapping, children }: StagedCapProps) {
 type StagedFormatProps = {
   readonly format: BeerFormat | null
   readonly sticks: boolean
+  readonly isChosen: boolean
 }
 
-function StagedFormat({ format, sticks }: StagedFormatProps) {
+function StagedFormat({ format, sticks, isChosen }: StagedFormatProps) {
   if (format === null) return null
   return (
-    <div className={clsx(sticks ? landingStyles.slap : landingStyles.fall, styles.format)}>
+    <div
+      className={clsx(
+        sticks ? landingStyles.slap : landingStyles.fall,
+        styles.format,
+        isChosen && styles.chosen,
+      )}
+    >
       <FormatTag format={format} />
     </div>
   )
@@ -47,24 +54,24 @@ function StagedFormat({ format, sticks }: StagedFormatProps) {
 type StagedBeerProps = {
   readonly beer: PicturedBeer
   readonly format: BeerFormat | null
+  readonly isFormatChosen?: boolean
   readonly otherFormat?: BeerFormat | undefined
   readonly cap?: ReactNode
   readonly capKey?: string
   readonly capTone?: CapTone
   readonly uncapping?: boolean | undefined
-  readonly opensUncapping?: boolean
   readonly mood?: 'waiting' | 'refused' | undefined
 }
 
 export function StagedBeer({
   beer,
   format,
+  isFormatChosen = false,
   otherFormat,
   cap,
   capKey = 'only',
   capTone,
   uncapping = false,
-  opensUncapping = false,
   mood,
 }: StagedBeerProps) {
   const landBeer = useMoments(cap === undefined ? LONE_BEER_LANDING : BEER_LANDING)
@@ -91,7 +98,7 @@ export function StagedBeer({
           {cap}
         </StagedCap>
       )}
-      <StagedFormat format={format} sticks={opensUncapping} />
+      <StagedFormat format={format} sticks={uncapping} isChosen={isFormatChosen} />
     </>
   )
 }

@@ -1,4 +1,5 @@
 import { Heart } from 'lucide-react'
+import type { ReactNode } from 'react'
 import type { CatalogBeer } from '@/shared/api/client'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import type { BeerFormat } from '@/shared/domain/format'
@@ -18,6 +19,7 @@ import { OwnedBeerMenu } from './OwnedBeerMenu'
 import { SendBeer } from './SendBeer'
 import { collectedFormats, useFormatsOnStage } from './shownFormats'
 import { useBeer } from './useBeer'
+import { useCollection } from './useCollection'
 import { useOpinion } from './useOpinion'
 
 type AboutOwnedBeerProps = {
@@ -43,7 +45,17 @@ function AboutOwnedBeer({ beer, known, format, places }: AboutOwnedBeerProps) {
   )
 }
 
-export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
+function OnlyForFirstBeer({ children }: { readonly children: ReactNode }) {
+  const { collection } = useCollection()
+  return collection?.beers.length === 1 && children
+}
+
+type BeerDetailsProps = {
+  readonly beer: CollectedBeer
+  readonly withFirstBeer: ReactNode
+}
+
+export function BeerDetails({ beer, withFirstBeer }: BeerDetailsProps) {
   const texts = useTexts()
   const { rating, liked, taste, rate, describe, toggleLike } = useOpinion(beer)
   const query = useBeer(beer.id)
@@ -80,6 +92,7 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
       }
     >
       <Opinion rating={rating} onRate={rate} taste={taste} onDescribe={describe} />
+      <OnlyForFirstBeer>{withFirstBeer}</OnlyForFirstBeer>
       <MissingInfo beer={beer} shownFormat={format} />
       {!query.isLoading && (
         <AboutOwnedBeer beer={beer} known={known} format={format} places={places} />

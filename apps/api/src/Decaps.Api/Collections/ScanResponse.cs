@@ -30,16 +30,22 @@ public abstract record ScanResponse
         ScanResult.FormatNeeded needed => new FormatNeeded(needed.Beer.Id.Value, needed.Beer.Name),
         ScanResult.NotOwned missing => new NotOwned(
             BeerResponse.From(missing.Beer, missing.SentBy),
+            missing.IsDiscovery,
             missing.Format,
+            missing.Collection.Beers.Count + 1,
             missing.EarnedExperience,
             NewTraitsResponse.From(missing.NewTraits),
             ExperienceGainsResponse.Current,
-            ProgressResponse.From(missing.Collection.Progress)),
+            missing.NextProgress.TierGainedWith(missing.EarnedExperience),
+            ProgressResponse.From(missing.Collection.Progress),
+            ProgressResponse.From(missing.NextProgress)),
         ScanResult.OtherFormatOwned other => new OtherFormatOwned(
             OwnedBeerResponse.From(other.Beer),
             other.Format,
             Progress.NewFormatExperience,
-            ProgressResponse.From(other.Collection.Progress)),
+            other.NextProgress.TierGainedWith(Progress.NewFormatExperience),
+            ProgressResponse.From(other.Collection.Progress),
+            ProgressResponse.From(other.NextProgress)),
         ScanResult.LimitReached reached => new LimitReached(
             reached.Scanned is { } scanned ? ScannedBeerResponse.From(scanned) : null,
             (int)Math.Ceiling(reached.Wait.TotalSeconds)),
@@ -83,17 +89,23 @@ public abstract record ScanResponse
 
 public sealed record NotOwned(
     BeerResponse CatalogBeer,
+    bool Discovered,
     BeerFormat? Format,
+    int BeerCount,
     int EarnedExperience,
     NewTraitsResponse NewTraits,
     ExperienceGainsResponse ExperienceGains,
-    ProgressResponse Progress) : ScanResponse;
+    Tier? GainedTier,
+    ProgressResponse Progress,
+    ProgressResponse NextProgress) : ScanResponse;
 
 public sealed record OtherFormatOwned(
     OwnedBeerResponse Beer,
     BeerFormat? Format,
     int EarnedExperience,
-    ProgressResponse Progress) : ScanResponse;
+    Tier? GainedTier,
+    ProgressResponse Progress,
+    ProgressResponse NextProgress) : ScanResponse;
 
 public sealed record NewBeer(
     OwnedBeerResponse Beer,

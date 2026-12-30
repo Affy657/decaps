@@ -46,17 +46,21 @@ const BEFORE_FORMAT = {
 }
 
 export const toAdd = (
-  { newTraits, earnedExperience, discovered, experienceGains }: AnswerTo<'newBeer'>,
+  answer: AnswerTo<'newBeer'>,
   catalogBeer: AnswerTo<'notOwned'>['catalogBeer'],
   format: AnswerTo<'notOwned'>['format'],
 ): AnswerTo<'notOwned'> => ({
   outcome: 'notOwned',
   catalogBeer,
+  discovered: answer.discovered,
   format,
-  earnedExperience: earnedExperience - (discovered ? experienceGains.discoveredBeer : 0),
-  newTraits,
-  experienceGains,
+  beerCount: answer.beerCount,
+  earnedExperience: answer.earnedExperience,
+  newTraits: answer.newTraits,
+  experienceGains: answer.experienceGains,
+  gainedTier: answer.gainedTier,
   progress: BEFORE_BEER,
+  nextProgress: answer.progress,
 })
 
 export const LIMIT_REACHED: AnswerTo<'limitReached'> = {
@@ -99,7 +103,9 @@ export const OUTCOMES: { readonly [Name in Outcome]: AnswerTo<Name> } = {
     beer: { ...FACTICE, rating: 4 },
     format: 'can50',
     earnedExperience: 5,
+    gainedTier: null,
     progress: BEFORE_FORMAT,
+    nextProgress: PROGRESS,
   },
   formatNeeded: { outcome: 'formatNeeded', beerId: FACTICE.id, beerName: FACTICE.name },
   limitReached: LIMIT_REACHED,

@@ -1,6 +1,5 @@
 using Decaps.Application.Extras;
 using Decaps.Application.Friends;
-using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 
@@ -24,14 +23,20 @@ public abstract record ScanResult
         BeerAmongFriends Beer,
         BeerFormat? Format,
         OwnedBeers Collection,
+        bool IsDiscovery,
         IReadOnlyList<SentBy> SentBy) : ScanResult
     {
         public BeerTraits NewTraits => Collection.NewTraitsWith(Beer.SeenTraits);
 
-        public int EarnedExperience => Progress.ExperienceOf(NewTraits);
+        public int EarnedExperience => Progress.ExperienceOf(NewTraits, IsDiscovery);
+
+        public Progress NextProgress => Collection.Progress.After(EarnedExperience);
     }
 
-    public sealed record OtherFormatOwned(OwnedBeer Beer, BeerFormat? Format, OwnedBeers Collection) : ScanResult;
+    public sealed record OtherFormatOwned(OwnedBeer Beer, BeerFormat? Format, OwnedBeers Collection) : ScanResult
+    {
+        public Progress NextProgress => Collection.Progress.After(Progress.NewFormatExperience);
+    }
 
     public sealed record LimitReached(ScannedBeer? Scanned, TimeSpan Wait) : ScanResult;
 
@@ -48,8 +53,7 @@ public abstract record ScanResult
 
         public int EarnedExperience => Outcome switch
         {
-            ScanOutcome.NewBeer => Progress.ExperienceOf(NewTraits)
-                + (IsDiscovery ? CatalogHelp.NewBeerExperience : 0),
+            ScanOutcome.NewBeer => Progress.ExperienceOf(NewTraits, IsDiscovery),
             ScanOutcome.NewFormat => Progress.NewFormatExperience,
             _ => 0,
         };

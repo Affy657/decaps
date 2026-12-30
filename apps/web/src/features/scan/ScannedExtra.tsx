@@ -1,5 +1,6 @@
 import { Zap } from 'lucide-react'
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import {
   factsOfExtra,
   picturedExtra,
@@ -19,7 +20,6 @@ import { vibrate } from '@/shared/feedback/vibrations'
 import { fittingInCap, fittingWords } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
-import { CountCap } from './CountCap'
 import { OutcomeActions } from './OutcomeActions'
 import { OutcomeScreen } from './OutcomeScreen'
 import screenStyles from './OutcomeScreen.module.css'
@@ -84,20 +84,32 @@ type ExtraToAddProps = {
 function ExtraToAdd({ extra, keep, onScanAgain }: ExtraToAddProps) {
   const texts = useTexts()
   const [opinion, setOpinion] = useState(NO_OPINION)
+  const navigate = useNavigate()
   const problem = problemText(keep.error, texts)
-  const add = () =>
-    keep.mutate({ id: extra.id, ...opinion }, { onSuccess: () => vibrate('success') })
+  const isAdding = keep.isPending || keep.isSuccess
+  const openExtras = () => {
+    vibrate('success')
+    void navigate(PATHS.extras, { replace: true })
+  }
+  const add = () => keep.mutate({ id: extra.id, ...opinion }, { onSuccess: openExtras })
   return (
     <>
       <Card className={screenStyles.note}>
-        {problem === undefined ? texts.extras.wink : <span role="alert">{problem}</span>}
+        {problem === undefined ? (
+          <>
+            <p>{texts.extras.wink}</p>
+            <p>{texts.extras.noExperience}</p>
+          </>
+        ) : (
+          <p role="alert">{problem}</p>
+        )}
       </Card>
-      <div inert={keep.isPending}>
+      <div inert={isAdding}>
         <ExtraOpinionCard opinion={opinion} onChange={setOpinion} />
       </div>
       <OutcomeActions
         main={
-          <Button fullWidth loading={keep.isPending} onClick={add}>
+          <Button fullWidth loading={isAdding} onClick={add}>
             {texts.extras.add}
           </Button>
         }
@@ -107,41 +119,23 @@ function ExtraToAdd({ extra, keep, onScanAgain }: ExtraToAddProps) {
   )
 }
 
-function stepOf(isAdded: boolean, isKnown: boolean) {
-  if (isAdded) return 'added'
-  return isKnown ? 'known' : 'toAdd'
-}
-
 export function ScannedExtra({ answer, isNeverSeen, onScanAgain }: ScannedExtraProps) {
   const texts = useTexts()
   const keep = useKeepExtra()
   const { extra, owned } = answer
   const known = owned === null ? null : toCollectedExtra(owned)
-  const step = stepOf(keep.isSuccess, known !== null)
-  const titles = {
-    added: texts.extras.added,
-    known: isNeverSeen ? texts.extras.notABeer : texts.extras.stillNotABeer,
-    toAdd: texts.extras.notABeer,
-  }
+  const isOldJoke = known !== null && !isNeverSeen
   return (
     <OutcomeScreen
-      step={step}
       short
-      title={titles[step]}
+      title={isOldJoke ? texts.extras.stillNotABeer : texts.extras.notABeer}
       stage={
         <StagedBeer
           beer={picturedExtra(extra)}
           format={extra.format}
-          cap={
-            keep.isSuccess ? (
-              <CountCap count={keep.data.length} noun={texts.extras.noun} />
-            ) : (
-              <Stamp />
-            )
-          }
-          capKey={step}
+          cap={<Stamp />}
           capTone="red"
-          mood={keep.isPending ? 'waiting' : undefined}
+          mood={keep.isPending || keep.isSuccess ? 'waiting' : undefined}
         />
       }
       words={
@@ -153,16 +147,11 @@ export function ScannedExtra({ answer, isNeverSeen, onScanAgain }: ScannedExtraP
         </>
       }
     >
-      {step === 'added' && (
-        <>
-          <Card className={screenStyles.note}>{texts.extras.noExperience}</Card>
-          <SeeExtras onScanAgain={onScanAgain} />
-        </>
-      )}
-      {step === 'known' && known !== null && (
+      {known === null ? (
+        <ExtraToAdd extra={extra} keep={keep} onScanAgain={onScanAgain} />
+      ) : (
         <KnownExtra owned={known} isNeverSeen={isNeverSeen} onScanAgain={onScanAgain} />
       )}
-      {step === 'toAdd' && <ExtraToAdd extra={extra} keep={keep} onScanAgain={onScanAgain} />}
     </OutcomeScreen>
   )
 }
