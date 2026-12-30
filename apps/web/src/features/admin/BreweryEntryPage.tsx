@@ -3,7 +3,6 @@ import { useReducer } from 'react'
 import { useParams } from 'react-router'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
-import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
@@ -14,6 +13,8 @@ import styles from './AdminPages.module.css'
 import { NEW_BREWERY } from './adminPaths'
 import { draftOfBrewery, EMPTY_BREWERY } from './brewery'
 import { BreweryForm } from './BreweryForm'
+import { GhostKnownBrewery } from './GhostKnownBrewery'
+import { ShownLogo } from './ShownLogo'
 import { useBreweries } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
 
@@ -35,7 +36,7 @@ function NewBrewery({ onSaved }: SavedProps) {
 function KnownBrewery({ id, onSaved }: SavedProps & { readonly id: string }) {
   const admin = useAdminTexts()
   return (
-    <Loaded query={useBreweries()} loading={<LoadingMembers />}>
+    <Loaded query={useBreweries()} loading={<GhostKnownBrewery />}>
       {(breweries) => {
         const brewery = breweries.find((known) => known.id === id)
         return brewery === undefined ? (
@@ -51,6 +52,7 @@ function KnownBrewery({ id, onSaved }: SavedProps & { readonly id: string }) {
           </EmptyPanel>
         ) : (
           <FoamPanel>
+            <ShownLogo brewery={brewery} />
             <BreweryForm brewery={id} start={draftOfBrewery(brewery)} onSaved={onSaved} />
           </FoamPanel>
         )

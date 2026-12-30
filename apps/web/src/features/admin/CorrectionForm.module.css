@@ -10,6 +10,11 @@
   gap: var(--space-3);
 }
 
+.ghostControl {
+  --button-height: var(--tap-target-min);
+  --radius-lg: var(--radius-md);
+}
+
 .hint {
   font-weight: var(--font-weight-bold);
 }

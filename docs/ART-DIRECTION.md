@@ -110,6 +110,7 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 - **Under the finger**: buttons, chips and choices sink, then spring back. The stars fill one after the other on a tap, and grow under a finger that slides. A heart bursts into short rays. Two glasses lean and clink under the new beer of a friend.
 - **A panel** slides up with its foam and slides down when it closes, while the page lights up again.
 - **From a screen to the next**: a page slides in from the right and leaves the same way, a tab fades in while its mark slides along the bar, the scan rises from the bottom. The photo of a beer grows from its tile into its page, and shrinks back. A swipe that the phone already animates is left alone.
+- **A number that went up counts up**, in less than a second: the XP earned, the beers, the level, the rank. It starts from the number that the member saw last, and stays still when nothing changed.
 - **What you gathered arrives in turn**: the bars of the leaderboard fill one after the other, and the beers unfolded in the activity pop one by one.
 - **Loading**: the frames fill with beer.
 - **Reduced motion**: if the phone asks for it, the screen arrives finished.
@@ -308,7 +309,7 @@ The breweries were drawn on 2026-12-30 in three directions, and Adrien chose the
 | Screen | What it does |
 |---|---|
 | Breweries | A wall of square beer mats, three in a row on a phone, with the name below. The breweries found first, then those still to find, pale. A brown cap on the corner counts the beers that the member has. Two buttons next to the title: the map and the search |
-| A beer mat | Brown with yellow initials and a white edge, like a cap, with a thin dashed seam. Pale foam with dark initials when the brewery is to find |
+| A beer mat | The logo of the brewery on white, in both themes, or gray and pale when it is to find. Without a logo, brown with yellow initials and a white edge, like a cap, with a thin dashed seam. Pale foam with dark initials when the brewery is to find |
 | The page of a brewery | Its beer mat, with its town and its year next to it, then the beers of the member, then the story on the foam |
 | Map | The same map as before, on its own page |
 

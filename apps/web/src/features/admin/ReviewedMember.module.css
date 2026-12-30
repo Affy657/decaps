@@ -11,7 +11,8 @@
   transform: rotate(-6deg);
 }
 
-.name {
+.name,
+.ghostName {
   font: var(--font-heading-sm);
   overflow-wrap: anywhere;
 }

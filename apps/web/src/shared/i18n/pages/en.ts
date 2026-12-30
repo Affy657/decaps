@@ -265,6 +265,12 @@ export const en: PageTexts = {
     searchBrewery: 'Search for a brewery',
     noBreweryFound: 'No brewery with that name',
     missingBrewery: 'This brewery does not exist',
+    removeLogo: {
+      action: 'Remove the logo',
+      question: 'Remove this logo?',
+      text: 'Members will see the initials instead, and the picture will be erased. This is final.',
+      keep: 'Keep the logo',
+    },
     breweryFacts: {
       country: 'Country',
       name: 'Name',
@@ -1259,6 +1265,7 @@ export const en: PageTexts = {
       collection: {
         empty: 'Empty collection',
         huge: 'Very large collection',
+        risingBeers: 'One more beer',
         loading: 'Loading',
         failure: 'Server down',
         cheers: 'Friends raised a glass',
@@ -1328,6 +1335,7 @@ export const en: PageTexts = {
       friends: {
         alone: 'No friends',
         podium: 'Three on the leaderboard',
+        risingRank: 'You climb the leaderboard',
         firstInTheWorld: 'First in the world',
         outOfTheWorld: 'Out of the world leaderboard',
         emptyWorld: 'Empty world leaderboard',
@@ -1361,6 +1369,7 @@ export const en: PageTexts = {
       },
       profile: {
         empty: 'Empty profile',
+        risingFigures: 'Your numbers go up',
         noTier: 'No cap',
         copper: 'Copper cap',
         silver: 'Silver cap',

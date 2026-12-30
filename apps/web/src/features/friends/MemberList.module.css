@@ -58,9 +58,3 @@
   width: var(--icon-size);
   height: var(--icon-size);
 }
-
-.loading {
-  display: grid;
-  place-items: center;
-  padding: var(--space-10);
-}

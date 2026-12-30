@@ -136,7 +136,7 @@ The same look as a main or `secondary` button, for going to another address. A l
 
 ### Chip
 
-A choice among a few, that stays visible once made. `selected` is announced as a pressed button and draws a check. `beerColor` adds a dot, which leaves its place to the check. On the beer of the dark theme, a chip is dark: only the selected one is bright. The text stays on one line: a row of chips wraps or scrolls.
+A choice among a few, that stays visible once made. `selected` is announced as a pressed button and draws a check. `beerColor` adds a dot and `icon` a small drawing, such as the heart of the liked beers. Both leave their place to the check. On the beer of the dark theme, a chip is dark: only the selected one is bright. The text stays on one line: a row of chips wraps or scrolls.
 
 ### ChipLink
 
@@ -224,6 +224,14 @@ The `Badge` of a member as the API gives them, photo and tier included. Lists an
 
 A share that is known, such as the level. `ratio` goes from 0 to 1, and `ariaLabel` says of what. `ariaValueText` replaces the percentage read aloud when the share means something else, such as 3.4 out of 5.
 
+### CountingNumber
+
+A number that counts up fast, then slows down. It keeps the width of the number it reaches, and a screen reader only hears that one. `--count-at` delays it, for a number that appears later.
+
+### RisingNumber
+
+A `CountingNumber` for what grows from one visit to the next, such as the beers or the rank. It remembers on the phone the last number shown under a `name`, and counts only when it went up, or when a rank got closer to the first one. For the member's own numbers, never for those of somebody else.
+
 ### QrCode
 
 A link that a phone reads from the screen: the modules in brown on the yellow of the app, caps in the three eyes and the cap of the app in the middle. It keeps the same colors in both themes, because a reader needs dark on light. `ariaLabel` says where it leads. A shorter link makes bigger modules, easier to read from afar. Offer the same link in another way next to it, for someone on this phone.
@@ -234,7 +242,7 @@ A wait with an unknown end, under a second or two. A list that loads fills its f
 
 ### Ghosts
 
-The shape of a page that is on its way. It holds the ghosts of the page, hidden from screen readers, and tells them that it loads. A ghost borrows the styles of the element that it stands for, so that nothing moves when the content lands: `e2e/loading.spec.ts` measures it. A light crosses each shape, and stays away when the phone asks for less motion.
+The shape of a page that is on its way. It holds the ghosts of the page, hidden from screen readers, and tells them that it loads. With `fillsScreen`, it stretches to the bottom of the screen, for a page that ends with foam. A ghost borrows the styles of the element that it stands for, so that nothing moves when the content lands: `e2e/loading.spec.ts` measures it. A light crosses each shape, and stays away when the phone asks for less motion.
 
 ### GhostLine
 

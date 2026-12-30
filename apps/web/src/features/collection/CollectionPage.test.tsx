@@ -4,6 +4,8 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { toRating } from '@/shared/domain/rating'
+import { countsIn } from '@/shared/test/counting'
+import { keepShownNumber } from '@/shared/shownNumbers'
 import { withApp } from '@/shared/test/withApp'
 import type { CollectedBeer } from './collectedBeer'
 import { CollectionPage } from './CollectionPage'
@@ -83,6 +85,13 @@ describe('CollectionPage', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
+  it('counts the count when a beer was added since the last visit', () => {
+    keepShownNumber('beers', 1)
+    open()
+    const title = screen.getByRole('heading', { level: 1, name: '2 bières' })
+    expect(countsIn(title)).toEqual(['1 bière'])
+  })
+
   it('counts every format next to the beers', () => {
     open()
     expect(within(screen.getByRole('banner')).getByText('3 formats')).toBeInTheDocument()
@@ -121,6 +130,47 @@ describe('CollectionPage', () => {
     expect(router.state.location.search).toBe('?layout=cards&order=newest&filters=red')
     await userEvent.click(screen.getByRole('button', { name: 'Toutes' }))
     expect(shownBeers()).toHaveLength(2)
+  })
+
+  it('filters the liked beers and those without alcohol before the colors', async () => {
+    collect([BLONDE, RED, beerWith({ id: 'sober', name: 'Sobre Test', alcoholByVolume: 0 })])
+    const { router } = open()
+    const shortcuts = within(screen.getByRole('group', { name: 'Filtres rapides' }))
+    expect(shortcuts.getAllByRole('button').map(({ textContent }) => textContent)).toEqual([
+      'Toutes',
+      'Aimées 1',
+      'Sans alcool 1',
+      'Blondes 2',
+      'Rouges 1',
+    ])
+    await userEvent.click(shortcuts.getByRole('button', { name: 'Aimées 1' }))
+    expect(shownBeers()).toEqual(['Rouge Test'])
+    expect(router.state.location.search).toBe('?layout=cards&order=newest&filters=liked')
+    expect(shortcuts.getByRole('button', { name: 'Toutes' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    await userEvent.click(shortcuts.getByRole('button', { name: 'Toutes' }))
+    await userEvent.click(shortcuts.getByRole('button', { name: 'Sans alcool 1' }))
+    expect(shownBeers()).toEqual(['Sobre Test'])
+  })
+
+  it('draws a heart on the liked beers, which leaves its place to the check', async () => {
+    open()
+    const liked = screen.getByRole('button', { name: 'Aimées 1' })
+    const drawing = () => liked.querySelector('svg')?.outerHTML
+    const heart = drawing()
+    expect(heart).toBeDefined()
+    await userEvent.click(liked)
+    expect(drawing()).toContain('lucide-check')
+    await userEvent.click(liked)
+    expect(drawing()).toBe(heart)
+  })
+
+  it('keeps the other filters of the sheet when all the beers are asked for', async () => {
+    const { router } = open('/app/collection?filters=liked,red,bottle75')
+    await userEvent.click(screen.getByRole('button', { name: 'Toutes' }))
+    expect(router.state.location.search).toBe('?layout=cards&order=newest&filters=bottle75')
   })
 
   it('sorts and changes the layout from the sheet', async () => {

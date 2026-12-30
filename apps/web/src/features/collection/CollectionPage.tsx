@@ -1,5 +1,6 @@
 import { OutageScreen } from '@/features/outage/OutageScreen'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
+import { RisingNumber } from '@/shared/components/CountingNumber/RisingNumber'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { ArrangedBeers } from './ArrangedBeers'
 import { CollectionHeader } from './CollectionHeader'
@@ -36,6 +37,8 @@ function CollectionScreen() {
       </>
     )
   }
+  const beerCount = collection.beers.length
+  const title = texts.collection.beers(beerCount)
   const formatCount = collection.beers.flatMap(({ formats }) => formats).length
   return (
     <FoamOverflow>
@@ -44,7 +47,10 @@ function CollectionScreen() {
         owner="you"
         notice={notice}
         header={{
-          title: texts.collection.beers(collection.beers.length),
+          title,
+          drawnTitle: (
+            <RisingNumber name="beers" value={beerCount} write={texts.collection.beers} />
+          ),
           detail: texts.collection.formats(formatCount),
         }}
       />

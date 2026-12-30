@@ -11,6 +11,8 @@
 }
 
 .earned {
+  --count-at: var(--reveal-level-at);
+
   flex: none;
   font: var(--font-label);
   font-size: var(--font-size-lg);

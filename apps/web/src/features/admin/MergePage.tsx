@@ -1,12 +1,12 @@
 import { useSearchParams } from 'react-router'
 import { Loaded } from '@/features/friends/Loaded'
-import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { chosenBeer, mergePath, mergeStartOf, type MergeStart } from './adminPaths'
 import { ChooseEntry, NoEntry } from './ChooseEntry'
 import { ConfirmMerge } from './ConfirmMerge'
+import { GhostPair } from './GhostPair'
 import { useChosenEntries, type ChosenBeer } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
 
@@ -19,7 +19,7 @@ type BothChosenProps = {
 function BothChosen({ beer, other, start }: BothChosenProps) {
   const search = useChosenEntries([beer, other])
   return (
-    <Loaded query={search} loading={<LoadingMembers />}>
+    <Loaded query={search} loading={<GhostPair />}>
       {([first, second]) =>
         first === undefined || second === undefined ? (
           <NoEntry />

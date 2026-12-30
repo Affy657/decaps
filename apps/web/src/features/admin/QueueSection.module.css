@@ -4,3 +4,10 @@
   justify-content: space-between;
   gap: var(--space-3);
 }
+
+.ghostHead {
+  display: flex;
+  align-items: center;
+  height: var(--tap-target-min);
+  font: var(--font-section);
+}

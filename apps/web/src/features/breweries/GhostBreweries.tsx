@@ -18,7 +18,7 @@ export function GhostBreweries() {
           <div className={styles.breweries}>
             {placesOf(BREWERIES).map((place) => (
               <span key={place} className={tile.brewery}>
-                <Coaster name="" count={0} />
+                <Coaster name="" logo={null} count={0} />
                 <span className={tile.ghostName}>
                   <GhostLine length="long" />
                 </span>

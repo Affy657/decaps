@@ -10,6 +10,7 @@ import { FormatsFigure } from './FormatsFigure'
 const NO_CAN: readonly CollectedBeer[] = []
 
 type CollectionFiguresProps = {
+  readonly isMine?: boolean
   readonly beerCount: number
   readonly formatCount: number
   readonly extraCount: number | undefined
@@ -24,6 +25,7 @@ type CollectionFiguresProps = {
 }
 
 export function CollectionFigures({
+  isMine = false,
   beerCount,
   formatCount,
   extraCount,
@@ -39,18 +41,25 @@ export function CollectionFigures({
         <FigureTile
           to={paths.beers}
           count={beerCount}
+          risesAs={isMine ? 'profileBeers' : undefined}
           noun={profile.figures.beers(beerCount)}
           picture={<CapPicture />}
         />
       </li>
       <li>
-        <FormatsFigure count={formatCount} beers={beers} pathOf={paths.format} />
+        <FormatsFigure
+          count={formatCount}
+          risesAs={isMine ? 'profileFormats' : undefined}
+          beers={beers}
+          pathOf={paths.format}
+        />
       </li>
       <li>{seriesFigure}</li>
       <li>
         <FigureTile
           to={paths.extras}
           count={extraCount}
+          risesAs={isMine ? 'profileExtras' : undefined}
           noun={extras.noun}
           picture={<CansPicture cans={cans} />}
         />

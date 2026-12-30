@@ -154,6 +154,7 @@ const BREWERIES = [
     foundedIn: 1897,
     coordinates: { latitude: 50.61, longitude: 3.39 },
     story: { french: 'Une brasserie pour de faux.', english: 'A make-believe brewery.' },
+    logo: '/src/features/breweries/sample-logos/factice.webp',
   },
   {
     id: 'brasserie-au-nom-interminable',
@@ -163,6 +164,7 @@ const BREWERIES = [
     foundedIn: null,
     coordinates: null,
     story: null,
+    logo: null,
   },
 ]
 const TO_COMPLETE = {
@@ -408,7 +410,7 @@ export const ADMIN_SCREENS = [
   '/app/admin/assistant/authorization',
 ]
 
-export async function openAsAdmin(page: Page, address: string): Promise<void> {
+export async function answerAdmin(page: Page): Promise<void> {
   await answerMember(page)
   for (const [path, json] of Object.entries(ANSWERS)) {
     await page.route(
@@ -416,6 +418,10 @@ export async function openAsAdmin(page: Page, address: string): Promise<void> {
       (route) => route.fulfill({ json }),
     )
   }
+}
+
+export async function openAsAdmin(page: Page, address: string): Promise<void> {
+  await answerAdmin(page)
   await page.goto(address)
   await expect(page.locator('main').locator('h2, form, li a').first()).toBeVisible()
 }
