@@ -307,6 +307,22 @@ describe('Google', () => {
   })
 })
 
+async function askForACodeAndLoseTheAnswer() {
+  let isLost = true
+  const requestsTo = stubVisitor({
+    'POST /auth/codes': () => {
+      if (!isLost) return refusal(429, 'tooManyCodes')()
+      isLost = false
+      throw new TypeError('Failed to fetch')
+    },
+  })
+  const { address } = openAt('/app/sign-in')
+  await user.type(await screen.findByLabelText('Email'), EMAIL)
+  await user.click(button('Recevoir le code'))
+  await screen.findByRole('alert')
+  return { address, requestsTo }
+}
+
 describe('the address', () => {
   it('sends a code with the invitation and waits for it', async () => {
     localStorage.setItem('invitation', 'secret')
@@ -404,18 +420,7 @@ describe('the address', () => {
   })
 
   it('takes the code whose answer was lost on the way', async () => {
-    let isLost = true
-    const requestsTo = stubVisitor({
-      'POST /auth/codes': () => {
-        if (!isLost) return refusal(429, 'tooManyCodes')()
-        isLost = false
-        throw new TypeError('Failed to fetch')
-      },
-    })
-    const { address } = openAt('/app/sign-in')
-    await user.type(await screen.findByLabelText('Email'), EMAIL)
-    await user.click(button('Recevoir le code'))
-    await screen.findByRole('alert')
+    const { address, requestsTo } = await askForACodeAndLoseTheAnswer()
     await user.click(button('Recevoir le code'))
     await waitFor(() => expect(address()).toBe('/app/sign-in/code'))
     const hashedKey = await hashScreenKey(readPendingCode()?.screenKey ?? '')
@@ -429,18 +434,7 @@ describe('the address', () => {
     ['for the invitation opened since', () => localStorage.setItem('invitation', 'secret')],
     ['a minute later', () => vi.setSystemTime(Date.now() + 61_000)],
   ])('does not count on a code whose answer was lost %s', async (_, change) => {
-    let isLost = true
-    stubVisitor({
-      'POST /auth/codes': () => {
-        if (!isLost) return refusal(429, 'tooManyCodes')()
-        isLost = false
-        throw new TypeError('Failed to fetch')
-      },
-    })
-    const { address } = openAt('/app/sign-in')
-    await user.type(await screen.findByLabelText('Email'), EMAIL)
-    await user.click(button('Recevoir le code'))
-    await screen.findByRole('alert')
+    const { address } = await askForACodeAndLoseTheAnswer()
     change()
     await user.click(button('Recevoir le code'))
     expect(await screen.findByText(/^Laisse une chance au code précédent/)).toBeVisible()
