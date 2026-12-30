@@ -66,7 +66,7 @@ describe('NotificationsPage', () => {
     ['beerTasted', 'Lucas a goûté ta bière : Pipeau', '/app/collection/pipeau'],
     ['additionApproved', 'Ton ajout est validé, merci : Pipeau', '/app/collection/pipeau'],
     ['photoApproved', 'Ta photo est validée, merci : Pipeau', '/app/collection/pipeau'],
-    ['changeApproved', 'Ton info est sur la fiche, merci : Pipeau', '/app/collection/pipeau'],
+    ['changeApproved', 'Ton info est validée, merci : Pipeau', '/app/collection/pipeau'],
   ] as const)('leads %s to what it tells', async (kind, words, address) => {
     open(listing(received(kind)))
     const row = await screen.findByRole('link')

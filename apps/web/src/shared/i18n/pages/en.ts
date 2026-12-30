@@ -24,19 +24,19 @@ export const en: PageTexts = {
     pages: {
       scan: {
         title: 'Scan your beers',
-        text: 'Aim at the barcode. The beer joins your collection, with your rating.',
+        text: 'Aim at the barcode, give your rating, and the beer joins your collection.',
       },
       albums: {
         title: 'Fill your albums',
-        text: 'A brand, a region, a theme: find every beer in it.',
+        text: 'Each album holds beers to find, such as the ones from a brand or a region.',
       },
       friends: {
         title: 'Follow your friends',
-        text: 'You will see what they find, and your place in the leaderboard.',
+        text: 'You will see the beers they find, and your place on the leaderboard.',
       },
       level: {
         title: 'Level up',
-        text: 'Every new find earns XP. Having the same beer again earns none.',
+        text: 'You earn XP for each new beer or new format. Having the same beer again earns none.',
       },
     },
     albums: { full: 'The Factices', started: 'Around Brittany' },
@@ -111,21 +111,21 @@ export const en: PageTexts = {
       beerTasted: 'tried your beer:',
       additionApproved: 'Your addition is approved, thanks:',
       photoApproved: 'Your photo is approved, thanks:',
-      changeApproved: 'Your fact is on the page, thanks:',
+      changeApproved: 'Your info is approved, thanks:',
     },
     choose: 'Choose my notifications',
     onThisPhone: 'On this phone',
-    info: 'What you mute no longer rings, but stays in the bell. Each kind is set for all your devices, and the first switch for this phone only.',
+    info: 'A muted notification no longer rings, but you will still find it in the bell. Your choices apply to all your devices, except the first switch, which only changes this phone.',
     friends: 'Your friends',
     additions: 'Your additions',
     kinds: {
       newFollower: 'Someone follows you',
       cheerReceived: 'Someone raises a glass with you',
       beerReceived: 'Someone sends you a beer',
-      beerTasted: 'Someone tries the beer you sent',
+      beerTasted: 'Someone tries your beer',
       additionApproved: 'Your addition is approved',
       photoApproved: 'Your photo is approved',
-      changeApproved: 'Your fact is approved',
+      changeApproved: 'Your info is approved',
     },
     emptyTitle: 'Nothing to report',
     emptyText:
@@ -140,7 +140,7 @@ export const en: PageTexts = {
     emptyText: 'The brewers are still hiding. Come back soon.',
   },
   map: {
-    info: 'A brewery counts as soon as you have one of its beers. When nobody knows yet who brews a beer, it is not on the map.',
+    info: 'You find a brewery by adding one of its beers. If one is missing from the map, we don’t know yet who brews your beer, or where.',
     outOf: (count: number, total: number) => `${count} of ${total}`,
     found: (count: number, total: number) =>
       `${count} of ${countOf(total, 'brewery', 'breweries')}`,
@@ -190,7 +190,7 @@ export const en: PageTexts = {
     typeCode: 'Type the code it shows',
     finish: 'Finish',
     keepCodes:
-      'Keep them somewhere other than your phone. If you lose it, each one opens the admin once. They will not show again after this screen.',
+      'Keep them somewhere other than your phone. If you lose it, each code opens the admin only once. They will not show again after this screen.',
     copyCodes: 'Copy the codes',
     codesKept: 'I have kept them',
     copied: 'Copied',
@@ -598,7 +598,7 @@ export const en: PageTexts = {
     seeInCollection: 'See in my collection',
     colors: {
       blonde: {
-        what: 'A beer made with grain that was dried gently, so it keeps the color of straw or gold. It is the most common color, but it does not tell you everything about the taste: a pilsner and a tripel are both blond, and they are nothing alike.',
+        what: 'A beer made with grain that was dried gently, so it keeps the color of straw or gold. It is the most common color, but it doesn’t tell you everything about the taste: a pilsner and a tripel are both blond, and they are nothing alike.',
         origin:
           'In central Europe, almost every beer was brown before 1840, because grain was dried over a fire that was hard to control. Hot air, without a flame, kept it pale. In 1842, in Plzeň, now in Czechia, a Bavarian brewer used it for a golden lager that was then copied everywhere.',
       },
@@ -608,7 +608,7 @@ export const en: PageTexts = {
           'From Germany and Belgium. In Bavaria, people called it white because it was paler than the brown ones. In Hoegaarden, in Belgium, the last brewery that made it closed in 1957. Pierre Celis, a milkman from the town, brought it back in 1966.',
       },
       amber: {
-        what: 'A copper beer, between blond and brown. Its grain was heated a little more, and part of it often caramelized, hence a light taste of caramel and toast. It is a color, not a recipe: a pale ale, a bière de garde or a lager can be amber.',
+        what: 'A copper beer, between blond and brown. Its grain was heated a little more, and part of it often caramelized, hence a light taste of caramel and toast. The word says nothing about the recipe, since a pale ale, a bière de garde or a lager can be amber.',
         origin:
           'From several countries. In 1841, near Vienna, Anton Dreher sold an amber lager, thanks to an English way of drying grain with hot air. In the north of France, many bières de garde are amber too.',
       },
@@ -618,12 +618,12 @@ export const en: PageTexts = {
           'From Belgium and Ireland, mostly. In West Flanders, sour red beers age for a year or more, often in large oak barrels. The red ales of Ireland are milder, and nobody really knows when they first appeared.',
       },
       brown: {
-        what: 'A beer made with grain that was dried hotter or roasted, which brings bread, hazelnut, caramel or chocolate to mind. Brown does not mean strong, since a brown beer can be lighter than a blond one.',
+        what: 'A beer made with grain that was dried hotter or roasted, which brings bread, hazelnut, caramel or chocolate to mind. Brown doesn’t mean strong, since a brown beer can be lighter than a blond one.',
         origin:
           'It was the most common color in central Europe before the blond beers. In London, people were already saying “brown ale” in the late 17th century. Munich kept its brown lager, the dunkel, which means “dark” in German.',
       },
       black: {
-        what: 'A beer so dark that light hardly gets through. A small share of heavily roasted grain is enough to color it, and brings notes of coffee or dark chocolate. That does not make it stronger: many are around 5%.',
+        what: 'A beer so dark that light hardly gets through. A small share of heavily roasted grain is enough to color it, and brings notes of coffee or dark chocolate. That doesn’t make it stronger: many are around 5%.',
         origin:
           'From England, Ireland and Germany, mostly. In 1817, Daniel Wheeler found how to roast grain in a drum, like coffee, and the London brewers soon used it for their porter. Germany has its own black lager, the schwarzbier.',
       },
@@ -708,7 +708,7 @@ export const en: PageTexts = {
         title: 'Sweet taste',
         what: 'As it ferments, the yeast eats a good part of the sugar of the grain. What is left gives this taste, and a rounder beer. Bitterness hides it, so a bitter beer seems less sweet than it is.',
         where:
-          'In radlers, in many fruit beers and in some strong beers. Milk stouts also have lactose, a sugar from milk that the yeast does not eat.',
+          'In radlers, in many fruit beers and in some strong beers. Milk stouts also have lactose, a sugar from milk that the yeast doesn’t eat.',
       },
       sour: {
         title: 'Sour taste',
@@ -718,7 +718,7 @@ export const en: PageTexts = {
       },
       fruity: {
         title: 'Fruity taste',
-        what: 'This taste does not always come from fruit. When it ferments in the warm, the yeast makes aromas of banana or apple, and some hops smell like citrus or tropical fruit.',
+        what: 'This taste doesn’t always come from fruit. When it ferments in the warm, the yeast makes aromas of banana or apple, and some hops smell like citrus or tropical fruit.',
         where:
           'In German wheat beers for banana, in IPAs for citrus, and in krieks for cherry, which really is in the beer.',
       },
@@ -890,7 +890,7 @@ export const en: PageTexts = {
       chromeOnMac: 'Chrome on Mac',
       microsoftPasswordManager: 'Microsoft Password Manager',
     },
-    none: 'You do not have one yet.',
+    none: 'You don’t have one yet.',
     here: 'On this device',
     lastSignIn: (day, now) => `Last sign-in: ${dayInSentence(day, now)}`,
     neverUsed: 'Never used',
@@ -904,7 +904,7 @@ export const en: PageTexts = {
   },
   devices: {
     title: 'Signed-in devices',
-    info: 'If you do not recognize a device, disconnect it, then change the password of your mailbox or of your Google account. Also delete the passkeys that you do not recognize.',
+    info: 'If you don’t recognize a device, disconnect it, then change the password of your mailbox or of your Google account. Also delete the passkeys that you don’t recognize.',
     systems: { ...systemNames, macOrIpad: 'Mac or iPad' },
     browsers: browserNames,
     unknown: 'Unknown device',
@@ -934,14 +934,14 @@ export const en: PageTexts = {
     emptyText: 'Not a single one started so far.',
   },
   blockedMembers: {
-    info: 'A blocked member no longer finds you in the app, and you no longer find them. If you unblock them, you can follow each other again.',
+    info: 'When you block a member, you no longer see each other in the app. If you unblock them, you can follow each other again.',
     unblock: 'Unblock',
     unblockMember: (name: string) => `Unblock ${name}`,
-    nobody: 'You have not blocked anyone',
+    nobody: 'You haven’t blocked anyone',
   },
   myData: {
     title: 'My data',
-    info: 'The file opens in Excel, Numbers or Google Sheets. Your photos, your wish list and the list of your friends are not in it. To get them too, write to the address on the Privacy page.',
+    info: 'The file opens in Excel, Numbers or Google Sheets. Your photos, your wish list and the list of your friends aren’t in it. To get them too, write to the address on the Privacy page.',
     contents: 'In the file',
     profile: 'Your profile',
     collection: 'Your collection',

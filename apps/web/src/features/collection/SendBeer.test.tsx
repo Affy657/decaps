@@ -140,7 +140,7 @@ describe('SendBeer', () => {
     [
       429,
       'tooManySentBeers',
-      'C’est 20 envois par jour, même pour les plus généreux. Choisis moins d’amis, ou réessaie plus tard.',
+      'Tu as droit à 20 envois par jour, même avec le cœur sur la main. Choisis moins d’amis, ou réessaie plus tard.',
     ],
   ])('says why the beer was refused, status %i', async (status, code, sentence) => {
     stubApi({

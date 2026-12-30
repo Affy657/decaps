@@ -143,7 +143,7 @@ describe('the passkeys of the settings', () => {
   it('says that ten is the most, in place of the button', async () => {
     const ten = Array.from({ length: 10 }, (_, place) => ({ ...ON_PHONE, id: `passkey-${place}` }))
     await open(ten)
-    expect(await screen.findByText(/Tu as 10 passkeys/)).toBeVisible()
+    expect(await screen.findByText(/Tu as déjà 10 passkeys/)).toBeVisible()
     expect(screen.queryByRole('button', { name: CREATE })).not.toBeInTheDocument()
   })
 
