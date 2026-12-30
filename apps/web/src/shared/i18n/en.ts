@@ -469,6 +469,8 @@ export const en: Texts = {
     followed: 'One of your friends',
     unfollowFriend: (name) => `One of your friends, unfollow ${name}`,
     leaderboard: 'Leaderboard',
+    friendsLeaderboard: 'Friends leaderboard',
+    worldLeaderboard: 'World leaderboard',
     yourFriends: 'Your friends',
     world: 'The world',
     amongFriends: 'among friends',
@@ -483,8 +485,9 @@ export const en: Texts = {
     seeAll: 'See all',
     seeAllOf: (title) => `See all: ${title}`,
     ranked: (name, count, rank) => `${name}, ${beersCount(count)}, ${rank} place`,
-    leaderboardRule:
-      'Each beer counts only once, even if you scan it again. In the world, every member sees your username: you can leave the leaderboard in the settings.',
+    leaderboardRule: 'Each beer counts only once, even if you scan it again.',
+    worldLeaderboardRule:
+      'Each beer counts only once, even if you scan it again. Here, every member sees your username: you can leave the leaderboard in the settings.',
     you: 'You',
     following: () => 'following',
     followers: (count) => (count === 1 ? 'follower' : 'followers'),

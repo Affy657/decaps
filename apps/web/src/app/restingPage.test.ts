@@ -17,6 +17,7 @@ describe('isRestingPage', () => {
     PATHS.wishes,
     PATHS.activity,
     PATHS.friends,
+    PATHS.worldLeaderboard,
     PATHS.profile,
   ])('can open %s again without losing anything', (pathname) => {
     expect(open(pathname)).toBe(true)

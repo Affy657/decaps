@@ -463,6 +463,8 @@ export const fr = {
     followed: 'Dans tes amis',
     unfollowFriend: (name: string) => `Dans tes amis, ne plus suivre ${name}`,
     leaderboard: 'Classement',
+    friendsLeaderboard: 'Classement entre\u00a0amis',
+    worldLeaderboard: 'Classement mondial',
     yourFriends: 'Tes amis',
     world: 'Le monde',
     amongFriends: 'entre amis',
@@ -478,8 +480,9 @@ export const fr = {
     seeAllOf: (title: string) => `Tout voir : ${title}`,
     ranked: (name: string, count: number, rank: string) =>
       `${name}, ${beersCount(count)}, ${rank} place`,
-    leaderboardRule:
-      'Chaque bière compte une seule fois, même si tu la rescannes. Dans le monde, tous les membres voient ton pseudo : tu peux sortir du classement dans les réglages.',
+    leaderboardRule: 'Chaque bière compte une seule fois, même si tu la rescannes.',
+    worldLeaderboardRule:
+      'Chaque bière compte une seule fois, même si tu la rescannes. Ici, tous les membres voient ton pseudo : tu peux sortir du classement dans les réglages.',
     you: 'Toi',
     following: (count: number): string => (count > 1 ? 'abonnements' : 'abonnement'),
     followers: (count: number): string => (count > 1 ? 'abonnés' : 'abonné'),

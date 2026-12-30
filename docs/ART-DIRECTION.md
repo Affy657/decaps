@@ -279,8 +279,8 @@ The pages were put back in order on 2026-12-29, with the same look, see [0068](a
 
 | Page | What it holds |
 |---|---|
-| "Amis" | Two white tiles above the activity: your rank among your friends, and in the world. Each one opens its ranking |
-| "Classement" | Both ranks on one card, then two cards of rows, "Tes amis" and "Le monde". A row holds the rank, the badge, the name, a bar in the colors of the beers and their number. Yours is on yellow. A long ranking shows the first five, or the first three then you between your neighbors, and a white pill unfolds it. Without a friend, the first card invites them |
+| "Amis" | Two white tiles above the activity: your rank among your friends, and in the world. Each one opens its own page |
+| "Classement entre amis" and "Classement mondial" | Two pages, since Adrien asked on 2026-12-30 for one behind each tile. Your badge and your rank on one card, then one card of rows. A row holds the rank, the badge, the name, a bar in the colors of the beers and their number. Yours is on yellow. A long ranking shows the first five, or the first three then you between your neighbors, and a white pill unfolds it. Without a friend, the first page only invites them |
 | "Tes potes" | Opened by the two counts of the profile, "abonnements" and "abonnés", which stay at the top of the page to go from one to the other. The members stand in rows on a white card, and "Suivre" only shows next to someone you do not follow. "Ne plus suivre" is on their profile |
 
 The activity was drawn again on 2026-12-30, and Adrien chose among three drawings.

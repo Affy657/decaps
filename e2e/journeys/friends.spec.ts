@@ -62,7 +62,7 @@ test('a member follows a friend, sees them in the leaderboard, the activity and 
   await page.getByRole('button', { name: 'Plus d’actions' }).click()
   await page.getByRole('button', { name: `Bloquer ${friend}` }).click()
   await page.getByRole('button', { name: 'Bloquer', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Classement', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Classement entre amis', level: 1 })).toBeVisible()
   await expect(page.getByRole('link', { name: new RegExp(`^${friend}`) })).toHaveCount(0)
   await page.goto(`/app/members/${friend}`)
   await expect(page.getByRole('heading', { name: 'Ce membre n’existe pas' })).toBeVisible()
