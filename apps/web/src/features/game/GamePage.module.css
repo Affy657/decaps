@@ -81,7 +81,7 @@
 
 .ready {
   position: absolute;
-  inset: 0 0 30%;
+  inset: var(--game-queue-end) 0 30%;
   display: grid;
   place-content: center;
   justify-items: center;

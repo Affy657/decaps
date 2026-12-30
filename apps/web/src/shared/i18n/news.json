@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "0.53.1",
+      "date": "2026-12-30",
+      "added": [],
+      "changed": [
+        {
+          "fr": "On a relu tous les textes de l’appli, et réécrit ceux qui parlaient comme un robot.",
+          "en": "We read every text of the app again, and rewrote the ones that talked like a robot."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.53.0",
       "date": "2026-12-30",
       "added": [

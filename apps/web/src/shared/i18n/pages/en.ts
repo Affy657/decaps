@@ -1210,15 +1210,15 @@ export const en: PageTexts = {
     lives: (lives) =>
       lives === 0 ? 'You have no life left' : `You have ${countOf(lives, 'life', 'lives')} left`,
     board: 'Caps fall onto your pile',
-    ready: 'Stack them all!',
+    ready: 'Catch the right one!',
     paused: 'Paused',
-    spared: 'Phew',
-    surprises: {
-      magnet: 'Magnet!',
-      slow: 'Slow motion!',
-      heart: 'One life!',
-      shower: 'Cap shower!',
+    wanted: {
+      blonde: 'Catch the blonde one',
+      white: 'Catch the white one',
+      amber: 'Catch the amber one',
+      black: 'Catch the black one',
     },
+    wrong: 'Not that one',
     beaten: 'Record!',
     recordLine: (record) => `Record ${numberFormat.format(record)}`,
     networkBack: 'The network is back',
