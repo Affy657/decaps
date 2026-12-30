@@ -6,14 +6,9 @@ import {
   type QueryClient,
 } from '@tanstack/react-query'
 import type { NewProfile, Profile, ProfileChanges } from '@/shared/api/client'
-import { forgetCopies, keepCopy, startingFromCopy } from '@/shared/api/copies'
+import { keepCopy, startingFromCopy } from '@/shared/api/copies'
 import { PROFILE_KEY } from '@/shared/api/queryClient'
-import { forgetComparedPrices } from '@/shared/comparedPrices'
-import { forgetDrinkLog } from '@/shared/drinkLog'
-import { forgetRecentBeers } from '@/shared/recentBeers'
-import { forgetShownNumbers } from '@/shared/shownNumbers'
-import { forgetStrikes } from '@/shared/strikesKnown'
-import { expectWelcomeTour, forgetWelcomeTour } from '@/shared/welcomeTour'
+import { expectWelcomeTour } from '@/shared/welcomeTour'
 import {
   closeSession,
   createProfile,
@@ -26,18 +21,13 @@ import {
 import { isProfile } from './copiedProfile'
 import { leaveNotifications } from './deviceNotifications'
 import { forgetAnyKnownPasskey } from './knownPasskey'
+import { forgetPhoneOfLastMember } from './lastMember'
 import { expectPasskeyOffer } from './passkeyOffer'
 import { forgetSignUp } from './signUp'
 import { squarePhoto } from './squarePhoto'
 
 function forgetLastMember(queryClient: QueryClient): void {
-  forgetDrinkLog()
-  forgetRecentBeers()
-  forgetComparedPrices()
-  forgetStrikes()
-  forgetShownNumbers()
-  forgetWelcomeTour()
-  forgetCopies()
+  forgetPhoneOfLastMember()
   queryClient.getMutationCache().clear()
   queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== PROFILE_KEY[0] })
 }

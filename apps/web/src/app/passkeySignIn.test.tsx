@@ -85,7 +85,12 @@ describe('the passkey of the home', () => {
   it('comes first on a phone that knows one, and opens the collection', async () => {
     stubPasskeyPhone()
     keepKnownPasskey('_---')
-    keepPendingCode('prenom@exemple.fr', false, 'key')
+    keepPendingCode({
+      email: 'prenom@exemple.fr',
+      membersOnly: false,
+      isInvited: true,
+      screenKey: 'key',
+    })
     keepSignUp()
     localStorage.setItem('passkey-offer', 'due')
     openAsVisitor()
@@ -156,7 +161,12 @@ describe('the passkey of the home', () => {
 describe('the offer of a passkey', () => {
   it('comes after a sign-in by email', async () => {
     stubPasskeyPhone()
-    keepPendingCode('prenom@exemple.fr', false, 'key')
+    keepPendingCode({
+      email: 'prenom@exemple.fr',
+      membersOnly: false,
+      isInvited: true,
+      screenKey: 'key',
+    })
     openAsVisitor()
     openAt('/app/sign-in/code')
     await userEvent.type(await screen.findByLabelText('Code à 6 chiffres'), '123456')

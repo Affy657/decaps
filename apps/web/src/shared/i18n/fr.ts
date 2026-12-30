@@ -121,7 +121,7 @@ const errors: Record<ApiErrorCode, string> = {
   invalidEmail: 'Vérifie ton adresse email.',
   tooManyCodes: 'Laisse une chance au code précédent. Attends un peu avant d’en demander un autre.',
   noMoreCodesForNow:
-    'Notre facteur a fini sa journée, plus de code par email avant demain. Tu peux continuer avec Google.',
+    'Notre facteur a fini sa journée, plus de code par email avant demain. Tu peux continuer avec Google, dans ton navigateur.',
   emailNotSent: 'L’email a raté son train. Réessaie dans un instant.',
   wrongCode: 'Raté, ce n’est pas le bon code',
   expiredCode: 'Ce code est périmé. Demandes-en un tout frais.',
@@ -259,7 +259,7 @@ export const fr = {
     usePasskey: 'Utiliser ma passkey',
     havePasskey: 'J’ai déjà une passkey',
     betaTitle: 'Bêta privée',
-    betaText: 'Pour t’inscrire, ouvre ton lien d’invitation.',
+    betaText: 'Pour t’inscrire, ouvre ton lien d’invitation. Déjà un compte ? Connecte-⁠toi.',
     problems: {
       refused: 'La connexion avec Google n’a pas marché. Réessaie, ou demande un code par email.',
       notInvited: 'Pour t’inscrire, ouvre d’abord ton lien d’invitation.',
@@ -295,7 +295,7 @@ export const fr = {
     codeTextIfMember: (email: string) =>
       `Si un compte existe pour ${email}, tu vas recevoir un code. Il est valable 10 minutes.`,
     codeTextMembersOnly: (email: string) =>
-      `Si un compte existe pour ${email}, tu vas recevoir un code. Pour t’inscrire, continue avec Google, ou réessaie demain.`,
+      `Si un compte existe pour ${email}, tu vas recevoir un code. Pour t’inscrire, continue avec Google dans ton navigateur, ou réessaie demain.`,
     noAccount: 'Pas encore de compte ? Ouvre d’abord le lien d’invitation que tu as reçu.',
     code: 'Code à 6 chiffres',
     openSession: 'Me connecter',
@@ -631,6 +631,7 @@ export const fr = {
     steps: [
       'Touche Partager. Si tu ne le vois pas, touche d’abord les trois points.',
       'Choisis « Sur l’écran d’accueil »',
+      'Ouvre l’appli depuis son icône et reconnecte-⁠toi',
     ],
     install: 'Installer',
     later: 'Plus tard',

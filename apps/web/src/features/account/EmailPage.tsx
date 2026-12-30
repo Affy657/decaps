@@ -7,12 +7,18 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { ArrivalScreen } from './ArrivalScreen'
 import styles from './form.module.css'
+import { readInvitation } from './invitation'
 import { InvitationReminder } from './InvitationReminder'
 import { readPendingCode } from './pendingCode'
 import { useSendCode } from './useSendCode'
 
-const isWaitingFor = (email: string) =>
-  readPendingCode()?.email.toLowerCase() === email.toLowerCase()
+function isWaitingFor(email: string): boolean {
+  const pending = readPendingCode()
+  return (
+    pending?.email.toLowerCase() === email.toLowerCase() &&
+    pending.isInvited === (readInvitation() !== null)
+  )
+}
 
 export function EmailPage() {
   const texts = useTexts()

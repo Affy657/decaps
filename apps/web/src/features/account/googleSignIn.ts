@@ -2,13 +2,14 @@ import { replace, type LoaderFunctionArgs } from 'react-router'
 import { ApiError } from '@/shared/api/errors'
 import { PATHS } from '@/shared/paths'
 import { currentSimulation } from '@/shared/simulation/simulation'
-import { forget, keep, readKept } from '@/shared/storage'
-import { forgetWelcomeTour } from '@/shared/welcomeTour'
+import { forget, readKept } from '@/shared/storage'
 import { openGoogleSession } from './accountApi'
 import { readInvitation } from './invitation'
 import { arrivalPath } from './inviter'
+import { forgetPhoneOfLastMember } from './lastMember'
 import { expectPasskeyOffer } from './passkeyOffer'
-import { createScreenKey, hashScreenKey } from './screenKey'
+import { forgetPendingCode } from './pendingCode'
+import { hashScreenKey, readOrCreateScreenKey } from './screenKey'
 import { forgetSignUp, keepSignUp } from './signUp'
 
 const GOOGLE_PROBLEMS = ['refused', 'notInvited', 'addressExcluded', 'unmanagedAddress'] as const
@@ -17,17 +18,9 @@ export type GoogleProblem = (typeof GOOGLE_PROBLEMS)[number]
 const START_ADDRESS = '/api/auth/google'
 const SCREEN_KEY = 'google-screen-key'
 
-function readOrCreateScreenKey(): string {
-  const kept = readKept(SCREEN_KEY)
-  if (kept !== null) return kept
-  const key = createScreenKey()
-  keep(SCREEN_KEY, key)
-  return key
-}
-
 export async function googleAddress(): Promise<string> {
   if (currentSimulation() !== null) return PATHS.googleReturn
-  return `${START_ADDRESS}?screen=${await hashScreenKey(readOrCreateScreenKey())}`
+  return `${START_ADDRESS}?screen=${await hashScreenKey(readOrCreateScreenKey(SCREEN_KEY))}`
 }
 
 export function toGoogleProblem(text: unknown): GoogleProblem {
@@ -40,12 +33,13 @@ async function openSessionWith(code: string, screenKey: string) {
   try {
     const isProfileNeeded = await openGoogleSession(code, screenKey, readInvitation())
     forget(SCREEN_KEY)
+    forgetPendingCode()
     if (isProfileNeeded) {
       keepSignUp()
       return replace(PATHS.newProfile)
     }
     forgetSignUp()
-    forgetWelcomeTour()
+    forgetPhoneOfLastMember()
     expectPasskeyOffer()
     return replace(arrivalPath())
   } catch (error) {

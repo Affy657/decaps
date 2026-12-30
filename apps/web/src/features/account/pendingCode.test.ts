@@ -12,7 +12,12 @@ describe('the code the person is waiting for', () => {
   })
 
   it('survives a closed app for as long as the code is valid', () => {
-    const pending = keepPendingCode('prenom@exemple.fr', false, 'key')
+    const pending = keepPendingCode({
+      email: 'prenom@exemple.fr',
+      membersOnly: false,
+      isInvited: true,
+      screenKey: 'key',
+    })
     vi.advanceTimersByTime(600_000)
     expect(readPendingCode()).toEqual(pending)
     vi.advanceTimersByTime(1)
@@ -21,7 +26,12 @@ describe('the code the person is waiting for', () => {
   })
 
   it('goes away once it is used', () => {
-    keepPendingCode('prenom@exemple.fr', false, 'key')
+    keepPendingCode({
+      email: 'prenom@exemple.fr',
+      membersOnly: false,
+      isInvited: true,
+      screenKey: 'key',
+    })
     forgetPendingCode()
     expect(readPendingCode()).toBeNull()
   })
@@ -33,6 +43,7 @@ describe('the code the person is waiting for', () => {
       email,
       sentAt: Date.now(),
       membersOnly: false,
+      isInvited: false,
       screenKey: null,
     })
   })

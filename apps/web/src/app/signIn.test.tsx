@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -8,6 +8,8 @@ import { keepPendingCode, readPendingCode } from '@/features/account/pendingCode
 import { hashScreenKey } from '@/features/account/screenKey'
 import { keepSignUp } from '@/features/account/signUp'
 import { readLanguageChoice } from '@/shared/i18n/languages'
+import { keepCopy } from '@/shared/api/copies'
+import { keepShownNumber, readShownNumber } from '@/shared/shownNumbers'
 import { heldAnswer, refusal, SAMPLE_PROFILE, stubApi, visitor } from '@/shared/test/answers'
 import { removeVibrator, stubVibrator } from '@/shared/test/vibrator'
 import { withApp } from '@/shared/test/withApp'
@@ -77,6 +79,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
   removeVibrator()
   localStorage.clear()
 })
@@ -191,6 +194,23 @@ describe('the home', () => {
 })
 
 describe('Google', () => {
+  it.each([
+    [
+      'Messenger',
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) [FBAN/MessengerForiOS;FBAV/500.0]',
+    ],
+    [
+      'Instagram',
+      'Mozilla/5.0 (Linux; Android 15; Pixel 7; wv) Chrome/140.0 Mobile Instagram 390.0',
+    ],
+  ])('stays away inside %s, where Google refuses to open', async (_, userAgent) => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent)
+    stubApi({ 'GET /me': visitor })
+    openAt('/')
+    expect(await screen.findByRole('link', { name: 'Recevoir un code par email' })).toBeVisible()
+    expect(screen.queryByRole('link', { name: 'Continuer avec Google' })).not.toBeInTheDocument()
+  })
+
   const KEY = 'google-screen-key'
   const HASHED = '2c70e12b7a0646f92279f427c7b38e7334d8e5389cff167a1dc30e73f826b683'
 
@@ -230,11 +250,24 @@ describe('Google', () => {
     expect(Object.keys(localStorage)).toEqual(['invitation', 'passkey-offer'])
   })
 
-  it('comes back to a new profile', async () => {
+  it('keeps nothing of the last member of the phone', async () => {
+    keepShownNumber('beers', 47)
+    keepCopy('collection', ['a beer'])
+    localStorage.setItem('google-screen-key', SCREEN_KEY)
+    stubApi({ 'GET /me': profile, 'POST /auth/google/sessions': opened(false) })
+    const { address } = openAt('/app/sign-in/google?code=code')
+    await waitFor(() => expect(address()).toBe('/app/collection'))
+    expect(readShownNumber('beers')).toBeNull()
+    expect(localStorage.getItem('collection-copy')).toBeNull()
+  })
+
+  it('comes back to a new profile, and gives up the code asked before', async () => {
     localStorage.setItem(KEY, 'key')
+    keepPendingCode({ email: EMAIL, membersOnly: false, isInvited: true, screenKey: SCREEN_KEY })
     stubVisitor({ 'POST /auth/google/sessions': opened(true) })
     const { address } = openAt('/app/sign-in/google?code=received')
     await waitFor(() => expect(address()).toBe('/app/new-profile'))
+    expect(readPendingCode()).toBeNull()
   })
 
   const FAILURE = 'La connexion avec Google n’a pas marché. Réessaie, ou demande un code par email.'
@@ -274,6 +307,22 @@ describe('Google', () => {
   })
 })
 
+async function askForACodeAndLoseTheAnswer() {
+  let isLost = true
+  const requestsTo = stubVisitor({
+    'POST /auth/codes': () => {
+      if (!isLost) return refusal(429, 'tooManyCodes')()
+      isLost = false
+      throw new TypeError('Failed to fetch')
+    },
+  })
+  const { address } = openAt('/app/sign-in')
+  await user.type(await screen.findByLabelText('Email'), EMAIL)
+  await user.click(button('Recevoir le code'))
+  await screen.findByRole('alert')
+  return { address, requestsTo }
+}
+
 describe('the address', () => {
   it('sends a code with the invitation and waits for it', async () => {
     localStorage.setItem('invitation', 'secret')
@@ -303,7 +352,9 @@ describe('the address', () => {
     await user.type(await screen.findByLabelText('Email'), EMAIL)
     await user.click(button('Recevoir le code'))
     expect(
-      await screen.findByText(/^Si un compte existe pour .* continue avec Google, ou réessaie/),
+      await screen.findByText(
+        /^Si un compte existe pour .* continue avec Google dans ton navigateur, ou réessaie/,
+      ),
     ).toBeInTheDocument()
   })
 
@@ -352,6 +403,44 @@ describe('the address', () => {
     await waitFor(() => expect(screen.getByLabelText('Email')).toHaveAccessibleDescription(message))
   })
 
+  it('asks again with the invitation that arrived after a first code', async () => {
+    const requestsTo = stubVisitor({ 'POST /auth/codes': accepted })
+    openAt('/app/sign-in')
+    await user.type(await screen.findByLabelText('Email'), EMAIL)
+    await user.click(button('Recevoir le code'))
+    expect(await screen.findByText(/^Si un compte existe/)).toBeInTheDocument()
+    cleanup()
+    localStorage.setItem('invitation', 'secret')
+    openAt('/app/sign-in')
+    await user.type(await screen.findByLabelText('Email'), EMAIL)
+    await user.click(button('Recevoir le code'))
+    expect(await screen.findByText(/^On a envoyé un code/)).toBeInTheDocument()
+    const bodies = requestsTo('POST /auth/codes').map(({ body }) => body)
+    expect(bodies).toMatchObject([{ invitation: null }, { invitation: 'secret' }])
+  })
+
+  it('takes the code whose answer was lost on the way', async () => {
+    const { address, requestsTo } = await askForACodeAndLoseTheAnswer()
+    await user.click(button('Recevoir le code'))
+    await waitFor(() => expect(address()).toBe('/app/sign-in/code'))
+    const hashedKey = await hashScreenKey(readPendingCode()?.screenKey ?? '')
+    expect(requestsTo('POST /auth/codes')).toEqual([
+      expect.objectContaining({ body: expect.objectContaining({ screen: hashedKey }) }),
+      expect.objectContaining({ body: expect.objectContaining({ screen: hashedKey }) }),
+    ])
+  })
+
+  it.each([
+    ['for the invitation opened since', () => localStorage.setItem('invitation', 'secret')],
+    ['a minute later', () => vi.setSystemTime(Date.now() + 61_000)],
+  ])('does not count on a code whose answer was lost %s', async (_, change) => {
+    const { address } = await askForACodeAndLoseTheAnswer()
+    change()
+    await user.click(button('Recevoir le code'))
+    expect(await screen.findByText(/^Laisse une chance au code précédent/)).toBeVisible()
+    expect(address()).toBe('/app/sign-in')
+  })
+
   it('goes back home', async () => {
     stubApi({ 'GET /me': visitor })
     const { address } = openAt('/app/sign-in')
@@ -362,7 +451,7 @@ describe('the address', () => {
 
 describe('the code', () => {
   it('opens the collection of a member at the sixth digit', async () => {
-    keepPendingCode(EMAIL, false, SCREEN_KEY)
+    keepPendingCode({ email: EMAIL, membersOnly: false, isInvited: false, screenKey: SCREEN_KEY })
     keepSignUp()
     let isSignedIn = false
     const requestsTo = stubVisitor({
@@ -387,11 +476,19 @@ describe('the code', () => {
   })
 
   it('leads someone new to their profile', async () => {
-    keepPendingCode(EMAIL, false, SCREEN_KEY)
+    keepPendingCode({ email: EMAIL, membersOnly: false, isInvited: false, screenKey: SCREEN_KEY })
     stubVisitor({ 'POST /auth/sessions': () => Response.json({ profileNeeded: true }) })
     const { address } = openAt('/app/sign-in/code')
     await user.type(await screen.findByLabelText('Code à 6 chiffres'), '123456')
     await waitFor(() => expect(address()).toBe('/app/new-profile'))
+  })
+
+  it('waits for the last code rather than for an older profile', async () => {
+    keepSignUp()
+    keepPendingCode({ email: EMAIL, membersOnly: false, isInvited: true, screenKey: SCREEN_KEY })
+    stubVisitor({})
+    const { address } = openAt('/app')
+    await waitFor(() => expect(address()).toBe('/app/sign-in/code'))
   })
 
   it('takes someone new back to their profile when they return', async () => {
@@ -402,7 +499,7 @@ describe('the code', () => {
   })
 
   it('lets the person correct a wrong code', async () => {
-    keepPendingCode(EMAIL, false, SCREEN_KEY)
+    keepPendingCode({ email: EMAIL, membersOnly: false, isInvited: false, screenKey: SCREEN_KEY })
     const requestsTo = stubVisitor({ 'POST /auth/sessions': refusal(400, 'wrongCode') })
     openAt('/app/sign-in/code')
     const field = await screen.findByLabelText('Code à 6 chiffres')
@@ -414,7 +511,7 @@ describe('the code', () => {
   })
 
   it('sends another code after half a minute', async () => {
-    keepPendingCode(EMAIL, false, SCREEN_KEY)
+    keepPendingCode({ email: EMAIL, membersOnly: false, isInvited: false, screenKey: SCREEN_KEY })
     const requestsTo = stubVisitor({ 'POST /auth/codes': accepted })
     openAt('/app/sign-in/code')
     expect(await screen.findByRole('button', { name: /^Renvoyer dans \d+ s$/ })).toBeDisabled()
@@ -433,7 +530,7 @@ describe('the code', () => {
   })
 
   it('does not send another code while one is being checked', async () => {
-    keepPendingCode(EMAIL, false, SCREEN_KEY)
+    keepPendingCode({ email: EMAIL, membersOnly: false, isInvited: false, screenKey: SCREEN_KEY })
     stubVisitor({ 'POST /auth/sessions': aMinuteLater })
     openAt('/app/sign-in/code')
     await user.type(await screen.findByLabelText('Code à 6 chiffres'), '123456')
@@ -441,7 +538,7 @@ describe('the code', () => {
   })
 
   it('says why another code did not leave', async () => {
-    keepPendingCode(EMAIL, false, SCREEN_KEY)
+    keepPendingCode({ email: EMAIL, membersOnly: false, isInvited: false, screenKey: SCREEN_KEY })
     stubVisitor({ 'POST /auth/codes': refusal(429, 'tooManyCodes') })
     openAt('/app/sign-in/code')
     await screen.findByLabelText('Code à 6 chiffres')
@@ -454,7 +551,7 @@ describe('the code', () => {
   })
 
   it('replaces an expired code', async () => {
-    keepPendingCode(EMAIL, false, SCREEN_KEY)
+    keepPendingCode({ email: EMAIL, membersOnly: false, isInvited: false, screenKey: SCREEN_KEY })
     stubVisitor({
       'POST /auth/sessions': refusal(400, 'expiredCode'),
       'POST /auth/codes': accepted,
@@ -468,7 +565,7 @@ describe('the code', () => {
   })
 
   it('leaves an expired code for the home', async () => {
-    keepPendingCode(EMAIL, false, SCREEN_KEY)
+    keepPendingCode({ email: EMAIL, membersOnly: false, isInvited: false, screenKey: SCREEN_KEY })
     stubVisitor({ 'POST /auth/sessions': refusal(400, 'expiredCode') })
     const { address } = openAt('/app/sign-in/code')
     await user.type(await screen.findByLabelText('Code à 6 chiffres'), '123456')
@@ -483,7 +580,7 @@ describe('the code', () => {
   })
 
   it.each(['Changer d’adresse', 'Retour'])('still takes the code after "%s"', async (name) => {
-    keepPendingCode(EMAIL, false, SCREEN_KEY)
+    keepPendingCode({ email: EMAIL, membersOnly: false, isInvited: false, screenKey: SCREEN_KEY })
     const requestsTo = stubVisitor({ 'POST /auth/codes': accepted })
     const { address } = openAt('/app/sign-in/code')
     await user.click(await screen.findByRole('button', { name }))
@@ -495,7 +592,7 @@ describe('the code', () => {
   })
 
   it('sends a code to another address', async () => {
-    keepPendingCode(EMAIL, false, SCREEN_KEY)
+    keepPendingCode({ email: EMAIL, membersOnly: false, isInvited: false, screenKey: SCREEN_KEY })
     const requestsTo = stubVisitor({ 'POST /auth/codes': accepted })
     openAt('/app/sign-in')
     await user.type(await screen.findByLabelText('Email'), 'autre@exemple.fr')
