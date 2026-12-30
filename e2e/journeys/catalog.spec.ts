@@ -62,7 +62,7 @@ test('the admin approves an added beer, and handles a reported profile', async (
   await admin.goto('/app/admin/queues/newBeers')
   await admin.getByRole('link', { name: new RegExp(`^${beer}`) }).click()
   await admin.getByLabel('Marque').fill('Canular')
-  await admin.getByLabel('Variante').fill(variant)
+  await admin.getByLabel('Version').fill(variant)
   await admin.getByRole('radio', { name: 'Rouge' }).check()
   await admin.getByRole('button', { name: 'Valider la fiche' }).click()
   await expect(admin.getByRole('heading', { name: 'Nouvelles fiches', level: 1 })).toBeVisible()
@@ -91,7 +91,7 @@ test('the admin merges a new beer with the one that the queue points out', async
   const admin = await office.newPage()
   await admin.goto('/app/admin/beers/new')
   await admin.getByLabel('Marque').fill('Canular')
-  await admin.getByLabel('Variante').fill(name)
+  await admin.getByLabel('Version').fill(name)
   await admin.getByRole('radio', { name: 'Blonde' }).check()
   await press(admin, 'Créer la fiche')
   await expect(admin.getByRole('heading', { name: `Canular ${name}` })).toBeVisible()
@@ -154,7 +154,7 @@ test('the admin creates a beer, splits it, then replaces a misread code, and the
   const office = await browser.newContext({ storageState: ADMIN_STATE })
   const admin = await office.newPage()
   const describe = async (variant: string) => {
-    await admin.getByLabel('Variante').fill(variant)
+    await admin.getByLabel('Version').fill(variant)
     await admin.getByRole('radio', { name: 'Blonde' }).check()
   }
 

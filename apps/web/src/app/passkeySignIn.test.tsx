@@ -13,7 +13,7 @@ import { forgetPasskeyPhone, stubPasskeyPhone } from '@/shared/test/passkeyPhone
 import { withApp } from '@/shared/test/withApp'
 import { routes } from './routes'
 
-const OFFER = 'La prochaine fois, sans code ?'
+const OFFER = 'Te connecter sans code ?'
 const CREATE = 'Créer une passkey'
 
 const STRIKE: OwnStrike = {
@@ -137,8 +137,11 @@ describe('the passkey of the home', () => {
   })
 
   it.each([
-    ['unknownPasskey', 'Cette passkey n’ouvre plus aucun compte. Reçois plutôt un code par email.'],
-    ['passkeyRefused', 'La passkey n’a pas marché. Réessaie, ou reçois un code par email.'],
+    [
+      'unknownPasskey',
+      'Cette passkey n’ouvre plus aucun compte. Demande plutôt un code par email.',
+    ],
+    ['passkeyRefused', 'La passkey n’a pas marché. Réessaie, ou demande un code par email.'],
   ])('says why it opened nothing: %s', async (code, text) => {
     stubPasskeyPhone()
     keepKnownPasskey('_---')

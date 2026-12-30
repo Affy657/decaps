@@ -416,7 +416,7 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
 
         var shown = phone.ShownBy(api.Push).Should().ContainSingle().Subject;
         shown.GetProperty("title").GetString()
-            .Should().Be("Ton info sur Postiche Lune est sur sa fiche, merci");
+            .Should().Be("Ton info sur Postiche Lune est validée, merci");
         shown.GetProperty("navigate").GetString().Should().EndWith($"/app/collection/{_wrong.Value}");
     }
 

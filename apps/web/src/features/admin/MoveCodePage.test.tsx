@@ -72,7 +72,7 @@ describe('MoveCodePage', () => {
   ])('says it when %s', async (_, address) => {
     open(address)
     expect(
-      await screen.findByRole('heading', { name: 'Aucune fiche avec ce nom' }),
+      await screen.findByRole('heading', { name: 'Aucune fiche de ce nom' }),
     ).toBeInTheDocument()
   })
 })

@@ -234,7 +234,7 @@ describe('AllSeriesPage', () => {
 
     await userEvent.type(screen.getByRole('searchbox'), '0000')
     expect(titlesShown()).toEqual([])
-    expect(screen.getAllByText('Aucun album à ce nom')).not.toHaveLength(0)
+    expect(screen.getAllByText('Aucun album de ce nom')).not.toHaveLength(0)
 
     await userEvent.click(screen.getByRole('button', { name: 'Fermer la recherche' }))
     expect(titlesShown()).toEqual(['Série 0', 'Série 1'])
@@ -266,7 +266,7 @@ describe('AllSeriesPage', () => {
   it('explains on the shelves what a series and a format to complete are', async () => {
     openAt(PATHS.series, answering([TRIO]), IN_SEVERAL_FORMATS)
     await userEvent.click(await screen.findByRole('button', { name: 'En savoir plus : Thèmes' }))
-    expect(screen.getByText(/^Un album réunit/)).toBeInTheDocument()
+    expect(screen.getByText(/^Un album, ce sont des bières/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'En savoir plus : Formats' }))
     expect(screen.getByText(/bières qui existent en plusieurs formats/)).toBeInTheDocument()
   })
@@ -279,7 +279,7 @@ describe('AllSeriesPage', () => {
     expect(screen.queryByRole('button', { name: /^Série/ })).not.toBeInTheDocument()
     expect(titlesShown()).toEqual(['Bière a'])
     await userEvent.type(screen.getByRole('searchbox'), '0000')
-    expect(screen.getAllByText('Aucune bière à ce nom')).not.toHaveLength(0)
+    expect(screen.getAllByText('Aucune bière de ce nom')).not.toHaveLength(0)
   })
 
   it('reads the series again after a failure', async () => {

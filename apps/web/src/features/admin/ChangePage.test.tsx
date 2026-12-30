@@ -55,7 +55,7 @@ describe('ChangePage', () => {
   it.each([
     { field: 'name', value: 'Canular Griotte', title: 'Nom', before: 'Canular Cerise' },
     { field: 'brand', value: 'Canular', title: 'Marque', before: 'À préciser' },
-    { field: 'variant', value: 'Griotte', title: 'Variante', before: 'À préciser' },
+    { field: 'variant', value: 'Griotte', title: 'Version', before: 'À préciser' },
     { field: 'style', value: 'Fruit', title: 'Style', before: 'À préciser', after: 'Fruitée' },
     {
       field: 'alcoholByVolume',

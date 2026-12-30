@@ -94,7 +94,7 @@ describe('the sheets of a member', () => {
     expect(headings?.map((heading, column) => [heading, beer?.[column]])).toEqual([
       ['Bière', 'Canular Cerise'],
       ['Marque', 'Canular'],
-      ['Variante', 'Cerise'],
+      ['Version', 'Cerise'],
       ['Style', 'Fruitée'],
       ['Couleur', 'Rouge'],
       ['Alcool (%)', 4.5],

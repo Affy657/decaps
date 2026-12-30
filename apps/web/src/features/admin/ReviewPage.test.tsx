@@ -58,7 +58,7 @@ const KNOWN = {
   catalogPhoto: null,
 } as const
 
-const variant = () => screen.findByLabelText('Variante')
+const variant = () => screen.findByLabelText('Version')
 
 describe('ReviewPage', () => {
   afterEach(() => vi.unstubAllGlobals())
