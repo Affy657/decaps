@@ -12,6 +12,11 @@ import { useScanCamera } from './useScanCamera'
 export type ScannerStatus =
   'idle' | 'starting' | 'resuming' | 'scanning' | 'stopped' | 'read' | 'error'
 
+function isStillHere(visitRef: { readonly current: number }): () => boolean {
+  const visit = visitRef.current
+  return () => visit === visitRef.current
+}
+
 export function useBarcodeScanner(onRead: (code: ScannedCode) => void) {
   const detectorRef = useRef<Detector | null>(null)
   const stopReadingRef = useRef<() => void>(() => undefined)
@@ -69,8 +74,7 @@ export function useBarcodeScanner(onRead: (code: ScannedCode) => void) {
   const open = useCallback(async () => {
     setError(null)
     leaveCamera()
-    const visit = visitRef.current
-    const isStillWanted = () => visit === visitRef.current
+    const isStillWanted = isStillHere(visitRef)
     try {
       const engine = await pickEngine()
       detectorRef.current = await loadDetector(engine)
@@ -102,7 +106,11 @@ export function useBarcodeScanner(onRead: (code: ScannedCode) => void) {
       return
     }
     setStatus('scanning')
-    videoRef.current?.play().then(beginScan, () => fail('camera-failed'))
+    const isStillWanted = isStillHere(visitRef)
+    videoRef.current?.play().then(
+      () => isStillWanted() && beginScan(),
+      () => isStillWanted() && fail('camera-failed'),
+    )
   }, [beginScan, fail, isOpen, resume, videoRef])
 
   const stop = useCallback(() => {
@@ -112,9 +120,9 @@ export function useBarcodeScanner(onRead: (code: ScannedCode) => void) {
   }, [leaveCamera])
 
   useEffect(() => {
-    const visit = visitRef.current
+    const isStillWanted = isStillHere(visitRef)
     void isCameraAllowed().then((isAllowed) => {
-      if (isAllowed && visit === visitRef.current) resume()
+      if (isAllowed && isStillWanted()) resume()
     })
   }, [resume])
 
