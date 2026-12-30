@@ -17,9 +17,9 @@ export async function forgetPasskey(credential: string): Promise<void> {
 async function createUnlessAlreadyHere(): Promise<PasskeyBody | null> {
   try {
     return await createOnThisPhone()
-  } catch (failure) {
-    if (failure instanceof PasskeyFailure && failure.problem === 'alreadyHere') closePasskeyOffer()
-    throw failure
+  } catch (error) {
+    if (error instanceof PasskeyFailure && error.problem === 'alreadyHere') closePasskeyOffer()
+    throw error
   }
 }
 
@@ -28,11 +28,11 @@ export async function createPasskey(): Promise<boolean> {
   if (created === null) return false
   try {
     await keepPasskey(created)
-  } catch (failure) {
-    if (isRefused(failure, 'passkeyRefused', 'tooManyPasskeys')) {
+  } catch (error) {
+    if (isRefused(error, 'passkeyRefused', 'tooManyPasskeys')) {
       await forgetOnThisPhone(created.credential)
     }
-    throw isRefused(failure, 'passkeyRefused') ? new PasskeyFailure('notCreated') : failure
+    throw isRefused(error, 'passkeyRefused') ? new PasskeyFailure('notCreated') : error
   }
   keepKnownPasskey(created.credential)
   closePasskeyOffer()
@@ -45,9 +45,9 @@ export async function signInWithPasskey(): Promise<boolean> {
   const { body, isFromAnotherPhone } = signature
   try {
     await openPasskeySession(body)
-  } catch (failure) {
-    if (isRefused(failure, 'unknownPasskey')) await forgetPasskey(body.credential)
-    throw failure
+  } catch (error) {
+    if (isRefused(error, 'unknownPasskey')) await forgetPasskey(body.credential)
+    throw error
   }
   if (isFromAnotherPhone) return true
   keepKnownPasskey(body.credential)

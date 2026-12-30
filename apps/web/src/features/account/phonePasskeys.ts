@@ -61,9 +61,9 @@ async function unlessGivenUp<Answer>(
 ): Promise<Answer | null> {
   try {
     return await asking
-  } catch (failure) {
-    if (isNamed(failure, 'NotAllowedError')) return null
-    throw new PasskeyFailure(isNamed(failure, 'InvalidStateError') ? 'alreadyHere' : otherwise)
+  } catch (error) {
+    if (isNamed(error, 'NotAllowedError')) return null
+    throw new PasskeyFailure(isNamed(error, 'InvalidStateError') ? 'alreadyHere' : otherwise)
   }
 }
 

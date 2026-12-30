@@ -34,7 +34,7 @@ export function PasskeyOfferSheet() {
       <div className={styles.content}>
         <div className={styles.promise}>
           <Fingerprint className={styles.icon} aria-hidden="true" />
-          <p role="status">{isCreated ? passkeys.createdText : passkeys.offerText}</p>
+          <output>{isCreated ? passkeys.createdText : passkeys.offerText}</output>
         </div>
         <Problem error={creation.error} />
         {isCreated ? (
