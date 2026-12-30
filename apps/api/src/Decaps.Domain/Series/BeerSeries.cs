@@ -28,7 +28,8 @@ public sealed class BeerSeries
         SeriesCategory category,
         SeriesTitle title,
         Story? story,
-        IReadOnlyList<BeerId> beers)
+        IReadOnlyList<BeerId> beers,
+        DateTimeOffset at)
     {
         if (beers.Count is < FewestBeers or > MostBeers || beers.Distinct().Count() != beers.Count)
         {
@@ -36,7 +37,7 @@ public sealed class BeerSeries
         }
 
         var series = new BeerSeries { Id = id, Category = category, Title = title, Story = story };
-        series._beers.AddRange(beers.Select((beer, place) => SeriesBeer.At(place, beer, id)));
+        series._beers.AddRange(beers.Select((beer, place) => SeriesBeer.At(place, beer, id, at)));
         return series;
     }
 
@@ -48,7 +49,7 @@ public sealed class BeerSeries
         _beers.RemoveAll(beer => !next.Holds(beer.BeerId));
         foreach (var beer in next._beers)
         {
-            Put(beer.BeerId, beer.Place);
+            Put(beer.BeerId, beer.Place, beer.JoinedAt);
         }
     }
 
@@ -62,15 +63,19 @@ public sealed class BeerSeries
         }
 
         _beers.Remove(replaced);
-        if (!Holds(kept))
+        if (_beers.Find(beer => beer.BeerId == kept) is { } held)
         {
-            Put(kept, replaced.Place);
+            held.CountFrom(replaced.JoinedAt);
+        }
+        else
+        {
+            Put(kept, replaced.Place, replaced.JoinedAt);
         }
     }
 
     private bool Holds(BeerId beer) => _beers.Exists(held => held.BeerId == beer);
 
-    private void Put(BeerId beer, int place)
+    private void Put(BeerId beer, int place, DateTimeOffset joinedAt)
     {
         if (_beers.Find(held => held.BeerId == beer) is { } held)
         {
@@ -78,7 +83,7 @@ public sealed class BeerSeries
         }
         else
         {
-            _beers.Add(SeriesBeer.At(place, beer, Id));
+            _beers.Add(SeriesBeer.At(place, beer, Id, joinedAt));
         }
     }
 }

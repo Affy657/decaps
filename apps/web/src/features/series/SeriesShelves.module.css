@@ -1,0 +1,36 @@
+.shelves {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-2) var(--page-gutter) var(--space-10);
+  list-style: none;
+}
+
+.crates {
+  --crate-height: var(--shelf-crate-height);
+  --crated-beer-height: var(--shelf-beer-height);
+  --crate-place-width: var(--shelf-place-width);
+
+  display: flex;
+  gap: var(--space-3);
+  margin-inline: calc(-1 * var(--page-gutter));
+  padding: 0 var(--page-gutter) var(--space-1);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--page-gutter);
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.crates > li {
+  flex: 0 0 var(--shelf-crate-width);
+}
+
+.map {
+  position: relative;
+  height: var(--shelf-map-height);
+  overflow: hidden;
+  border: var(--chip-outline) solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-hard);
+}

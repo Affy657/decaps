@@ -6,6 +6,9 @@ namespace Decaps.UnitTests;
 
 public sealed class BeerSeriesTests
 {
+    private static readonly DateTimeOffset Written = new(2027, 1, 4, 18, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset Rewritten = Written.AddDays(30);
+
     private static readonly SeriesTitle Title = SeriesTitle.Name("Les rouges qui tachent", "Reds that stain")!;
 
     [Fact]
@@ -57,7 +60,8 @@ public sealed class BeerSeriesTests
             SeriesCategory.Region,
             SeriesTitle.Name("Autre", "Other")!,
             story,
-            [beers[3], beers[2], beers[0]])!;
+            [beers[3], beers[2], beers[0]],
+            Rewritten)!;
 
         series.Become(next);
 
@@ -65,6 +69,29 @@ public sealed class BeerSeriesTests
         series.Title.Should().Be(next.Title);
         series.Story.Should().Be(story);
         InOrder(series).Should().Equal(beers[3], beers[2], beers[0]);
+    }
+
+    [Fact]
+    public void Remembers_when_each_beer_joined_it()
+    {
+        var beers = NewBeers(3);
+        var series = Compose(beers[..2])!;
+
+        series.Become(Compose([beers[2], beers[1], beers[0]], Rewritten)!);
+
+        JoinedAt(series).Should().Equal(Rewritten, Written, Written);
+    }
+
+    [Fact]
+    public void Counts_a_beer_that_comes_back_as_one_that_joins()
+    {
+        var beers = NewBeers(3);
+        var series = Compose(beers)!;
+
+        series.Become(Compose(beers[..2], Rewritten)!);
+        series.Become(Compose(beers, Rewritten.AddDays(1))!);
+
+        JoinedAt(series).Should().Equal(Written, Written, Rewritten.AddDays(1));
     }
 
     [Fact]
@@ -90,6 +117,7 @@ public sealed class BeerSeriesTests
         series.Replace(beers[1], kept);
 
         InOrder(series).Should().Equal(beers[0], kept, beers[2]);
+        JoinedAt(series).Should().OnlyContain(joinedAt => joinedAt == Written);
     }
 
     [Fact]
@@ -103,12 +131,29 @@ public sealed class BeerSeriesTests
         InOrder(series).Should().Equal(beers[0], beers[1]);
     }
 
-    private static BeerSeries? Compose(BeerId[] beers) =>
-        BeerSeries.Compose(new SeriesId(Guid.CreateVersion7()), SeriesCategory.Style, Title, story: null, beers);
+    [Fact]
+    public void Keeps_the_older_date_when_it_already_holds_the_beer_that_is_kept()
+    {
+        var beers = NewBeers(3);
+        var series = Compose(beers[..2])!;
+        series.Become(Compose(beers, Rewritten)!);
+
+        series.Replace(beers[0], beers[2]);
+
+        JoinedAt(series).Should().Equal(Written, Written);
+    }
+
+    private static BeerSeries? Compose(BeerId[] beers) => Compose(beers, Written);
+
+    private static BeerSeries? Compose(BeerId[] beers, DateTimeOffset at) =>
+        BeerSeries.Compose(new SeriesId(Guid.CreateVersion7()), SeriesCategory.Style, Title, story: null, beers, at);
 
     private static BeerId[] NewBeers(int count) =>
         [.. Enumerable.Range(0, count).Select(_ => new BeerId(Guid.CreateVersion7()))];
 
     private static IEnumerable<BeerId> InOrder(BeerSeries series) =>
         series.Beers.OrderBy(beer => beer.Place).Select(beer => beer.BeerId);
+
+    private static IEnumerable<DateTimeOffset> JoinedAt(BeerSeries series) =>
+        series.Beers.OrderBy(beer => beer.Place).Select(beer => beer.JoinedAt);
 }

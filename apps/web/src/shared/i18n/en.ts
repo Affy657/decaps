@@ -189,6 +189,7 @@ const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'nu
 export const en: Texts = {
   memberLanguage: MEMBER_LANGUAGES.en,
   common: {
+    number: (value) => decimalFormat.format(value),
     about: (subject) => `More about: ${subject}`,
     more: (count) => (count > 1 ? `See the ${count} others` : 'See the other one'),
     results: (count) => countOf(count, 'result', 'results'),
@@ -262,6 +263,8 @@ export const en: Texts = {
     promise: 'Scan your beers and compare your collection with your friends’.',
     signInWithGoogle: 'Continue with Google',
     signInByEmail: 'Get a code by email',
+    usePasskey: 'Use my passkey',
+    havePasskey: 'I already have a passkey',
     betaTitle: 'Private beta',
     betaText: 'To sign up, open your invitation link.',
     problems: {
@@ -273,6 +276,21 @@ export const en: Texts = {
     },
     legal:
       'For adults aged 18 and over. Alcohol abuse is dangerous for your health, drink in moderation.',
+  },
+  passkeys: {
+    create: 'Create a passkey',
+    offer: 'No code next time?',
+    offerText:
+      'With a passkey, you sign in with your fingerprint, your face or the code of your phone.',
+    later: 'Later',
+    created: 'All set',
+    createdText: 'You will find your passkey in the settings, with your devices.',
+    understood: 'OK',
+    problems: {
+      notCreated: 'The passkey was not created. Try again.',
+      alreadyHere: 'Your phone already has a passkey for this account.',
+      notUsed: errors.passkeyRefused,
+    },
   },
   signIn: {
     emailTitle: 'Your email address',
@@ -370,9 +388,12 @@ export const en: Texts = {
   },
   profile: {
     memberSince: (date) => `Member since ${monthFormat.format(date)}`,
-    averageRating: 'Average rating',
+    figures: {
+      beers: (count) => (count === 1 ? 'beer' : 'beers'),
+      formats: (count) => (count === 1 ? 'format' : 'formats'),
+      average: 'average',
+    },
     otherColor: 'Other',
-    allFormats: 'See all',
     missing: 'This member does not exist',
     missingText: 'This profile no longer exists, or the link is incomplete.',
     seeFriends: 'See my friends',
@@ -524,7 +545,7 @@ export const en: Texts = {
     title: 'Settings',
     account: 'Account',
     signedInAs: (username) => `Signed in as ${username}`,
-    devices: 'Signed-in devices',
+    devices: 'Sign-in and devices',
     blockedMembers: 'Blocked members',
     myData: 'Download my data',
     signOut: 'Sign out',
@@ -1005,7 +1026,7 @@ export const en: Texts = {
       'Slide your finger along the stars to give a half star. To remove your rating, slide all the way to the left.',
     removeRating: 'Remove my rating',
     about: 'The beer',
-    colorAndStyle: 'Color and style',
+    traits: 'Color, style and strength',
     yourFormats: 'Your formats',
     everyFormat: 'Every format!',
     formatsFound: (count, total) => `${count} of ${countOf(total, 'format', 'formats')}`,
@@ -1041,6 +1062,7 @@ export const en: Texts = {
   },
   series: {
     title: 'Series',
+    count: (count) => countOf(count, 'series', 'series').replace(/ (?=s)/, '\u00a0'),
     one: 'Series',
     info: 'A series gathers beers that belong together: every version of one beer, a brewery, a theme. A beer counts as soon as it is in your collection, whatever its format.',
     formatsInfo:
@@ -1066,8 +1088,6 @@ export const en: Texts = {
       name: 'Name, A to Z',
       shortest: 'Shortest',
     },
-    all: (count) => `All ${count}`,
-    categories: 'Categories',
     categoryNames: {
       brand: 'Brands',
       style: 'Styles',

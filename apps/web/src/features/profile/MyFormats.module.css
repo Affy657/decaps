@@ -1,15 +1,4 @@
-.row {
-  display: flex;
-  gap: var(--space-2-5);
-  margin-inline: calc(-1 * var(--page-gutter));
-  padding: var(--space-4) var(--page-gutter) var(--space-3);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  list-style: none;
-}
-
-.grid {
+.formats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-4) var(--space-2-5);
@@ -41,11 +30,6 @@
 
 .format:focus-visible {
   box-shadow: var(--shadow-focus);
-}
-
-.row > li {
-  flex: none;
-  width: var(--format-width);
 }
 
 .icon {

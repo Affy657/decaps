@@ -19,6 +19,8 @@ A passkey is a pair of keys. The phone keeps the private one and only uses it af
 - **An answer signs in once.** The passkey remembers when its last challenge was given, and refuses one that is not newer.
 - **What we keep**: the identifier of the passkey, its public key, the manager that holds it, the type of device and the browser that created it, the day it was created and the day of its last use. Never the fingerprint nor the face, which do not leave the phone.
 - **The phone receives the username** and an identifier drawn from the account with the same secret key. It never receives the email, which we do not have.
+- **The app offers one after a sign-in with Google or an email code, once for each phone.** Whoever closes the offer creates one in the settings, next to the signed-in devices.
+- **The phone remembers which of its own passkeys it used**, even once signed out, and never the one of another phone read through a QR code. The home then puts it first, and otherwise only leaves a small button for whoever created one elsewhere.
 - **Ten passkeys at most** for a member, who can delete any of them. Deleting the account deletes them all.
 - **A sign-in with a passkey sends no email about a new device**, against [0044](0044-email-about-a-new-device.md): the server only holds a hash of the address, and nobody has just typed it. The lists of the passkeys and of the devices show it.
 - **The admin still asks for its second check**, see [0048](0048-second-check-for-the-admin.md).

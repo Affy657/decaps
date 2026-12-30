@@ -1,6 +1,8 @@
 import { dayInSentenceIn, momentIn } from '../days'
-import { browserNames, systemNames } from '../deviceNames'
+import { browserNames, passkeyManagerNames, systemNames } from '../deviceNames'
 import { countOf, dateFormat, dayFormat, numberFormat } from '../englishWording'
+import type { BeerColor } from '@/shared/domain/beer'
+import type { Flavor } from '@/shared/domain/taste'
 import type { PageTexts } from '../pageTexts'
 
 const dayInSentence = dayInSentenceIn('en-US')
@@ -462,13 +464,41 @@ export const en: PageTexts = {
       keep: 'Keep the strike',
     },
   },
-  styleGuide: {
-    what: 'What it is',
+  guide: {
     origin: 'Where it comes from',
-    yourBeers: 'Your beers',
-    none: 'You have none in your collection.',
     seeInCollection: 'See in my collection',
-    otherStyles: 'The other styles',
+    colors: {
+      blonde: {
+        what: 'A beer made with grain that was dried gently, so it keeps the color of straw or gold. It is the most common color, but it does not tell you everything about the taste: a pilsner and a tripel are both blond, and they are nothing alike.',
+        origin:
+          'In central Europe, almost every beer was brown before 1840, because grain was dried over a fire that was hard to control. Hot air, without a flame, kept it pale. In 1842, in Plzeň, now in Czechia, a Bavarian brewer used it for a golden lager that was then copied everywhere.',
+      },
+      white: {
+        what: 'A wheat beer, often cloudy. It is pale yellow rather than white, and the haze comes from the wheat and the yeast. It is slightly tart, with notes of citrus and spice in Belgium, and of banana and clove in Germany.',
+        origin:
+          'From Germany and Belgium. In Bavaria, people called it white because it was paler than the brown ones. In Hoegaarden, in Belgium, the last brewery that made it closed in 1957. Pierre Celis, a milkman from the town, brought it back in 1966.',
+      },
+      amber: {
+        what: 'A copper beer, between blond and brown. Its grain was heated a little more, and part of it often caramelized, hence a light taste of caramel and toast. It is a color, not a recipe: a pale ale, a bière de garde or a lager can be amber.',
+        origin:
+          'From several countries. In 1841, near Vienna, Anton Dreher sold an amber lager, thanks to an English way of drying grain with hot air. In the north of France, many bières de garde are amber too.',
+      },
+      red: {
+        what: 'A beer with red glints, which come from caramelized grain or from a small share of heavily roasted grain. Some are mild and taste of caramel, others are sour. A beer with cherries or raspberries can be red too, because of the fruit.',
+        origin:
+          'From Belgium and Ireland, mostly. In West Flanders, sour red beers age for a year or more, often in large oak barrels. The red ales of Ireland are milder, and nobody really knows when they first appeared.',
+      },
+      brown: {
+        what: 'A beer made with grain that was dried hotter or roasted, which brings bread, hazelnut, caramel or chocolate to mind. Brown does not mean strong, since a brown beer can be lighter than a blond one.',
+        origin:
+          'It was the most common color in central Europe before the blond beers. In London, people were already saying “brown ale” in the late 17th century. Munich kept its brown lager, the dunkel, which means “dark” in German.',
+      },
+      black: {
+        what: 'A beer so dark that light hardly gets through. A small share of heavily roasted grain is enough to color it, and brings notes of coffee or dark chocolate. That does not make it stronger: many are around 5%.',
+        origin:
+          'From England, Ireland and Germany, mostly. In 1817, Daniel Wheeler found how to roast grain in a drum, like coffee, and the London brewers soon used it for their porter. Germany has its own black lager, the schwarzbier.',
+      },
+    } satisfies Record<BeerColor, { what: string; origin: string }>,
     styles: {
       lager: {
         what: 'A beer that ferments in the cold, then rests in a cool place. It is the most common family in the world, and pilsner is part of it. It usually tastes clean, with few fruit aromas.',
@@ -525,6 +555,60 @@ export const en: PageTexts = {
         origin:
           'People in Bavaria were already drinking it around 1900, under the name Radler, which means “cyclist”. The story goes that an innkeeper invented it for cyclists near Munich in 1922, but older texts mention it.',
       },
+    },
+    strength: {
+      title: 'Strength',
+      share: (degree: string) => `${degree} alcohol`,
+      what: 'It is the share of alcohol in the beer. At 5%, one liter holds 5\u00a0cl of pure alcohol.',
+      cause: 'What makes a beer strong',
+      sugar:
+        'Alcohol comes from the sugar of the grain, which the yeast transforms as it ferments. The more sugar there is at the start, the stronger the beer can be. Its color has nothing to do with it.',
+      without: 'Alcohol-free',
+      threshold:
+        'In France, a beer can be called alcohol-free up to 1.2%. Read the label if you want none at all. To make one, brewers take the alcohol out at the end, or keep the yeast from making any.',
+    },
+    whereToFind: 'Where to find it',
+    flavors: {
+      bitter: {
+        title: 'Bitter taste',
+        what: 'This taste comes from hops. When they boil for a long time, their resins change and make the beer bitter. Added at the end, they mostly bring aromas.',
+        where:
+          'Mostly in IPAs, and in many pilsners and pale ales. Stouts are often bitter too, because of their heavily roasted grain.',
+      },
+      sweet: {
+        title: 'Sweet taste',
+        what: 'As it ferments, the yeast eats a good part of the sugar of the grain. What is left gives this taste, and a rounder beer. Bitterness hides it, so a bitter beer seems less sweet than it is.',
+        where:
+          'In radlers, in many fruit beers and in some strong beers. Milk stouts also have lactose, a sugar from milk that the yeast does not eat.',
+      },
+      sour: {
+        title: 'Sour taste',
+        what: 'This taste comes from bacteria, of the same family as those in yogurt, which turn part of the sugar into acid. Sour fruit, such as some cherries, can add to it.',
+        where:
+          'In the lambics from around Brussels, the red beers of Flanders, and two German beers, gose and Berliner Weisse. Wheat beers are a little sour.',
+      },
+      fruity: {
+        title: 'Fruity taste',
+        what: 'This taste does not always come from fruit. When it ferments in the warm, the yeast makes aromas of banana or apple, and some hops smell like citrus or tropical fruit.',
+        where:
+          'In German wheat beers for banana, in IPAs for citrus, and in krieks for cherry, which really is in the beer.',
+      },
+      roasted: {
+        title: 'Roasted taste',
+        what: 'This taste comes from the grain. The more it is heated, the browner it gets, like bread. Lightly roasted, it tastes like nuts or caramel. Heavily roasted, it tastes like coffee and dark chocolate.',
+        where:
+          'Mostly in stouts and porters. Brown beers and some amber ones have it too, in a milder way, with a taste of toast or caramel.',
+      },
+    } satisfies Record<Flavor, { title: string; what: string; where: string }>,
+    formats: {
+      title: 'Formats',
+      light:
+        'What holds the beer changes its taste, because of light. It spoils the hops and makes the beer smell like a skunk. A can or a keg lets nothing through. Brown glass protects well, green or clear glass hardly at all.',
+      quantity: 'How much',
+      units:
+        'At the same strength, a bigger format holds more alcohol. At 5%, 33\u00a0cl counts for 1.3 units, 50\u00a0cl for 2 and 75\u00a0cl for 3. A 75\u00a0cl bottle fills three 25\u00a0cl glasses, so it is a good one to share.',
+      origin:
+        'The can came long after the bottle. An American brewery, Krueger, sold the first canned beers in 1935.',
     },
   },
   calculators: {
@@ -668,8 +752,31 @@ export const en: PageTexts = {
       },
     },
   },
+  passkeys: {
+    title: 'Passkeys',
+    info: 'A passkey signs you in with your fingerprint, your face or the code of your phone. You no longer have to wait for a code by email.',
+    managers: {
+      ...passkeyManagerNames,
+      iCloudKeychain: 'iCloud Keychain',
+      googlePasswordManager: 'Google Password Manager',
+      chromeOnMac: 'Chrome on Mac',
+      microsoftPasswordManager: 'Microsoft Password Manager',
+    },
+    none: 'You do not have one yet.',
+    here: 'On this device',
+    lastSignIn: (day, now) => `Last sign-in: ${dayInSentence(day, now)}`,
+    neverUsed: 'Never used',
+    createdOn: (date) => `Created on ${dateFormat.format(date)}`,
+    delete: 'Delete',
+    deleteOne: (name) => `Delete ${name}`,
+    question: 'Delete this passkey?',
+    text: (name) =>
+      `You will no longer be able to sign in with it (${name}). Your devices stay signed in.`,
+    keep: 'Keep it',
+  },
   devices: {
-    info: 'If you do not recognize a device, disconnect it, then change the password of your mailbox or of your Google account.',
+    title: 'Signed-in devices',
+    info: 'If you do not recognize a device, disconnect it, then change the password of your mailbox or of your Google account. Also delete the passkeys that you do not recognize.',
     systems: { ...systemNames, macOrIpad: 'Mac or iPad' },
     browsers: browserNames,
     unknown: 'Unknown device',
@@ -858,6 +965,10 @@ export const en: PageTexts = {
             text: 'If you turn on notifications, until you turn them off, disconnect this phone or delete your account.',
           },
           {
+            name: 'Your passkeys',
+            text: 'If you create some, to sign you in with them. We keep their identifier, their public key, the app that stores them, the type and the browser of the device that created them, the day they were created and the day they were last used, until you delete them or delete your account. Your fingerprint and your face never leave your phone.',
+          },
+          {
             name: 'Your sessions and the codes we sent',
             text: 'For security, and to count how many members come back. For each signed-in device, we keep its type, its browser, the day it signed in and the day of its last visit, until you disconnect it. Otherwise, this is erased the night after 180 days. You can see them in the settings. With a code, we also keep the fingerprint of your internet address, so that nobody else can use up your requests. The codes, this fingerprint and the date of the alerts about a new device are erased within two days. With Google, your address is encrypted while you sign in, then erased the following night at the latest.',
           },
@@ -927,7 +1038,7 @@ export const en: PageTexts = {
       {
         title: 'No advertising, no tracking',
         paragraphs: [
-          'Décaps’ uses no audience measurement and no advertising tool. The only cookie keeps you signed in. Your phone also remembers a few choices, such as the language.',
+          'Décaps’ uses no audience measurement and no advertising tool. The only cookie keeps you signed in. Your phone also remembers a few choices, such as the language. It also remembers the passkey it used, even once signed out, until you delete it or delete your account from this phone.',
           'It keeps a copy of your profile and your collection, to show them without a connection. It also keeps, for a week at most, your wish list, your oddities, what you saw of your friends and the photos of the members. All of it goes away when you sign out or delete your account.',
           'To know what gets used, we only keep totals for each week, such as the number of scans. They do not say who did what.',
         ],
@@ -1025,6 +1136,12 @@ export const en: PageTexts = {
         suspended: 'Suspended account',
       },
       account: {
+        passkeyOffer: 'Offered passkey',
+        passkeyOfferFailed: 'Offered passkey, creation down',
+        noPasskey: 'No passkey',
+        tenPasskeys: 'Ten passkeys',
+        passkeyAlreadyHere: 'Passkey already on the phone',
+        stuckPasskeys: 'Passkeys down',
         tenDevices: 'Ten signed-in devices',
         onlyDevice: 'A single signed-in device',
         blockedMembers: 'Two blocked members',
@@ -1134,9 +1251,6 @@ export const en: PageTexts = {
         tooManyCorrections: 'Too many changes suggested',
         correctionsBlocked: 'Changes blocked',
         beerRemoved: 'Beer removed from the catalog',
-        styleWithoutBeer: 'Style without a beer',
-        styleFull: 'Style with many beers',
-        styleFailure: 'Style, collection down',
       },
       activity: {
         empty: 'No activity',
@@ -1201,6 +1315,9 @@ export const en: PageTexts = {
         noMoreCodes: 'No more codes available',
         emailNotSent: 'Email not sent',
         usernameTaken: 'Username taken',
+        knownPasskey: 'Phone with a passkey',
+        passkeyRefused: 'Refused passkey',
+        unknownPasskey: 'Deleted passkey',
         googleRefused: 'Google: refused',
         googleNotInvited: 'Google: not invited',
         googleAddressExcluded: 'Google: excluded address',

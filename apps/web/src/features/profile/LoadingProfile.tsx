@@ -1,5 +1,4 @@
 import { PileOfCaps } from '@/features/beers/PileOfCaps'
-import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { BEER_COLORS } from '@/shared/domain/beer'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -17,6 +16,7 @@ export function LoadingProfile() {
   const { profile } = useTexts()
   return (
     <>
+      <div className={styles.figures} aria-hidden="true" />
       <div className={styles.favorites}>
         <SectionHeading title={profile.favorites} />
         <div aria-hidden="true">
@@ -34,12 +34,6 @@ export function LoadingProfile() {
           <PileOfCaps key={color} ghost caps={[color, color]} />
         ))}
       </div>
-      <FoamPanel>
-        <div className={styles.statistics} aria-hidden="true">
-          <span className={styles.cap} />
-          <span className={styles.line} />
-        </div>
-      </FoamPanel>
     </>
   )
 }

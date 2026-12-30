@@ -48,6 +48,7 @@
 }
 
 .mark {
+  position: relative;
   display: grid;
   place-items: center;
   width: var(--bar-mark-width);
@@ -64,6 +65,14 @@
   width: var(--bar-icon-size);
   height: var(--bar-icon-size);
   stroke-width: 1.8;
+}
+
+.news {
+  position: absolute;
+  top: calc((var(--bar-mark-height) - var(--bar-icon-size) - var(--new-mark-size)) / 2);
+  left: calc((var(--bar-mark-width) + var(--bar-icon-size) - var(--new-mark-size)) / 2);
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 2px var(--color-bar);
 }
 
 .current .icon {

@@ -133,7 +133,7 @@ public sealed class ExtraSeederTests(PostgresApiFixture database) : IClassFixtur
     {
         using var scope = database.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
-        await CatalogSeeder.SyncAsync(context, folder, target, TestContext.Current.CancellationToken);
+        await CatalogSeeder.SyncAsync(context, folder, target, DateTimeOffset.UtcNow, TestContext.Current.CancellationToken);
     }
 
     private Task<List<string>> NamesAsync() => database.InDatabaseAsync(async context =>

@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
-import { SearchField } from '@/shared/components/SearchField/SearchField'
-import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './ToolRow.module.css'
+import { ToolSearch } from './ToolSearch'
 import type { SearchToggle } from './useSearchToggle'
 
 type ToolRowProps = {
@@ -12,23 +11,10 @@ type ToolRowProps = {
 }
 
 export function ToolRow({ label, search, buttons, children }: ToolRowProps) {
-  const { collection } = useTexts()
   return (
     <div className={styles.row}>
       <div className={styles.buttons}>{buttons}</div>
-      {search.text === null ? (
-        children
-      ) : (
-        <div className={styles.search}>
-          <SearchField
-            focused={search.isFieldFocused}
-            label={label}
-            value={search.text}
-            onChange={search.change}
-            close={{ label: collection.closeSearch, onClose: search.close }}
-          />
-        </div>
-      )}
+      {search.text === null ? children : <ToolSearch label={label} search={search} />}
     </div>
   )
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useLocation, useMatches } from 'react-router'
 import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { FRIENDS_PAGES, SERIES_PAGES } from '@/shared/paths'
+import { FRIENDS_PAGES } from '@/shared/paths'
 
 export type NamedScreen = {
   readonly title: (texts: Texts) => string
@@ -23,11 +23,11 @@ function useWindowTitle(): void {
   }, [title])
 }
 
-const SECTIONS: readonly (readonly string[])[] = [SERIES_PAGES, FRIENDS_PAGES]
 const OPEN_SECTION = 'main nav [aria-current="page"]'
 
-const shareTheirTitle = (left: string, opened: string) =>
-  SECTIONS.some((pages) => pages.includes(left) && pages.includes(opened))
+const SECTION: ReadonlySet<string> = new Set(FRIENDS_PAGES)
+
+const shareTheirTitle = (left: string, opened: string) => SECTION.has(left) && SECTION.has(opened)
 
 function useFocusOnNewScreen(): void {
   const { pathname } = useLocation()

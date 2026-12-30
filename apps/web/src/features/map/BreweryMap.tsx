@@ -7,6 +7,7 @@ import type { Group } from './groups'
 import { coversScreen } from './drawnScreens'
 import { Land } from './Land'
 import type { MapMoves } from './useMapView'
+import { groupsInSight } from './groupsInSight'
 import { toScreen, type Size, type View } from './view'
 
 const CAP_REACH = 40
@@ -35,15 +36,7 @@ export function BreweryMap(props: BreweryMapProps) {
   const { view, isMoving } = map
   const drawn = useDrawnLand(view, isMoving, size)
   const land = toScreen(drawn, view, { width: 0, height: 0 })
-  const shown = groups
-    .map((group) => ({ group, place: toScreen(group, view, size) }))
-    .filter(
-      ({ place: { x, y } }) =>
-        x > -CAP_REACH &&
-        y > -CAP_REACH &&
-        x < size.width + CAP_REACH &&
-        y < size.height + CAP_REACH,
-    )
+  const shown = groupsInSight(groups, { view, size, reach: CAP_REACH })
   const choose = (group: Group, { detail: touches }: MouseEvent) => {
     if (touches > 0 && map.wasDragged()) return
     vibrate('tap')

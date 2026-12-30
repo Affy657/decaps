@@ -42,6 +42,7 @@ type BeerStageProps = {
   readonly places?: readonly FormatPlace[]
   readonly backTo?: string
   readonly info?: Explanation | undefined
+  readonly formatsGuide?: ReactNode
   readonly children?: ReactNode
 }
 
@@ -52,6 +53,7 @@ export function BeerStage({
   places,
   backTo = PATHS.collection,
   info,
+  formatsGuide,
   children,
 }: BeerStageProps) {
   const texts = useTexts()
@@ -84,16 +86,20 @@ export function BeerStage({
         )}
         <BeerTitle beer={beer} shown={shown} info={info} />
       </div>
-      {shown !== undefined && choices.length === 1 && (
-        <p className={styles.onlyFormat}>{formatName(shown.format, texts)}</p>
-      )}
-      {shown !== undefined && choices.length > 1 && (
-        <FormatChoice
-          title={formatsTitle}
-          places={choices}
-          chosen={shown.format}
-          onChoose={onChoose}
-        />
+      {shown !== undefined && (
+        <div className={styles.formats}>
+          {choices.length > 1 ? (
+            <FormatChoice
+              title={formatsTitle}
+              places={choices}
+              chosen={shown.format}
+              onChoose={onChoose}
+            />
+          ) : (
+            <p className={styles.onlyFormat}>{formatName(shown.format, texts)}</p>
+          )}
+          {formatsGuide}
+        </div>
       )}
       <div className={styles.foam}>
         <FoamEdge />

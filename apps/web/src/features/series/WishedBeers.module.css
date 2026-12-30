@@ -1,0 +1,6 @@
+.tiles {
+  display: grid;
+  grid-template-columns: var(--beer-columns);
+  gap: var(--space-3);
+  list-style: none;
+}

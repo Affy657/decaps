@@ -16,7 +16,6 @@ export const PATHS = {
   followers: '/app/friends/followers',
   members: '/app/members',
   breweries: '/app/breweries',
-  styles: '/app/styles',
   profile: '/app/profile',
   editProfile: '/app/profile/edit',
   favorites: '/app/profile/favorites',
@@ -57,12 +56,7 @@ export const SERIES_PAGES = [PATHS.series, PATHS.breweries, PATHS.wishes] as con
 
 export const FRIENDS_PAGES = [PATHS.activity, PATHS.friends] as const
 
-export const TAB_PAGES = [
-  PATHS.collection,
-  ...SERIES_PAGES,
-  ...FRIENDS_PAGES,
-  PATHS.profile,
-] as const
+export const TAB_PAGES = [PATHS.collection, PATHS.series, ...FRIENDS_PAGES, PATHS.profile] as const
 
 export const LEVEL_KEY = 'level'
 
@@ -78,8 +72,6 @@ export const beerInFormatPath = (beer: string, format: string) =>
 export const beerChangePath = (beer: string) => `${beerPath(beer)}/change`
 
 export const breweryPath = (brewery: string) => `${PATHS.breweries}/${brewery}`
-
-export const stylePath = (style: string) => `${PATHS.styles}/${style}`
 
 export const seriesPath = (series: string) => `${PATHS.series}/${series}`
 
