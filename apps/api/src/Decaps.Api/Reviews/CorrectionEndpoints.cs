@@ -12,14 +12,22 @@ public static class CorrectionEndpoints
 {
     public static IEndpointRouteBuilder MapCorrectionEndpoints(this IEndpointRouteBuilder routes)
     {
-        routes.MapPost("/codes/{gtin}/claims", ClaimAsync).WithName("ClaimCode").ProducesChangeProblems();
+        routes.MapPost("/codes/{gtin}/claims", ClaimAsync).WithName("ClaimCode").ProducesLimitedChangeProblems();
         routes.MapPut("/codes/{gtin}/format", CorrectFormatAsync)
             .WithName("CorrectFormat")
             .ProducesChangeProblems()
             .ProducesApiProblem(StatusCodes.Status403Forbidden);
-        routes.MapPost("/beers/{beer}/change-requests", SuggestAsync).WithName("SuggestChange").ProducesChangeProblems();
+        routes.MapPost("/beers/{beer}/change-requests", SuggestAsync)
+            .WithName("SuggestChange")
+            .ProducesLimitedChangeProblems();
         return routes;
     }
+
+    private static void ProducesLimitedChangeProblems(this RouteHandlerBuilder route) =>
+        route
+            .ProducesChangeProblems()
+            .ProducesApiProblem(StatusCodes.Status403Forbidden)
+            .ProducesApiProblem(StatusCodes.Status429TooManyRequests);
 
     private static async Task<Results<NoContent, ProblemHttpResult>> ClaimAsync(
         string gtin,

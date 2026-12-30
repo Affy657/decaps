@@ -97,6 +97,40 @@ public sealed class DeviceEndpointsTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Tells_a_member_once_whatever_the_number_of_follows_and_cheers()
+    {
+        await _phone.RegisterAsync(_adrien);
+        await api.CollectAsync(Adrien, [PostgresApiFixture.Blonde]);
+        var cheer = $"/members/{Uri.EscapeDataString(Adrien)}/collection/{PostgresApiFixture.Blonde.Value}/cheer";
+        var follow = $"/me/following/{Uri.EscapeDataString(Adrien)}";
+
+        foreach (var path in Enumerable.Repeat(new[] { follow, cheer }, 3).SelectMany(paths => paths))
+        {
+            using var done = await _lucas.PutAsync(new Uri(path, UriKind.Relative), content: null, Cancelled);
+            done.EnsureSuccessStatusCode();
+            using var undone = await _lucas.DeleteAsync(new Uri(path, UriKind.Relative), Cancelled);
+            undone.EnsureSuccessStatusCode();
+        }
+
+        _phone.ShownBy(api.Push).Should().HaveCount(2);
+    }
+
+    [Fact]
+    public async Task Tells_a_member_again_the_day_after()
+    {
+        await _phone.RegisterAsync(_adrien);
+        await FollowAsync(_lucas, Adrien);
+        await api.InDatabaseAsync(context => context.Follows.ExecuteDeleteAsync(Cancelled));
+        await api.InDatabaseAsync(context => context.SentNotifications.ExecuteUpdateAsync(
+            change => change.SetProperty(sent => sent.SentAt, sent => sent.SentAt.AddDays(-1)),
+            Cancelled));
+
+        await FollowAsync(_lucas, Adrien);
+
+        _phone.ShownBy(api.Push).Should().HaveCount(2);
+    }
+
+    [Fact]
     public async Task Writes_in_the_language_of_the_member()
     {
         var name = $"Emma{_suffix}";

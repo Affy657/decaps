@@ -43,4 +43,5 @@ public enum ErrorCode
     BeerInUse,
     CodeTaken,
     OnlyOneAlcoholFree,
+    TooManyCorrections,
 }

@@ -3,7 +3,9 @@ using System.Net.Http.Json;
 using AwesomeAssertions;
 using Decaps.Api.Collections;
 using Decaps.Api.Reviews;
+using Decaps.Application.Reviews;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Members;
 using Decaps.Domain.Reviews;
 using Decaps.Tests;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +14,8 @@ namespace Decaps.Api.IntegrationTests;
 
 public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFixture<PostgresApiFixture>, IAsyncLifetime
 {
+    private readonly string _lucasName = $"Lucas{Guid.CreateVersion7().ToString("N")[^8..]}";
+
     private HttpClient _admin = new();
     private HttpClient _lucas = new();
     private BeerId _wrong;
@@ -21,7 +25,7 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
     public async ValueTask InitializeAsync()
     {
         _admin = await api.CreateAdminClientAsync();
-        _lucas = await api.CreateMemberClientAsync();
+        _lucas = await api.CreateMemberClientAsync(name: _lucasName);
         _wrong = await api.AddBeerAsync();
         _right = await api.AddBeerAsync();
         _code = SampleCodes.Next();
@@ -484,6 +488,71 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
         (await ReadChangesAsync(_wrong)).SelectMany(change => change.Corrections)
             .Select(correction => correction.Value).Should().BeEquivalentTo("amber", "red");
     }
+
+    [Fact]
+    public async Task Takes_no_correction_from_a_member_whose_additions_are_blocked()
+    {
+        using var blocked = await _admin.PutAsync(
+            new Uri($"/admin/members/{_lucasName}/addition-block", UriKind.Relative),
+            content: null,
+            TestContext.Current.CancellationToken);
+        blocked.EnsureSuccessStatusCode();
+
+        (await SuggestAsync(_wrong, "color", "amber")).Should().Be(HttpStatusCode.Forbidden);
+        (await ClaimAsync(_right)).Should().Be(HttpStatusCode.Forbidden);
+
+        (await ReadChangesAsync(_wrong)).Should().BeEmpty();
+        (await ReadClaimAsync()).Should().BeNull();
+        (await BeersOfAsync(_lucas)).Should().Equal(_wrong.Value);
+    }
+
+    [Fact]
+    public async Task Stops_after_fifty_corrections_in_a_day()
+    {
+        await SuggestAsync(_right, "color", "amber");
+        await FillTheDayAsync(CorrectionLimit.Daily - 2, TimeSpan.Zero);
+        await FillTheDayAsync(CorrectionLimit.Daily, TimeSpan.FromDays(1));
+
+        (await ClaimAsync(_right)).Should().Be(HttpStatusCode.NoContent);
+        (await SuggestAsync(_wrong, "color", "amber")).Should().Be(HttpStatusCode.TooManyRequests);
+
+        (await SuggestAsync(_right, "color", "red")).Should().Be(HttpStatusCode.NoContent);
+        (await ClaimAsync(await api.AddBeerAsync())).Should().Be(HttpStatusCode.NoContent);
+        (await ReadChangesAsync(_wrong)).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Counts_the_corrections_that_a_member_sends_at_the_same_time()
+    {
+        await FillTheDayAsync(CorrectionLimit.Daily - 1, TimeSpan.Zero);
+
+        var answers = await Task.WhenAll(
+            SuggestAsync(_wrong, "color", "amber"),
+            SuggestAsync(_right, "color", "amber"),
+            ClaimAsync(_right));
+
+        answers.Should().ContainSingle(answer => answer == HttpStatusCode.NoContent)
+            .And.Subject.Count(answer => answer == HttpStatusCode.TooManyRequests).Should().Be(2);
+    }
+
+    private Task<int> FillTheDayAsync(int count, TimeSpan ago) =>
+        api.InDatabaseAsync(async context =>
+        {
+            Username.TryCreate(_lucasName, out var name);
+            var lucas = await context.Members
+                .Where(member => member.Username == name)
+                .Select(member => member.Id)
+                .SingleAsync(TestContext.Current.CancellationToken);
+            var corrections = BeerCorrections.TryCreate([BeerCorrection.TryCreate(BeerField.Color, "amber")]);
+            var at = TimeProvider.System.GetUtcNow() - ago;
+            foreach (var request in Enumerable.Range(0, count).Select(_ => ChangeRequest.Open(lucas, _right, corrections!, at)))
+            {
+                request.Reject(at);
+                context.ChangeRequests.Add(request);
+            }
+
+            return await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
 
     private async Task SuggestAsLeavingMemberAsync(BeerId beer, string color)
     {

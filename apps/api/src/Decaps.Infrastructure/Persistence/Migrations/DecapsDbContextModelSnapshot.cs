@@ -1240,6 +1240,34 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("strikes", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Notifications.SentNotification", b =>
+                {
+                    b.Property<Guid>("RecipientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipient_id");
+
+                    b.Property<Guid>("SenderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sender_id");
+
+                    b.Property<string>("Subject")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("subject");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.HasKey("RecipientId", "SenderId", "Subject")
+                        .HasName("pk_sent_notifications");
+
+                    b.HasIndex("SenderId")
+                        .HasDatabaseName("ix_sent_notifications_sender_id");
+
+                    b.ToTable("sent_notifications", (string)null);
+                });
+
             modelBuilder.Entity("Decaps.Domain.Reviews.ChangeRequest", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1930,6 +1958,23 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_strikes_members_member_id");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Notifications.SentNotification", b =>
+                {
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("RecipientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_sent_notifications_members_recipient_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_sent_notifications_members_sender_id");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Reviews.ChangeRequest", b =>

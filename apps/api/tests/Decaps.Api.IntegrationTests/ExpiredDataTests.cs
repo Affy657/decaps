@@ -4,6 +4,7 @@ using Decaps.Domain.Assistants;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Notifications;
 using Decaps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -76,6 +77,22 @@ public sealed class ExpiredDataTests(PostgresApiFixture database) : IClassFixtur
 
         var left = await database.InDatabaseAsync(context => context.SignInAlerts.ToListAsync(TestContext.Current.CancellationToken));
         left.Should().ContainSingle().Which.SentAt.Should().BeAfter(Yesterday.AddMinutes(59));
+    }
+
+    [Fact]
+    public async Task Leaves_the_sent_notifications_that_still_keep_the_same_one_from_leaving_again()
+    {
+        var lucas = Join("Lucas", new EmailHash("lucas"));
+        await AddAsync(lucas);
+        await AddAsync(
+            SentNotification.OfFollow(_adrien.Id, lucas.Id, Yesterday),
+            SentNotification.OfFollow(lucas.Id, _adrien.Id, Yesterday.AddHours(1)));
+
+        await EraseAsync();
+
+        var left = await database.InDatabaseAsync(
+            context => context.SentNotifications.ToListAsync(TestContext.Current.CancellationToken));
+        left.Should().ContainSingle().Which.SenderId.Should().Be(lucas.Id);
     }
 
     [Fact]

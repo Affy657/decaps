@@ -11,7 +11,7 @@ A member can add a fake beer, send a photo of anything, write something offensiv
 
 The admin gives a **strike**, always by hand, for one of five reasons: a fake beer, false information, an off-topic photo, offensive content or abusive reports.
 
-- The first strike warns. The second blocks the additions to the catalog for 30 days. The third suspends the account.
+- The first strike warns. The second blocks the additions to the catalog for 30 days, and with them the changes suggested to a beer and the disputed codes. The third suspends the account.
 - A serious case suspends the account at the first strike, when the admin asks for it.
 - A strike expires after 6 months. What it caused goes on until its own end.
 - The admin can take a strike back at any time, and what it caused stops.

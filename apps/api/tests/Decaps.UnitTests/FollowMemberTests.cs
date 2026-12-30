@@ -14,6 +14,7 @@ public sealed class FollowMemberTests
     private readonly InMemoryFriendStore _friends = new() { Members = [Adrien, Lucas] };
     private readonly InMemoryAccounts _accounts = new() { Members = { Adrien, Lucas } };
     private readonly InMemoryDevices _devices = new();
+    private readonly InMemorySentNotifications _sent = new();
 
     [Fact]
     public async Task Follows_a_member_found_by_username()
@@ -48,6 +49,21 @@ public sealed class FollowMemberTests
     }
 
     [Theory]
+    [InlineData(23, 1)]
+    [InlineData(24, 2)]
+    public async Task Tells_the_followed_member_once_a_day_when_the_follower_starts_again(int hours, int expected)
+    {
+        _devices.Add(Lucas, "https://web.push.apple.com/phone");
+        await FollowAsync("Lucas");
+        _friends.Follows.Clear();
+
+        await FollowAsync("Lucas", at: Now.AddHours(hours));
+
+        _friends.Follows.Should().ContainSingle();
+        _devices.Pushed.Should().HaveCount(expected);
+    }
+
+    [Theory]
     [InlineData("Adrien", FollowResult.Yourself)]
     [InlineData("Nobody", FollowResult.UnknownMember)]
     public async Task Follows_nobody_else(string name, FollowResult expected)
@@ -58,11 +74,12 @@ public sealed class FollowMemberTests
         _devices.Pushed.Should().BeEmpty();
     }
 
-    private Task<FollowResult> FollowAsync(string name, bool leavesAtOnce = false)
+    private Task<FollowResult> FollowAsync(string name, bool leavesAtOnce = false, DateTimeOffset? at = null)
     {
         Username.TryCreate(name, out var username);
-        var time = new FixedTime(Now);
-        return new FollowMember(_friends, _accounts, new NotifyMember(_devices, _accounts, _devices, time), time)
+        var time = new FixedTime(at ?? Now);
+        var notifyOnceADay = new NotifyOnceADay(_sent, new NotifyMember(_devices, _accounts, _devices, time));
+        return new FollowMember(_friends, _accounts, notifyOnceADay, time)
             .ExecuteAsync(Adrien.Id, username, leavesAtOnce ? new CancellationToken(canceled: true) : TestContext.Current.CancellationToken);
     }
 }

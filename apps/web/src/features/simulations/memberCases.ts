@@ -68,6 +68,7 @@ import { PHOTO } from './sampleReviews'
 import { caseAt } from './simulatedCase'
 import { daysFromNow } from './daysFromNow'
 
+const FORBIDDEN = 403
 const NOT_FOUND = 404
 const TOO_MANY = 429
 const OPENED_STYLE = 'ipa'
@@ -259,6 +260,12 @@ export const collectionCases = {
   factsMissing: missingFacts({}),
   factNotSent: missingFacts({ 'POST /beers/{beer}/change-requests': [BROKEN, DONE] }),
   suggestChange: caseAt(beerChangePath(FACTICE.id)),
+  tooManyCorrections: caseAt(beerChangePath(FACTICE.id), {
+    'POST /beers/{beer}/change-requests': refusing(TOO_MANY, 'tooManyCorrections'),
+  }),
+  correctionsBlocked: caseAt(beerChangePath(FACTICE.id), {
+    'POST /beers/{beer}/change-requests': refusing(FORBIDDEN, 'additionsBlocked'),
+  }),
   beerRemoved: caseAt(beerPath(CATALOG_BEER.id), {
     'GET /beers/{beer}': refusing(NOT_FOUND, 'unknownBeer'),
   }),
