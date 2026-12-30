@@ -36,7 +36,7 @@ public sealed class TryNotification(
         NotificationKind.NewFollower => new Notification.NewFollower(friend),
         NotificationKind.CheerReceived => new Notification.CheerReceived(friend, beer.Id, beer.Name),
         NotificationKind.BeerReceived => new Notification.BeerReceived(friend, beer.Id, beer.Name),
-        NotificationKind.BeerTasted => new Notification.BeerTasted(friend, beer.Name),
+        NotificationKind.BeerTasted => new Notification.BeerTasted(friend, beer.Id, beer.Name),
         NotificationKind.AdditionApproved => new Notification.AdditionApproved(beer.Id, beer.Name),
         NotificationKind.PhotoApproved => new Notification.PhotoApproved(beer.Id, beer.Name, IsInCatalog: true),
         NotificationKind.ChangeApproved => new Notification.ChangeApproved(beer.Id, beer.Name),

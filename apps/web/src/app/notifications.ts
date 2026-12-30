@@ -54,14 +54,18 @@ export async function openNotification(phone: Phone, path: string): Promise<void
   await app.focus()
 }
 
-export function visitFromNotifications(
-  worker: EventTarget | undefined,
-  visit: (path: string) => void,
-): void {
+type VisitedApp = {
+  readonly shownPath: () => string
+  readonly visit: (path: string) => void
+  readonly readAgain: () => void
+}
+
+export function visitFromNotifications(worker: EventTarget | undefined, app: VisitedApp): void {
   worker?.addEventListener('message', (event) => {
     const path = fieldOf(fieldOf(event, 'data'), 'visit')
     if (typeof path !== 'string') return
     noteChange()
-    visit(path)
+    if (path === app.shownPath()) app.readAgain()
+    else app.visit(path)
   })
 }

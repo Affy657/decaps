@@ -126,7 +126,8 @@ public sealed class SentBeerEndpointsTests(PostgresApiFixture api) : IClassFixtu
             .Which.Should().BeEquivalentTo(new { Username = Lucas, Rating = 4m, OwnRating = 4.5m });
         var shown = _phoneOfAdrien.ShownBy(api.Push).Should().ContainSingle().Subject;
         shown.GetProperty("title").GetString().Should().Be($"{Lucas} a goûté ta bière : La Factice Blonde");
-        shown.GetProperty("navigate").GetString().Should().Be("http://localhost:5183/app/activity");
+        shown.GetProperty("navigate").GetString()
+            .Should().Be($"http://localhost:5183/app/collection/{PostgresApiFixture.Blonde.Value}");
     }
 
     [Fact]

@@ -29,7 +29,7 @@ public sealed class AnnounceTastingTests
         await AnnounceAsync(Lucas);
         await AnnounceAsync(Lucas);
 
-        var tasted = new Notification.BeerTasted(Lucas.Username, SampleBeers.Blonde.Name);
+        var tasted = new Notification.BeerTasted(Lucas.Username, SampleBeers.Blonde.Id, SampleBeers.Blonde.Name);
         _devices.Pushed.Should().BeEquivalentTo(
         [
             new Pushed(PhoneOfAdrien, tasted, MemberLanguage.French),
