@@ -3,12 +3,13 @@ import { Search } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Card } from '@/shared/components/Card/Card'
+import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { EmptyMessage } from './EmptyPanel'
-import { GhostBadge } from './GhostBadge'
-import { GhostRow } from './GhostRow'
+import { GhostPlace } from './GhostPlace'
+import { GhostRanking } from './GhostRanking'
 import styles from './LeaderboardPage.module.css'
 import { Loaded } from './Loaded'
 import { MyPlace } from './MyPlace'
@@ -18,27 +19,17 @@ import { Screen } from './Screen'
 import { ShareMyLink } from './ShareMyLink'
 import { useLeaderboard, useWorldLeaderboard } from './useFriends'
 
-const GHOST_ROWS = 5
 const FIRST_OF_THE_WORLD = 100
 
 function LoadingLeaderboard() {
   const { friends } = useTexts()
   return (
-    <div className={styles.page}>
-      <output className={styles.loading}>{friends.counting}</output>
-      <Card>
-        <GhostRow>
-          <GhostBadge />
-        </GhostRow>
-      </Card>
-      <Card className={styles.rows}>
-        {Array.from({ length: GHOST_ROWS }, (_, place) => (
-          <GhostRow key={place}>
-            <GhostBadge />
-          </GhostRow>
-        ))}
-      </Card>
-    </div>
+    <Ghosts text={friends.counting}>
+      <div className={styles.page}>
+        <GhostPlace />
+        <GhostRanking />
+      </div>
+    </Ghosts>
   )
 }
 

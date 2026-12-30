@@ -1,10 +1,9 @@
 import { BottleWine } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
+import { placesOf } from '@/shared/placesOf'
 import styles from './FrameGrid.module.css'
 import { pourOf } from './pour'
-
-const placesOf = (count: number) => Array.from({ length: count }, (_, place) => place)
 
 type FrameGridProps = {
   readonly children: ReactNode

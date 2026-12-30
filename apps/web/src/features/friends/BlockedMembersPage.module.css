@@ -5,6 +5,10 @@
   flex: none;
 }
 
+.ghost {
+  width: var(--follow-narrow-width);
+}
+
 .problem {
   flex-basis: 100%;
 }

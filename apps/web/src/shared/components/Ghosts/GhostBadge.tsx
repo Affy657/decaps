@@ -1,4 +1,4 @@
-import { Cap } from '@/shared/components/Cap/Cap'
+import { Cap } from '../Cap/Cap'
 import styles from './GhostBadge.module.css'
 
 export function GhostBadge() {

@@ -29,6 +29,12 @@
   transform: rotate(-6deg);
 }
 
+.waiting {
+  width: 60%;
+  margin-inline: auto;
+  font: var(--font-heading-sm);
+}
+
 .beers {
   --frame-width: 100%;
 

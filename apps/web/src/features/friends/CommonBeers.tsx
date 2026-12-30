@@ -2,14 +2,17 @@ import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import { useCollectionQuery } from '@/features/collection/useCollection'
 import { SectionHeading } from '@/features/profile/SectionHeading'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
+import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { commonBeersPath } from '@/shared/paths'
-import { commonTastesOf } from './agreement'
+import { placesOf } from '@/shared/placesOf'
+import { commonTastesOf, FEWEST_RATED_BEERS } from './agreement'
 import { CommonBeerRow } from './CommonBeerRow'
 import { commonBeersOf } from './commonBeers'
 import styles from './CommonBeers.module.css'
+import { GhostCommonBeer } from './GhostCommonBeer'
+import { GhostDivisive } from './GhostDivisive'
 import { Loaded } from './Loaded'
-import { LoadingMembers } from './MemberList'
 import { MostDivisive } from './MostDivisive'
 import { useMemberCollection } from './useFriends'
 
@@ -38,6 +41,21 @@ function FewBeers({ mine, theirs, username }: FewBeersProps) {
   )
 }
 
+function GhostFewBeers({ beerCount }: { readonly beerCount: number }) {
+  const isDivisive = beerCount >= FEWEST_RATED_BEERS
+  const others = Math.min(beerCount, BEERS_SHOWN) - (isDivisive ? 1 : 0)
+  return (
+    <Ghosts>
+      {isDivisive && <GhostDivisive />}
+      <div className={styles.rows}>
+        {placesOf(others).map((place) => (
+          <GhostCommonBeer key={place} place={place} />
+        ))}
+      </div>
+    </Ghosts>
+  )
+}
+
 type CommonBeersProps = {
   readonly username: string
   readonly beerCount: number
@@ -47,6 +65,7 @@ export function CommonBeers({ username, beerCount }: CommonBeersProps) {
   const { comparison, friends } = useTexts()
   const mine = useCollectionQuery()
   const theirs = useMemberCollection(username)
+  const loading = <GhostFewBeers beerCount={beerCount} />
   return (
     <section className={styles.beers} aria-label={comparison.commonBeers}>
       <SectionHeading title={comparison.commonBeers}>
@@ -60,9 +79,9 @@ export function CommonBeers({ username, beerCount }: CommonBeersProps) {
           </ButtonLink>
         )}
       </SectionHeading>
-      <Loaded query={mine} loading={<LoadingMembers />}>
+      <Loaded query={mine} loading={loading}>
         {({ beers }) => (
-          <Loaded query={theirs} loading={<LoadingMembers />}>
+          <Loaded query={theirs} loading={loading}>
             {(theirBeers) => <FewBeers mine={beers} theirs={theirBeers} username={username} />}
           </Loaded>
         )}

@@ -248,9 +248,13 @@ The shape of a page that is on its way. It holds the ghosts of the page, hidden 
 
 A line of text on its way. It is as high as a line of the text around it, so put it inside the element that will hold the words. `length` goes from `short` to `full`.
 
+### GhostBadge
+
+The badge of a member, or a rating, on its way. It takes the size of the `Cap` around it, from `--cap-size`, and glows instead of shining, because a light does not follow the crimps.
+
 ### GhostButton
 
-A button on its way: `wide` like `Button`, `round` like `IconButton`, or `chip` like `Chip`.
+A button on its way: `wide` like `Button`, `round` like `IconButton`, or `chip` like `Chip`. `--button-height` changes the height of the first, `--ghost-chip-width` and `--ghost-chip-height` the shape of the last, for a toggle or a search field.
 
 ## Screens
 

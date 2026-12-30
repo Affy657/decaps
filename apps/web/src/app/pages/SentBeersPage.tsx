@@ -5,12 +5,15 @@ import { useDayName } from '@/features/admin/useDayName'
 import lineStyles from '@/features/collection/BeerLine.module.css'
 import { useCollection } from '@/features/collection/useCollection'
 import { Loaded } from '@/features/friends/Loaded'
-import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
 import { useOwnAdditions } from '@/features/profile/useOwnAdditions'
 import type { OwnAddition, ReviewStatus } from '@/shared/api/client'
+import { GhostButton } from '@/shared/components/Ghosts/GhostButton'
+import { GhostLine } from '@/shared/components/Ghosts/GhostLine'
+import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { beerPath, PATHS } from '@/shared/paths'
+import { placesOf } from '@/shared/placesOf'
 import { useCurrentTime } from '@/shared/useCurrentTime'
 import { useGoBack } from '@/shared/useGoBack'
 import styles from './SentBeersPage.module.css'
@@ -20,6 +23,8 @@ const TONES = {
   approved: 'good',
   rejected: 'bad',
 } as const satisfies Record<ReviewStatus, string>
+
+const GHOST_ROWS = 6
 
 type SentBeerProps = {
   readonly addition: OwnAddition
@@ -53,6 +58,32 @@ function SentBeer({ addition, day, isOwned }: SentBeerProps) {
   )
 }
 
+function GhostSentBeers() {
+  return (
+    <Ghosts>
+      <div className={styles.section}>
+        {placesOf(GHOST_ROWS).map((place) => (
+          <div key={place} className={styles.row}>
+            <div className={styles.facts}>
+              <span className={styles.words}>
+                <span className={lineStyles.name}>
+                  <GhostLine length="long" />
+                </span>
+                <span className={styles.state}>
+                  <span className={styles.ghostTag}>
+                    <GhostButton shape="chip" />
+                  </span>
+                  <GhostLine />
+                </span>
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Ghosts>
+  )
+}
+
 export function SentBeersPage() {
   const { sentBeers } = useTexts()
   const goBack = useGoBack(PATHS.profile)
@@ -66,7 +97,7 @@ export function SentBeersPage() {
       info={{ title: sentBeers.title, text: sentBeers.checked }}
       onBack={goBack}
     >
-      <Loaded query={additions} loading={<LoadingMembers />}>
+      <Loaded query={additions} loading={<GhostSentBeers />}>
         {(latest) => (
           <div className={styles.section}>
             {latest.length === 0 && <p className={styles.empty}>{sentBeers.empty}</p>}

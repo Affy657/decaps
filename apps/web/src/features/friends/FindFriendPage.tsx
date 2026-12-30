@@ -10,8 +10,9 @@ import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { EmptyPanel } from './EmptyPanel'
 import styles from './FindFriendPage.module.css'
+import { GhostMembers } from './GhostMembers'
 import { Loaded } from './Loaded'
-import { LoadingMembers, MemberList } from './MemberList'
+import { MemberList } from './MemberList'
 import { Screen } from './Screen'
 import { ShareMyLink } from './ShareMyLink'
 import { isSearchable, useMemberSearch } from './useFriends'
@@ -40,7 +41,7 @@ function SearchResults({ username, search }: SearchResultsProps) {
     return <p className={styles.hint}>{texts.friends.tooShort}</p>
   }
   return (
-    <Loaded query={search} loading={<LoadingMembers />}>
+    <Loaded query={search} loading={<GhostMembers />}>
       {(members) =>
         members.length === 0 ? (
           <EmptyPanel

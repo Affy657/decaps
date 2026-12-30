@@ -1,5 +1,11 @@
 .waiting {
   display: grid;
-  place-items: center;
-  height: var(--qr-code-size);
+  gap: var(--space-3);
+}
+
+.code {
+  --button-height: var(--qr-code-size);
+
+  width: var(--qr-code-size);
+  margin-inline: auto;
 }

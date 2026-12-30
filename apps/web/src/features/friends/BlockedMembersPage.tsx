@@ -1,22 +1,28 @@
+import { clsx } from 'clsx'
 import { Ban } from 'lucide-react'
 import { Problem } from '@/features/account/Problem'
 import type { MemberSummary } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { Button } from '@/shared/components/Button/Button'
 import { Cap } from '@/shared/components/Cap/Cap'
+import { GhostButton } from '@/shared/components/Ghosts/GhostButton'
+import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
 import { fittingWords } from '@/shared/fittingWords'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
+import { placesOf } from '@/shared/placesOf'
 import { useGoBack } from '@/shared/useGoBack'
 import styles from './BlockedMembersPage.module.css'
 import { EmptyPanel } from './EmptyPanel'
+import { GhostMemberRow } from './GhostMemberRow'
 import { Loaded } from './Loaded'
-import { LoadingMembers } from './MemberList'
 import memberListStyles from './MemberList.module.css'
 import { Screen } from './Screen'
 import { SearchedList } from './SearchedList'
 import { useBlockedMembers, useUnblockMember } from './useBlocks'
+
+const GHOST_ROWS = 3
 
 function BlockedMember({ member }: { readonly member: MemberSummary }) {
   const { blockedMembers } = usePageTexts()
@@ -65,6 +71,22 @@ function NobodyBlocked() {
   )
 }
 
+function GhostBlockedMembers() {
+  return (
+    <Ghosts>
+      <div className={memberListStyles.list}>
+        {placesOf(GHOST_ROWS).map((place) => (
+          <GhostMemberRow key={place}>
+            <span className={clsx(styles.action, styles.ghost)}>
+              <GhostButton />
+            </span>
+          </GhostMemberRow>
+        ))}
+      </div>
+    </Ghosts>
+  )
+}
+
 export function BlockedMembersPage() {
   const { friends, settings } = useTexts()
   const { blockedMembers } = usePageTexts()
@@ -76,7 +98,7 @@ export function BlockedMembersPage() {
       info={{ title: settings.blockedMembers, text: blockedMembers.info }}
       onBack={goBack}
     >
-      <Loaded query={query} loading={<LoadingMembers />}>
+      <Loaded query={query} loading={<GhostBlockedMembers />}>
         {(members) =>
           members.length === 0 ? (
             <NobodyBlocked />
