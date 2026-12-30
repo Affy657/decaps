@@ -245,6 +245,23 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Counts_a_brand_once_whatever_its_capital_letters()
+    {
+        await api.CollectAsync(
+            Lucas,
+            [
+                await api.AddBeerAsync("Postiche"),
+                await api.AddBeerAsync("POSTICHE"),
+                await api.AddBeerAsync("postiche"),
+                await api.AddBeerAsync("Leurre"),
+            ]);
+
+        (await ReadAsync<MemberProfileResponse>(_adrien, $"/members/{Lucas}")).Should().BeEquivalentTo(
+            new { BeerCount = 5, FormatCount = 5, Level = 3 },
+            "95 points are 5 short of level 4, which one more brand would give");
+    }
+
+    [Fact]
     public async Task Ignores_accents_to_order_members_with_as_many_beers()
     {
         var accented = $"Éa{_suffix}";
