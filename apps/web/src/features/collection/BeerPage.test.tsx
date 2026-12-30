@@ -346,7 +346,7 @@ describe('BeerPage', () => {
   })
 
   it.each(['pipeau', 'la-factice-ambree'])(
-    'tells what a format changes, beside the formats of %s',
+    'tells what a format changes in a sheet that closes, beside the formats of %s',
     async (beer) => {
       open(`/app/collection/${beer}`)
       await userEvent.click(
@@ -356,6 +356,8 @@ describe('BeerPage', () => {
       expect(sheet.getByText(/une odeur de putois/)).toBeVisible()
       expect(sheet.getByRole('heading', { name: 'La quantité' })).toBeVisible()
       expect(sheet.getByRole('heading', { name: 'D’où ça vient' })).toBeVisible()
+      await userEvent.click(sheet.getByRole('button', { name: 'Fermer' }))
+      expect(screen.queryByRole('dialog', { name: 'Les formats' })).not.toBeInTheDocument()
     },
   )
 
