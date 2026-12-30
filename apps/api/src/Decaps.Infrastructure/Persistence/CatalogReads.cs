@@ -30,6 +30,20 @@ internal static class CatalogReads
             .Where(known => !context.Additions.Any(addition =>
                 addition.BeerId == known.Id && addition.Status != ReviewStatus.Rejected));
 
+    public static async Task<bool> IsNeverSeenAsync(
+        this DecapsDbContext context,
+        BeerId beer,
+        MemberId member,
+        CancellationToken cancellationToken) =>
+        !await context.CollectedBeers.AnyAsync(
+            collected => collected.BeerId == beer
+                && collected.MemberId != member
+                && collected.Formats.Any(format => format.RemovedAt == null),
+            cancellationToken)
+        && !await context.Additions.AnyAsync(
+            addition => addition.BeerId == beer && addition.Name != null,
+            cancellationToken);
+
     public static async Task<DescribedInfo?> ReadInfoAsync(
         this DecapsDbContext context,
         BeerId beer,

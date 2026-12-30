@@ -17,6 +17,7 @@ We wrote hundreds of pages from public sources, see [0038](0038-common-beers-fro
 6. **What the member reads wins over what we found on the web.** Their format replaces ours on the code, and they can correct it until the admin approves the photo, like the format of any new code. A strength that differs from ours becomes a suggested change, because the page is seen by everyone.
 7. **Our page never shows up during that first scan.** The suggestions under the name, and the question about a beer that looks like it, leave out the one that the code is waiting for. Under any other code they still offer it, so that no second page is born.
 8. **The member can say that it is another beer**, as with any known beer, because our barcode may be wrong. A beer that they created themselves still offers no such correction.
+9. **A beer that we wrote without its barcode is recognized by its name.** Its code is unknown for good, so the form offers our page like any other. The member who picks it discovers it. When they miss it and type a new beer, the admin merges the two, and the member discovers it all the same.
 
 ## Alternatives ruled out
 
