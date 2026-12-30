@@ -1329,6 +1329,77 @@
         }
       }
     },
+    "/me/notifications/muted": {
+      "get": {
+        "tags": [
+          "NotificationEndpoints"
+        ],
+        "operationId": "ReadMutedNotifications",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MutedNotificationsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "NotificationEndpoints"
+        ],
+        "operationId": "MuteNotifications",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MutedNotificationsBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/photos/{photo}/{size}": {
       "get": {
         "tags": [
@@ -10284,6 +10355,34 @@
           }
         }
       },
+      "MutedNotificationsBody": {
+        "required": [
+          "kinds"
+        ],
+        "type": "object",
+        "properties": {
+          "kinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationKind"
+            }
+          }
+        }
+      },
+      "MutedNotificationsResponse": {
+        "required": [
+          "kinds"
+        ],
+        "type": "object",
+        "properties": {
+          "kinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationKind"
+            }
+          }
+        }
+      },
       "NewBeerBody": {
         "required": [
           "id",
@@ -10594,7 +10693,8 @@
       "NotificationTrialResponse": {
         "required": [
           "devices",
-          "reached"
+          "reached",
+          "isMuted"
         ],
         "type": "object",
         "properties": {
@@ -10605,6 +10705,9 @@
           "reached": {
             "type": "integer",
             "format": "int32"
+          },
+          "isMuted": {
+            "type": "boolean"
           }
         }
       },

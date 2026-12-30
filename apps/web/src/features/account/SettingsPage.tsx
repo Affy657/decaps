@@ -1,5 +1,6 @@
 import {
   Ban,
+  Bell,
   ChevronLeft,
   CircleUserRound,
   FileDown,
@@ -28,7 +29,6 @@ import { DeleteAccount } from './DeleteAccount'
 import { FeedbackSettings } from './FeedbackSettings'
 import { InstallApp } from './InstallApp'
 import { LanguageSetting } from './LanguageSetting'
-import { NotificationSetting } from './NotificationSetting'
 import { Problem } from './Problem'
 import styles from './SettingsPage.module.css'
 import { SettingsLink } from './SettingsRow'
@@ -93,7 +93,11 @@ export function SettingsPage({ children }: { readonly children?: ReactNode }) {
             <SettingsLink icon={FileDown} label={texts.settings.myData} to={PATHS.myData} />
             <LanguageSetting />
             <ThemeSetting />
-            <NotificationSetting />
+            <SettingsLink
+              icon={Bell}
+              label={texts.notifications.title}
+              to={PATHS.notificationSettings}
+            />
             <FeedbackSettings />
             <WorldLeaderboardSetting />
             <InstallApp />

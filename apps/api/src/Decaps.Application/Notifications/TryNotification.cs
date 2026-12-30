@@ -12,6 +12,7 @@ public sealed class TryNotification(
     IMemberStore members,
     ICollectionStore collections,
     IBeerCatalog catalog,
+    IMutedNotificationStore muted,
     NotifyMember notifyMember,
     TimeProvider time)
 {
@@ -22,14 +23,19 @@ public sealed class TryNotification(
         var known = await devices.ReadAsync(member, time.GetUtcNow(), CancellationToken.None);
         if (known.Count == 0)
         {
-            return new NotificationTrial(Devices: 0, Reached: 0);
+            return new NotificationTrial(Devices: 0, Reached: 0, IsMuted: false);
+        }
+
+        if ((await muted.ReadAsync(member, CancellationToken.None)).Contains(kind))
+        {
+            return new NotificationTrial(known.Count, Reached: 0, IsMuted: true);
         }
 
         var friend = NotificationSender.Of(await members.ReadAsync(member, CancellationToken.None));
         var notification = Write(kind, friend, await ChooseBeerAsync(member));
         await Task.Delay(TimeToLockThePhone, time, CancellationToken.None);
         var reached = await notifyMember.ExecuteAsync(member, notification, CancellationToken.None);
-        return new NotificationTrial(known.Count, reached);
+        return new NotificationTrial(known.Count, reached, IsMuted: false);
     }
 
     private static Notification Write(NotificationKind kind, NotificationSender friend, Beer beer) => kind switch

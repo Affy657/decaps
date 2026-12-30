@@ -267,6 +267,11 @@ for (const { address, shown, hidden } of CASES_OF_PAGES) {
 const TRIAL_REQUEST = /\/api\/admin\/notifications\/trial$/
 const TRIALS = [
   { outcome: 'no device', answer: { json: { devices: 0, reached: 0 } }, shown: /^Aucun appareil/ },
+  {
+    outcome: 'muted',
+    answer: { json: { devices: 1, reached: 0, isMuted: true } },
+    shown: /^Tu as coupé/,
+  },
   { outcome: 'sent', answer: { json: { devices: 2, reached: 1 } }, shown: /^Partie vers/ },
   {
     outcome: 'second check',
@@ -276,13 +281,13 @@ const TRIALS = [
 ]
 
 for (const { outcome, answer, shown } of TRIALS) {
-  test(`the flask of the settings sends a real notification, and fits the phone: ${outcome}`, async ({
+  test(`the flask of the choice of notifications sends a real notification, and fits the phone: ${outcome}`, async ({
     page,
     viewport,
   }) => {
     await openAsAdmin(page, START)
     await page.route(TRIAL_REQUEST, (route) => route.fulfill(answer))
-    await page.goto('/app/settings')
+    await page.goto('/app/settings/notifications')
     await page.getByRole('button', { name: 'Tester un cas' }).click()
     const sheet = sheetOf(page)
     await sheet.getByRole('button', { name: 'Notifications', exact: true }).click()

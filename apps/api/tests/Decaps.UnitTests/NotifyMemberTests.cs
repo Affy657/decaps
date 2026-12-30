@@ -17,6 +17,7 @@ public sealed class NotifyMemberTests
 
     private readonly InMemoryAccounts _accounts = new() { Members = { Lucas } };
     private readonly InMemoryDevices _devices = new();
+    private readonly InMemoryMutedNotifications _muted = new();
 
     [Fact]
     public async Task Reaches_every_device_of_the_member_in_their_language()
@@ -71,8 +72,23 @@ public sealed class NotifyMemberTests
             new Pushed(Tablet, Followed, MemberLanguage.English));
     }
 
+    [Fact]
+    public async Task Leaves_alone_only_who_muted_this_kind()
+    {
+        _accounts.Members.Add(Emma);
+        _devices.Add(Lucas, Phone);
+        _devices.Add(Emma, Tablet);
+        _muted.Mute(Lucas, NotificationKind.BeerReceived, NotificationKind.NewFollower);
+        _muted.Mute(Emma, NotificationKind.BeerReceived);
+
+        var reached = await NotifyAsync(Lucas, Emma);
+
+        reached.Should().Be(1);
+        _devices.Pushed.Should().Equal(new Pushed(Tablet, Followed, MemberLanguage.English));
+    }
+
     private Task<int> NotifyAsync(params Member[] members) =>
-        new NotifyMember(_devices, _accounts, _devices, new FixedTime(Now)).ExecuteAsync(
+        new NotifyMember(_devices, _accounts, _muted, _devices, new FixedTime(Now)).ExecuteAsync(
             members is [] ? [Lucas.Id] : [.. members.Select(member => member.Id)],
             Followed,
             TestContext.Current.CancellationToken);

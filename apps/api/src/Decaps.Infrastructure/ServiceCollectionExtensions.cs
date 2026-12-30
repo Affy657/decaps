@@ -60,6 +60,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<IWorldLeaderboard, EfWorldLeaderboard>()
             .AddScoped<IBlockStore, EfBlockStore>()
             .AddScoped<ICheerStore, EfCheerStore>()
+            .AddScoped<IMutedNotificationStore, EfMutedNotificationStore>()
             .AddScoped<IReceivedNotificationStore, EfReceivedNotificationStore>()
             .AddScoped<ISentNotificationStore, EfSentNotificationStore>()
             .AddScoped<ISentBeerStore, EfSentBeerStore>()
