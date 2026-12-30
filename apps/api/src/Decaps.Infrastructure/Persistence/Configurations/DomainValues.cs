@@ -58,6 +58,10 @@ internal static class DomainValues
         model.Properties<ExtraAdditionId>().HaveConversion<ExtraAdditionIdConverter>();
         model.Properties<MemberId>().HaveConversion<MemberIdConverter>();
         model.Properties<LoginCodeId>().HaveConversion<LoginCodeIdConverter>();
+        model.Properties<PasskeyId>().HaveConversion<PasskeyIdConverter>();
+        model.Properties<CredentialId>()
+            .HaveConversion<CredentialIdConverter>()
+            .HaveMaxLength(CredentialId.MaximumLength);
         model.Properties<SignInAlertId>().HaveConversion<SignInAlertIdConverter>();
         model.Properties<ScanId>().HaveConversion<ScanIdConverter>();
         model.Properties<Rating>().HaveConversion<RatingConverter>().HavePrecision(2, 1);
@@ -175,6 +179,16 @@ internal static class DomainValues
 
     private sealed class LoginCodeIdConverter()
         : ValueConverter<LoginCodeId, Guid>(id => id.Value, value => new LoginCodeId(value));
+
+    private sealed class PasskeyIdConverter()
+        : ValueConverter<PasskeyId, Guid>(id => id.Value, value => new PasskeyId(value));
+
+    private sealed class CredentialIdConverter()
+        : ValueConverter<CredentialId, string>(credential => credential.Value, value => ToCredentialId(value))
+    {
+        private static CredentialId ToCredentialId(string value) =>
+            CredentialId.TryCreate(value, out var credential) ? credential : throw Corrupted("credential", value);
+    }
 
     private sealed class SignInAlertIdConverter()
         : ValueConverter<SignInAlertId, Guid>(id => id.Value, value => new SignInAlertId(value));
