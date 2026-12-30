@@ -2,6 +2,17 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.48.0] - 2026-12-30
+
+### Added
+
+- **Notifications, kind by kind**: a page of the settings mutes the ones you do not want, among seven kinds. A muted one no longer rings, and stays in the bell.
+
+### Changed
+
+- **Every volume shows its bottle, its can or its keg** when you choose a format, the larger the taller.
+- **The home puts Google first**, and the code by email becomes a small button below it.
+
 ## [0.47.0] - 2026-12-30
 
 ### Added
