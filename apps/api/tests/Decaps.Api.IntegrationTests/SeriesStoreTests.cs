@@ -12,6 +12,8 @@ public sealed class SeriesStoreTests(PostgresApiFixture api) : IClassFixture<Pos
 {
     private const int AtOnce = 8;
 
+    private static readonly DateTimeOffset Written = new(2027, 1, 4, 18, 0, 0, TimeSpan.Zero);
+
     [Fact]
     public async Task Keeps_a_single_series_of_a_title_whatever_its_accents_and_its_case()
     {
@@ -20,7 +22,7 @@ public sealed class SeriesStoreTests(PostgresApiFixture api) : IClassFixture<Pos
         string[] titles = [$"Série {name}", $"SERIE {name.ToUpperInvariant()}"];
 
         var answers = await Task.WhenAll(Enumerable.Range(0, AtOnce).Select(turn =>
-            InStoreAsync(store => store.AddAsync(Written(titles[turn % 2], beers), TestContext.Current.CancellationToken))));
+            InStoreAsync(store => store.AddAsync(Compose(titles[turn % 2], beers), TestContext.Current.CancellationToken))));
 
         answers.Should().ContainSingle(answer => answer == SeriesChange.Done);
         answers.Where(answer => answer != SeriesChange.Done).Should().AllBeEquivalentTo(SeriesChange.TitleTaken);
@@ -30,12 +32,12 @@ public sealed class SeriesStoreTests(PostgresApiFixture api) : IClassFixture<Pos
     public async Task Keeps_the_whole_of_one_change_when_several_arrive_together()
     {
         var beers = await AddBeersAsync(AtOnce);
-        var series = Written(NewTitle(), beers);
+        var series = Compose(NewTitle(), beers);
         await InStoreAsync(store => store.AddAsync(series, TestContext.Current.CancellationToken));
         var lists = Enumerable.Range(1, AtOnce - 1).Select(count => beers[^(count + 1)..]).ToList();
 
         var answers = await Task.WhenAll(lists.Select(list => InStoreAsync(store => store.ReplaceAsync(
-            Written(NewTitle(), list, series.Id),
+            Compose(NewTitle(), list, series.Id),
             TestContext.Current.CancellationToken))));
 
         answers.Should().AllBeEquivalentTo(SeriesChange.Done);
@@ -50,17 +52,37 @@ public sealed class SeriesStoreTests(PostgresApiFixture api) : IClassFixture<Pos
         {
             var beers = await AddBeersAsync(3);
             var (duplicate, other, kept) = (beers[0], beers[1], beers[2]);
-            var series = Written(NewTitle(), [duplicate, other]);
+            var series = Compose(NewTitle(), [duplicate, other]);
             await InStoreAsync(store => store.AddAsync(series, TestContext.Current.CancellationToken));
 
             await Task.WhenAll(
                 InStoreAsync(store => store.ReplaceAsync(
-                    Written(NewTitle(), [other, duplicate], series.Id),
+                    Compose(NewTitle(), [other, duplicate], series.Id),
                     TestContext.Current.CancellationToken)),
                 MergeAsync(kept, duplicate));
 
             (await BeersOfAsync(series.Id)).Should().BeEquivalentTo([kept, other]);
         }
+    }
+
+    [Fact]
+    public async Task Tells_the_beers_of_the_first_day_from_those_that_joined_later()
+    {
+        var beers = await AddBeersAsync(3);
+        var series = Compose(NewTitle(), beers[..2]);
+        await InStoreAsync(store => store.AddAsync(series, TestContext.Current.CancellationToken));
+
+        await InStoreAsync(store => store.ReplaceAsync(
+            Compose(NewTitle(), beers, series.Id, Written.AddDays(30)),
+            TestContext.Current.CancellationToken));
+
+        (await FindAsync(series.Id)).Series.Beers.ToDictionary(beer => beer.BeerId, beer => beer.JoinedAt)
+            .Should().Equal(new Dictionary<BeerId, DateTimeOffset>
+            {
+                [beers[0]] = Written,
+                [beers[1]] = Written,
+                [beers[2]] = Written.AddDays(30),
+            });
     }
 
     [Fact]
@@ -76,15 +98,33 @@ public sealed class SeriesStoreTests(PostgresApiFixture api) : IClassFixture<Pos
         (await FindAsync(new SeriesId(id))).Series.Category.Should().Be(SeriesCategory.Theme);
     }
 
+    [Fact]
+    public async Task Dates_a_beer_put_in_a_series_by_the_previous_version()
+    {
+        var beers = await AddBeersAsync(2);
+        var series = Compose(NewTitle(), beers);
+        await InStoreAsync(store => store.AddAsync(series, TestContext.Current.CancellationToken));
+        var late = await api.AddBeerAsync();
+        var before = DateTimeOffset.UtcNow.AddMinutes(-1);
+
+        await api.InDatabaseAsync(context => context.Database.ExecuteSqlAsync(
+            $"INSERT INTO series_beers (series_id, beer_id, place) VALUES ({series.Id.Value}, {late.Value}, 2)",
+            TestContext.Current.CancellationToken));
+
+        (await FindAsync(series.Id)).Series.Beers.Single(beer => beer.BeerId == late).JoinedAt
+            .Should().BeAfter(before);
+    }
+
     private static string NewTitle() => $"Série {Guid.CreateVersion7().ToString("N")[^12..]}";
 
-    private static BeerSeries Written(string title, IReadOnlyList<BeerId> beers, SeriesId? id = null) =>
+    private static BeerSeries Compose(string title, IReadOnlyList<BeerId> beers, SeriesId? id = null, DateTimeOffset? at = null) =>
         BeerSeries.Compose(
             id ?? new SeriesId(Guid.CreateVersion7()),
             SeriesCategory.Brand,
             SeriesTitle.Name(title, title)!,
             story: null,
-            beers)!;
+            beers,
+            at ?? Written)!;
 
     private async Task<BeerId[]> AddBeersAsync(int count)
     {

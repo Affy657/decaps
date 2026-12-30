@@ -29,14 +29,15 @@ internal static class CatalogMapper
             ToCoordinates(brewery.Coordinates, brewery.Id))
         ?? throw new InvalidDataException($"Invalid brewery: {brewery.Id}");
 
-    public static BeerSeries ToSeries(CatalogSeries series) =>
+    public static BeerSeries ToSeries(CatalogSeries series, DateTimeOffset at) =>
         (SeriesTitle.Name(series.Title.French, series.Title.English) is { } title
             ? BeerSeries.Compose(
                 CatalogIdentifier.OfSeries(series.Id),
                 series.Category,
                 title,
                 ToStory(series.Story, series.Id),
-                [.. series.Beers.Select(CatalogIdentifier.Of)])
+                [.. series.Beers.Select(CatalogIdentifier.Of)],
+                at)
             : null)
         ?? throw new InvalidDataException($"Invalid series: {series.Id}");
 

@@ -11,6 +11,7 @@ internal sealed class SeriesBeerConfiguration : IEntityTypeConfiguration<SeriesB
     {
         builder.ToTable("series_beers");
         builder.HasKey(beer => new { beer.SeriesId, beer.BeerId });
+        builder.Property(beer => beer.JoinedAt).HasDefaultValueSql("now()");
         builder.HasOne<Beer>().WithMany().HasForeignKey(beer => beer.BeerId).OnDelete(DeleteBehavior.Cascade);
     }
 }
