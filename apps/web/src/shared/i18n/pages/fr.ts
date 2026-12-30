@@ -1277,6 +1277,7 @@ export const fr = {
       collection: {
         empty: 'Collection vide',
         huge: 'Très grande collection',
+        risingBeers: 'Une bière de plus',
         loading: 'Chargement',
         failure: 'Serveur en panne',
         cheers: 'Des amis ont trinqué',
@@ -1346,6 +1347,7 @@ export const fr = {
       friends: {
         alone: 'Aucun ami',
         podium: 'Trois au classement',
+        risingRank: 'Tu montes au classement',
         firstInTheWorld: 'N°\u202f1 au monde',
         outOfTheWorld: 'Sorti du classement mondial',
         emptyWorld: 'Classement mondial vide',
@@ -1379,6 +1381,7 @@ export const fr = {
       },
       profile: {
         empty: 'Profil vide',
+        risingFigures: 'Tes nombres montent',
         noTier: 'Sans capsule',
         copper: 'Capsule Cuivre',
         silver: 'Capsule Argent',

@@ -9,6 +9,7 @@ import { useLeavingHeader } from './useLeavingHeader'
 
 export type CollectionHeaderProps = {
   readonly title: string
+  readonly drawnTitle?: ReactNode
   readonly detail?: string
   readonly onBack?: () => void
   readonly tools?: ReactNode
@@ -17,6 +18,7 @@ export type CollectionHeaderProps = {
 
 export function CollectionHeader({
   title,
+  drawnTitle,
   detail,
   onBack,
   tools,
@@ -33,6 +35,7 @@ export function CollectionHeader({
     >
       <PageHeader
         title={title}
+        drawnTitle={drawnTitle}
         detail={detail}
         start={
           onBack && (

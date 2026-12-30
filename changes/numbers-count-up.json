@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**Your numbers count up**: the XP, the beers, the level and the rank run up from the last number you saw.",
+  "news": {
+    "fr": "Tes nombres montent à toute vitesse quand tu progresses : XP, bières, niveau et classement.",
+    "en": "Your numbers race up when you progress: XP, beers, level and rank."
+  }
+}

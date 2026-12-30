@@ -110,6 +110,7 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 - **Under the finger**: buttons, chips and choices sink, then spring back. The stars fill one after the other on a tap, and grow under a finger that slides. A heart bursts into short rays. Two glasses lean and clink under the new beer of a friend.
 - **A panel** slides up with its foam and slides down when it closes, while the page lights up again.
 - **From a screen to the next**: a page slides in from the right and leaves the same way, a tab fades in while its mark slides along the bar, the scan rises from the bottom. The photo of a beer grows from its tile into its page, and shrinks back. A swipe that the phone already animates is left alone.
+- **A number that went up counts up**, in less than a second: the XP earned, the beers, the level, the rank. It starts from the number that the member saw last, and stays still when nothing changed.
 - **What you gathered arrives in turn**: the bars of the leaderboard fill one after the other, and the beers unfolded in the activity pop one by one.
 - **Loading**: the frames fill with beer.
 - **Reduced motion**: if the phone asks for it, the screen arrives finished.

@@ -29,6 +29,7 @@ import {
 } from '@/shared/api/friendKeys'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
 import { answering, BROKEN, DONE, refusing, SILENT } from '@/shared/simulation/simulation'
+import { writtenNumbers } from '@/shared/shownNumbers'
 import { STRIKES_KNOWN } from '@/shared/strikesKnown'
 import {
   BEER_TO_FIND,
@@ -96,6 +97,8 @@ const COPIED_COLLECTION = { ...COLLECTION, beers: COLLECTION.beers.map(toCollect
 
 const fromLastNight = (key: QueryKey, data: unknown) => ({ key, data, readAt: LAST_NIGHT })
 
+const BEER_COUNT = COLLECTION.beers.length
+
 const missingFacts = (answers: SimulatedAnswers) =>
   caseAt(
     beerPath(NEARLY_EMPTY.id),
@@ -116,6 +119,7 @@ const beerInFormats = (beer: OwnedBeer) =>
 export const collectionCases = {
   empty: caseAt(PATHS.collection, { 'GET /me/collection': answering(EMPTY_COLLECTION) }),
   huge: caseAt(PATHS.collection, { 'GET /me/collection': answering(HUGE_COLLECTION) }),
+  risingBeers: caseAt(PATHS.collection, {}, { kept: writtenNumbers({ beers: BEER_COUNT - 1 }) }),
   loading: caseAt(PATHS.collection, { 'GET /me/collection': SILENT }),
   failure: caseAt(PATHS.collection, { 'GET /me/collection': BROKEN }),
   fromMemory: caseAt(
@@ -350,6 +354,13 @@ export const friendsCases = {
   podium: caseAt(PATHS.friends, ({ username }) => ({
     'GET /me/leaderboard': answering([...PODIUM_FRIENDS, myPile(username)]),
   })),
+  risingRank: caseAt(
+    PATHS.friends,
+    ({ username }) => ({
+      'GET /me/leaderboard': answering([...PODIUM_FRIENDS, myPile(username)]),
+    }),
+    { kept: writtenNumbers({ friendsRank: 12, friendsBeers: 1 }) },
+  ),
   firstInTheWorld: caseAt(PATHS.worldLeaderboard, ({ username }) => ({
     'GET /me/leaderboard/world': answering(worldAround(username, 1)),
   })),
@@ -449,6 +460,20 @@ export const profileCases = {
     'GET /me/collection': answering(EMPTY_COLLECTION),
     'GET /me/extras': answering([]),
   }),
+  risingFigures: caseAt(
+    PATHS.profile,
+    {},
+    {
+      kept: writtenNumbers({
+        profileBeers: 1,
+        profileFormats: 1,
+        profileSeries: 0,
+        profileExtras: 1,
+        level: COLLECTION.progress.level - 1,
+        experience: COLLECTION.progress.experience - 25,
+      }),
+    },
+  ),
   noTier: withTier(null, 2),
   ...tierCases,
   extras: caseAt(PATHS.extras, {

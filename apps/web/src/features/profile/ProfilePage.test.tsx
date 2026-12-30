@@ -7,6 +7,8 @@ import { collectionOf, formatWith, ownedBeer } from '@/features/collection/testB
 import { ownedExtra } from '@/features/extras/testExtras'
 import type { CollectionAnswer, OwnAddition, OwnedExtra, Profile } from '@/shared/api/client'
 import tierStyles from '@/shared/components/Cap/CapTier.module.css'
+import { countsIn } from '@/shared/test/counting'
+import { keepShownNumber } from '@/shared/shownNumbers'
 import { heldAnswer, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import figureStyles from './FigurePictures.module.css'
 import { openProfile, SERIES_FIGURE } from './testProfile'
@@ -41,7 +43,19 @@ function answerWith(
 }
 
 describe('ProfilePage', () => {
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    localStorage.clear()
+    vi.unstubAllGlobals()
+  })
+
+  it('counts the figures that went up since the last visit', async () => {
+    keepShownNumber('profileBeers', 1)
+    keepShownNumber('profileFormats', 5)
+    answerWith({})
+    openProfile()
+    expect(countsIn(await screen.findByRole('link', { name: /2 bières/ }))).toEqual(['1'])
+    expect(countsIn(screen.getByRole('button', { name: /3 formats/ }))).toEqual([])
+  })
 
   it('shows my favorites, in the order that I chose', async () => {
     answerWith({ favorites: ['pipeau', 'postiche'] })
