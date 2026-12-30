@@ -11,7 +11,6 @@ import {
   Pencil,
   Smile,
   Sparkles,
-  Toolbox,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
@@ -98,7 +97,6 @@ export function SettingsPage({ children }: { readonly children?: ReactNode }) {
             <FeedbackSettings />
             <WorldLeaderboardSetting />
             <InstallApp />
-            <SettingsLink icon={Toolbox} label={texts.tools.title} to={PATHS.tools} />
             {children}
           </Card>
         </section>

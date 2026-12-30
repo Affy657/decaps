@@ -619,7 +619,6 @@ export const fr = {
     },
   },
   calculators: {
-    title: 'Calculateurs',
     whichBeer: 'Quelle bière ?',
     choose: 'Choisir dans ma collection',
     change: (beer: string) => `Changer de bière : ${beer}`,

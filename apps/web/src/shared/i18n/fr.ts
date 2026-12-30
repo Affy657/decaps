@@ -609,8 +609,14 @@ export const fr = {
   },
   tools: {
     title: 'Outils',
+    facts: 'Repères',
     unitPrice: 'Prix d’une unité d’alcool',
     bloodAlcohol: 'Taux d’alcoolémie',
+    tiles: {
+      bloodAlcohol: 'Taux d’alcool',
+      unitPrice: 'Prix de l’unité',
+      unwellFriend: 'Un ami va mal',
+    },
   },
   news: {
     title: 'Nouveautés',

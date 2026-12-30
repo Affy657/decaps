@@ -52,7 +52,7 @@ function Method() {
 export function BloodAlcoholPage() {
   const { tools } = useTexts()
   const { bloodAlcohol } = usePageTexts()
-  const goBack = useGoBack(PATHS.tools)
+  const goBack = useGoBack(PATHS.profile)
   const now = useNow()
   const choices = useBeerChoices()
   const { log, weigh, add, remove } = useDrinkLog()

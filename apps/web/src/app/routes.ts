@@ -282,10 +282,12 @@ const memberRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('./pages/NewsPage')).NewsPage }),
   },
   {
-    path: PATHS.tools,
-    ...named(({ tools }) => tools.title),
+    path: PATHS.alcoholFacts,
+    ...named(({ tools }) => tools.facts),
     loader: loadPageTexts,
-    lazy: async () => ({ Component: (await import('@/features/tools/toolsPages')).ToolsPage }),
+    lazy: async () => ({
+      Component: (await import('@/features/tools/toolsPages')).AlcoholFactsPage,
+    }),
   },
   {
     path: PATHS.unitPrice,

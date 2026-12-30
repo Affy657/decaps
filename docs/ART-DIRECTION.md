@@ -228,6 +228,7 @@ The admin is the only part laid out for a computer too, asked by Adrien on 2026-
 | Who you follow and who follows you | Two white pills with their count. Each one opens its list |
 | The level, on a single line | Shows the level and its bar, and opens its details: the member's cap with the XP, the path of the six rings in two rows, those earned, the next one and the others, then what gives how much, then the first times, with the XP of each and the colors and the styles still to find |
 | The figures, on one card | Beers, formats, average rating and Hors-série. Each one opens what it counts: the collection, the sheet of the formats, the beers from the best rated, the cans. "Séries" and "Envies" left the profile for the bottom bar, see [0068](adr/0068-pages-by-section.md) |
+| The tools, on one card | Four buttons: the blood alcohol level, the price of a unit, the facts about alcohol, and a friend who is unwell, in red. They stay there without a beer and without the network, because prevention must not be searched for. Adrien took them out of the settings on 2026-12-30 and chose this place among three |
 | The favorites | The first one in large, the three others in a column, with their names beside them |
 | The beers, in piles of caps | One pile for each color, the tallest first, 10 caps at most. A pile opens the collection on its color, and a color still missing is a ghost. The piles stand still: Adrien took their fall away on 2026-12-25 |
 
@@ -294,12 +295,11 @@ The series were drawn on 2026-12-29 in three directions. On 2026-12-30, Adrien c
 | A series | The count and its bar on a white card, then the beers in the frames of the collection, in the order of the series. A missing one is a pale frame with the dashed outline, and a bookmark when it is on the wish list. The foam below says why these beers go together |
 | A new beer, after a scan | In the card of the XP, one row for each series that moves on, three at most |
 
-"Outils" was built on 2026-12-25 without a drawing, from the same blocks. It opens from the settings.
+"Repères" was built on 2026-12-25 without a drawing, from the same blocks. It opens from the profile. The red button of the profile opens it on the sheet of the friend who is unwell, so that the call is two touches away.
 
 | From top to bottom | What it does |
 |---|---|
 | A friend who is unwell | Alone on top, because it is the only one that cannot wait. Its sheet opens on the calls: 15 as the main button, 112 as a pill |
-| The calculators, one row each on a white card | Each one opens its own page |
 | The facts about alcohol, one row each | The legal limits to drive, new license included, the unit of alcohol, how the level goes down, the limits for your health and the helpline. The row gives the key figure, and opens a sheet with the rest, its figures in tiles |
 | The sources | A pill for each official site in the sheet, and the day when the figures were checked at the bottom of the page |
 

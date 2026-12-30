@@ -1,0 +1,44 @@
+.tile {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-1-5);
+  height: 100%;
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: var(--font-size-tab);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  text-align: center;
+  text-decoration: none;
+}
+
+.tile:active {
+  scale: 0.95;
+  transition: scale var(--duration-fast) var(--ease-standard);
+}
+
+.tile:focus-visible {
+  box-shadow: inset var(--shadow-focus);
+}
+
+.disc {
+  display: grid;
+  place-items: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.urgent {
+  background: var(--color-alert);
+  color: var(--color-on-alert);
+}
+
+.icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}

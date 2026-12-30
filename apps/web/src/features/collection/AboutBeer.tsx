@@ -120,7 +120,7 @@ function StrengthGuide() {
       <p>{sugar}</p>
       <h3>{without}</h3>
       <p>{threshold}</p>
-      <ButtonLink variant="secondary" to={PATHS.tools}>
+      <ButtonLink variant="secondary" to={PATHS.alcoholFacts}>
         {alcoholFacts.title}
       </ButtonLink>
     </>

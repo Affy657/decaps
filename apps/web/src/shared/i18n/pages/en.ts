@@ -613,7 +613,6 @@ export const en: PageTexts = {
     },
   },
   calculators: {
-    title: 'Calculators',
     whichBeer: 'Which beer?',
     choose: 'Choose from my collection',
     change: (beer) => `Change the beer: ${beer}`,

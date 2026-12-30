@@ -12,11 +12,14 @@ export function LoadingLevel() {
   return <output className={styles.level}>{profile.loading}</output>
 }
 
+export function LoadingFigures() {
+  return <div className={styles.figures} aria-hidden="true" />
+}
+
 export function LoadingProfile() {
   const { profile } = useTexts()
   return (
     <>
-      <div className={styles.figures} aria-hidden="true" />
       <div className={styles.favorites}>
         <SectionHeading title={profile.favorites} />
         <div aria-hidden="true">
