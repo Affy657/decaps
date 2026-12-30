@@ -1,8 +1,10 @@
 import { Camera } from 'lucide-react'
 import { Button } from '@/shared/components/Button/Button'
+import { AimFrame } from '@/shared/components/AimFrame/AimFrame'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { HeroFrame } from './HeroFrame'
+import { BarcodeCard } from './BarcodeCard'
+import styles from './CameraRequest.module.css'
 import { ScanPicture } from './ScanPicture'
 
 type CameraRequestProps = {
@@ -17,9 +19,13 @@ export function CameraRequest({ busy, onStart, onType }: CameraRequestProps) {
     <MessageScreen
       title={texts.scan.title}
       picture={
-        <ScanPicture icon={Camera}>
-          <HeroFrame />
-        </ScanPicture>
+        <div className={styles.aim}>
+          <ScanPicture icon={Camera}>
+            <AimFrame look="drawn">
+              <BarcodeCard />
+            </AimFrame>
+          </ScanPicture>
+        </div>
       }
     >
       <Button fullWidth loading={busy} onClick={onStart}>

@@ -218,7 +218,7 @@ describe('routes', () => {
 
   it('leads from the settings to my profile', async () => {
     renderAt('/app/settings')
-    expect(await screen.findByRole('link', { name: 'Modifier mon profil' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: /^Modifier mon profil/ })).toHaveAttribute(
       'href',
       '/app/profile/edit',
     )

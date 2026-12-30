@@ -20,7 +20,9 @@ test('an invited person creates a profile with an email code, then erases the ac
   await expect(page).toHaveURL('/app/collection')
 
   await page.goto('/app/settings')
-  await expect(page.getByText(`Tu utilises le compte ${username}`)).toBeVisible()
+  await expect(
+    page.getByRole('link', { name: new RegExp(`^Modifier mon profil.*${username}`) }),
+  ).toBeVisible()
   await page.getByRole('link', { name: 'Connexion et appareils' }).click()
   const devices = page.getByRole('list', { name: 'Appareils connectés' })
   await expect(devices.getByRole('listitem')).toHaveCount(1)

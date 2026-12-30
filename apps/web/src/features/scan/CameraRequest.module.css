@@ -1,0 +1,5 @@
+.aim {
+  --cap-corner: calc(-1 * var(--space-6));
+  --barcode-width: calc(var(--aim-width) * 0.64);
+  --barcode-height: calc(var(--aim-width) * 0.4);
+}

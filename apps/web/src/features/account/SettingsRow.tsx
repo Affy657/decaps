@@ -20,7 +20,7 @@ function RowContent({ icon: Icon, label, hint, value }: RowContentProps) {
           {label}
           {hint !== undefined && <span className={styles.hint}>{hint}</span>}
         </span>
-        {value !== undefined && <span>{value}</span>}
+        {value !== undefined && <span className={styles.value}>{value}</span>}
       </span>
       <ChevronRight className={styles.icon} aria-hidden="true" />
     </>

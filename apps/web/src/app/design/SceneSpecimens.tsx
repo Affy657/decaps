@@ -76,6 +76,9 @@ export function SceneSpecimens() {
         <div className={styles.camera}>
           <AimFrame sweeping />
         </div>
+        <div className={styles.drawn}>
+          <AimFrame look="drawn" />
+        </div>
       </Specimen>
       <Specimen name="LightButton">
         {LIGHTS.map((light) => (

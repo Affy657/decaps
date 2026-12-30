@@ -539,8 +539,8 @@ export const fr = {
   },
   settings: {
     title: 'Réglages',
-    account: 'Compte',
-    signedInAs: (username: string) => `Tu utilises le compte ${username}`,
+    app: 'L’appli',
+    account: 'Ton compte',
     devices: 'Connexion et appareils',
     blockedMembers: 'Membres bloqués',
     myData: 'Télécharger mes données',
@@ -590,6 +590,7 @@ export const fr = {
   },
   notifications: {
     title: 'Notifications',
+    outOf: (count: number, total: number) => `${count} sur ${total}`,
     fresh: (count: number) => `Notifications, ${countOf(count, 'nouvelle', 'nouvelles')}`,
     blocked:
       'Les notifications sont bloquées. Autorise-les pour Décaps’ dans les réglages de ton téléphone.',

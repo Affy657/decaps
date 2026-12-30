@@ -1,10 +1,10 @@
-import { GhostFrames } from '@/features/beers/FrameGrid'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useCurrentTime } from '@/shared/useCurrentTime'
 import styles from './ActivityPage.module.css'
 import { EmptyPanel } from './EmptyPanel'
+import { Coasters } from './EmptyPictures'
 import { FeedDay } from './FeedDay'
 import { FriendsScreen } from './FriendsScreen'
 import { GhostDay } from './GhostDay'
@@ -14,7 +14,6 @@ import { PlaceTiles } from './PlaceTiles'
 import { SentBeerCards } from './SentBeerCards'
 import { useFeed, useSentBeers } from './useFriends'
 
-const FRAMES = 6
 const GHOST_DAYS = [3, 2, 1]
 
 function LoadingFeed() {
@@ -35,7 +34,7 @@ function EmptyFeed() {
   const texts = useTexts()
   return (
     <EmptyPanel
-      picture={<GhostFrames count={FRAMES} />}
+      picture={<Coasters />}
       title={texts.activity.emptyTitle}
       text={texts.activity.emptyText}
     >

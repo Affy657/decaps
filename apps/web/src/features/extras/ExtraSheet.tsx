@@ -78,7 +78,7 @@ export function ExtraSheet({ owned, open, onClose }: ExtraSheetProps) {
       <Facts owned={owned} />
       <KeptOpinion owned={owned} />
       <div className={styles.actions}>
-        <Button variant="danger" fullWidth onClick={() => setIsRemoving(true)}>
+        <Button variant="ghost" onClick={() => setIsRemoving(true)}>
           <Trash2 className={styles.icon} aria-hidden="true" />
           {extras.remove}
         </Button>

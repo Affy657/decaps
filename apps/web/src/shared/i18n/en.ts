@@ -544,8 +544,8 @@ export const en: Texts = {
   },
   settings: {
     title: 'Settings',
-    account: 'Account',
-    signedInAs: (username) => `Signed in as ${username}`,
+    app: 'The app',
+    account: 'Your account',
     devices: 'Sign-in and devices',
     blockedMembers: 'Blocked members',
     myData: 'Download my data',
@@ -595,6 +595,7 @@ export const en: Texts = {
   },
   notifications: {
     title: 'Notifications',
+    outOf: (count, total) => `${count} of ${total}`,
     fresh: (count) => `Notifications, ${count} new`,
     blocked: 'Notifications are blocked. Allow them for Décaps’ in the settings of your phone.',
     installFirst: 'On iPhone, install the app from Safari first to get notifications.',
