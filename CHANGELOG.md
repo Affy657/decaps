@@ -2,6 +2,15 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.48.1] - 2026-12-30
+
+### Changed
+
+- **The screen before the camera shows a barcode**, so that you know what to scan.
+- **The empty pages have their own picture**: a wanted poster, a counter bell, coasters or an empty crate.
+- **The settings are sorted**: the app, your account, and the rest, instead of one long list.
+- **Removing a Hors-série can is a small button**, no longer the largest one of its sheet.
+
 ## [0.48.0] - 2026-12-30
 
 ### Added
