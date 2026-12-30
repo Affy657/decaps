@@ -3,6 +3,7 @@ using Decaps.Application.Breweries;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
 using Decaps.Domain.Members;
+using Decaps.Domain.Photos;
 using Decaps.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,8 +13,7 @@ public sealed class EfBreweries(DecapsDbContext context) : IBreweries
 {
     public async Task<BreweryPage?> ReadAsync(MemberId reader, BreweryId brewery, CancellationToken cancellationToken)
     {
-        if (await context.Breweries.AsNoTracking().SingleOrDefaultAsync(known => known.Id == brewery, cancellationToken)
-            is not { } described)
+        if (await FindAsync(brewery, cancellationToken) is not { } described)
         {
             return null;
         }
@@ -51,9 +51,19 @@ public sealed class EfBreweries(DecapsDbContext context) : IBreweries
     public async Task<BreweryChange> SaveAsync(Brewery brewery, CancellationToken cancellationToken)
     {
         var isKnown = await context.Breweries.AnyAsync(known => known.Id == brewery.Id, cancellationToken);
-        context.Entry(brewery).State = isKnown ? EntityState.Modified : EntityState.Added;
+        var entry = context.Entry(brewery);
+        entry.State = isKnown ? EntityState.Modified : EntityState.Added;
+        entry.Property(saved => saved.Logo).IsModified = false;
         return await context.TrySaveChangesAsync(cancellationToken) ? BreweryChange.Done : BreweryChange.NameTaken;
     }
+
+    public Task<Brewery?> FindAsync(BreweryId brewery, CancellationToken cancellationToken) =>
+        context.Breweries.AsNoTracking().SingleOrDefaultAsync(known => known.Id == brewery, cancellationToken);
+
+    public Task ShowLogoAsync(BreweryId brewery, PhotoName? logo, CancellationToken cancellationToken) =>
+        context.Breweries
+            .Where(known => known.Id == brewery)
+            .ExecuteUpdateAsync(change => change.SetProperty(known => known.Logo, logo), cancellationToken);
 
     public Task<CatalogChange> InformAsync(BeerInfo info, CancellationToken cancellationToken) =>
         context.SaveAsync(

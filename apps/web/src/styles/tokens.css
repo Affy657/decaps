@@ -322,6 +322,7 @@
   --opacity-lost-life: 0.3;
   --opacity-missing: 0.75;
   --opacity-coaster-to-find: 0.6;
+  --opacity-logo-to-find: 0.38;
   --opacity-coaster-seam: 0.45;
   --opacity-format-to-find: 0.55;
   --shade-behind: 8%;
@@ -393,6 +394,7 @@
   --coaster-corner: 22%;
   --coaster-seam-inset: 2.5%;
   --coaster-seam-corner: 19%;
+  --coaster-logo-corner: 18%;
   --coaster-initials-size: 44cqi;
   --coaster-overhang: calc(-0.4375 * var(--phone-rem));
   --brewery-coaster-width: min(calc(8 * var(--phone-rem)), 34vw);

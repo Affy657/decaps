@@ -45,7 +45,8 @@ public sealed class BreweryEndpointsTests(PostgresApiFixture api) : IClassFixtur
             "Bruxelles",
             1987,
             new StoryTexts("Née d'une blague.", "Born as a joke."),
-            [first.Value, second.Value]));
+            [first.Value, second.Value],
+            Logo: null));
     }
 
     [Fact]
@@ -74,13 +75,13 @@ public sealed class BreweryEndpointsTests(PostgresApiFixture api) : IClassFixtur
         using var owner = await api.CreateMemberClientAsync(collected: toCheck);
         MappedBreweryResponse[] shown =
         [
-            new(placed, "Brasserie de la Carte", Country.Be, "Lille", Lille, [first.Value, second.Value]),
-            new(lost, "Brasserie Égarée", Country.Be, City: null, Coordinates: null, [other.Value]),
+            new(placed, "Brasserie de la Carte", Country.Be, "Lille", Lille, [first.Value, second.Value], Logo: null),
+            new(lost, "Brasserie Égarée", Country.Be, City: null, Coordinates: null, [other.Value], Logo: null),
         ];
 
         (await ReadMapAsync(member)).Should().BeEquivalentTo(shown, options => options.WithStrictOrdering());
         (await ReadMapAsync(owner)).Should().BeEquivalentTo(
-            [.. shown, new MappedBreweryResponse(waiting, "Brasserie en Attente", Country.Be, City: null, Coordinates: null, [toCheck.Value])]);
+            [.. shown, new MappedBreweryResponse(waiting, "Brasserie en Attente", Country.Be, City: null, Coordinates: null, [toCheck.Value], Logo: null)]);
 
         async Task<MappedBreweryResponse[]> ReadMapAsync(HttpClient reader) =>
             [.. (await reader.ReadAsync<MappedBreweryResponse[]>("/breweries"))
@@ -157,7 +158,8 @@ public sealed class BreweryEndpointsTests(PostgresApiFixture api) : IClassFixtur
             "Lille",
             1850,
             new StoryTexts("Née d'une blague.", "Born as a joke."),
-            Lille));
+            Lille,
+            Logo: null));
         known[^1].Name.Should().Be("Zythologie Fictive");
     }
 
@@ -170,7 +172,7 @@ public sealed class BreweryEndpointsTests(PostgresApiFixture api) : IClassFixtur
         await SendAsync($"/admin/breweries/{brewery}", new { name = "Brasserie Sornette", country = "fr" });
 
         (await member.ReadAsync<BreweryPageResponse>($"/breweries/{brewery}")).Should().BeEquivalentTo(
-            new BreweryPageResponse(brewery, "Brasserie Sornette", Country.Fr, City: null, FoundedIn: null, Story: null, []));
+            new BreweryPageResponse(brewery, "Brasserie Sornette", Country.Fr, City: null, FoundedIn: null, Story: null, [], Logo: null));
 
         await SendAsync($"/admin/breweries/{brewery}", new { name = "Brasserie Sornette", country = "fr", story = Story });
 

@@ -33,24 +33,34 @@ public sealed class BatchPublication(
         var codes = publication.Codes.Select(ToCode).ToList();
         var prepared = await ReadPhotosAsync(publication.Photos, folder, cancellationToken);
 
+        var logos = await ReadLogosAsync(publication.Logos, folder, cancellationToken);
+
         var published = new List<(BeerId Beer, BeerFormat Format, PhotoName Photo)>();
         foreach (var (beer, format, photo) in prepared)
         {
             published.Add((beer, format, await photos.PublishAsync(photo, cancellationToken)));
         }
 
+        var shown = await SaveAsync(logos, cancellationToken);
+        var former = new List<PhotoName>();
         await context.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
             context.ChangeTracker.Clear();
             await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
             await DescribeAsync(described, infos, cancellationToken);
+            former = await ReplaceLogosAsync(shown, cancellationToken);
             await CorrectAsync(beers, codes, published, cancellationToken);
             await DecideAsync(publication, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         });
+        foreach (var logo in former)
+        {
+            await photos.EraseAsync(logo.OfLogo, cancellationToken);
+        }
+
         await announceApprovals.ExecuteAsync(cancellationToken);
         return $"{described.Count} breweries saved, {beers.Count} beers completed, {infos.Count} infos told, "
-            + $"{published.Count} photos published, {publication.Duplicates.Count} duplicates merged, "
+            + $"{published.Count} photos published, {shown.Count} logos published, {publication.Duplicates.Count} duplicates merged, "
             + $"{publication.Approved.Count} additions approved, {publication.Rejected.Count} rejected";
     }
 
@@ -68,6 +78,37 @@ public sealed class BatchPublication(
         {
             Require(await breweries.InformAsync(info, cancellationToken), info.BeerId.Value);
         }
+    }
+
+    private async Task<List<(BreweryId Brewery, PhotoName Logo)>> SaveAsync(
+        List<(BreweryId Brewery, BreweryLogo Logo)> logos,
+        CancellationToken cancellationToken)
+    {
+        var saved = new List<(BreweryId, PhotoName)>();
+        foreach (var (brewery, logo) in logos)
+        {
+            var name = PhotoName.Generate();
+            await photos.SaveAsync(name.OfLogo, logo.Picture, cancellationToken);
+            saved.Add((brewery, name));
+        }
+
+        return saved;
+    }
+
+    private async Task<List<PhotoName>> ReplaceLogosAsync(
+        List<(BreweryId Brewery, PhotoName Logo)> shown,
+        CancellationToken cancellationToken)
+    {
+        var former = new List<PhotoName>();
+        foreach (var (brewery, logo) in shown)
+        {
+            var known = await breweries.FindAsync(brewery, cancellationToken);
+            Require(known is null ? CatalogChange.NotFound : CatalogChange.Done, brewery.Value);
+            former.AddRange(known?.Logo is { } replaced ? [replaced] : []);
+            await breweries.ShowLogoAsync(brewery, logo, cancellationToken);
+        }
+
+        return former;
     }
 
     private async Task CorrectAsync(
@@ -141,6 +182,26 @@ public sealed class BatchPublication(
 
         return read;
     }
+
+    private static async Task<List<(BreweryId Brewery, BreweryLogo Logo)>> ReadLogosAsync(
+        IReadOnlyList<PreparedLogo> prepared,
+        string folder,
+        CancellationToken cancellationToken)
+    {
+        var read = new List<(BreweryId, BreweryLogo)>();
+        foreach (var (brewery, file) in prepared)
+        {
+            read.Add((new BreweryId(brewery), await ReadLogoAsync(folder, file, cancellationToken)));
+        }
+
+        return read;
+    }
+
+    private static async Task<BreweryLogo> ReadLogoAsync(string folder, string file, CancellationToken cancellationToken) =>
+        Photo.TryCreate(await ReadFileAsync(folder, file, cancellationToken), out var picture)
+        && BreweryLogo.TryCreate(picture, out var logo)
+            ? logo
+            : throw new InvalidDataException($"Expected a logo {BreweryLogo.Side} px on each side, without metadata: {file}");
 
     private static async Task<CatalogPhoto> ReadPhotoAsync(
         string folder,

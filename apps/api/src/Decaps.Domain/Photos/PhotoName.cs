@@ -9,6 +9,8 @@ public readonly record struct PhotoName(string Value)
 
     private static readonly SearchValues<char> Digits = SearchValues.Create("0123456789abcdef");
 
+    public PhotoName OfLogo => new($"logo-{Value}");
+
     public static PhotoName Generate() => new(RandomNumberGenerator.GetHexString(Length, lowercase: true));
 
     public static bool TryCreate(string? typed, out PhotoName name)

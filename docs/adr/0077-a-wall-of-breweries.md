@@ -1,6 +1,6 @@
 # 0077 A wall of breweries, and a page of its own for the map
 
-- Status: Accepted, completes [0066](0066-map-of-the-breweries.md) and [0068](0068-pages-by-section.md)
+- Status: Accepted, completes [0066](0066-map-of-the-breweries.md) and [0068](0068-pages-by-section.md), completed by [0078](0078-the-logo-of-a-brewery.md)
 - Date: 2026-12-30
 
 ## Context

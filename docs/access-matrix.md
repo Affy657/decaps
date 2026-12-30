@@ -161,6 +161,7 @@ A beer that a member added reads without its name until an admin checks it, in e
 | `GET /beers/{beer}` | 401 | yes | 403 | yes | yes |
 | `GET /breweries` | 401 | yes | 403 | yes | yes |
 | `GET /breweries/{brewery}` | 401 | yes | 403 | yes | yes |
+| `GET /breweries/{brewery}/logos/{logo}` | 401 | yes | 403 | yes | yes |
 | `GET /series` | 401 | yes | 403 | yes | yes |
 | `GET /me/feed` | 401 | yes | 403 | yes | yes |
 | `GET /me/wishes` | 401 | yes | 403 | yes | yes |
@@ -207,6 +208,7 @@ Being on the admin list is not enough: the admin of this table passed the second
 | `PUT /admin/beers/{beer}/info` | 401 | 404 | 403 | 404 | yes |
 | `GET /admin/breweries` | 401 | 404 | 403 | 404 | yes |
 | `PUT /admin/breweries/{brewery}` | 401 | 404 | 403 | 404 | yes |
+| `DELETE /admin/breweries/{brewery}/logo` | 401 | 404 | 403 | 404 | yes |
 | `GET /admin/catalog-gaps` | 401 | 404 | 403 | 404 | yes |
 | `GET /admin/usage` | 401 | 404 | 403 | 404 | yes |
 | `POST /admin/notifications/trial` | 401 | 404 | 403 | 404 | yes |

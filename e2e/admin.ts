@@ -154,6 +154,7 @@ const BREWERIES = [
     foundedIn: 1897,
     coordinates: { latitude: 50.61, longitude: 3.39 },
     story: { french: 'Une brasserie pour de faux.', english: 'A make-believe brewery.' },
+    logo: '/src/features/breweries/sample-logos/factice.webp',
   },
   {
     id: 'brasserie-au-nom-interminable',
@@ -163,6 +164,7 @@ const BREWERIES = [
     foundedIn: null,
     coordinates: null,
     story: null,
+    logo: null,
   },
 ]
 const TO_COMPLETE = {

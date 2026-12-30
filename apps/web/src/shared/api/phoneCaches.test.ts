@@ -5,6 +5,7 @@ import { photoCacheOf } from './phoneCaches'
 const routes = {
   catalog: '/photos/{photo}/{size}',
   profile: '/profile-photos/{profilePhoto}',
+  logo: '/breweries/{brewery}/logos/{logo}',
   own: '/me/collection/{beer}/formats/{format}/photo',
   can: '/me/extras/{extra}/photo',
 } satisfies Record<string, keyof paths>
@@ -19,6 +20,7 @@ describe('the photos that the phone keeps', () => {
 
   it('keeps the photos of the members apart, to erase them with the account', () => {
     expect(cacheOf(addressOf(routes.profile))).toBe('member-photos')
+    expect(cacheOf(addressOf(routes.logo))).toBe('member-photos')
     expect(cacheOf(`${addressOf(routes.own)}?version=0a1b`)).toBe('member-photos')
     expect(cacheOf(`${addressOf(routes.can)}?version=0a1b`)).toBe('member-photos')
   })

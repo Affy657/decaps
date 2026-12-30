@@ -17,6 +17,7 @@ const FACTICE: Brewery = {
   foundedIn: 1897,
   story: { french: 'Trois sœurs et un rideau rouge.', english: 'Three sisters and a red curtain.' },
   beers: ['blonde', 'amber', 'white'],
+  logo: null,
 }
 
 const answerWith = (brewery: Partial<Brewery> = {}) =>

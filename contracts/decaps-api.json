@@ -145,6 +145,58 @@
         }
       }
     },
+    "/breweries/{brewery}/logos/{logo}": {
+      "get": {
+        "tags": [
+          "BreweryEndpoints"
+        ],
+        "operationId": "ReadBreweryLogo",
+        "parameters": [
+          {
+            "name": "brewery",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "logo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/codes/{gtin}": {
       "get": {
         "tags": [
@@ -5021,6 +5073,70 @@
         }
       }
     },
+    "/admin/breweries/{brewery}/logo": {
+      "delete": {
+        "tags": [
+          "BreweryEndpoints"
+        ],
+        "operationId": "RemoveBreweryLogo",
+        "parameters": [
+          {
+            "name": "brewery",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/beers/{beer}/info": {
       "put": {
         "tags": [
@@ -8110,7 +8226,8 @@
           "city",
           "foundedIn",
           "story",
-          "coordinates"
+          "coordinates",
+          "logo"
         ],
         "type": "object",
         "properties": {
@@ -8156,6 +8273,12 @@
                 "$ref": "#/components/schemas/CoordinatesBody"
               }
             ]
+          },
+          "logo": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -8175,7 +8298,8 @@
           "city",
           "foundedIn",
           "story",
-          "beers"
+          "beers",
+          "logo"
         ],
         "type": "object",
         "properties": {
@@ -8218,6 +8342,12 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "logo": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -9945,7 +10075,8 @@
           "country",
           "city",
           "coordinates",
-          "beers"
+          "beers",
+          "logo"
         ],
         "type": "object",
         "properties": {
@@ -9981,6 +10112,12 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "logo": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

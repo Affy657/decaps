@@ -12,6 +12,7 @@ import type {
 import { daysFromNow } from './daysFromNow'
 import { GULL, LONG_NAMED_CAN } from './sampleExtras'
 import { CATALOG_BEER, LONG_NAME, LONG_USERNAME } from './sampleBeers'
+import { LOGOS } from './sampleBreweries'
 
 export const CODE = '02000000000909'
 const SIMILAR_CODE = '02000017000909'
@@ -320,5 +321,6 @@ export const BREWERIES: BreweryEntry[] = [
     foundedIn: 1897,
     coordinates: { latitude: 50.6, longitude: 3.6 },
     story: null,
+    logo: LOGOS.factice,
   },
 ]

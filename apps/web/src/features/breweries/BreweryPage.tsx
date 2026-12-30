@@ -34,7 +34,7 @@ function Identity({ brewery }: { readonly brewery: Brewery }) {
   return (
     <div className={styles.identity}>
       <div className={styles.coaster}>
-        <Coaster name={brewery.name} />
+        <Coaster name={brewery.name} logo={brewery.logo} />
       </div>
       <ul className={styles.origin}>
         <li>

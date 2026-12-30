@@ -2,7 +2,7 @@ import type { Profile } from '@/shared/api/client'
 import { answering, DONE } from '@/shared/simulation/simulation'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
 import { CATALOG_BEER, COLLECTION, SERIES, WISHES } from './sampleBeers'
-import { MAPPED_BREWERIES } from './sampleBreweries'
+import { LOGOS, MAPPED_BREWERIES } from './sampleBreweries'
 import { EXTRAS } from './sampleExtras'
 import {
   BLOCKED,
@@ -64,6 +64,7 @@ export const memberAnswers = (profile: Profile): SimulatedAnswers => ({
     foundedIn: 1897,
     story: null,
     beers: ['la-factice-blonde', 'la-factice-ambree', CATALOG_BEER.id],
+    logo: LOGOS.factice,
   }),
   'POST /me/scans': answering(NEW_BEER),
   'POST /codes': answering(NEW_BEER),

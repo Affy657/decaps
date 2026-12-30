@@ -1,4 +1,5 @@
 using Decaps.Domain.Beers;
+using Decaps.Domain.Photos;
 
 namespace Decaps.Domain.Breweries;
 
@@ -20,6 +21,8 @@ public sealed record Brewery
     public Story? Story { get; init; }
 
     public Coordinates? Coordinates { get; init; }
+
+    public PhotoName? Logo { get; init; }
 
     public static Brewery? Describe(
         BreweryId id,
