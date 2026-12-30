@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**The screen stays on while you show your QR code**, on your profile and your invitation.",
+  "news": {
+    "fr": "L’écran reste allumé pendant que tu montres ton QR code. Prends ton temps, il ne s’endort plus.",
+    "en": "The screen stays on while you show your QR code. Take your time, it no longer dozes off."
+  }
+}

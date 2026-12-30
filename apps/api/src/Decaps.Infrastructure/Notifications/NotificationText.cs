@@ -62,8 +62,9 @@ public sealed record NotificationText(string Title, string Language, string Tag,
         _ => throw new ArgumentOutOfRangeException(nameof(notification), notification, "It has no text."),
     };
 
-    public string ToJson() => JsonSerializer.Serialize(new Message(
+    public string ToJson(int? newCount) => JsonSerializer.Serialize(new Message(
         DeclarativeWebPush,
+        newCount,
         new Shown(Title, Language, Tag, Navigate.AbsoluteUri)));
 
     private static NotificationText Write(
@@ -81,6 +82,7 @@ public sealed record NotificationText(string Title, string Language, string Tag,
 
     private sealed record Message(
         [property: JsonPropertyName("web_push")] int Version,
+        [property: JsonPropertyName("app_badge"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? NewCount,
         [property: JsonPropertyName("notification")] Shown Notification);
 
     private sealed record Shown(

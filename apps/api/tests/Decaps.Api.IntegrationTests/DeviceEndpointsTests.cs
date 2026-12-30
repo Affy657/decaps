@@ -85,6 +85,36 @@ public sealed class DeviceEndpointsTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Gives_the_number_of_new_notifications_to_the_icon_of_the_app()
+    {
+        await _phone.RegisterAsync(_adrien);
+        await api.InDatabaseAsync(context => context.Sessions
+            .Where(session => context.Devices.Any(device => device.SessionHash == session.TokenHash))
+            .ExecuteUpdateAsync(
+                change => change.SetProperty(session => session.System, DeviceSystem.Iphone),
+                Cancelled));
+        using var emma = await api.CreateMemberClientAsync();
+
+        await FollowAsync(_lucas, Adrien);
+        await FollowAsync(emma, Adrien);
+
+        api.Push.ReceivedAt(_phone.Address)
+            .Select(push => _phone.Open(push).GetProperty("app_badge").GetInt32())
+            .Should().Equal(1, 2);
+    }
+
+    [Fact]
+    public async Task Leaves_the_icon_alone_on_an_unknown_device()
+    {
+        await _phone.RegisterAsync(_adrien);
+
+        await FollowAsync(_lucas, Adrien);
+
+        var push = api.Push.ReceivedAt(_phone.Address).Should().ContainSingle().Subject;
+        _phone.Open(push).TryGetProperty("app_badge", out _).Should().BeFalse();
+    }
+
+    [Fact]
     public async Task Never_writes_the_address_of_a_device_in_the_logs()
     {
         await _phone.RegisterAsync(_adrien);
