@@ -10,5 +10,8 @@ public interface IDeviceStore
 
     Task ForgetAsync(IReadOnlyCollection<PushAddress> addresses, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<Device>> ReadAsync(MemberId member, DateTimeOffset now, CancellationToken cancellationToken);
+    Task<IReadOnlyList<ReachedDevice>> ReadAsync(
+        MemberId member,
+        DateTimeOffset now,
+        CancellationToken cancellationToken);
 }

@@ -31,6 +31,19 @@ test('the measure finds a text too close to its background', async ({ page }) =>
   ])
 })
 
+test('the measure skips a text of which the edge of a sheet leaves only the top', async ({
+  page,
+}) => {
+  await page.setContent(`
+    <body style="font-size: 16px; line-height: 24px; background: white">
+      <div style="height: 30px; overflow: hidden">
+        <p style="margin: 0; color: #999">shown</p>
+        <p style="margin: 0">cut</p>
+      </div>
+    </body>`)
+  expect((await findWeakTexts(page)).map(({ text }) => text)).toEqual(['shown'])
+})
+
 test('the measure reads a faded group as it is painted', async ({ page }) => {
   await page.setContent(`
     <body style="font-size: 32px; background: white">

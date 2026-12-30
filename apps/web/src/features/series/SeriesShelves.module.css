@@ -26,6 +26,10 @@
   flex: 0 0 var(--shelf-crate-width);
 }
 
+.still {
+  overflow: hidden;
+}
+
 .map {
   position: relative;
   height: var(--shelf-map-height);

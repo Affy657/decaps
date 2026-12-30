@@ -31,6 +31,33 @@ const ROWS = {
   '/app/settings/data': ROW,
   '/app/settings/notifications': '[class*="_kinds_"]',
 }
+const CRATE = '[class*="_crate_"]'
+const COASTER = '[class*="_coaster_"]'
+const FIGURE = '[class*="_figure_"]'
+const SERIES_REQUEST = /\/api\/series$/
+const BREWERY_REQUEST = /\/api\/breweries\/factice$/
+const LANDINGS = [
+  { what: 'my level', address: '/app/profile', shape: '[class*="_level_"]' },
+  { what: 'my first figure', address: '/app/profile', shape: FIGURE },
+  { what: 'my first favorite', address: '/app/profile', shape: FRAME },
+  { what: 'the first crate', address: '/app/series', shape: CRATE },
+  { what: 'the first crate of a category', address: '/app/series?category=theme', shape: CRATE },
+  { what: 'the first crate of a friend', address: '/app/members/Lucas/series', shape: CRATE },
+  {
+    what: 'the first beer of a series',
+    address: '/app/series/liars',
+    shape: FRAME,
+    known: SERIES_REQUEST,
+  },
+  { what: 'the first brewery', address: '/app/breweries', shape: COASTER },
+  {
+    what: 'the first beer of a brewery',
+    address: '/app/breweries/factice',
+    shape: FRAME,
+    known: BREWERY_REQUEST,
+  },
+  { what: 'the list of the countries', address: '/app/map', shape: '[class*="_country_"]' },
+]
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
@@ -92,6 +119,19 @@ async function expectRowsToStay(page: Page, { address, row, known }: Waiting) {
 for (const [address, row] of Object.entries(ROWS)) {
   test(`the first row lands on the one that was waiting, ${address}`, async ({ page }) => {
     await expectRowsToStay(page, { address, row })
+  })
+}
+
+for (const { what, address, shape, known } of LANDINGS) {
+  test(`${what} lands where it was waiting, ${address}`, async ({ page }) => {
+    const answer = await openWhileWaiting(page, address, { known })
+    await expect(page.locator(GHOSTS).first()).toBeAttached()
+    const waiting = await placeOf(page, `main ${shape}`)
+    answer()
+    await expect(page.locator(GHOSTS)).toHaveCount(0)
+    const landed = await placeOf(page, `main ${shape}`)
+    expect(Math.abs(landed.top - waiting.top)).toBeLessThan(ONE_TEXT_LINE)
+    expect(Math.abs(landed.height - waiting.height)).toBeLessThan(ONE_TEXT_LINE)
   })
 }
 

@@ -25,3 +25,7 @@
 .count {
   text-align: end;
 }
+
+.ghostBar {
+  --button-height: var(--progress-height);
+}

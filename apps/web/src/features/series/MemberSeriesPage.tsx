@@ -10,6 +10,7 @@ import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { memberPath } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { CategoryPage } from './CategoryPage'
+import { GhostShelves } from './GhostShelves'
 import { LoadedMemberSeries } from './LoadedMemberSeries'
 import { SeriesShelves } from './SeriesShelves'
 import { useArrangement } from './useArrangement'
@@ -47,7 +48,7 @@ function MemberShelves({ username }: { readonly username: string }) {
   }
   return (
     <Screen title={memberSeries.title(username)} titleRef={focusOnMount} onBack={goBack}>
-      <LoadedMemberSeries username={username}>
+      <LoadedMemberSeries username={username} loading={<GhostShelves />}>
         {(series, collection) => <StartedSeries {...{ username, series, collection }} />}
       </LoadedMemberSeries>
     </Screen>

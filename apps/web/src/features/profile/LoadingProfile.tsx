@@ -1,36 +1,45 @@
+import { clsx } from 'clsx'
 import { PileOfCaps } from '@/features/beers/PileOfCaps'
-import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
+import { GhostButton } from '@/shared/components/Ghosts/GhostButton'
+import { GhostLine } from '@/shared/components/Ghosts/GhostLine'
+import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
 import { BEER_COLORS } from '@/shared/domain/beer'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { FavoriteShelf } from './FavoriteShelf'
-import { FAVORITE_PLACES } from './favoriteChoice'
+import { GhostFigures } from './GhostFigures'
+import { GhostShelf } from './GhostShelf'
 import styles from './LoadingProfile.module.css'
-import { SectionHeading } from './SectionHeading'
+import level from './MyLevel.module.css'
 
 export function LoadingLevel() {
   const { profile } = useTexts()
-  return <output className={styles.level}>{profile.loading}</output>
+  return (
+    <Ghosts text={profile.loading}>
+      <div className={clsx(level.level, styles.level)} data-surface="light">
+        <span className={level.number}>
+          <GhostLine length="short" />
+        </span>
+        <span className={styles.bar}>
+          <GhostButton />
+        </span>
+      </div>
+    </Ghosts>
+  )
 }
 
 export function LoadingFigures() {
-  return <div className={styles.figures} aria-hidden="true" />
+  return (
+    <div aria-hidden="true">
+      <GhostFigures />
+    </div>
+  )
 }
 
 export function LoadingProfile() {
   const { profile } = useTexts()
   return (
     <>
-      <div className={styles.favorites}>
-        <SectionHeading title={profile.favorites} />
-        <div aria-hidden="true">
-          <FavoriteShelf title={profile.favorites}>
-            {Array.from({ length: FAVORITE_PLACES }, (_, place) => (
-              <li key={place}>
-                <CrimpedFrame shape="portrait" look="filling" />
-              </li>
-            ))}
-          </FavoriteShelf>
-        </div>
+      <div className={styles.favorites} aria-hidden="true">
+        <GhostShelf title={profile.favorites} />
       </div>
       <div className={styles.piles} aria-hidden="true">
         {BEER_COLORS.map((color) => (

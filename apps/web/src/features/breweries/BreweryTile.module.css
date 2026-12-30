@@ -19,3 +19,7 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: var(--name-lines);
 }
+
+.ghostName > * {
+  justify-content: center;
+}

@@ -1,6 +1,32 @@
 {
   "versions": [
     {
+      "version": "0.49.0",
+      "date": "2026-12-30",
+      "added": [
+        {
+          "fr": "Les brasseries ont leur mur de sous-bocks : celles que tu as trouvées devant, les autres attendent leur tour. La carte a maintenant sa propre page.",
+          "en": "The breweries get a wall of beer mats: the ones you found up front, the others waiting for their turn. The map now has its own page."
+        }
+      ],
+      "changed": [
+        {
+          "fr": "La barre de niveau prend enfin toute la largeur. Plus besoin de plisser les yeux.",
+          "en": "The level bar finally takes the whole width. No more squinting."
+        },
+        {
+          "fr": "Sur chaque profil : bières, formats, albums complets et hors-série, à ouvrir d’un doigt. Tes amis voient donc aussi tes canettes hors-série.",
+          "en": "On every profile: beers, formats, completed albums and oddities, one tap away. So your friends see your oddities too."
+        }
+      ],
+      "fixed": [
+        {
+          "fr": "Fini le rond qui tourne sur la fiche d’une bière, chez tes amis et dans les réglages : chaque page montre déjà sa forme.",
+          "en": "No more spinner on the page of a beer, among your friends and in the settings: each page already shows its shape."
+        }
+      ]
+    },
+    {
       "version": "0.48.4",
       "date": "2026-12-30",
       "added": [],

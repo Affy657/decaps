@@ -19,6 +19,7 @@ import { useGoBack } from '@/shared/useGoBack'
 import styles from './BreweriesPage.module.css'
 import { BreweryTile } from './BreweryTile'
 import { isFound, type FoundBrewery } from './foundBreweries'
+import { GhostBreweries } from './GhostBreweries'
 import { LoadedBreweries } from './LoadedBreweries'
 import { useMappedBreweries } from './useMappedBreweries'
 
@@ -99,7 +100,7 @@ export function BreweriesPage() {
       }
     >
       <ToolSearch label={texts.search} names={names} search={toggle} />
-      <LoadedBreweries>
+      <LoadedBreweries loading={<GhostBreweries />}>
         {(known) =>
           known.length === 0 ? (
             <EmptyPanel
