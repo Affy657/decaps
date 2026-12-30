@@ -64,7 +64,9 @@ test('the admin tries the brown bar on the whole app, until they switch it off',
   page,
 }) => {
   const colorOfBar = () =>
-    page.getByRole('navigation').evaluate((bar) => getComputedStyle(bar).backgroundColor)
+    page
+      .getByRole('navigation', { name: 'Navigation' })
+      .evaluate((bar) => getComputedStyle(bar).backgroundColor)
   const flip = async () => {
     await page.getByRole('button', { name: 'Tester un cas' }).click()
     await page.getByRole('switch', { name: 'Barre du bas brune' }).click()
