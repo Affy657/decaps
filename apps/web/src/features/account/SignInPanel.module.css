@@ -23,6 +23,7 @@
 .google {
   --button-font-size: var(--font-size-row);
   --button-gutter: var(--space-1);
+  --color-surface-raised: var(--color-google-button);
 }
 
 .first {
