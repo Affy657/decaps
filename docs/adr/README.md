@@ -71,9 +71,9 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0063](0063-series-of-chosen-beers.md) | Series of chosen beers | Accepted |
 | [0064](0064-members-add-the-cans.md) | Members add the cans that are not beers, and the admin checks them | Accepted |
 | [0065](0065-claude-repairs-the-catalog-alone.md) | Claude repairs the catalog alone, with a proof | Accepted |
-| [0066](0066-map-of-the-breweries.md) | Map of the breweries | Accepted |
+| [0066](0066-map-of-the-breweries.md) | Map of the breweries | Accepted, completed by 0077 |
 | [0067](0067-formats-still-to-find.md) | Formats still to find, from the known barcodes | Accepted |
-| [0068](0068-pages-by-section.md) | Pages by section, five questions in the bottom bar | Accepted |
+| [0068](0068-pages-by-section.md) | Pages by section, five questions in the bottom bar | Accepted, completed by 0077 |
 | [0069](0069-adrien-chooses-each-screen.md) | Adrien chooses each screen among two or three versions | Accepted |
 | [0070](0070-every-way-the-database-stops.md) | An email for every way the database stops, and two backups a day | Accepted |
 | [0071](0071-sign-in-with-a-passkey.md) | A member signs in with a passkey | Accepted |

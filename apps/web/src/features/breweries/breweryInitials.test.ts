@@ -6,6 +6,8 @@ describe('breweryInitials', () => {
     ['Abbaye des Trois Bobards', 'TB'],
     ['Brasserie de la Factice', 'F'],
     ['Songe Creux', 'SC'],
+    ['Brasserie de l’Abbaye du Vain Mot', 'VM'],
+    ["Brasserie de l'Abbaye des Rires", 'R'],
     ['Calembredaine Brewing Co.', 'C'],
     ['Brouwerij Sornette', 'S'],
     ['Simili Brewery', 'S'],

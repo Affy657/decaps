@@ -1,6 +1,6 @@
 import { beerInitials } from '@/features/beers/beerInitials'
 
-const BETWEEN_WORDS = /[\s.,]+/
+const BETWEEN_WORDS = /[\s.,'’]+/
 const SHARED_WORDS = new Set(
   'abbaye abbey abdij birrificio brasserie brasseries brauerei breweries brewers brewery brewing brouwerij browar cervecera cervecería cie co company pivovar'.split(
     ' ',

@@ -86,7 +86,7 @@ describe('BreweriesPage', () => {
     ])
     expect(router.state.location.search).toBe('?search=mirage')
     await userEvent.type(screen.getByRole('searchbox'), ' perdu')
-    expect(screen.getAllByText('Aucune brasserie à ce nom')).not.toHaveLength(0)
+    expect(screen.getAllByText('Aucune brasserie à ce nom')).toHaveLength(2)
     await userEvent.click(screen.getByRole('button', { name: 'Fermer la recherche' }))
     expect(screen.getAllByRole('link')).toHaveLength(4)
   })

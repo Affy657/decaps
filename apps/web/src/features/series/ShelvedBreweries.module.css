@@ -2,7 +2,7 @@
   display: flex;
   gap: var(--space-3-5);
   margin-inline: calc(-1 * var(--page-gutter));
-  padding: 0 var(--page-gutter) var(--space-2);
+  padding: var(--space-1) var(--page-gutter) var(--space-2);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-padding-inline: var(--page-gutter);

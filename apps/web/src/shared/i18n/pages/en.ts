@@ -55,7 +55,7 @@ export const en: PageTexts = {
   breweries: {
     found: 'Found',
     toFind: 'Still to find',
-    search: 'Search a brewery',
+    search: 'Search for a brewery',
     nothing: 'No brewery with that name',
     emptyTitle: 'Not a brewery in sight',
     emptyText: 'The brewers are still hiding. Come back soon.',

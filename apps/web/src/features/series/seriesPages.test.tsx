@@ -61,6 +61,7 @@ function openAt(
   address: string,
   answer: () => Response,
   owned: readonly string[] | readonly OwnedBeer[],
+  breweries = [breweryIn('Lille', 'Fable'), breweryIn('Lyon', 'Leurre')],
 ) {
   stubApi({
     'GET /series': answer,
@@ -71,8 +72,7 @@ function openAt(
         ),
       ),
     'GET /me/wishes': () => Response.json([shownBeerOf('b')]),
-    'GET /breweries': () =>
-      Response.json([breweryIn('Lille', 'Fable'), breweryIn('Lyon', 'Leurre')]),
+    'GET /breweries': () => Response.json(breweries),
   })
   const router = createMemoryRouter(
     [
@@ -166,6 +166,13 @@ describe('AllSeriesPage', () => {
       ['Leurre, 1 bière', '/app/breweries/leurre'],
       ['Fable, à trouver', '/app/breweries/fable'],
     ])
+  })
+
+  it('stops the shelf of the breweries at eight', async () => {
+    const many = Array.from({ length: 12 }, (_, place) => breweryIn('Lille', `Fable ${place}`))
+    openAt(PATHS.series, answering([TRIO]), [], many)
+    expect(await screen.findByRole('list', { name: 'Brasseries' })).toBeInTheDocument()
+    expect(cratesIn('Brasseries')).toHaveLength(8)
   })
 
   it('ends with the map of the breweries', async () => {

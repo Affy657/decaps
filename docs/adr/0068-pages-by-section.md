@@ -1,6 +1,6 @@
 # 0068 Pages by section
 
-- Status: Accepted
+- Status: Accepted, completed by [0077](0077-a-wall-of-breweries.md)
 - Date: 2026-12-29
 
 ## Context
@@ -14,12 +14,12 @@ Each new feature found its place on a page that existed already. The profile end
 | Tab | Question | Pages |
 |---|---|---|
 | Collection | What do I have? | The collection |
-| Séries | What am I missing? | The series, the breweries, the wish list |
+| Séries | What am I missing? | The series, the breweries, their map, the wish list |
 | Scanner | What is this one? | The scan |
 | Amis | What are the others drinking? | The activity, the leaderboard of the friends and of the world |
 | Profil | Where am I? | The level, the favorites, the figures, the cans that are not beers |
 
-- **No page has a row of names under its title.** Adrien took away the one of the series, then the one of the friends, on 2026-12-30. The series lead to the wish list and to the breweries by two shelves and two buttons, the activity leads to the leaderboard by two tiles, and the profile leads to who follows whom by two counts.
+- **No page has a row of names under its title.** Adrien took away the one of the series, then the one of the friends, on 2026-12-30. The series lead to the wish list, to the breweries and to their map by three shelves, with a button for the wish list and one for the map, the activity leads to the leaderboard by two tiles, and the profile leads to who follows whom by two counts.
 - **Every page keeps its address**, so a notification, a link or a shortcut made before still opens it.
 - **The first page of the friends is the activity**, since it is the one that changes every day.
 - **What is rarely opened lives in the settings**, such as the tools.
