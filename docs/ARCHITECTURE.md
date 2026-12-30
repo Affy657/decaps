@@ -369,7 +369,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | First visit with the invitation | the home within 2 seconds on a slow 4G, 0.7 on a good one, server asleep or not, on a simulated phone four times slower than a computer |
 | Opening once installed | the collection in 0.6 second on the same phone, from the copy that it keeps |
 | Wait for an answer of the server | 20 seconds, or a minute when a photo is sent, then the app says that it does not answer and offers to try again |
-| Phones | iOS 17.5 and Chrome 123 at least, because of `light-dark()` |
+| Phones | iOS 17.5 and Chrome 123 at least, because of `light-dark()`. `public/opening.js` sends an older one to `old-phone.html`, a page without any code that says which version it needs |
 
 ---
 

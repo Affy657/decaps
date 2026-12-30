@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**A phone too old for the app is told so**: a page names the version of iOS or Chrome that it needs, instead of a blank or broken screen.",
+  "news": {
+    "fr": "Un téléphone trop ancien pour l’appli te dit quelle version il lui faut.",
+    "en": "A phone too old for the app tells you which version it needs."
+  }
+}

@@ -114,6 +114,7 @@ export default defineConfig(({ mode }) => ({
           '**/*.{js,css,html,svg,png,wasm,woff2}',
           '**/la-factice-blonde-{can50,bottle25}-*.webp',
         ],
+        globIgnores: ['old-phone.html', 'assets/oldPhone-*'],
       },
     }),
   ],
@@ -125,6 +126,10 @@ export default defineConfig(({ mode }) => ({
   },
   build: {
     rolldownOptions: {
+      input: {
+        index: fileURLToPath(new URL('index.html', import.meta.url)),
+        oldPhone: fileURLToPath(new URL('old-phone.html', import.meta.url)),
+      },
       output: {
         codeSplitting: {
           groups: [

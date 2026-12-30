@@ -6,6 +6,7 @@ import { dayInSentenceIn, dayNamesIn } from './days'
 import { countOf, dateFormat, dayFormat, ofName, withFirst } from './frenchWording'
 import { MEMBER_LANGUAGES } from './languages'
 import type { Wording } from './news'
+import { OUTAGE_TEXTS } from './outage'
 import { someNames } from './someNames'
 import { waitIn } from './wait'
 
@@ -1220,14 +1221,7 @@ export const fr = {
     play: 'Jouer en attendant',
     looseCap: 'Capsule mal serrée',
   },
-  outage: {
-    title: 'On a tout renversé',
-    offline: 'Vérifie ta connexion, puis réessaie.',
-    serverDown: 'Le serveur nous ignore. Réessaie dans un instant.',
-    unexpected: 'Ça n’a pas marché. Réessaie dans un instant.',
-    broken: 'Ça n’a pas marché. Recharge la page pour continuer.',
-    reload: 'Recharger',
-  },
+  outage: OUTAGE_TEXTS.fr,
   opening: {
     motto: 'Chaque nouvelle bière te donne une capsule',
     slow: 'Le serveur se réveille, laisse-lui quelques secondes.',
