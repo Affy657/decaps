@@ -2,6 +2,12 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.53.0] - 2026-12-30
+
+### Added
+
+- **A tour for new members**: after creating a profile, four pages show the scan, the albums, the friends and the levels. It can be skipped at any time.
+
 ## [0.52.0] - 2026-12-30
 
 ### Added
