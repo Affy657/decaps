@@ -11,6 +11,7 @@ import {
   BROKEN,
   currentSimulation,
   DONE,
+  onceSent,
   refusing,
   SILENT,
   startSimulation,
@@ -66,6 +67,23 @@ describe('a simulation', () => {
     })
     const answers = [await apiClient.DELETE('/me'), await apiClient.DELETE('/me')]
     expect(answers.map(({ response }) => response.status)).toEqual([403, 204])
+  })
+
+  it('changes its answer once a write was sent, however often it was read before', async () => {
+    startSimulation({
+      path: '/app',
+      answers: {
+        'GET /me': onceSent(
+          'PUT /me/collection/{beer}/like',
+          answering(SAMPLE_PROFILE),
+          refusing(401, 'unexpected'),
+        ),
+      },
+    })
+    const before = [await readProfile(), await readProfile()]
+    expect(before.map(({ response }) => response.status)).toEqual([200, 200])
+    await apiClient.PUT('/me/collection/{beer}/like', { params: { path: { beer: 'pipeau' } } })
+    expect((await readProfile()).response.status).toBe(401)
   })
 
   it('breaks a request, like a server that is down', async () => {

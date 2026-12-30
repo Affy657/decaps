@@ -137,6 +137,7 @@ const askAboutLookAlike = (answer: object) => async (page: Page) => {
   await describeBeer(page)
   await answerSuggestions(page, [LOOK_ALIKE])
   await page.getByLabel('Nom de la bière').fill('Canular')
+  await expect(page.getByRole('button', { name: /^Canular Cerise/ })).toBeVisible()
   await page.getByRole('button', { name: 'Ajouter au catalogue' }).click()
   await expect(page.getByRole('dialog', { name: 'C’est celle-ci ?' })).toBeVisible()
 }

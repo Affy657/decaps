@@ -30,4 +30,7 @@ export const findCutTexts = (page: Page) =>
       .map(({ textContent }) => textContent)
   })
 
+export const crashOf = (page: Page) =>
+  page.getByText('Ça n’a pas marché. Recharge la page pour continuer.')
+
 export const widthOf = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth)

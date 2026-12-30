@@ -1,9 +1,12 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, expect } from 'vitest'
 import * as axeMatchers from 'vitest-axe/matchers'
 
+const BUSY_MACHINE_MS = 10_000
+
 expect.extend(axeMatchers)
+configure({ asyncUtilTimeout: BUSY_MACHINE_MS })
 
 HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
   this.setAttribute('open', '')

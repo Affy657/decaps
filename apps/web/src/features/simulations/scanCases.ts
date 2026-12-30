@@ -14,12 +14,12 @@ import type { SimulatedAnswers, SimulatedReplies } from '@/shared/simulation/sim
 import { daysFromNow } from './daysFromNow'
 import {
   catalogBeerOf,
-  COLLECTION,
   LAST_BEER_SERIES,
   NEARLY_EMPTY,
   NEVER_PHOTOGRAPHED,
   SERIES_TO_FILL,
 } from './sampleBeers'
+import { collectionUntilPhoto } from './sampleCollections'
 import { CROWD_WITH_BEER } from './sampleFriends'
 import {
   EXTRAS,
@@ -67,10 +67,7 @@ const afterScan = (
 const scanning = (answer: AdditionAnswer) => afterScan(answering(answer))
 
 const owning = (beer: OwnedBeer): SimulatedAnswers => ({
-  'GET /me/collection': answering({
-    ...COLLECTION,
-    beers: [beer, ...COLLECTION.beers.filter(({ id }) => id !== beer.id)],
-  }),
+  'GET /me/collection': collectionUntilPhoto(beer),
   'GET /beers/{beer}': answering(catalogBeerOf(beer)),
 })
 
