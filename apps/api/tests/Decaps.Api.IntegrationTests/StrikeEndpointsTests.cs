@@ -15,26 +15,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Decaps.Api.IntegrationTests;
 
-public sealed class StrikeEndpointsTests(PostgresApiFixture api) : IClassFixture<PostgresApiFixture>, IAsyncLifetime
+public sealed class StrikeEndpointsTests(PostgresApiFixture api) : JudgedMemberTests(api)
 {
-    private HttpClient _admin = new();
-    private HttpClient _lucas = new();
-    private string _username = string.Empty;
-
-    public async ValueTask InitializeAsync()
-    {
-        _admin = await api.CreateAdminClientAsync();
-        _lucas = await api.CreateMemberClientAsync();
-        _username = (await ReadProfileAsync()).Username;
-    }
-
-    public ValueTask DisposeAsync()
-    {
-        _admin.Dispose();
-        _lucas.Dispose();
-        return ValueTask.CompletedTask;
-    }
-
     [Fact]
     public async Task Warns_a_member_of_a_strike_until_they_acknowledge_it()
     {
@@ -50,8 +32,8 @@ public sealed class StrikeEndpointsTests(PostgresApiFixture api) : IClassFixture
         strike.AdditionsBlockedUntil.Should().BeNull();
         strike.ExpiresAt.Should().BeCloseTo(TimeProvider.System.GetUtcNow().AddMonths(6), TimeSpan.FromMinutes(1));
 
-        (await AcknowledgeAsync(_lucas, strike.Id)).Should().Be(HttpStatusCode.NoContent);
-        (await AcknowledgeAsync(_lucas, strike.Id)).Should().Be(HttpStatusCode.NoContent);
+        (await AcknowledgeAsync(Lucas, strike.Id)).Should().Be(HttpStatusCode.NoContent);
+        (await AcknowledgeAsync(Lucas, strike.Id)).Should().Be(HttpStatusCode.NoContent);
 
         (await ReadOwnAsync()).Should().ContainSingle().Which.IsAcknowledged.Should().BeTrue();
     }
@@ -59,7 +41,7 @@ public sealed class StrikeEndpointsTests(PostgresApiFixture api) : IClassFixture
     [Fact]
     public async Task Leaves_the_strike_of_a_member_to_that_member()
     {
-        using var manon = await api.CreateMemberClientAsync();
+        using var manon = await Api.CreateMemberClientAsync();
         var strike = await GiveAsync(StrikeReason.FakeBeer);
 
         (await AcknowledgeAsync(manon, strike)).Should().Be(HttpStatusCode.NotFound);
@@ -98,12 +80,12 @@ public sealed class StrikeEndpointsTests(PostgresApiFixture api) : IClassFixture
         received.Select(strike => strike.AdditionsBlockedUntil).Should().Equal(null, profile.AdditionsBlockedUntil);
         (await AddAsync("Pipeau")).Should().Be(HttpStatusCode.Forbidden);
 
-        (await SendAsync(HttpMethod.Delete, _username, second)).Should().Be(HttpStatusCode.NoContent);
+        (await SendAsync(HttpMethod.Delete, NameOfLucas, second)).Should().Be(HttpStatusCode.NoContent);
 
         (await ReadOwnAsync()).Should().ContainSingle();
         (await ReadProfileAsync()).AdditionsBlocked.Should().BeFalse();
         (await AddAsync("Pipeau")).Should().Be(HttpStatusCode.OK);
-        (await SendAsync(HttpMethod.Delete, _username, second)).Should().Be(HttpStatusCode.NotFound);
+        (await SendAsync(HttpMethod.Delete, NameOfLucas, second)).Should().Be(HttpStatusCode.NotFound);
     }
 
     [Fact]
@@ -112,7 +94,7 @@ public sealed class StrikeEndpointsTests(PostgresApiFixture api) : IClassFixture
         await GiveAsync(StrikeReason.FakeBeer);
         await GiveAsync(StrikeReason.FakeBeer);
 
-        await api.InDatabaseAsync(context => context.Members.ExecuteUpdateAsync(
+        await Api.InDatabaseAsync(context => context.Members.ExecuteUpdateAsync(
             change => change.SetProperty(member => member.AdditionsBlockedUntil, TimeProvider.System.GetUtcNow()),
             TestContext.Current.CancellationToken));
 
@@ -198,7 +180,7 @@ public sealed class StrikeEndpointsTests(PostgresApiFixture api) : IClassFixture
         await SuggestAsync("La Factice Dorée");
         var change = await ReadChangeToCheckAsync();
 
-        using var response = await _admin.PutAsync(
+        using var response = await Admin.PutAsync(
             RejectionOf(change),
             content: null,
             TestContext.Current.CancellationToken);
@@ -210,10 +192,10 @@ public sealed class StrikeEndpointsTests(PostgresApiFixture api) : IClassFixture
     [Fact]
     public async Task Gives_no_strike_for_a_change_that_was_accepted()
     {
-        var beer = await api.AddBeerAsync();
+        var beer = await Api.AddBeerAsync();
         await SuggestAsync("Postiche", beer);
         var change = await ReadChangeToCheckAsync();
-        using var approval = await _admin.PutAsJsonAsync(
+        using var approval = await Admin.PutAsJsonAsync(
             new Uri($"/admin/change-requests/{change}/approval", UriKind.Relative),
             new { fields = new[] { BeerField.Name } },
             ApiJson.Options,
@@ -238,7 +220,7 @@ public sealed class StrikeEndpointsTests(PostgresApiFixture api) : IClassFixture
     private async Task<Guid> GiveAsync(StrikeReason reason, Guid? id = null)
     {
         var strike = id ?? Guid.CreateVersion7();
-        (await SendAsync(HttpMethod.Put, _username, strike, reason)).Should().Be(HttpStatusCode.NoContent);
+        (await SendAsync(HttpMethod.Put, NameOfLucas, strike, reason)).Should().Be(HttpStatusCode.NoContent);
         return strike;
     }
 
@@ -254,7 +236,7 @@ public sealed class StrikeEndpointsTests(PostgresApiFixture api) : IClassFixture
         request.Content = method == HttpMethod.Put
             ? JsonContent.Create(new { reason }, options: ApiJson.Options)
             : null;
-        using var response = await _admin.SendAsync(request, TestContext.Current.CancellationToken);
+        using var response = await Admin.SendAsync(request, TestContext.Current.CancellationToken);
         return response.StatusCode;
     }
 
@@ -269,7 +251,7 @@ public sealed class StrikeEndpointsTests(PostgresApiFixture api) : IClassFixture
 
     private async Task<HttpStatusCode> RejectAsync(Guid addition, StrikeReason? strike)
     {
-        using var response = await _admin.PutAsJsonAsync(
+        using var response = await Admin.PutAsJsonAsync(
             new Uri($"/admin/additions/{addition}/rejection", UriKind.Relative),
             new { strike },
             ApiJson.Options,
@@ -281,7 +263,7 @@ public sealed class StrikeEndpointsTests(PostgresApiFixture api) : IClassFixture
 
     private async Task<HttpStatusCode> RejectChangeAsync(Guid change, StrikeReason strike)
     {
-        using var response = await _admin.PutAsJsonAsync(
+        using var response = await Admin.PutAsJsonAsync(
             RejectionOf(change),
             new { strike },
             ApiJson.Options,
@@ -291,7 +273,7 @@ public sealed class StrikeEndpointsTests(PostgresApiFixture api) : IClassFixture
 
     private async Task SuggestAsync(string name, BeerId? beer = null)
     {
-        using var response = await _lucas.PostAsJsonAsync(
+        using var response = await Lucas.PostAsJsonAsync(
             new Uri($"/beers/{(beer ?? PostgresApiFixture.Blonde).Value}/change-requests", UriKind.Relative),
             new { corrections = new[] { new { field = BeerField.Name, value = name } } },
             ApiJson.Options,
@@ -299,51 +281,31 @@ public sealed class StrikeEndpointsTests(PostgresApiFixture api) : IClassFixture
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
 
-    private async Task<HttpStatusCode> AddAsync(string? name, BeerId? beer = null)
-    {
-        using var content = SampleForms.ContentOf(
-            SampleForms.Addition(Guid.CreateVersion7(), SampleCodes.Next().Value, name, beer?.Value));
-        using var response = await _lucas.PostAsync(
-            new Uri("/codes", UriKind.Relative),
-            content,
-            TestContext.Current.CancellationToken);
-        return response.StatusCode;
-    }
-
     private async Task<Guid> ReadAdditionToCheckAsync() =>
-        (await ReadAsync<ReviewsResponse>(_admin, "/admin/reviews"))
-            .Additions.Single(addition => addition.Member == _username).Id;
+        (await Admin.ReadAsync<ReviewsResponse>("/admin/reviews"))
+            .Additions.Single(addition => addition.Member == NameOfLucas).Id;
 
     private async Task<Guid> ReadChangeToCheckAsync() =>
-        (await ReadAsync<ReviewsResponse>(_admin, "/admin/reviews"))
-            .ChangeRequests.Single(change => change.Member == _username).Id;
+        (await Admin.ReadAsync<ReviewsResponse>("/admin/reviews"))
+            .ChangeRequests.Single(change => change.Member == NameOfLucas).Id;
 
     private Task<IReadOnlyList<OwnStrikeResponse>> ReadOwnAsync() =>
-        ReadAsync<IReadOnlyList<OwnStrikeResponse>>(_lucas, "/me/strikes");
-
-    private Task<ProfileResponse> ReadProfileAsync() => ReadAsync<ProfileResponse>(_lucas, "/me");
+        Lucas.ReadAsync<IReadOnlyList<OwnStrikeResponse>>("/me/strikes");
 
     private Task<MemberAdditionsResponse> ReadAdditionsAsync() =>
-        ReadAsync<MemberAdditionsResponse>(_admin, $"/admin/members/{_username}/additions");
+        Admin.ReadAsync<MemberAdditionsResponse>($"/admin/members/{NameOfLucas}/additions");
 
-    private static async Task<TAnswer> ReadAsync<TAnswer>(HttpClient client, string path) =>
-        await client.GetFromJsonAsync<TAnswer>(
-            new Uri(path, UriKind.Relative),
-            ApiJson.Options,
-            TestContext.Current.CancellationToken)
-        ?? throw new InvalidOperationException($"{path} is empty.");
-
-    private Task<int> MoveBackAsync(DateTimeOffset at) => api.InDatabaseAsync(context => context.Strikes.ExecuteUpdateAsync(
+    private Task<int> MoveBackAsync(DateTimeOffset at) => Api.InDatabaseAsync(context => context.Strikes.ExecuteUpdateAsync(
         change => change.SetProperty(strike => strike.GivenAt, at),
         TestContext.Current.CancellationToken));
 
-    private Task<bool> IsStoredAsync(Guid strike) => api.InDatabaseAsync(context => context.Strikes.AnyAsync(
+    private Task<bool> IsStoredAsync(Guid strike) => Api.InDatabaseAsync(context => context.Strikes.AnyAsync(
         stored => stored.Id == new StrikeId(strike),
         TestContext.Current.CancellationToken));
 
     private async Task EraseAsync()
     {
-        using var scope = api.CreateScope();
+        using var scope = Api.CreateScope();
         await scope.ServiceProvider.GetRequiredService<EraseExpired>().ExecuteAsync(TestContext.Current.CancellationToken);
     }
 }

@@ -498,12 +498,8 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
         return reviews!.Additions;
     }
 
-    private static async Task<CollectionResponse> ReadCollectionAsync(HttpClient member) =>
-        await member.GetFromJsonAsync<CollectionResponse>(
-            new Uri("/me/collection", UriKind.Relative),
-            ApiJson.Options,
-            TestContext.Current.CancellationToken)
-        ?? throw new InvalidOperationException("The collection is empty.");
+    private static Task<CollectionResponse> ReadCollectionAsync(HttpClient member) =>
+        member.ReadAsync<CollectionResponse>("/me/collection");
 
     private static async Task<int> ExperienceAsync(HttpClient member) =>
         (await ReadCollectionAsync(member)).Progress.Experience;

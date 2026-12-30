@@ -222,7 +222,7 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
 
         (await ApproveAsync(change, BeerField.Color)).Should().Be(HttpStatusCode.NotFound);
         (await DecideAsync($"claims/{claim!.Id}/approval")).Should().Be(HttpStatusCode.NotFound);
-        (await FindBeerAsync(_wrong))!.Name.Should().Be("Postiche Lune");
+        (await api.FindBeerAsync(_wrong))!.Name.Should().Be("Postiche Lune");
         (await BeerOfTheCodeAsync()).Should().Be(_wrong);
     }
 
@@ -299,7 +299,7 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
         (await ApproveAsync(change, BeerField.Color)).Should().Be(HttpStatusCode.NoContent);
         (await ApproveAsync(change, BeerField.Color)).Should().Be(HttpStatusCode.NoContent);
 
-        (await FindBeerAsync(_wrong))!.Color.Should().Be(BeerColor.Amber);
+        (await api.FindBeerAsync(_wrong))!.Color.Should().Be(BeerColor.Amber);
         (await ExperienceAsync()).Should().Be(50);
     }
 
@@ -319,7 +319,7 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
         (await ApproveAsync(change, [.. change.Corrections.Select(correction => correction.Field)]))
             .Should().Be(HttpStatusCode.NoContent);
 
-        (await FindBeerAsync(_wrong)).Should().BeEquivalentTo(new
+        (await api.FindBeerAsync(_wrong)).Should().BeEquivalentTo(new
         {
             Name = "Postiche Rousse",
             Variant = "Rousse",
@@ -353,7 +353,7 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
         (await ApproveAsync(change, BeerField.Color, BeerField.Style)).Should().Be(HttpStatusCode.NotFound);
         (await ApproveAsync(change, BeerField.Color, BeerField.AlcoholByVolume)).Should().Be(HttpStatusCode.NoContent);
 
-        (await FindBeerAsync(_wrong)).Should().BeEquivalentTo(new
+        (await api.FindBeerAsync(_wrong)).Should().BeEquivalentTo(new
         {
             Name = "Postiche Lune",
             Color = BeerColor.Red,
@@ -371,7 +371,7 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
         await SuggestAsync(_wrong, "alcoholByVolume", "7");
         await ApproveAsync((await ReadChangesAsync(_wrong)).Single(), BeerField.AlcoholByVolume);
 
-        (await FindBeerAsync(_wrong))!.AlcoholByVolume.Should().Be(7m);
+        (await api.FindBeerAsync(_wrong))!.AlcoholByVolume.Should().Be(7m);
         (await ExperienceAsync()).Should().Be(50);
     }
 
@@ -442,7 +442,7 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
 
         (await DecideAsync($"change-requests/{change.Id}/rejection")).Should().Be(HttpStatusCode.NoContent);
 
-        (await FindBeerAsync(_wrong))!.AlcoholByVolume.Should().BeNull();
+        (await api.FindBeerAsync(_wrong))!.AlcoholByVolume.Should().BeNull();
         (await ExperienceAsync()).Should().Be(45);
     }
 
@@ -681,9 +681,6 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
             .Where(code => code.Gtin == _code)
             .Select(code => code.BeerId)
             .SingleAsync(TestContext.Current.CancellationToken));
-
-    private Task<Beer?> FindBeerAsync(BeerId id) => api.InDatabaseAsync(context =>
-        context.Beers.SingleOrDefaultAsync(beer => beer.Id == id, TestContext.Current.CancellationToken));
 
     private Task<ReviewStatus> StatusOfTheClaimAsync() => api.InDatabaseAsync(context =>
         context.CodeClaims
