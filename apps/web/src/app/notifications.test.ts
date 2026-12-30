@@ -57,18 +57,18 @@ describe('openNotification', () => {
   })
 })
 
+function openApp(shownPath = '/app/collection') {
+  const worker = new EventTarget()
+  const app = { shownPath: () => shownPath, visit: vi.fn(), readAgain: vi.fn() }
+  visitFromNotifications(worker, app)
+  const receive = (data: unknown) => worker.dispatchEvent(new MessageEvent('message', { data }))
+  return { ...app, receive }
+}
+
 describe('visitFromNotifications', () => {
   afterEach(() => {
     vi.useRealTimers()
   })
-
-  function openApp(shownPath = '/app/collection') {
-    const worker = new EventTarget()
-    const app = { shownPath: () => shownPath, visit: vi.fn(), readAgain: vi.fn() }
-    visitFromNotifications(worker, app)
-    const receive = (data: unknown) => worker.dispatchEvent(new MessageEvent('message', { data }))
-    return { ...app, receive }
-  }
 
   it('visits the page that a notification asks for, and no other message', () => {
     const { visit, readAgain, receive } = openApp()
