@@ -81,10 +81,24 @@ public sealed class BreweryLogoTests(PostgresApiFixture api) : IClassFixture<Pos
         (await RemoveAsync(_brewery)).Should().Be(HttpStatusCode.NoContent);
 
         (await ReadPageAsync()).Logo.Should().BeNull();
-        api.Photos.Photos.Should().NotContainKey(name.OfLogo);
+        api.Photos.Photos.Should().NotContainKey(name.OfLogo());
         using var answer = await GetAsync(address);
         answer.StatusCode.Should().Be(HttpStatusCode.NotFound);
         (await RemoveAsync(_brewery)).Should().Be(HttpStatusCode.NoContent);
+    }
+
+    [Fact]
+    public async Task Still_shows_a_logo_that_it_could_not_erase()
+    {
+        var name = await GiveLogoAsync();
+        api.Photos.Unreachable = name.OfLogo();
+
+        (await RemoveAsync(_brewery)).Should().Be(HttpStatusCode.InternalServerError);
+        api.Photos.Unreachable = null;
+
+        (await FindEntryAsync()).Logo.Should().NotBeNull();
+        (await RemoveAsync(_brewery)).Should().Be(HttpStatusCode.NoContent);
+        (await FindEntryAsync()).Logo.Should().BeNull();
     }
 
     [Fact]
@@ -106,7 +120,7 @@ public sealed class BreweryLogoTests(PostgresApiFixture api) : IClassFixture<Pos
     {
         var name = PhotoName.Generate();
         Photo.TryCreate(Picture, out var picture);
-        await api.Photos.SaveAsync(name.OfLogo, picture!, TestContext.Current.CancellationToken);
+        await api.Photos.SaveAsync(name.OfLogo(), picture!, TestContext.Current.CancellationToken);
         await api.InDatabaseAsync(context => context.Breweries
             .Where(brewery => brewery.Id == new BreweryId(_brewery))
             .ExecuteUpdateAsync(

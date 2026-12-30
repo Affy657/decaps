@@ -57,7 +57,6 @@
 }
 
 .toFind .logo {
-  filter: grayscale(1);
   opacity: var(--opacity-logo-to-find);
 }
 

@@ -31,10 +31,10 @@ public sealed class BreweryLogoTests
     {
         var name = PhotoName.Generate();
 
-        PhotoName[] kept = [name, name.OfLogo, name.InCatalog(PhotoSize.Small), name.InCatalog(PhotoSize.Large)];
+        PhotoName[] kept = [name, name.OfLogo(), name.InCatalog(PhotoSize.Small), name.InCatalog(PhotoSize.Large)];
 
         kept.Should().OnlyHaveUniqueItems();
-        PhotoName.TryCreate(name.OfLogo.Value, out _).Should().BeFalse();
+        PhotoName.TryCreate(name.OfLogo().Value, out _).Should().BeFalse();
     }
 
     private static Photo Read(byte[] content) =>

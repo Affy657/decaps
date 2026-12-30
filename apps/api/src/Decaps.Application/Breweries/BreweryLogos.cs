@@ -10,7 +10,7 @@ public sealed class BreweryLogos(IBreweries breweries, IPhotoStore photos)
     public async Task<Photo?> ReadAsync(BreweryId brewery, string typedName, CancellationToken cancellationToken) =>
         PhotoName.TryCreate(typedName, out var name)
         && (await breweries.FindAsync(brewery, cancellationToken))?.Logo == name
-            ? await photos.ReadAsync(name.OfLogo, cancellationToken)
+            ? await photos.ReadAsync(name.OfLogo(), cancellationToken)
             : null;
 
     public async Task<CatalogChange> RemoveAsync(BreweryId brewery, CancellationToken cancellationToken)
@@ -22,7 +22,7 @@ public sealed class BreweryLogos(IBreweries breweries, IPhotoStore photos)
 
         if (known.Logo is { } logo)
         {
-            await photos.EraseAsync(logo.OfLogo, cancellationToken);
+            await photos.EraseAsync(logo.OfLogo(), cancellationToken);
             await breweries.ShowLogoAsync(brewery, logo: null, cancellationToken);
         }
 

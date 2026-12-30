@@ -138,8 +138,40 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
         var logo = await FindLogoAsync(brewery);
 
         summary.Should().Contain("1 logos published");
-        api.Photos.Photos[logo!.Value.OfLogo].Content.ToArray().Should().Equal(SamplePhotos.LosslessWebp(400, 400));
-        api.Photos.Photos.Should().NotContainKey(former!.Value.OfLogo);
+        api.Photos.Photos[logo!.Value.OfLogo()].Content.ToArray().Should().Equal(SamplePhotos.LosslessWebp(400, 400));
+        api.Photos.Photos.Should().NotContainKey(former!.Value.OfLogo());
+    }
+
+    [Fact]
+    public async Task Tells_which_former_logo_it_could_not_erase()
+    {
+        var brewery = Guid.CreateVersion7();
+        await WriteAsync("logo.webp", SamplePhotos.LossyWebp(400, 400));
+        await PublishAsync(Decisions(
+            breweries: [Described(brewery, $"Brasserie {brewery}")],
+            logos: [new { brewery, file = "logo.webp" }]));
+        var former = (await FindLogoAsync(brewery))!.Value;
+        api.Photos.Unreachable = former.OfLogo();
+
+        var summary = await PublishAsync(Decisions(logos: [new { brewery, file = "logo.webp" }]));
+        api.Photos.Unreachable = null;
+
+        summary.Should().EndWith($", logos left to erase: {former.OfLogo().Value}");
+        (await FindLogoAsync(brewery)).Should().NotBe(former);
+    }
+
+    [Fact]
+    public async Task Only_keeps_the_last_logo_of_a_brewery_named_twice()
+    {
+        var brewery = Guid.CreateVersion7();
+        await WriteAsync("logo.webp", SamplePhotos.LossyWebp(400, 400));
+        var before = StoredLogos();
+
+        await PublishAsync(Decisions(
+            breweries: [Described(brewery, $"Brasserie {brewery}")],
+            logos: [new { brewery, file = "logo.webp" }, new { brewery, file = "logo.webp" }]));
+
+        StoredLogos().Except(before).Should().Equal((await FindLogoAsync(brewery))!.Value.OfLogo());
     }
 
     [Fact]
@@ -148,12 +180,14 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
         await WritePhotosAsync();
         await WriteAsync("logo.webp", SamplePhotos.LossyWebp(400, 400));
         var unknown = Guid.CreateVersion7();
+        var before = StoredLogos();
 
         var lost = () => PublishAsync(Decisions(logos: [new { brewery = unknown, file = "logo.webp" }]));
         var small = () => PublishAsync(Decisions(logos: [new { brewery = unknown, file = "small.webp" }]));
 
         await lost.Should().ThrowAsync<InvalidDataException>().WithMessage($"Nothing published, NotFound: {unknown}");
         await small.Should().ThrowAsync<InvalidDataException>().WithMessage("Expected a logo 400 px on each side*: small.webp");
+        StoredLogos().Should().BeEquivalentTo(before);
     }
 
     [Fact]
@@ -463,6 +497,9 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
 
     private Task<Brewery?> FindBreweryAsync(Guid id) => api.InDatabaseAsync(context =>
         context.Breweries.AsNoTracking().SingleOrDefaultAsync(brewery => brewery.Id == new BreweryId(id), TestContext.Current.CancellationToken));
+
+    private List<PhotoName> StoredLogos() =>
+        [.. api.Photos.Photos.Keys.Where(name => name.Value.StartsWith("logo-", StringComparison.Ordinal))];
 
     private async Task<PhotoName?> FindLogoAsync(Guid brewery) => (await FindBreweryAsync(brewery))!.Logo;
 

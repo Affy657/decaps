@@ -1,5 +1,5 @@
 import type { Profile } from '@/shared/api/client'
-import { answering, DONE } from '@/shared/simulation/simulation'
+import { answering, DONE, onceSent } from '@/shared/simulation/simulation'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
 import { CATALOG_BEER, COLLECTION, SERIES, WISHES } from './sampleBeers'
 import { LOGOS, MAPPED_BREWERIES } from './sampleBreweries'
@@ -73,6 +73,10 @@ export const memberAnswers = (profile: Profile): SimulatedAnswers => ({
   'GET /admin/catalog-gaps': answering(NOTHING_TO_COMPLETE),
   'GET /admin/beers': answering(ENTRIES),
   'GET /admin/beers/{beer}': answering(ENTRY),
-  'GET /admin/breweries': answering(BREWERIES),
+  'GET /admin/breweries': onceSent(
+    'DELETE /admin/breweries/{brewery}/logo',
+    answering(BREWERIES),
+    answering(BREWERIES.map((brewery) => ({ ...brewery, logo: null }))),
+  ),
   'GET /admin/members/{username}/additions': answering(SUSPENDED_MEMBER),
 })
