@@ -1,8 +1,0 @@
-{
-  "kind": "added",
-  "changelog": "**A mark on the icon of the app** while notifications are new: a number on iPhone, the dot of the phone on Android.",
-  "news": {
-    "fr": "L’icône de l’appli te fait signe quand une notification t’attend. Il faut avoir activé les notifications.",
-    "en": "The icon of the app gives you a sign when a notification is waiting. Notifications need to be on."
-  }
-}
