@@ -1,9 +1,11 @@
 import { Link } from 'react-router'
 import type { WorldPlace } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
+import { RisingNumber } from '@/shared/components/CountingNumber/RisingNumber'
 import { BEER_COLORS } from '@/shared/domain/beer'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { memberPath, PATHS } from '@/shared/paths'
+import type { NumberName } from '@/shared/shownNumbers'
 import styles from './RankingRow.module.css'
 
 const FROM_LEFT_TO_RIGHT = [...BEER_COLORS, null]
@@ -34,7 +36,11 @@ function BarOfColors({ place: { colors, beerCount }, longest }: RankingRowProps)
   )
 }
 
-export function RankingRow({ place, longest }: RankingRowProps) {
+export function RankingRow({
+  place,
+  longest,
+  risesAs,
+}: RankingRowProps & { readonly risesAs: NumberName }) {
   const { beer, common, friends } = useTexts()
   const { username, beerCount, isYou, rank } = place
   const name = isYou ? friends.you : username
@@ -50,7 +56,13 @@ export function RankingRow({ place, longest }: RankingRowProps) {
         <span className={styles.name}>{name}</span>
         <BarOfColors place={place} longest={longest} />
       </span>
-      <strong className={styles.count}>{common.number(beerCount)}</strong>
+      <strong className={styles.count}>
+        {isYou ? (
+          <RisingNumber name={risesAs} value={beerCount} write={common.number} />
+        ) : (
+          common.number(beerCount)
+        )}
+      </strong>
     </Link>
   )
 }

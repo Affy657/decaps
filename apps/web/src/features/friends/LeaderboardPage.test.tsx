@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { Pile, WorldPlace } from '@/shared/api/client'
+import { countsIn } from '@/shared/test/counting'
+import { keepShownNumber } from '@/shared/shownNumbers'
 import { heldAnswer, refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { openFriends } from './openFriends'
 import { rankPiles } from './ranking'
@@ -51,7 +53,10 @@ const positionsMarked = (ranking: HTMLElement, style: string | undefined) =>
 const barIn = (row: HTMLElement) => row.querySelector<HTMLElement>(`.${rowStyles['bar']}`)
 
 describe('LeaderboardPage', () => {
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    localStorage.clear()
+    vi.unstubAllGlobals()
+  })
 
   it('ranks my friends, and leads to each member and to my own profile', async () => {
     answerWith(PILES)
@@ -69,6 +74,16 @@ describe('LeaderboardPage', () => {
     ).toEqual(['/app/members/In%C3%A8s', '/app/profile', '/app/members/Th%C3%A9o'])
     expect(positionsMarked(ranking, styles['mine'])).toEqual([1])
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('counts my rank and my beers when I climbed, and those of nobody else', async () => {
+    keepShownNumber('friendsRank', 3)
+    keepShownNumber('friendsBeers', 46)
+    answerWith(PILES)
+    const { container } = openFriends('/app/friends')
+    const ranking = await findRanking('Tes amis')
+    expect(countsIn(ranking)).toEqual(['46'])
+    expect(countsIn(container)).toEqual(['3', '46'])
   })
 
   it('gives the same rank to equal members', async () => {

@@ -8,6 +8,7 @@ import { EMPTY_LOG, keepDrinkLog, readDrinkLog } from '@/shared/drinkLog'
 import { readRecentBeers, rememberBeer } from '@/shared/recentBeers'
 import { areStrikesKnown, rememberStrikes } from '@/shared/strikesKnown'
 import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
+import { keepShownNumber, readShownNumber } from '@/shared/shownNumbers'
 import { forgetNotifyingPhone, stubNotifyingPhone } from '@/shared/test/notifyingPhone'
 import { isProfile } from './copiedProfile'
 import { useOpenSession } from './useOpenSession'
@@ -59,6 +60,12 @@ describe('what the phone knows of a member', () => {
     rememberStrikes()
     await signOut()
     expect(areStrikesKnown()).toBe(false)
+  })
+
+  it('does not count the numbers of the next member from those of the last one', async () => {
+    keepShownNumber('beers', 47)
+    await signOut()
+    expect(readShownNumber('beers')).toBeNull()
   })
 
   it('erases the copies of the phone when they sign out', async () => {

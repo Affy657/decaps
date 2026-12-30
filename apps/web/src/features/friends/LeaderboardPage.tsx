@@ -90,9 +90,10 @@ export function FriendsLeaderboardPage() {
         const places = rankPiles(piles)
         return (
           <>
-            <MyPlace places={places} among={friends.amongFriends} />
+            <MyPlace places={places} among={friends.amongFriends} risesAs="friendsRank" />
             <Ranking
               title={friends.yourFriends}
+              risesAs="friendsBeers"
               places={places}
               seeWhole={friends.seeAllPlaces(places.length)}
             />
@@ -118,9 +119,10 @@ export function WorldLeaderboardPage() {
           </Card>
         ) : (
           <>
-            <MyPlace places={places} among={friends.inTheWorld} />
+            <MyPlace places={places} among={friends.inTheWorld} risesAs="worldRank" />
             <Ranking
               title={friends.world}
+              risesAs="worldBeers"
               places={places}
               seeWhole={
                 places.length < FIRST_OF_THE_WORLD

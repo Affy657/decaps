@@ -4,6 +4,8 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { toRating } from '@/shared/domain/rating'
+import { countsIn } from '@/shared/test/counting'
+import { keepShownNumber } from '@/shared/shownNumbers'
 import { withApp } from '@/shared/test/withApp'
 import type { CollectedBeer } from './collectedBeer'
 import { CollectionPage } from './CollectionPage'
@@ -81,6 +83,13 @@ describe('CollectionPage', () => {
     collect([BLONDE])
     open()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('counts the count when a beer was added since the last visit', () => {
+    keepShownNumber('beers', 1)
+    open()
+    const title = screen.getByRole('heading', { level: 1, name: '2 bières' })
+    expect(countsIn(title)).toEqual(['1 bière'])
   })
 
   it('counts every format next to the beers', () => {

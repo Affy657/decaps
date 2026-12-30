@@ -15,6 +15,8 @@ import { MissingFrame } from '@/shared/components/MessageScreen/MissingFrame'
 import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
 import { QrCode } from '@/shared/components/QrCode/QrCode'
+import { CountingNumber } from '@/shared/components/CountingNumber/CountingNumber'
+import { RisingNumber } from '@/shared/components/CountingNumber/RisingNumber'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { initialOf } from '@/shared/domain/member'
@@ -228,6 +230,17 @@ export function FeedbackSpecimens() {
             }}
           />
         </Row>
+      </Specimen>
+      <Specimen name="CountingNumber">
+        <p>
+          <CountingNumber from={0} to={47} write={texts.collection.beers} />
+        </p>
+        <p>
+          <CountingNumber from={1185} to={12_110} write={texts.myLevel.experience} />
+        </p>
+      </Specimen>
+      <Specimen name="RisingNumber">
+        <RisingNumber name="beers" value={47} write={texts.collection.beers} />
       </Specimen>
       <Specimen name="ProgressBar">
         {SAMPLE_RATIOS.map((ratio) => (

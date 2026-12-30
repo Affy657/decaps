@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
+import { RisingNumber } from '@/shared/components/CountingNumber/RisingNumber'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { fittingOnOneLine } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -40,7 +41,9 @@ export function MyLevel(props: LevelDetailsProps) {
       >
         <span className={styles.line}>
           <span className={styles.words} style={fittingOnOneLine(words, remaining)}>
-            <strong className={styles.number}>{words}</strong>
+            <strong className={styles.number}>
+              <RisingNumber name="level" value={level} write={newBeer.level} />
+            </strong>
             <span className={styles.remaining}>{remaining}</span>
           </span>
           <ChevronRight className={styles.chevron} aria-hidden="true" />

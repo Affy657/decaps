@@ -11,6 +11,7 @@ import { PROFILE_KEY } from '@/shared/api/queryClient'
 import { forgetComparedPrices } from '@/shared/comparedPrices'
 import { forgetDrinkLog } from '@/shared/drinkLog'
 import { forgetRecentBeers } from '@/shared/recentBeers'
+import { forgetShownNumbers } from '@/shared/shownNumbers'
 import { forgetStrikes } from '@/shared/strikesKnown'
 import {
   closeSession,
@@ -33,6 +34,7 @@ function forgetLastMember(queryClient: QueryClient): void {
   forgetRecentBeers()
   forgetComparedPrices()
   forgetStrikes()
+  forgetShownNumbers()
   forgetCopies()
   queryClient.getMutationCache().clear()
   queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== PROFILE_KEY[0] })

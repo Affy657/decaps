@@ -22,6 +22,7 @@ export function MyFigures({ beers, seriesFigure }: MyFiguresProps) {
   if (beers.length === 0 && (extras ?? []).length === 0) return null
   return (
     <CollectionFigures
+      isMine
       beerCount={beers.length}
       formatCount={beers.flatMap(({ formats }) => formats).length}
       extraCount={extras?.length}

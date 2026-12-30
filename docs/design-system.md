@@ -224,6 +224,14 @@ The `Badge` of a member as the API gives them, photo and tier included. Lists an
 
 A share that is known, such as the level. `ratio` goes from 0 to 1, and `ariaLabel` says of what. `ariaValueText` replaces the percentage read aloud when the share means something else, such as 3.4 out of 5.
 
+### CountingNumber
+
+A number that counts up fast, then slows down. It keeps the width of the number it reaches, and a screen reader only hears that one. `--count-at` delays it, for a number that appears later.
+
+### RisingNumber
+
+A `CountingNumber` for what grows from one visit to the next, such as the beers or the rank. It remembers on the phone the last number shown under a `name`, and counts only when it went up, or when a rank got closer to the first one. For the member's own numbers, never for those of somebody else.
+
 ### QrCode
 
 A link that a phone reads from the screen: the modules in brown on the yellow of the app, caps in the three eyes and the cap of the app in the middle. It keeps the same colors in both themes, because a reader needs dark on light. `ariaLabel` says where it leads. A shorter link makes bigger modules, easier to read from afar. Offer the same link in another way next to it, for someone on this phone.

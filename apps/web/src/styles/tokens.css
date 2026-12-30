@@ -270,6 +270,8 @@
   --duration-burst: 520ms;
   --duration-refusal: 420ms;
   --duration-spray: 1.1s;
+  --duration-count: 900ms;
+  --count-delay: 350ms;
   --duration-tremble: 180ms;
   --duration-overflow: 1.1s;
   --duration-drain: 900ms;

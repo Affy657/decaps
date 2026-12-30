@@ -21,8 +21,11 @@ export function Gains({ answer, format }: GainsProps) {
     answer.outcome === 'otherFormatOwned' &&
     answer.beer.formats.some((owned) => owned.format === format)
   if (isAlreadyThere) return null
-  const earned = <EarnedExperience experience={earnedExperience} progress={progress} />
-  if (!isOwned(answer)) return earned
+  const isEarned = isOwned(answer)
+  const earned = (
+    <EarnedExperience experience={earnedExperience} progress={progress} isEarned={isEarned} />
+  )
+  if (!isEarned) return earned
   const isNew = answer.outcome === 'newBeer'
   return (
     <Card className={styles.gains}>
