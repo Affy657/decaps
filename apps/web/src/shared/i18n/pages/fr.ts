@@ -1,7 +1,7 @@
 import { dayInSentenceIn, momentIn } from '../days'
 import { browserNames, systemNames } from '../deviceNames'
 import type { NotificationTrial } from '@/shared/api/client'
-import type { BeerStyle } from '@/shared/domain/beer'
+import type { BeerColor, BeerStyle } from '@/shared/domain/beer'
 import { countOf, dateFormat, dayFormat, numberFormat, ofName, withFirst } from '../frenchWording'
 
 const dayInSentence = dayInSentenceIn('fr-FR')
@@ -469,13 +469,41 @@ export const fr = {
       keep: 'Garder le blâme',
     },
   },
-  styleGuide: {
-    what: 'Ce que c’est',
+  guide: {
     origin: 'D’où ça vient',
-    yourBeers: 'Tes bières',
-    none: 'Tu n’en as pas dans ta collection.',
     seeInCollection: 'Voir dans ma collection',
-    otherStyles: 'Les autres styles',
+    colors: {
+      blonde: {
+        what: 'Une bière faite avec des céréales séchées doucement, qui gardent une couleur de paille ou d’or. C’est la couleur la plus courante, mais elle ne dit pas tout du goût\u00a0: une pils et une triple sont blondes toutes les deux, et elles ne se ressemblent pas.',
+        origin:
+          'En Europe centrale, presque toutes les bières étaient brunes avant 1840, car on séchait les céréales au-dessus d’un feu difficile à régler. De l’air chaud, sans flamme, les a gardées claires. En 1842, à Pilsen, aujourd’hui en Tchéquie, un brasseur bavarois en a tiré une lager dorée que l’on a ensuite copiée partout.',
+      },
+      white: {
+        what: 'Une bière de blé, souvent trouble. Elle est plutôt jaune pâle que blanche, et son voile vient du blé et de la levure. Elle est un peu acidulée, avec des notes d’agrumes et d’épices en Belgique, de banane et de clou de girofle en Allemagne.',
+        origin:
+          'D’Allemagne et de Belgique. En Bavière, on l’a appelée blanche parce qu’elle était plus pâle que les brunes. À Hoegaarden, en Belgique, la dernière brasserie qui en faisait a fermé en 1957. Pierre Celis, un laitier de la ville, l’a relancée en 1966.',
+      },
+      amber: {
+        what: 'Une bière cuivrée, entre la blonde et la brune. Ses céréales ont chauffé un peu plus fort, et une partie a souvent caramélisé, d’où un léger goût de caramel et de pain grillé. C’est une couleur, pas une recette\u00a0: une pale ale, une bière de garde ou une lager peuvent être ambrées.',
+        origin:
+          'De plusieurs pays. En 1841, près de Vienne, Anton Dreher a vendu une lager ambrée, grâce à une façon anglaise de sécher les céréales à l’air chaud. Dans le nord de la France, beaucoup de bières de garde sont ambrées aussi.',
+      },
+      red: {
+        what: 'Une bière aux reflets rouges, qui viennent de céréales caramélisées ou d’une petite part de céréales très grillées. Certaines sont douces, avec un goût de caramel, d’autres sont acides. Une bière aux cerises ou aux framboises peut aussi être rouge, à cause des fruits.',
+        origin:
+          'De Belgique et d’Irlande, surtout. En Flandre-Occidentale, des rouges acides vieillissent un an ou plus, souvent dans de grands fûts de chêne. Les rousses d’Irlande sont plus douces, et personne ne sait vraiment quand elles sont nées.',
+      },
+      brown: {
+        what: 'Une bière faite avec des céréales séchées plus fort ou grillées, qui rappellent le pain, la noisette, le caramel ou le chocolat. Brune ne veut pas dire forte, car une brune peut être plus légère qu’une blonde.',
+        origin:
+          'C’était la couleur la plus courante en Europe centrale avant les blondes. À Londres, on parlait déjà de «\u00a0brown ale\u00a0» à la fin du XVIIe siècle. Munich a gardé sa lager brune, la dunkel, un mot allemand qui veut dire «\u00a0foncé\u00a0».',
+      },
+      black: {
+        what: 'Une bière si foncée que la lumière passe à peine. Une petite part de céréales très grillées suffit à la colorer, et donne des notes de café ou de chocolat noir. Elle n’est pas plus forte pour autant\u00a0: beaucoup font autour de 5\u00a0%.',
+        origin:
+          'D’Angleterre, d’Irlande et d’Allemagne, surtout. En 1817, Daniel Wheeler a trouvé comment griller les céréales dans un tambour, comme le café, et les brasseurs de Londres s’en sont vite servis pour leur porter. L’Allemagne a sa lager noire, la schwarzbier.',
+      },
+    } satisfies Record<BeerColor, { what: string; origin: string }>,
     styles: {
       lager: {
         what: 'Une bière qui fermente au froid, puis qui repose au frais. C’est la famille la plus répandue dans le monde, et la pils en fait partie. Elle a en général un goût net, avec peu d’arômes de fruits.',
@@ -533,6 +561,16 @@ export const fr = {
           'On en buvait déjà en Bavière vers 1900, sous le nom de Radler, qui veut dire «\u00a0cycliste\u00a0». On raconte qu’un aubergiste l’a inventé pour des cyclistes près de Munich en 1922, mais des textes en parlent avant.',
       },
     } satisfies Record<BeerStyle, { what: string; origin: string }>,
+    formats: {
+      title: 'Les formats',
+      light:
+        'Le contenant joue sur le goût, à cause de la lumière. Elle abîme le houblon et donne à la bière une odeur de putois. La canette et le fût ne laissent rien passer. Le verre brun protège bien, le verre vert ou transparent presque pas.',
+      quantity: 'La quantité',
+      units:
+        'À degré égal, un plus grand format contient plus d’alcool. À 5\u00a0%, une 33\u00a0cl compte pour 1,3 unité, une 50\u00a0cl pour 2 et une 75\u00a0cl pour 3. Une 75\u00a0cl remplit trois verres de 25\u00a0cl, donc elle se partage bien.',
+      origin:
+        'La canette est arrivée bien après la bouteille. Une brasserie américaine, Krueger, a vendu les premières bières en canette en 1935.',
+    },
   },
   calculators: {
     title: 'Calculateurs',
@@ -1146,9 +1184,6 @@ export const fr = {
         tooManyCorrections: 'Trop de changements proposés',
         correctionsBlocked: 'Changements bloqués',
         beerRemoved: 'Bière retirée du catalogue',
-        styleWithoutBeer: 'Style sans bière',
-        styleFull: 'Style très rempli',
-        styleFailure: 'Style, collection en panne',
       },
       activity: {
         empty: 'Aucune actualité',

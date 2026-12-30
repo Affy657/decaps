@@ -254,12 +254,12 @@ The beer page was drawn again on 2026-12-30. Adrien chose it among three drawing
 
 | From top to bottom | What it does |
 |---|---|
-| The beer in large, tilted, with its name, its color, its style, its strength and its date beside it | Shows one format at a time. Below, one chip for each format changes the one that is shown, in a row that scrolls sideways. A single format is written there |
+| The beer in large, tilted, with its name, its color, its style, its strength and its date beside it | Shows one format at a time. Below, one chip for each format changes the one that is shown, in a row that scrolls sideways. A single format is written there. The information button beside them opens one sheet for all the formats. Adrien chose the sheet over a page on 2026-12-30 |
 | The heart, the sending and the menu | The menu holds the actions that are rare: share, suggest a change, remove the rating, remove the beer |
 | "Ta note" | The stars and the taste. The cap with the figure only shows under a finger that slides |
 | "Il manque son degré et sa photo" | One line. It asks at once when a single thing is missing, else it opens the list. Left out on a complete page |
 | "2 amis l'ont aussi" | One card: a cap for each friend with their rating as a medal, who raised a glass, then the average rating, the hearts and the owners of all the members. The hearts are left out while fewer than three members have the beer, since they would tell who gave them. The title is "Tous les membres" when no friend has the beer |
-| "La bière" | One card: the average taste once three members noted the beer, the units of alcohol, the formats found, the links to your beers of that color and to the guide of the style, the story, then the brewery, in three lines at most, and its country. What nobody knows is left out |
+| "La bière" | One card: the average taste once three members noted the beer, the units of alcohol, the formats found, the color and the style, which each open a sheet that tells what it is and where it comes from, the story, then the brewery, in three lines at most, and its country. What nobody knows is left out |
 
 **A white pill is always something to touch.** What only informs is plain text.
 
