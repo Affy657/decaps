@@ -1059,7 +1059,7 @@ export const fr = {
     scanToRate: 'Scanne-la pour la noter.',
     photoMissing: 'Il manque sa photo',
     formatPhotoMissing: 'Il manque la photo de ce format',
-    takeItsPhoto: 'Prends-la en photo.',
+    takeItsPhoto: 'Prends ta bière en photo.',
     unchecked:
       'Un membre vient d’ajouter cette bière, et on n’a pas encore vérifié sa fiche. Tu verras son nom quand ce sera fait, ou dès que tu l’auras dans ta collection.',
     missing: 'Cette bière n’est plus au catalogue',

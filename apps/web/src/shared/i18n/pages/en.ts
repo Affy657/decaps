@@ -45,7 +45,7 @@ export const en: PageTexts = {
       formats:
         'The can and the bottle of the same beer count as two formats. If you scan the same format again, it doesn’t count twice.',
       level:
-        'Your level goes up when you find a new beer or a new format, and when you complete the catalog.',
+        'Your level goes up when you find a new beer or a new format, and when you add info to the catalog.',
       series: 'An album counts once you have found all of its beers.',
       breweries: 'A brewery counts as soon as you have one of its beers.',
       countries: 'A country counts as soon as you have a beer from one of its breweries.',
