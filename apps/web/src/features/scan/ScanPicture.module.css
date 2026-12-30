@@ -1,4 +1,6 @@
 .picture {
+  --landing-at: calc(var(--reveal-beer) * 0.7);
+
   position: relative;
 }
 
@@ -20,4 +22,14 @@
 .icon {
   width: var(--cap-icon-size);
   height: var(--cap-icon-size);
+}
+
+.dropping {
+  animation: drop var(--reveal-beer) var(--ease-land) both;
+}
+
+@keyframes drop {
+  from {
+    transform: translateY(-60vh) rotate(-24deg);
+  }
 }

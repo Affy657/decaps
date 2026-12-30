@@ -88,6 +88,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0080](0080-the-logo-of-a-brewery.md) | The logo of a brewery, on its beer mat | Accepted |
 | [0081](0081-leaderboards-by-statistic.md) | Leaderboards by statistic | Accepted |
 | [0082](0082-the-celebration-comes-with-the-scan.md) | The celebration comes with the scan | Accepted |
+| [0083](0083-joke-about-what-is-not-a-beer.md) | Joke about what is not a beer | Accepted |
 
 ## Format
 

@@ -4,6 +4,7 @@ import { showToCamera } from './camera'
 import { SAMPLE_COLLECTION } from './sampleCollection'
 
 export const CODE = '2000000000015'
+const SHAMPOO_CODE = '3600542000017'
 export const beer = SAMPLE_COLLECTION.beers.find(({ id }) => id === 'la-factice-blonde')
 export const gained = {
   beer,
@@ -55,8 +56,8 @@ const notABeer = { outcome: 'notABeer', extra: OWNED_CAN?.extra, owned: null }
 export const answerCode = (page: Page, answer: object) =>
   page.route(/\/api\/codes\/\d+$/, (route) => route.fulfill({ json: answer }))
 
-export async function scan(page: Page, answer: object) {
-  await showToCamera(page, CODE)
+export async function scan(page: Page, answer: object, code = CODE) {
+  await showToCamera(page, code)
   await openAsMember(page, '/app/scan')
   await answerCode(page, answer)
   await page.getByRole('button', { name: 'Lancer la caméra' }).click()
@@ -185,6 +186,11 @@ export async function sendFirstBeer(page: Page) {
 export async function scanCan(page: Page) {
   await scan(page, notABeer)
   await expect(page.getByRole('heading', { name: 'Ceci n’est pas une bière' })).toBeVisible()
+}
+
+export async function scanShampoo(page: Page) {
+  await scan(page, unknownCode, SHAMPOO_CODE)
+  await expect(page.getByRole('heading', { name: 'Ça va mousser' })).toBeVisible()
 }
 
 export async function scanOwnedCan(page: Page) {
