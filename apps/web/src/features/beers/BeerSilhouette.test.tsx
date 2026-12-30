@@ -36,6 +36,14 @@ describe('BeerSilhouette', () => {
     expect(container.querySelector(`.${material}`)).toBeInTheDocument()
   })
 
+  it.each([
+    ['blonde', false],
+    ['black', true],
+  ] as const)('writes in white on a dark label only: %s', (color, isDark) => {
+    const { getByText } = render(<BeerSilhouette name="Pipeau" color={color} format="can33" />)
+    expect(getByText('P').classList.contains('onDark')).toBe(isDark)
+  })
+
   it('has the shape of the format', () => {
     const shapes = (['bottle33', 'can33', 'keg500'] as const).map((format) =>
       outlineOf(render(<BeerSilhouette name="Pipeau" color="amber" format={format} />).container),

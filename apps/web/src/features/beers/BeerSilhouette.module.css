@@ -80,3 +80,8 @@
   -webkit-text-stroke: var(--initials-outline) var(--color-outline);
   paint-order: stroke fill;
 }
+
+.onDark {
+  color: var(--color-on-dark-badge);
+  -webkit-text-stroke: 0;
+}

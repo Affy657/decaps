@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import {
   canLines,
   containerOutline,
@@ -24,6 +25,8 @@ const LABELS = {
 }
 
 type Shape = (typeof FORMAT_SHAPES)[BeerFormat]
+
+const DARK_LABELS: ReadonlySet<BeerColor | null> = new Set(['red', 'brown', 'black'])
 
 const isGlass = (shape: Shape) => shape.kind === 'bottle' && shape.hasLabel
 
@@ -90,7 +93,9 @@ export function BeerSilhouette({ name, color, format }: BeerSilhouetteProps) {
         <path className={styles.closure} d={solid} />
         <path className={styles.grooves} d={grooves} />
       </svg>
-      <span className={styles.initials}>{beerInitials(name)}</span>
+      <span className={clsx(styles.initials, DARK_LABELS.has(color) && styles.onDark)}>
+        {beerInitials(name)}
+      </span>
     </span>
   )
 }
