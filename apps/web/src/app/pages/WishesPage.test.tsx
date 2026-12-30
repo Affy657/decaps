@@ -79,7 +79,8 @@ describe('WishesPage', () => {
 
   it('finds a beer in a long list', async () => {
     openWith(...wishesOf(13))
-    await userEvent.type(await screen.findByRole('searchbox'), 'canular 12')
+    await userEvent.type(await screen.findByRole('searchbox'), 'canular 1')
+    await userEvent.click(screen.getByRole('button', { name: 'Canular 12, 1 résultat' }))
     expect(screen.getAllByRole('listitem')).toHaveLength(1)
     await userEvent.type(screen.getByRole('searchbox'), 'x')
     expect(screen.getAllByText('Pas dans ta liste')[0]).toBeInTheDocument()

@@ -29,27 +29,30 @@ const holdsFormats = (category: CrateCategory) => category === 'formats'
 type CratesProps = {
   readonly category: CrateCategory
   readonly order: SeriesOrder
-  readonly search: string
+  readonly label: string
+  readonly toggle: SearchToggle
   readonly username: string | undefined
   readonly series: readonly Series[]
   readonly collection: readonly CollectedBeer[]
 }
 
-function Crates({ category, order, search, username, series, collection }: CratesProps) {
+function Crates({ category, order, label, toggle, username, series, collection }: CratesProps) {
   const { series: texts } = useTexts()
+  const search = toggle.text ?? ''
   const matches = matchesSearch(search)
   const isSearched = search !== ''
+  const crates = useCrates(series, collection, username)
+  const searched = crates.filter((crate) => holdsFormats(crate.category) === holdsFormats(category))
   const shown = sortCrates(
-    useCrates(series, collection, username).filter((crate) =>
-      isSearched
-        ? holdsFormats(crate.category) === holdsFormats(category) && matches(crate.title)
-        : crate.category === category,
-    ),
+    isSearched
+      ? searched.filter(({ title }) => matches(title))
+      : crates.filter((crate) => crate.category === category),
     order,
   )
   const nothing = holdsFormats(category) ? texts.noBeer : texts.nothing
   return (
     <>
+      <ToolSearch label={label} names={searched.map(({ title }) => title)} search={toggle} />
       <ResultCount count={isSearched ? shown.length : null} nothing={nothing} />
       {shown.length > 0 ? (
         <ul className={styles.crates} aria-label={texts.title}>
@@ -118,7 +121,7 @@ export function CategoryPage({ category, username }: CategoryPageProps) {
     setSearch(text ?? '')
   })
   const showCrates: LoadedSeriesProps['children'] = (series, collection) => (
-    <Crates {...{ category, order, search, username, series, collection }} />
+    <Crates {...{ category, order, label, toggle, username, series, collection }} />
   )
   const label = holdsFormats(category) ? texts.searchBeer : texts.search
   return (
@@ -128,7 +131,6 @@ export function CategoryPage({ category, username }: CategoryPageProps) {
       aboveBar
       aside={<Tools label={label} toggle={toggle} />}
     >
-      <ToolSearch label={label} search={toggle} />
       {username === undefined ? (
         <LoadedSeries loading={<GhostCrates />}>{showCrates}</LoadedSeries>
       ) : (
