@@ -225,7 +225,7 @@ test('the game opens without a network, even for the first time', async ({
 test('a version that arrives while a member uses the app shows once they leave it, at the top of a page', async ({
   page,
 }) => {
-  await openAsMember(page, '/app/friends')
+  await openAsMember(page, '/app/collection')
   await page.getByRole('heading', { level: 1 }).click()
   await page.evaluate(() => {
     document.documentElement.dataset.version = 'old'

@@ -47,6 +47,7 @@ const sornette = (yours: boolean, others: readonly string[]) =>
     cheers: { yours, others: [...others] },
   })
 const theButton = () => screen.findByRole('button', { name: 'Trinquer avec Inès, Sornette' })
+const myPlaceAt = (rank: number) => [{ ...pileWith({ isYou: true }), place: rank, rank }]
 
 describe('ActivityPage', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -294,7 +295,7 @@ describe('ActivityPage', () => {
     )
     expect(await screen.findByRole('link', { name: '128e au monde' })).toHaveAttribute(
       'href',
-      '/app/friends#world',
+      '/app/friends/world',
     )
     expect(await axe(container)).toHaveNoViolations()
   })
@@ -309,6 +310,28 @@ describe('ActivityPage', () => {
     await screen.findByRole('heading', { name: 'C’est le calme plat' })
     expect(screen.getByRole('link', { name: 'Tes amis' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Le monde' })).toBeInTheDocument()
+  })
+
+  it('reads my ranks again too when one retry follows an outage', async () => {
+    let isDown = false
+    const whenUp = (json: unknown) => () =>
+      isDown ? refusal(400, 'unexpected')() : Response.json(json)
+    const world = vi.fn(whenUp(myPlaceAt(128)))
+    stubFeed({
+      'GET /me/feed': whenUp([friendBeerWith()]),
+      'GET /me/leaderboard': replying([]),
+      'GET /me/leaderboard/world': world,
+    })
+    const { client } = openFriends('/app/activity')
+    await screen.findByRole('link', { name: '128e au monde' })
+    isDown = true
+    await act(() => client.invalidateQueries())
+    await screen.findByText(/De mémoire/)
+    isDown = false
+    world.mockImplementation(whenUp(myPlaceAt(127)))
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
+    expect(await screen.findByRole('link', { name: '127e au monde' })).toBeInTheDocument()
+    expect(screen.queryByText(/De mémoire/)).not.toBeInTheDocument()
   })
 
   it('folds a long day after four beers', async () => {

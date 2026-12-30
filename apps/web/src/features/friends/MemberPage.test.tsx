@@ -364,7 +364,9 @@ describe('MemberPage', () => {
     expect(requests.map(({ route }) => route)).not.toContain('PUT /me/blocked-members/Lucas')
     await userEvent.click(sheet.getByRole('button', { name: 'Bloquer' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/friends'))
-    expect(await screen.findByRole('heading', { name: 'Classement', level: 1 })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Classement entre\u00a0amis', level: 1 }),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /^Lucas/ })).not.toBeInTheDocument()
   })
 
