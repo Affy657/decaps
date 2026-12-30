@@ -145,7 +145,7 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
             {
                 if (kept == duplicate
                     || !await ExistsAsync(kept, cancellationToken)
-                    || await context.RemoveBeerAsync(duplicate, cancellationToken) != CatalogChange.Done)
+                    || !await ExistsAsync(duplicate, cancellationToken))
                 {
                     return CatalogChange.NotFound;
                 }
@@ -169,7 +169,7 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
                 await MoveSentAsync(kept, duplicate, cancellationToken);
                 await MoveWishesAsync(kept, duplicate, cancellationToken);
                 await MoveSeriesAsync(kept, duplicate, cancellationToken);
-                return CatalogChange.Done;
+                return await context.RemoveBeerAsync(duplicate, cancellationToken);
             },
             cancellationToken);
 

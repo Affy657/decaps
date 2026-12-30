@@ -2,6 +2,28 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.44.0] - 2026-12-30
+
+### Added
+
+- **A phone too old for the app is told so**: a page names the version of iOS or Chrome that it needs, instead of a blank or broken screen.
+
+### Changed
+
+- **A lighter beer page**: the name comes before the volume, and everything below fits in three blocks: your rating, your friends, the beer. Removing a rating is now behind the three dots.
+- **A sign-in code belongs to the screen that asked for it**, with its own attempts. A suspended account cannot be replaced with a variant of the same address.
+- **The leaderboard, the activity and the lists of friends** stay fast with a hundred friends and big collections, and the app opens faster when everyone arrives at once.
+- **A limit for the suggested changes**: 50 a day for a member, disputed codes included, and none while their additions are blocked.
+- **Following, raising a glass or sending a beer answers sooner** when the notification service of a phone is slow: the app waits two seconds at most, down from five.
+- **Two backups a day** instead of one, and an email as soon as the database stops answering.
+
+### Fixed
+
+- **A first visit on a bad connection no longer ends on a blank page**: the app loads again by itself, or offers a button to do it.
+- **An update arrives sooner on the phone**: it downloads 51 fewer files, and a refused change that was sent again no longer holds it back.
+- **A new beer has one discoverer only**, even when two members scan it at the same second.
+- **One notification for one gesture**: following a member or raising a glass again within a day no longer notifies them twice.
+
 ## [0.43.2] - 2026-12-30
 
 ### Changed

@@ -1,3 +1,4 @@
+using Decaps.Application;
 using Decaps.Application.Series;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Series;
@@ -84,17 +85,12 @@ public sealed class EfSeriesStore(DecapsDbContext context) : ISeriesStore
     public async Task<bool> DeleteAsync(SeriesId series, CancellationToken cancellationToken) =>
         await context.Series.Where(known => known.Id == series).ExecuteDeleteAsync(cancellationToken) > 0;
 
-    private async Task<SeriesChange> SaveAsync(Func<Task<SeriesChange>> change, CancellationToken cancellationToken)
-    {
-        while (true)
+    private Task<SeriesChange> SaveAsync(Func<Task<SeriesChange>> change, CancellationToken cancellationToken) =>
+        Attempts.UntilAnsweredAsync<SeriesChange>(async () =>
         {
             var answer = await change();
-            if (answer != SeriesChange.Done || await context.TrySaveChangesAsync(cancellationToken))
-            {
-                return answer;
-            }
-        }
-    }
+            return answer != SeriesChange.Done || await context.TrySaveChangesAsync(cancellationToken) ? answer : null;
+        });
 
     private async Task<SeriesChange> CheckAsync(BeerSeries series, CancellationToken cancellationToken)
     {

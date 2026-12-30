@@ -11,7 +11,7 @@ A member can add a fake beer, send a photo of anything, write something offensiv
 
 The admin gives a **strike**, always by hand, for one of five reasons: a fake beer, false information, an off-topic photo, offensive content or abusive reports.
 
-- The first strike warns. The second blocks the additions to the catalog for 30 days. The third suspends the account.
+- The first strike warns. The second blocks the additions to the catalog for 30 days, and with them the changes suggested to a beer and the disputed codes. The third suspends the account.
 - A serious case suspends the account at the first strike, when the admin asks for it.
 - A strike expires after 6 months. What it caused goes on until its own end.
 - The admin can take a strike back at any time, and what it caused stops.
@@ -22,7 +22,7 @@ The admin gives a **strike**, always by hand, for one of five reasons: a fake be
 
 A **suspended** member is hidden from everyone and receives no notification. The app only shows them the reason, the date when the account goes, and how to write to the admin, to sign out or to delete the account. The API refuses them everything else. After 30 days, the night deletes the account for good.
 
-An account deleted during its suspension, by the night or by the member, leaves an **exclusion**: the hash of the email address, kept for one year, which refuses a new sign-up. It is the hash that already finds a member when they sign in, so the address itself is still never stored.
+An account deleted during its suspension, by the night or by the member, leaves an **exclusion**: the hash of the email address, kept for one year, which refuses a new sign-up. The variants of the address that lead to the same mailbox, with a `+tag` or, for Gmail, other dots, are refused too, from the suspension on. It is the hash that already finds a member when they sign in, so the address itself is still never stored.
 
 The steps are written once, in `Standing`, from the dates of the strikes. The end of the block and the date of the suspension are also kept on the member, so that a request reads one row only. They are computed again under a lock on the member each time a strike is given or taken back.
 

@@ -55,6 +55,6 @@ keepPhotos(CATALOG_PHOTOS, { maxEntries: 1000 })
 keepPhotos(MEMBER_PHOTOS, { maxEntries: 300, maxAgeSeconds: WEEK_SECONDS })
 registerRoute(
   new NavigationRoute(precache.createHandlerBoundToURL('index.html'), {
-    denylist: [/^\/api(?:\/|$)/],
+    denylist: [/^\/api(?:\/|$)/, /^\/old-phone\.html$/],
   }),
 )

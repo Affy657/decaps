@@ -5,6 +5,7 @@ import { CENTILITERS_PER_LITER, type ContainerKind, type FormatKind } from '../d
 import { dayInSentenceIn, dayNamesIn } from './days'
 import { countOf, dateFormat, dayFormat } from './englishWording'
 import { MEMBER_LANGUAGES } from './languages'
+import { OUTAGE_TEXTS } from './outage'
 import type { Texts } from './texts'
 import { someNames } from './someNames'
 import { waitIn } from './wait'
@@ -133,19 +134,21 @@ const errors: Record<ApiErrorCode, string> = {
   signUpExpired: 'Sign in again to create your profile.',
   notInvited: 'To sign up, open your invitation link first.',
   addressExcluded:
-    'The account linked to this address was deleted after a suspension. You can’t sign up with it again for a year.',
+    'The account linked to this address was suspended. You can’t create another one with it for a year.',
   accountSuspended: 'Your account is suspended.',
   invalidPhoto: 'We can’t use this photo. Try another one.',
   invalidBeerName: 'Write the name of the beer, from 2 to 80 characters.',
   unknownBeer: 'This beer is no longer in the catalog. Write its name.',
   tooManyAdditions:
     'You made 30 additions within a day, the catalog can’t keep up with you. Try again in a few hours.',
+  tooManyCorrections:
+    'You suggested 50 changes within a day, the admin has some reading to do. Try again in a few hours.',
   unknownMember: 'This member does not exist, or has deleted their account.',
   cannotFollowYourself: 'You already follow yourself everywhere. Pick someone else.',
   cannotReportYourself: 'You cannot report yourself.',
   cannotBlockYourself: 'You cannot block yourself.',
   additionsBlocked:
-    'You can no longer add anything to the catalog. You can still scan what is already in it.',
+    'You can no longer add or correct anything in the catalog. You can still scan what is already in it.',
   beerToCheck: 'This beer has not been checked yet. Approve it first.',
   onlyOneAlcoholFree:
     'Only one of the two is alcohol-free. If that is wrong, correct its strength.',
@@ -201,7 +204,6 @@ export const en: Texts = {
     formatKinds,
     alcohol: (percent) => `${decimalFormat.format(percent)}%`,
     alcoholUnits: (count) => countOf(count, 'unit of alcohol', 'units of alcohol'),
-    alcoholUnitsNumber: (count) => decimalFormat.format(count),
     alcoholUnitName: 'units of alcohol',
     alcoholUnitRule:
       'Units of alcohol. A 25 cl glass of beer at 5% has one, which is 10 g of pure alcohol.',
@@ -248,7 +250,7 @@ export const en: Texts = {
     level: (level) => `${level} out of 5`,
     average: (average) => `${averageFormat.format(average)} out of 5`,
     averageNumber: (average) => averageFormat.format(average),
-    notedBy: (count) => `Noted by ${countOf(count, 'member', 'members')}`,
+    notedBy: (count) => `Taste, noted by ${countOf(count, 'member', 'members')}`,
     hint: 'A roasted beer tastes of coffee, caramel or chocolate. Tap a cap again to clear it.',
     confirm: 'Confirm',
   },
@@ -995,10 +997,12 @@ export const en: Texts = {
     rate: 'Your rating',
     rateHint:
       'Slide your finger along the stars to give a half star. To remove your rating, slide all the way to the left.',
-    removeRating: 'Remove',
+    removeRating: 'Remove my rating',
+    about: 'The beer',
     colorAndStyle: 'Color and style',
     yourFormats: 'Your formats',
     everyFormat: 'Every format!',
+    formatsFound: (count, total) => `${count} of ${countOf(total, 'format', 'formats')}`,
     formats: 'Formats',
     moreActions: 'More actions',
     everyMember: 'All members',
@@ -1007,7 +1011,7 @@ export const en: Texts = {
     likes: 'liked it',
     haveIt: 'have it',
     openApp: 'Open Décaps’',
-    scannedOn: (date) => dayFormat.format(date),
+    scannedOn: (date) => `Scanned on ${dayFormat.format(date)}`,
     friendsFormats: 'Your friends’ formats',
     unsavedRating: 'Your rating slipped, it is not saved',
     unsavedLike: 'Your heart skipped a beat, it is not saved',
@@ -1151,6 +1155,8 @@ export const en: Texts = {
     info: 'If what you send is right, you earn XP once we have checked it.',
     photo: 'Its photo',
     formatPhoto: 'The photo of this format',
+    several: (names) =>
+      `Missing: ${listFormat.format(Array.from(names, (name) => name.toLowerCase()))}`,
     fields: { alcoholByVolume: 'Its strength', color: 'Its color', style: 'Its style' },
     alone: {
       alcoholByVolume: 'Its strength is missing',
@@ -1219,14 +1225,7 @@ export const en: Texts = {
     play: 'Play while you wait',
     looseCap: 'Loose cap',
   },
-  outage: {
-    title: 'We spilled everything',
-    offline: 'Check your connection, then try again.',
-    serverDown: 'The server is ignoring us. Try again in a moment.',
-    unexpected: 'That didn’t work. Try again in a moment.',
-    broken: 'That didn’t work. Reload the page to continue.',
-    reload: 'Reload',
-  },
+  outage: OUTAGE_TEXTS.en,
   opening: {
     motto: 'Each new beer gives you a cap',
     slow: 'The server is waking up, give it a few seconds.',

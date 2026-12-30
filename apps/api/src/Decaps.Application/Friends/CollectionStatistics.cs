@@ -1,18 +1,24 @@
 using Decaps.Domain.Additions;
+using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 
 namespace Decaps.Application.Friends;
 
-public sealed record CollectionStatistics(IReadOnlyList<CollectedBeerFacts> Beers, CatalogHelp Help)
+public sealed record CollectionStatistics(IReadOnlyList<BeerGroup> Groups, int BrandCount, CatalogHelp Help)
 {
-    public int FormatCount => Beers.Sum(beer => beer.Formats);
+    public int BeerCount => Groups.Sum(group => group.Beers);
 
-    public FirstTimes FirstTimes => FirstTimes.Of([.. Beers.Select(beer => beer.Traits)]);
+    public int FormatCount => Groups.Sum(group => group.Formats);
 
-    public Progress Progress => Progress.From(Beers.Count, FormatCount, FirstTimes, Help);
+    public Progress Progress => Progress.From(BeerCount, FormatCount, CountFirstTimes(), Help);
 
     public IReadOnlyList<ColorCount> Colors { get; } =
-        ColorCount.InOrder(Beers.GroupBy(beer => beer.Traits.Color).Select(beers => new ColorCount(beers.Key, beers.Count())));
+        ColorCount.InOrder(Groups
+            .GroupBy(group => group.Color)
+            .Select(groups => new ColorCount(groups.Key, groups.Sum(group => group.Beers))));
 
-    public decimal? AverageRating => Friends.AverageRating.Of(Beers.Select(beer => beer.Rating));
+    private FirstTimes CountFirstTimes() => new(
+        [.. Groups.Select(group => group.Color).OfType<BeerColor>().Distinct()],
+        [.. Groups.Select(group => group.Style).OfType<BeerStyle>().Distinct()],
+        BrandCount);
 }

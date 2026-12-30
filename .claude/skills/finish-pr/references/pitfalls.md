@@ -15,3 +15,4 @@ What a computer does not report, or reports late. Add one when it cost a round t
 - `verify:quick`, `verify api` and `verify security` need Docker to be running.
 - A change to an API package without its `packages.lock.json` passes locally, then fails in the CI, which restores in locked mode.
 - Some answers of `e2e` are written by hand, outside of `e2e/account.ts`, as in `longTexts.spec.ts`. A new field of the contract crashes their page while the types stay green: search `e2e` for the address of the answer, and play each file that gives it.
+- SonarCloud does not follow a list that a local function fills: it takes `failures.Count > 0` for always false, and its check, which only runs on the pull request of a version, turns red. A small class that holds the list avoids it.

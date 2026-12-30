@@ -1,5 +1,5 @@
 import { onlineManager } from '@tanstack/react-query'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -40,15 +40,12 @@ describe('the link of a beer', () => {
     stubBeer(() => Response.json(PIPEAU))
     const { container } = openLink()
     expect(await screen.findByRole('heading', { name: 'Pipeau', level: 1 })).toBeInTheDocument()
-    const totals = within(screen.getByRole('list', { name: 'Tous les membres' }))
-    expect(totals.getAllByRole('listitem').map((total) => total.textContent)).toEqual([
-      '4,1 41 notes',
-      '23 j’aime',
-      '48 l’ont',
-    ])
+    expect(screen.getByRole('list', { name: 'Tous les membres' })).toHaveTextContent(
+      '4,1 41 notes2348',
+    )
     expect(screen.getByRole('progressbar', { name: 'Amère' })).toHaveValue(80)
     await userEvent.click(screen.getByRole('button', { name: 'Canette 50 cl' }))
-    expect(screen.getByRole('img', { name: '3,1 unités d’alcool' })).toBeInTheDocument()
+    expect(screen.getByText('3,1 unités d’alcool')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ouvrir Décaps’' })).toHaveAttribute('href', '/')
     expect(screen.queryByRole('button', { name: 'Plus d’actions' })).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()

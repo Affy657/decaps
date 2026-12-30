@@ -5,8 +5,10 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using AwesomeAssertions;
+using Decaps.Application.Notifications;
 using Decaps.Domain.Members;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Decaps.Api.IntegrationTests;
 
@@ -92,6 +94,40 @@ public sealed class DeviceEndpointsTests(PostgresApiFixture api) : IClassFixture
 
         api.Logs.Lines.Should().Contain(line => line.Contains("refused a notification", StringComparison.Ordinal))
             .And.NotContain(line => line.Contains(new Uri(_phone.Address).AbsolutePath, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Tells_a_member_once_whatever_the_number_of_follows_and_cheers()
+    {
+        await _phone.RegisterAsync(_adrien);
+        await api.CollectAsync(Adrien, [PostgresApiFixture.Blonde]);
+        var cheer = $"/members/{Uri.EscapeDataString(Adrien)}/collection/{PostgresApiFixture.Blonde.Value}/cheer";
+        var follow = $"/me/following/{Uri.EscapeDataString(Adrien)}";
+
+        foreach (var path in Enumerable.Repeat(new[] { follow, cheer }, 3).SelectMany(paths => paths))
+        {
+            using var done = await _lucas.PutAsync(new Uri(path, UriKind.Relative), content: null, Cancelled);
+            done.EnsureSuccessStatusCode();
+            using var undone = await _lucas.DeleteAsync(new Uri(path, UriKind.Relative), Cancelled);
+            undone.EnsureSuccessStatusCode();
+        }
+
+        _phone.ShownBy(api.Push).Should().HaveCount(2);
+    }
+
+    [Fact]
+    public async Task Tells_a_member_again_the_day_after()
+    {
+        await _phone.RegisterAsync(_adrien);
+        await FollowAsync(_lucas, Adrien);
+        await api.InDatabaseAsync(context => context.Follows.ExecuteDeleteAsync(Cancelled));
+        await api.InDatabaseAsync(context => context.SentNotifications.ExecuteUpdateAsync(
+            change => change.SetProperty(sent => sent.SentAt, sent => sent.SentAt.AddDays(-1)),
+            Cancelled));
+
+        await FollowAsync(_lucas, Adrien);
+
+        _phone.ShownBy(api.Push).Should().HaveCount(2);
     }
 
     [Fact]
@@ -198,6 +234,15 @@ public sealed class DeviceEndpointsTests(PostgresApiFixture api) : IClassFixture
         await FollowAsync(_lucas, Adrien);
 
         (await CountDevicesAsync()).Should().Be(kept);
+    }
+
+    [Fact]
+    public void Never_holds_a_member_back_for_more_than_two_seconds()
+    {
+        using var scope = api.CreateScope();
+        using var http = scope.ServiceProvider.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(IPushSender));
+
+        http.Timeout.Should().Be(TimeSpan.FromSeconds(2));
     }
 
     [Fact]

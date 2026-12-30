@@ -82,7 +82,7 @@ test('a new version comes in few files, which a phone downloads three at a time'
   page,
 }) => {
   const worker = await (await page.request.get('/sw.js')).text()
-  const files = worker.match(/revision:/g) ?? []
+  const files = worker.match(/"?revision"?:/g) ?? []
   expect(files.length).toBeGreaterThan(0)
   expect(files.length).toBeLessThanOrEqual(MOST_KEPT_FILES)
 })
@@ -296,8 +296,47 @@ test('only the icons that a phone crops fill their square', async ({ page }) => 
   expect(await cornerOpacity('/apple-touch-icon.png')).toBe(255)
 })
 
+for (const { locale, title, retry } of [
+  { locale: 'fr-FR', title: 'Ton téléphone a du retard', retry: 'Réessayer' },
+  { locale: 'en-GB', title: 'Your phone is running late', retry: 'Try again' },
+]) {
+  test.describe(`on a phone too old for the app, in ${locale}`, () => {
+    test.use({ locale, serviceWorkers: 'block' })
+
+    test('says which version it needs, then opens the app once it is updated', async ({ page }) => {
+      await page.addInitScript(() => {
+        if (sessionStorage.getItem('updated') === null) CSS.supports = () => false
+      })
+      await openAsVisitor(page, '/app')
+      await expect(page).toHaveURL(/\/old-phone\.html/)
+      await expect(page.getByRole('heading')).toHaveText(title)
+      await expect(page.getByText(/iOS 17\.5.*Chrome 123/).filter({ visible: true })).toBeVisible()
+      await page.evaluate(() => sessionStorage.setItem('updated', 'yes'))
+      await page.getByRole('link', { name: retry }).click()
+      await expect(page.getByRole('heading', { name: "Décaps'" })).toBeVisible()
+    })
+  })
+}
+
 test.describe('before its own code arrives', () => {
   test.use({ serviceWorkers: 'block' })
+
+  test('a first visit that loses the texts offers to load the page again', async ({ page }) => {
+    await page.route(/\/assets\/fr-[^/]+\.js$/, (route) => route.abort())
+    await openAsVisitor(page, '/')
+    await expect(page.getByRole('alert')).toContainText('On a tout renversé')
+    await page.unroute(/\/assets\/fr-[^/]+\.js$/)
+    await page.getByRole('button', { name: 'Recharger' }).click()
+    await expect(page.getByRole('heading', { name: "Décaps'" })).toBeVisible()
+  })
+
+  test('a first visit that loses the code of the app loads the page again by itself', async ({
+    page,
+  }) => {
+    await page.route(MAIN_SCRIPT, (route) => route.abort(), { times: 1 })
+    await openAsVisitor(page, '/?invitation=secret')
+    await expect(page.getByRole('heading', { name: "Décaps'" })).toBeVisible()
+  })
 
   test('the app wakes the server', async ({ page }) => {
     await page.route(MAIN_SCRIPT, (route) => route.abort())

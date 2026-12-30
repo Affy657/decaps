@@ -15,16 +15,8 @@ public sealed class RecordScan(
     AnnounceTasting announceTasting,
     TimeProvider time)
 {
-    public async Task<ScanResult> ExecuteAsync(ScanRequest request, CancellationToken cancellationToken)
-    {
-        while (true)
-        {
-            if (await TryRecordAsync(request, cancellationToken) is { } result)
-            {
-                return result;
-            }
-        }
-    }
+    public Task<ScanResult> ExecuteAsync(ScanRequest request, CancellationToken cancellationToken) =>
+        Attempts.UntilAnsweredAsync(() => TryRecordAsync(request, cancellationToken));
 
     private async Task<ScanResult?> TryRecordAsync(ScanRequest request, CancellationToken cancellationToken)
     {

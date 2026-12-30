@@ -1,0 +1,7 @@
+.section {
+  padding-top: var(--space-6);
+}
+
+.section > :first-child {
+  padding-bottom: var(--space-2-5);
+}

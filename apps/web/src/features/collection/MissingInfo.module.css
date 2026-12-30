@@ -1,21 +1,38 @@
 .missing:not(:empty) {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
-  margin-top: var(--space-5);
+  margin-top: var(--space-4);
 }
 
-.heading {
-  padding-bottom: var(--space-2-5);
+.card {
+  padding-block: var(--space-1);
 }
 
-.title {
-  font: var(--font-section);
+.line {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--tap-target-min);
+  color: inherit;
+  font-weight: var(--font-weight-bold);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.line:focus-visible {
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-focus);
 }
 
 .list {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+  padding-block: var(--space-2);
   list-style: none;
 }
 

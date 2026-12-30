@@ -44,6 +44,7 @@ public sealed class AddUnknownExtra(
     {
         var now = time.GetUtcNow();
         var photo = PhotoName.Generate();
+        await additions.AnnouncePhotoAsync(photo, now, CancellationToken.None);
         await photos.SaveAsync(photo, sent.Photo, CancellationToken.None);
         var (name, format) = sent.Label;
         var extra = Extra.Describe(new ExtraId(Guid.CreateVersion7(now)), name, format);

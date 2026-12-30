@@ -1,0 +1,96 @@
+@import '@fontsource-variable/rubik';
+@import '@fontsource/titan-one';
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: #ffcb24;
+}
+
+body {
+  color: #2e1207;
+  font-family: 'Rubik Variable', system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  min-height: 100vh;
+  margin: 0 auto;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 36%, #ffcb24, #ffb400 75%);
+}
+
+#en,
+#en:target + #fr {
+  display: none;
+}
+
+#en:target {
+  display: flex;
+}
+
+main::before {
+  position: absolute;
+  top: 36%;
+  left: 50%;
+  width: 144vh;
+  height: 144vh;
+  margin: -72vh 0 0 -72vh;
+  background: repeating-conic-gradient(#ffd84f 0deg 15deg, transparent 15deg 30deg);
+  opacity: 0.6;
+  content: '';
+}
+
+.picture {
+  position: relative;
+  flex: 1;
+  min-height: 200px;
+  background: url('./spilled.webp') bottom / 100% auto no-repeat;
+}
+
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 41vh;
+  margin-top: -1px;
+  padding: 0 18px calc(24px + env(safe-area-inset-bottom, 0px));
+  background: #fff7e3;
+}
+
+h1 {
+  padding-bottom: 10px;
+  font:
+    400 32px / 1.1 'Titan One',
+    'Arial Black',
+    sans-serif;
+}
+
+a {
+  display: block;
+  margin-top: 32px;
+  padding: 13px 20px;
+  border: 5px solid #fff;
+  border-radius: 20px;
+  background: #74300f;
+  box-shadow: 0 3px 0 rgba(120, 52, 0, 0.38);
+  color: #ffc414;
+  font:
+    400 20px / 1.1 'Titan One',
+    'Arial Black',
+    sans-serif;
+  text-align: center;
+  text-decoration: none;
+}

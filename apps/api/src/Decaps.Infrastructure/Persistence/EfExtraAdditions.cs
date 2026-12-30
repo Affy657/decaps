@@ -19,6 +19,7 @@ public sealed class EfExtraAdditions(DecapsDbContext context) : IExtraAdditions
                 addition.Gtin,
                 context.ExtraAdditions.Where(saved => saved.Id == addition.Id),
                 context.BeerCodes.Where(known => known.Gtin == addition.Gtin),
+                addition.Photo,
                 [extra, new ExtraCode(addition.Gtin, extra.Id), addition]),
             limit,
             cancellationToken);

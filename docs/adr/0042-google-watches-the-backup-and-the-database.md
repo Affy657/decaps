@@ -1,6 +1,6 @@
 # 0042 Google Cloud watches the backup and the hours of the database
 
-- Status: Accepted
+- Status: Accepted, completed by [0070](0070-every-way-the-database-stops.md)
 - Date: 2026-12-28
 
 ## Context

@@ -20,6 +20,7 @@ const API_ERROR_CODES = [
   'invalidBeerName',
   'unknownBeer',
   'tooManyAdditions',
+  'tooManyCorrections',
   'unknownMember',
   'cannotFollowYourself',
   'cannotReportYourself',

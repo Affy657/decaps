@@ -31,6 +31,20 @@ run "warns_before_one_euro" {
   }
 }
 
+run "warns_at_the_first_opening_without_a_database" {
+  module {
+    source = "./modules/monitoring"
+  }
+
+  assert {
+    condition = (
+      endswith(one(google_monitoring_alert_policy.database_unreachable.conditions).condition_threshold[0].filter, "metric.label.response_code = \"503\"") &&
+      one(google_monitoring_alert_policy.database_unreachable.conditions).condition_threshold[0].threshold_value == 0
+    )
+    error_message = "/health/ready answers 503 without the database. With few members, one opening is all there is to see."
+  }
+}
+
 run "warns_when_a_night_leaves_no_backup" {
   module {
     source = "./modules/monitoring"
@@ -42,7 +56,7 @@ run "warns_when_a_night_leaves_no_backup" {
       "monitored_resource=\"cloud_run_job\", job_name=\"decaps-erase-expired\", result=\"succeeded\"",
       "}[36h])",
     ])
-    error_message = "GitHub starts the nightly backup up to eight hours late: 36 hours lets a late one arrive, and no more."
+    error_message = "GitHub starts a backup up to eight hours late: 36 hours lets a late one arrive, and no more."
   }
 }
 
@@ -59,6 +73,13 @@ run "warns_before_neon_stops_the_database" {
   }
 
   assert {
+    condition = toset([
+      for condition in google_monitoring_alert_policy.database_gigabytes.conditions : condition.condition_threshold[0].threshold_value
+    ]) == toset([3.5, 4.5])
+    error_message = "The free plan sends 5 GB a month: the first warning comes while a third of the month is left at a steady pace."
+  }
+
+  assert {
     condition     = one(google_monitoring_alert_policy.database_hours_unknown.conditions).condition_absent[0].duration == "82800s"
     error_message = "A measure that stops is said within a day."
   }
@@ -68,6 +89,8 @@ run "warns_before_neon_stops_the_database" {
       for policy in [
         google_monitoring_alert_policy.backup_missing,
         google_monitoring_alert_policy.database_hours,
+        google_monitoring_alert_policy.database_gigabytes,
+        google_monitoring_alert_policy.database_unreachable,
         google_monitoring_alert_policy.database_hours_unknown,
       ] : policy.notification_channels == tolist([google_monitoring_notification_channel.email.id])
     ])

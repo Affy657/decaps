@@ -26,18 +26,15 @@ function RatingInputSpecimen() {
   const [rating, setRating] = useState<Rating | null>(INITIAL_RATING)
   return (
     <Specimen name="RatingInput">
-      {[true, false].map((capAtRest) => (
-        <Card key={String(capAtRest)}>
-          <RatingInput
-            value={rating}
-            ariaLabel={texts.beer.ratingLabel}
-            formatValue={texts.beer.ratingValue}
-            formatCap={texts.beer.ratingCap}
-            capAtRest={capAtRest}
-            onChange={setRating}
-          />
-        </Card>
-      ))}
+      <Card>
+        <RatingInput
+          value={rating}
+          ariaLabel={texts.beer.ratingLabel}
+          formatValue={texts.beer.ratingValue}
+          formatCap={texts.beer.ratingCap}
+          onChange={setRating}
+        />
+      </Card>
     </Specimen>
   )
 }

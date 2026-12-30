@@ -24,7 +24,13 @@ public sealed class CreateProfile(ISignUpStore signUps, IMemberStore members, IU
             return new CreateProfileResult.UsernameTaken();
         }
 
-        var member = Member.Join(profile.Username, signUp.EmailHash, profile.BadgeColor, profile.Language, now);
+        var member = Member.Join(
+            profile.Username,
+            signUp.EmailHash,
+            profile.BadgeColor,
+            profile.Language,
+            now,
+            signUp.MailboxHash);
         var token = SessionToken.Generate();
         var session = Session.OpenAt(now, member.Id, token, device);
         switch (await members.TryJoinAsync(member, session, signUp, cancellationToken))

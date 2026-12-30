@@ -1,5 +1,5 @@
 import { clsx } from 'clsx'
-import type { ChangeEvent, Ref } from 'react'
+import type { ChangeEvent } from 'react'
 import { MAX_RATING, toRating, type Rating } from '../../domain/rating'
 import { vibrate } from '../../feedback/vibrations'
 import { Cap } from '../Cap/Cap'
@@ -10,12 +10,10 @@ import { useRatingSlide } from './useRatingSlide'
 const RANGE_STEP = 0.5
 
 type RatingInputProps = {
-  readonly rangeRef?: Ref<HTMLInputElement>
   readonly value: Rating | null
   readonly ariaLabel: string
   readonly formatValue: (rating: Rating | null) => string
   readonly formatCap: (rating: Rating | null) => string
-  readonly capAtRest?: boolean
   readonly onChange: (rating: Rating | null) => void
 }
 
@@ -24,9 +22,7 @@ export function RatingInput({
   ariaLabel,
   formatValue,
   formatCap,
-  capAtRest = false,
   onChange,
-  rangeRef,
 }: RatingInputProps) {
   const { shown, fingerX, isPressed, isSliding, handlers } = useRatingSlide({ value, onChange })
 
@@ -39,17 +35,12 @@ export function RatingInput({
 
   return (
     <div
-      className={clsx(
-        styles.rating,
-        capAtRest ? styles.resting : styles.floating,
-        isPressed && styles.pressed,
-      )}
+      className={clsx(styles.rating, isPressed && styles.pressed)}
       style={{ '--finger-x': `${fingerX}px` }}
     >
       <div className={styles.slide} {...handlers}>
         <Stars value={shown} finger={isPressed ? pressedFinger : 'away'} />
         <input
-          ref={rangeRef}
           className={styles.range}
           type="range"
           min={0}

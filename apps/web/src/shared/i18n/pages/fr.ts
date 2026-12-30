@@ -803,6 +803,10 @@ export const fr = {
             text: 'La bière concernée, jusqu’à ce que tu changes d’avis, que ton ami retire sa bière ou que l’un de vous supprime son compte.',
           },
           {
+            name: 'Les notifications que tu déclenches',
+            text: 'Quand tu suis un membre ou que tu trinques avec lui, on retient le jour et l’heure, pour ne pas le prévenir deux fois. C’est effacé au bout de deux jours au plus.',
+          },
+          {
             name: 'Les bières que tu envoies',
             text: 'À quel ami, quand, avec quel mot et le jour où il la goûte, jusqu’à la suppression de ton compte ou du sien.',
           },
@@ -828,7 +832,7 @@ export const fr = {
           },
           {
             name: 'L’empreinte de ton email, si ton compte est supprimé pendant une suspension',
-            text: 'On la garde un an, pour refuser une nouvelle inscription avec cette adresse. Elle ne permet pas de retrouver l’adresse.',
+            text: 'On la garde un an, pour refuser une nouvelle inscription avec cette adresse ou une de ses variantes. Elle ne permet pas de retrouver l’adresse.',
           },
           {
             name: 'Les retours que tu envoies',
@@ -840,7 +844,7 @@ export const fr = {
           },
           {
             name: 'Tes connexions et les codes envoyés',
-            text: 'Pour la sécurité, et pour compter combien de membres reviennent. Pour chaque appareil connecté, on garde son type, son navigateur, le jour de sa connexion et celui de sa dernière visite, jusqu’à ce que tu le déconnectes. Sinon, c’est effacé la nuit qui suit ses 180 jours de connexion. Tu les vois dans les réglages. Les codes et la date des alertes de nouvel appareil sont effacés au bout de deux jours au plus. Avec Google, ton adresse est chiffrée le temps de te connecter, puis effacée la nuit suivante au plus tard.',
+            text: 'Pour la sécurité, et pour compter combien de membres reviennent. Pour chaque appareil connecté, on garde son type, son navigateur, le jour de sa connexion et celui de sa dernière visite, jusqu’à ce que tu le déconnectes. Sinon, c’est effacé la nuit qui suit ses 180 jours de connexion. Tu les vois dans les réglages. Avec un code, on garde aussi l’empreinte de ton adresse internet, pour que personne d’autre ne puisse épuiser tes demandes. Les codes, cette empreinte et la date des alertes de nouvel appareil sont effacés au bout de deux jours au plus. Avec Google, ton adresse est chiffrée le temps de te connecter, puis effacée la nuit suivante au plus tard.',
           },
         ],
       },
@@ -917,7 +921,7 @@ export const fr = {
       {
         title: 'Les sauvegardes',
         paragraphs: [
-          'Une copie de la base est faite chaque nuit et gardée 30 jours. Après la suppression de ton compte, tes données disparaissent donc des sauvegardes au bout de 30 jours.',
+          'Une copie de la base est faite chaque jour et gardée 30 jours. Après la suppression de ton compte, tes données disparaissent donc des sauvegardes au bout de 30 jours.',
         ],
         entries: [],
       },
@@ -1112,6 +1116,8 @@ export const fr = {
         factsMissing: 'Fiche presque vide',
         factNotSent: 'Fiche presque vide, envoi raté',
         suggestChange: 'Changement à proposer',
+        tooManyCorrections: 'Trop de changements proposés',
+        correctionsBlocked: 'Changements bloqués',
         beerRemoved: 'Bière retirée du catalogue',
         styleWithoutBeer: 'Style sans bière',
         styleFull: 'Style très rempli',

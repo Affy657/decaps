@@ -6,6 +6,7 @@ public enum CatalogChange
     NotFound,
     BeerToCheck,
     Blocked,
+    TooMany,
     CodeTaken,
     OnlyOneAlcoholFree,
 }

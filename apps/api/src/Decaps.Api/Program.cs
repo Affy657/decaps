@@ -84,6 +84,7 @@ builder.Services.AddScoped<GiveOpinion>();
 builder.Services.AddScoped<LookUpCode>();
 builder.Services.AddScoped<NewBeerLimit>();
 builder.Services.AddScoped<NotifyMember>();
+builder.Services.AddScoped<NotifyOnceADay>();
 builder.Services.AddScoped<OpenGoogleSession>();
 builder.Services.AddScoped<OpenSession>();
 builder.Services.AddScoped<PrivateBeta>();

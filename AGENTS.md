@@ -24,6 +24,7 @@ Décaps' is a PWA for friends: scan the barcode of a beer, add it to your collec
 
 - **Work in TDD, always.** Write one test and see it fail for the right reason, write the least code that makes it pass, then clean up while it stays green. For a bug, the first test reproduces it.
 - What a test cannot judge, such as a look, an animation or a real camera, is checked in the app and named in the pull request. It is never a reason to skip the test of the logic behind it.
+- **A screen is drawn before it is coded.** A change of a screen starts with two or three versions, and Adrien chooses one. The `dev-feature` skill says how, and when to skip it.
 - **A change of the front is checked on several sizes of phone**, from the smallest to the largest, because a member can have any of them. The `verify` skill gives the sizes and the command. The pull request names the ones looked at.
 - **A state that is hard to reach by hand comes with its test case**, in the same pull request: an error, a limit, a sanction, an empty screen, what another member does. Adrien opens it from the blue flask, see [web.md](.claude/rules/web.md#test-cases).
 - **One subject, one branch, one pull request.** A large piece is cut into slices that each work on their own.

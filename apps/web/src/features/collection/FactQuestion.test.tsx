@@ -44,7 +44,9 @@ async function open(answer: () => Response | Promise<Response> = noContent) {
       </MemoryRouter>,
     ),
   )
-  await screen.findByRole('list', { name: 'Il manque' })
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Il manque son degré et sa couleur' }),
+  )
   return () => requests.filter(({ route }) => route === CHANGES).map(({ body }) => body)
 }
 
@@ -70,7 +72,7 @@ describe('FactQuestion', () => {
     expect(sent()).toEqual([sentStrength('5.5')])
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Son degré' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Sa couleur' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Il manque sa couleur' })).toBeInTheDocument()
   })
 
   it('keeps thanking once the page misses nothing more', async () => {
@@ -80,12 +82,10 @@ describe('FactQuestion', () => {
     await press('Envoyer')
     await press('J’ai vérifié, j’envoie')
     await screen.findByText(THANKS)
-    await press('Sa couleur')
+    await press('Il manque sa couleur')
     await press('Blonde')
     await press('Envoyer')
-    await waitFor(() =>
-      expect(screen.queryByRole('list', { name: 'Il manque' })).not.toBeInTheDocument(),
-    )
+    await waitFor(() => expect(screen.queryByText(/Il manque/)).not.toBeInTheDocument())
     expect(screen.getByText(THANKS)).toHaveFocus()
   })
 
@@ -98,7 +98,7 @@ describe('FactQuestion', () => {
     expect(sent()).toEqual([])
     await press('J’ai vérifié, j’envoie')
     await screen.findByText(THANKS)
-    await press('Sa couleur')
+    await press('Il manque sa couleur')
     await press('Ambrée')
     await press('Envoyer')
     await waitFor(() => expect(sent()).toHaveLength(2))

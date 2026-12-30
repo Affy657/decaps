@@ -247,13 +247,13 @@ public sealed class PostgresApiFixture(PostgresServer server) : IAsyncLifetime
         return Guid.ParseExact(photo.Value, "N");
     }
 
-    public async Task<BeerId> AddBeerAsync()
+    public async Task<BeerId> AddBeerAsync(string brand = "Postiche")
     {
         var beer = new Beer
         {
             Id = new BeerId(Guid.CreateVersion7()),
             Name = "Postiche Lune",
-            Brand = "Postiche",
+            Brand = brand,
             Variant = "Lune",
             Color = BeerColor.Brown,
         };

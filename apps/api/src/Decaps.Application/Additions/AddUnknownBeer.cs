@@ -52,6 +52,7 @@ public sealed class AddUnknownBeer(
     private async Task<AdditionOutcome> SaveToTheEndAsync(AdditionRequest request, DateTimeOffset now, AdditionLimit limit)
     {
         var photo = PhotoName.Generate();
+        await additions.AnnouncePhotoAsync(photo, now, CancellationToken.None);
         await photos.SaveAsync(photo, request.Photo, CancellationToken.None);
         var submission = new Submission(request.Member, request.Code, request.Format, photo, now);
         var outcome = await AddAsync(submission, request.Beer, limit);

@@ -16,7 +16,7 @@ Adrien asked for notifications, for example when somebody follows you, then adde
 - **The signing key is derived from `Auth__EmailHashKey`**, under its own label. There is no new secret to create, to save or to lose.
 - **A device hangs on its session.** Signing out, the end of a session and the deletion of the account erase it, without a rule of their own. The app also sends its address again each time it opens, because a browser may change it.
 - **An address must belong to one of the four services**, in `https`. A member chooses the address that the API calls, so any other host would let them aim our server at another one.
-- **The message leaves during the request that causes it**, for 5 seconds at most: Cloud Run gives no processor outside a request. A failure never breaks the follow. A device that its service no longer knows is erased.
+- **The message leaves during the request that causes it**, for 2 seconds at most: Cloud Run gives no processor outside a request. A failure never breaks the follow. A device that its service no longer knows is erased.
 - **The server writes the sentence**, in the language of the member. It is an exception to [0009](0009-several-languages-from-the-start.md), like the email of the code: an iPhone can show the message without starting the app, so without its texts. The message follows the declarative format of Apple for that reason.
 
 ## Alternatives ruled out
@@ -30,8 +30,8 @@ Adrien asked for notifications, for example when somebody follows you, then adde
 ## Consequences
 
 - Changing `Auth__EmailHashKey`, already forbidden, would also cut every notification until each member turns them off and on again.
-- Unfollowing and following again sends another notification. It replaces the first one on the screen, which is enough between friends. Blocking a member stops it, and their cheers too, see [0056](0056-block-a-member.md).
-- Taking a cheer back and giving it again also sends another notification. The cheers of one member replace each other on the screen, so that a friend who raises ten glasses in a row leaves one message.
+- The same gesture notifies once a day: a member who unfollows and follows again, or takes a cheer back and gives it again, sends nothing more. The table `sent_notifications` keeps who told whom for a day, in one statement, so that several requests at once send one message. Blocking a member stops their notifications, see [0056](0056-block-a-member.md).
+- The cheers of one member replace each other on the screen, so that a friend who raises ten glasses in a row leaves one message.
 - On an iPhone where the app is not installed, the row of the settings leads to the installation.
 - A batch that approves ten beers of the same member sends ten notifications.
 - A follow, or an approval, waits for the services of the devices, usually well under a second.

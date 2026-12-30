@@ -56,6 +56,14 @@ public sealed class ChangeCollectedBeerTests
         _collections.Stored!.IsOwned.Should().BeFalse();
     }
 
+    [Fact]
+    public async Task Gives_up_a_change_that_is_refused_again_and_again()
+    {
+        _collections.RefusesEverySave = true;
+
+        await FluentActions.Awaiting(LikeAsync).Should().ThrowAsync<InvalidOperationException>();
+    }
+
     private static CollectedBeer Collect()
     {
         Gtin.TryCreate("02000000000015", out var code);

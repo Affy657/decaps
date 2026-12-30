@@ -5,6 +5,7 @@ using Decaps.Domain.Breweries;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Extras;
 using Decaps.Domain.Members;
+using Decaps.Domain.Notifications;
 using Decaps.Domain.Reviews;
 using Decaps.Domain.Series;
 using Decaps.Domain.Usage;
@@ -54,6 +55,8 @@ public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) :
     public DbSet<SignInAlert> SignInAlerts => Set<SignInAlert>();
 
     public DbSet<Device> Devices => Set<Device>();
+
+    public DbSet<SentNotification> SentNotifications => Set<SentNotification>();
 
     public DbSet<ProfilePhoto> ProfilePhotos => Set<ProfilePhoto>();
 

@@ -9,8 +9,7 @@ const PROFILE = { members: 12, bitter: 3.4, sweet: 2.6, sour: 1, fruity: null, r
 describe('TasteBars', () => {
   it('shows the average of each flavor and how many members noted it', async () => {
     const { container } = render(withTexts(<TasteBars profile={PROFILE} />))
-    expect(screen.getByRole('heading', { name: 'Goût' })).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Noté par 12 membres' })).toHaveTextContent('12')
+    expect(screen.getByRole('list', { name: 'Goût, noté par 12 membres' })).toBeInTheDocument()
     const bitter = screen.getByRole('progressbar', { name: 'Amère' })
     expect(bitter).toHaveValue(68)
     expect(bitter).toHaveAttribute('aria-valuetext', '3,4 sur 5')
