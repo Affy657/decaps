@@ -1,0 +1,102 @@
+.picture {
+  width: auto;
+  max-width: 100%;
+  height: var(--empty-picture-height);
+  overflow: visible;
+  filter: drop-shadow(0 var(--shadow-drop) 0 var(--color-shadow));
+}
+
+.sticker {
+  fill: var(--color-outline);
+  stroke: var(--color-outline);
+  stroke-linejoin: round;
+  stroke-width: 16;
+}
+
+.paper {
+  fill: var(--color-cardboard);
+  stroke: var(--color-outline);
+  stroke-linejoin: round;
+  stroke-width: 9;
+  paint-order: stroke;
+}
+
+.wood {
+  fill: var(--color-cap);
+}
+
+.plank {
+  fill: var(--color-cap);
+  stroke: var(--color-outline);
+  stroke-width: 6;
+}
+
+.darkWood {
+  fill: var(--color-darkest);
+}
+
+.gilt {
+  fill: var(--color-highlight);
+}
+
+.dome {
+  fill: var(--color-highlight);
+  stroke: var(--color-darkest);
+  stroke-linejoin: round;
+  stroke-width: 6;
+}
+
+.stand {
+  fill: var(--color-cap);
+  stroke: var(--color-darkest);
+  stroke-width: 6;
+}
+
+.shine,
+.headline,
+.missing,
+.question,
+.slats,
+.ring {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.shine {
+  stroke: var(--color-outline);
+  stroke-width: 8;
+}
+
+.headline {
+  stroke: var(--color-highlight);
+  stroke-dasharray: 10 9;
+  stroke-width: 6;
+}
+
+.missing {
+  stroke: var(--color-cap);
+  stroke-dasharray: 9 7;
+  stroke-width: 5;
+}
+
+.question {
+  stroke: var(--color-cap);
+  stroke-width: 7;
+}
+
+.slats {
+  stroke: var(--color-cap);
+  stroke-width: 6;
+}
+
+.damp {
+  fill: var(--color-cardboard-shade);
+}
+
+.ring {
+  stroke: var(--color-format);
+  stroke-dasharray: 150 14 60 9;
+  stroke-linecap: butt;
+  stroke-width: 5;
+}

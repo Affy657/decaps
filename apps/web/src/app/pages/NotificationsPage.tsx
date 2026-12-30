@@ -1,8 +1,8 @@
 import { Settings2 } from 'lucide-react'
 import { useId } from 'react'
 import { useNavigate } from 'react-router'
-import { GhostFrames } from '@/features/beers/FrameGrid'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
+import { CounterBell } from '@/features/friends/EmptyPictures'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
@@ -23,14 +23,12 @@ import { useCurrentTime } from '@/shared/useCurrentTime'
 import { useGoBack } from '@/shared/useGoBack'
 import styles from './NotificationsPage.module.css'
 
-const FRAMES = 6
-
 function NoNotification() {
   const { friends } = useTexts()
   const { notifications } = usePageTexts()
   return (
     <EmptyPanel
-      picture={<GhostFrames count={FRAMES} />}
+      picture={<CounterBell />}
       title={notifications.emptyTitle}
       text={notifications.emptyText}
     >

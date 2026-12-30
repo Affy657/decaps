@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**The empty pages have their own picture**: a wanted poster, a counter bell, coasters or an empty crate.",
+  "news": {
+    "fr": "Les pages vides ont chacune leur objet : avis de recherche, sonnette, sous-bocks ou caisse vide.",
+    "en": "Each empty page has its own object: a wanted poster, a counter bell, coasters or an empty crate."
+  }
+}

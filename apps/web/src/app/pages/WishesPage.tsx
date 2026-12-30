@@ -1,10 +1,11 @@
 import { Link } from 'react-router'
 import { BeerTile } from '@/features/beers/BeerTile'
-import { FillingFrames, GhostFrames } from '@/features/beers/FrameGrid'
+import { FillingFrames } from '@/features/beers/FrameGrid'
 import { withShownName } from '@/features/beers/shownName'
 import cardStyles from '@/features/collection/BeerCard.module.css'
 import { useWishes } from '@/features/collection/useWishes'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
+import { WantedPoster } from '@/features/friends/EmptyPictures'
 import { Loaded } from '@/features/friends/Loaded'
 import { Screen } from '@/features/friends/Screen'
 import { SearchedList } from '@/features/friends/SearchedList'
@@ -19,7 +20,6 @@ import styles from './WishesPage.module.css'
 
 const STEP = 60
 const LOADING_FRAMES = 9
-const MISSING_FRAMES = 3
 
 type NamedWish = WishedBeer & { readonly name: string }
 
@@ -49,11 +49,7 @@ function WishList({ wishes }: { readonly wishes: readonly NamedWish[] }) {
 function NoWish() {
   const { wishes } = useTexts()
   return (
-    <EmptyPanel
-      picture={<GhostFrames count={MISSING_FRAMES} />}
-      title={wishes.emptyTitle}
-      text={wishes.emptyText}
-    >
+    <EmptyPanel picture={<WantedPoster />} title={wishes.emptyTitle} text={wishes.emptyText}>
       <ButtonLink to={PATHS.activity}>{wishes.seeFriends}</ButtonLink>
     </EmptyPanel>
   )

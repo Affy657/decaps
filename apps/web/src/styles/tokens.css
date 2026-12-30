@@ -149,6 +149,8 @@
   --color-cap: var(--p-bottle);
   --color-on-cap: var(--p-yellow-500);
   --color-brown-glass: var(--p-bottle);
+  --color-cardboard: var(--p-cream);
+  --color-cardboard-shade: var(--p-foam-200);
   --color-metal: var(--p-metal);
   --color-format: var(--p-amber-400);
   --color-star: var(--p-yellow-500);
@@ -342,6 +344,7 @@
   --favorite-photo-height: min(calc(12 * var(--phone-rem)), 26dvh);
   --barcode-width: calc(14 * var(--phone-rem));
   --qr-code-size: min(calc(16 * var(--phone-rem)), 62vw, 32dvh);
+  --empty-picture-height: calc(10 * var(--phone-rem));
   --barcode-height: calc(6.5 * var(--phone-rem));
   --cap-icon-size: calc(3.25 * var(--phone-rem));
   --cap-size-min: calc(6.5 * var(--phone-rem));
