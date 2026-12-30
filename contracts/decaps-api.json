@@ -25,6 +25,13 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -7162,6 +7169,7 @@
           "kind",
           "gtin",
           "beer",
+          "typedName",
           "origin",
           "member",
           "addedAt",
@@ -7183,6 +7191,12 @@
           },
           "beer": {
             "$ref": "#/components/schemas/ScannedBeerResponse"
+          },
+          "typedName": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "origin": {
             "type": [

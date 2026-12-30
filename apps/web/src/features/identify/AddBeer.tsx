@@ -41,7 +41,7 @@ function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }:
   const { identify, extras } = useTexts()
   const isBeer = draft.kind === 'beer'
   const adding = useAddBeer(onSaved)
-  const lookAlikes = useLookAlikes()
+  const lookAlikes = useLookAlikes(gtin)
   const variantRef = useRef<HTMLInputElement>(null)
   const [isVariantWanted, setIsVariantWanted] = useState(false)
   const isBusy = adding.isPending || lookAlikes.isSearching

@@ -47,6 +47,7 @@ export function additionWith(facts: Partial<AdditionToCheck> = {}): AdditionToCh
     kind: 'newBeer',
     gtin: '02000000000909',
     beer: addedBeerWith(),
+    typedName: null,
     origin: null,
     member: 'Lucas',
     addedAt: new Date().toISOString(),

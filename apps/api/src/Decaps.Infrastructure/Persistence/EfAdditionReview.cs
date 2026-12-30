@@ -66,7 +66,7 @@ public sealed class EfAdditionReview(DecapsDbContext context, TimeProvider time)
                     return CatalogChange.BeerToCheck;
                 }
 
-                if (approved.Kind != AdditionKind.Photo)
+                if (approved.BringsCode)
                 {
                     await SettleFormatAsync(approved.Gtin, cancellationToken);
                 }

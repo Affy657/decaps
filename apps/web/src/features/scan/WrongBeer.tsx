@@ -85,6 +85,7 @@ export function WrongBeer({ gtin, beer, onBack, onScanAgain }: WrongBeerProps) {
         onSend={send}
       >
         <BeerNameField
+          gtin={gtin}
           beer={right}
           knownHint={wrongBeer.knownBeer}
           error={isChecked ? nameProblem : undefined}

@@ -196,6 +196,8 @@ public sealed record AddedEntry(
     [property: Description("The barcode that was read, on 14 digits. The zeros in front may not be printed")]
     string Code,
     FoundBeer Beer,
+    [property: Description("The name that the member read on the label, when the beer was written ahead: another beer than the one of the catalog means a wrong barcode")]
+    string? TypedName,
     [property: Description("The brewery or the country, as it was read on the label")] string? Origin,
     BeerFormat? Format,
     [property: Description("True when show_addition_photo can show what the member photographed")] bool HasPhoto,
@@ -213,6 +215,7 @@ public sealed record AddedEntry(
             addition.Kind,
             addition.Gtin.Value,
             FoundBeer.From(beer),
+            addition.TypedName?.Value,
             addition.Origin?.Value,
             code?.Format ?? addition.Format,
             addition.Photo is not null,

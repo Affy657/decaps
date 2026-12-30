@@ -23,7 +23,7 @@ const TITLES = {
 function Clues({ addition }: { readonly addition: AdditionToCheck }) {
   const texts = useTexts()
   const admin = useAdminTexts()
-  const { kind, beer, similarCode, origin } = addition
+  const { kind, beer, similarCode, typedName, origin } = addition
   const facts = kind === 'newBeer' ? '' : factsOf(beer, texts)
   return (
     <>
@@ -34,6 +34,7 @@ function Clues({ addition }: { readonly addition: AdditionToCheck }) {
           <p>{admin.sameEnding(shownCode(similarCode.gtin), similarCode.beer?.name ?? null)}</p>
         </div>
       )}
+      {typedName !== null && <p>{admin.typedName(typedName)}</p>}
       {origin !== null && <p>{admin.origin(origin)}</p>}
     </>
   )

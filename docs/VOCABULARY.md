@@ -23,6 +23,7 @@ These words are the ones of the interface, in its two languages. The other words
 | Version | Variant | What tells two beers of the same brand apart, such as Blonde or IPA | Format, variante |
 | Brasserie ou pays | Origin | What a member read on the label about where an unknown beer comes from. A clue for the admin | Provenance |
 | Bière qui ressemble | Look-alike | A beer of the catalog that the app shows before it adds one with a close name, and in the queue of the admin next to such a new beer, or to one with a similar code. An alcohol-free beer and one with alcohol are never look-alikes | |
+| (not displayed) | Beer written ahead | A beer that we entered from public sources, that nobody checked on a real can. It is to find until a member sends its first photo. `IsWrittenAhead` in the code | Fausse bière, brouillon |
 | Doublon possible | Possible duplicate | A new beer of the queue that has a look-alike | |
 | Code douteux | Doubtful code | A code of the queue that ends like a known one, its `SimilarCode` in the code: one of the two was probably misread | Code faux |
 | Brasserie | Brewery | Who brews a beer. One brewery can have several brands | Marque, producteur |

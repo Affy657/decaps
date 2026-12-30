@@ -17,6 +17,9 @@ type ScannedBeerMenuProps = {
   readonly onCorrect: (correction: Correction) => void
 }
 
+const isWrittenByMember = (answer: BeerAnswer, isNeverSeen: boolean) =>
+  isNeverSeen && !(answer.outcome === 'newBeer' && answer.discovered)
+
 const leadsToBeer = (answer: BeerAnswer) =>
   answer.outcome === 'alreadyOwned' ||
   (isOwned(answer) && !hasGainedLevel(answer.progress, answer.earnedExperience))
@@ -25,7 +28,7 @@ export function ScannedBeerMenu({ beer, answer, isNeverSeen, onCorrect }: Scanne
   const { newBeer, rightFormat, wrongBeer } = useTexts()
   const [isOpen, setIsOpen] = useState(false)
   const isAdded = isOwned(answer)
-  const canCorrect = isAdded && !isNeverSeen
+  const canCorrect = isAdded && !isWrittenByMember(answer, isNeverSeen)
   const showsBeer = !leadsToBeer(answer)
   if (!canCorrect && !showsBeer) return null
   const leaveFor = (correction: Correction) => () => {

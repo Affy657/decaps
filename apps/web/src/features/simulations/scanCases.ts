@@ -185,6 +185,11 @@ export const unknownCodeCases = {
   firstAddition: sendingUnknown({ ...OUTCOMES.unknownCode, isFirstAddition: true }),
   lookAlike: sendingUnknown(OUTCOMES.unknownCode, [LOOK_ALIKE]),
   manyLookAlikes: sendingUnknown(OUTCOMES.unknownCode, LOOK_ALIKES),
+  firstToFind: afterScan(answering(OUTCOMES.unknownCode), {
+    'GET /beers': answering([]),
+    'POST /codes': answering(DISCOVERY),
+    ...owning(DISCOVERY.beer),
+  }),
   alcoholFree: afterScan(answering(OUTCOMES.unknownCode), {
     'GET /beers': [answering([LOOK_ALIKE, ALCOHOL_FREE_TWIN]), answering([ALCOHOL_FREE_TWIN])],
     'POST /codes': answering(NEW_BEER),

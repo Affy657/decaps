@@ -18,6 +18,8 @@ public sealed class Addition : Contribution
 
     public BeerName? Name { get; private set; }
 
+    public BeerText? TypedName { get; private init; }
+
     public BeerText? Origin { get; private init; }
 
     public BeerFormat Format { get; private init; }
@@ -35,12 +37,21 @@ public sealed class Addition : Contribution
         _ => AdditionKind.NewBeer,
     };
 
+    public bool BringsCode => !IsPhoto || TypedName is not null;
+
     public static Addition OfNewBeer(Submission submission, BeerId beer, BeerName name, BeerText? origin = null) =>
         From(submission, beer, name, origin);
 
     public static Addition OfNewCode(Submission submission, BeerId beer) => From(submission, beer);
 
     public static Addition OfPhoto(Submission submission, BeerId beer) => From(submission, beer, isPhoto: true);
+
+    public static Addition OfBeerWrittenAhead(
+        Submission submission,
+        BeerId beer,
+        BeerText typedName,
+        BeerText? origin = null) =>
+        From(submission, beer, origin: origin, typedName: typedName, isPhoto: true);
 
     public void FollowTo(BeerId kept, DateTimeOffset at)
     {
@@ -59,6 +70,7 @@ public sealed class Addition : Contribution
         BeerId beer,
         BeerName? name = null,
         BeerText? origin = null,
+        BeerText? typedName = null,
         bool isPhoto = false) => new()
         {
             Id = new AdditionId(Guid.CreateVersion7(submission.At)),
@@ -66,6 +78,7 @@ public sealed class Addition : Contribution
             Gtin = submission.Code,
             BeerId = beer,
             Name = name,
+            TypedName = typedName,
             Origin = origin,
             IsPhoto = isPhoto,
             Format = submission.Format,

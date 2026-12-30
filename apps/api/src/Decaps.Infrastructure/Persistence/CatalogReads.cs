@@ -22,6 +22,14 @@ internal static class CatalogReads
             .Where(known => !context.CollectedBeers.Any(collected =>
                 collected.BeerId == known.Id && collected.MemberId == reader));
 
+    public static IQueryable<Beer> BeersToFind(this DecapsDbContext context) =>
+        context.Beers.AsNoTracking()
+            .Where(known => known.IsWrittenAhead && !known.Photos.Any())
+            .Where(known => !context.CollectedBeers.Any(collected =>
+                collected.BeerId == known.Id && collected.Formats.Any(format => format.RemovedAt == null)))
+            .Where(known => !context.Additions.Any(addition =>
+                addition.BeerId == known.Id && addition.Status != ReviewStatus.Rejected));
+
     public static async Task<DescribedInfo?> ReadInfoAsync(
         this DecapsDbContext context,
         BeerId beer,

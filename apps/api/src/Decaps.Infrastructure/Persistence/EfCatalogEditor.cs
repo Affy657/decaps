@@ -80,7 +80,10 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
             cancellationToken);
 
     public Task<CatalogChange> CorrectAsync(Beer beer, CancellationToken cancellationToken) =>
-        ChangeAsync(beer.Id, stored => context.Entry(stored).CurrentValues.SetValues(beer), cancellationToken);
+        ChangeAsync(
+            beer.Id,
+            stored => context.Entry(stored).CurrentValues.SetValues(beer with { IsWrittenAhead = stored.IsWrittenAhead }),
+            cancellationToken);
 
     public Task<CatalogChange> CorrectAsync(BeerCode code, CancellationToken cancellationToken) =>
         context.SaveAsync(

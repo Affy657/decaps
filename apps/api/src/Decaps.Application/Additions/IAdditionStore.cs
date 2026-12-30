@@ -22,5 +22,7 @@ public interface IAdditionStore
         AdditionLimit limit,
         CancellationToken cancellationToken);
 
+    Task<AdditionOutcome> AddFoundAsync(Addition found, AdditionLimit limit, CancellationToken cancellationToken);
+
     Task<PhotoName?> FindPhotoAsync(MemberId member, BeerId beer, BeerFormat format, CancellationToken cancellationToken);
 }

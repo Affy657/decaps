@@ -404,6 +404,7 @@ export const fr = {
       [`Même fin que le code ${code}`, beer === null ? null : ofName(beer)]
         .filter(Boolean)
         .join(', '),
+    typedName: (name: string) => `Nom lu sur la bière : ${name}`,
     origin: (origin: string) => `Brasserie ou pays : ${origin}`,
     lookAlikes: 'Déjà au catalogue ?',
     mergeWithBeer: (beer: string) => `Fusionner avec ${beer}`,
@@ -1070,6 +1071,7 @@ export const fr = {
         firstAddition: 'Premier ajout au catalogue',
         lookAlike: 'Bière inconnue, une lui ressemble',
         manyLookAlikes: 'Bière inconnue, trois lui ressemblent',
+        firstToFind: 'Bière écrite d’avance, premier scan',
         alcoholFree: 'Bière inconnue, avec et sans alcool',
         photoTooDark: 'Photo trop sombre',
         photoTinted: 'Photo sous une lumière colorée',

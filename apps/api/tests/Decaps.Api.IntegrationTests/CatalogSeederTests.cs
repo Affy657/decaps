@@ -279,6 +279,18 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
         (await ScannedBeerAsync(OrdinaryCode))!.Beer.Name.Should().Be("La Factice Blonde");
     }
 
+    [Theory]
+    [InlineData(CatalogTarget.Production, true)]
+    [InlineData(CatalogTarget.Development, false)]
+    public async Task Marks_the_beers_of_production_as_written_ahead(CatalogTarget target, bool isWrittenAhead)
+    {
+        await WriteCatalog([BeerLine(Blonde, "La Factice Blonde")], [CodeLine(OrdinaryCode, Blonde)]);
+
+        await SyncAsync(target);
+
+        (await ScannedBeerAsync(OrdinaryCode))!.Beer.IsWrittenAhead.Should().Be(isWrittenAhead);
+    }
+
     [Fact]
     public async Task Leaves_the_database_untouched_when_a_line_is_invalid()
     {

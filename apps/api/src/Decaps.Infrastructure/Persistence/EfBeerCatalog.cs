@@ -109,8 +109,11 @@ public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
                     .SetProperty(known => known.FormatPickedBy, pickedBy),
                 cancellationToken);
 
-    public Task<bool> HasAsync(BeerId beer, CancellationToken cancellationToken) =>
-        context.Beers.AnyAsync(known => known.Id == beer, cancellationToken);
+    public Task<Beer?> FindAsync(BeerId beer, CancellationToken cancellationToken) =>
+        context.Beers.AsNoTracking().SingleOrDefaultAsync(known => known.Id == beer, cancellationToken);
+
+    public Task<bool> IsToFindAsync(BeerId beer, CancellationToken cancellationToken) =>
+        context.BeersToFind().AnyAsync(known => known.Id == beer, cancellationToken);
 
     public async Task<IReadOnlyList<Beer>> ReadAllAsync(CancellationToken cancellationToken) =>
         await context.Beers.AsNoTracking()
