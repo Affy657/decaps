@@ -75,6 +75,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0067](0067-formats-still-to-find.md) | Formats still to find, from the known barcodes | Accepted |
 | [0068](0068-pages-by-section.md) | Pages by section, five questions in the bottom bar | Accepted |
 | [0069](0069-adrien-chooses-each-screen.md) | Adrien chooses each screen among two or three versions | Accepted |
+| [0070](0070-every-way-the-database-stops.md) | An email for every way the database stops, and two backups a day | Accepted |
 
 ## Format
 

@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   measure:
-    name: Send the hours used this month to the alerts
+    name: Send what the database used this month to the alerts
     if: vars.GCP_PROJECT_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5

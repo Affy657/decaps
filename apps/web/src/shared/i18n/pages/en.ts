@@ -910,7 +910,7 @@ export const en: PageTexts = {
       {
         title: 'Backups',
         paragraphs: [
-          'The database is copied every night, and the copy is kept for 30 days. After you delete your account, your data therefore leaves the backups after 30 days.',
+          'The database is copied every day, and the copy is kept for 30 days. After you delete your account, your data therefore leaves the backups after 30 days.',
         ],
         entries: [],
       },

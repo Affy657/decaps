@@ -921,7 +921,7 @@ export const fr = {
       {
         title: 'Les sauvegardes',
         paragraphs: [
-          'Une copie de la base est faite chaque nuit et gardée 30 jours. Après la suppression de ton compte, tes données disparaissent donc des sauvegardes au bout de 30 jours.',
+          'Une copie de la base est faite chaque jour et gardée 30 jours. Après la suppression de ton compte, tes données disparaissent donc des sauvegardes au bout de 30 jours.',
         ],
         entries: [],
       },

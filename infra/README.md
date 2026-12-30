@@ -33,9 +33,9 @@ Run the `Deploy` workflow with the number of a release, such as `0.2.0`. It refu
 
 ## Save and restore the database
 
-Every night, the `Backup` workflow saves the database, restores the file in a throwaway Postgres, and only then keeps it for 30 days in the `PROJECT_ID-backups` bucket. A backup that does not restore turns the workflow red.
+Twice a day, the `Backup` workflow saves the database, restores the file in a throwaway Postgres, and only then keeps it for 30 days in the `PROJECT_ID-backups` bucket. A backup that does not restore turns the workflow red.
 
-Then it starts the `erase-expired` command of the API, which erases for good what a member deleted and the sessions that ended. Nothing is erased on a night without a backup.
+Then it starts the `erase-expired` command of the API, which erases for good what a member deleted and the sessions that ended. Nothing is erased without a backup first. GitHub can start it up to eight hours late, so the last backup is at most about twenty hours old.
 
 To go back to a backup:
 
@@ -44,6 +44,21 @@ To go back to a backup:
 3. Put the address of the empty database in `DATABASE_URI`, in `postgresql://` form, and run `pnpm run database:restore <file>`.
 4. Give the new address to `ConnectionStrings__Decaps` and `backup-database-uri`, then run `Deploy` with the version online, so that the API reads it.
 5. Run `backup/reader.sql` on the new database, then delete the file from the computer: it holds the data of the members.
+
+**A restore brings back what was erased since the backup**, deleted accounts included. When the old database still answers, compare its `members` with the restored ones before step 4, and delete again the accounts that are only in the backup.
+
+### Neon stopped the database
+
+Past one of the two limits of the free plan, 100 compute hours or 5 GB sent in the month, Neon stops the database until the first of the month. Nothing is lost. The Launch plan starts it again, and needs Adrien's agreement because it is paid by use. A restore elsewhere is not needed.
+
+### The whole Neon project is gone
+
+1. Create the project again as in [step 1 of the setup](#1-create-by-hand), then restore the last backup as above.
+2. The reading account does not exist there: run `backup/account.sql` with the new address, then `backup/reader.sql`. The answer is the new value of `backup-database-uri`.
+3. Write the identifier of the new project in `database-usage.yml`, and a key of that project in the `NEON_API_KEY` secret.
+4. Run `Deploy`, then `Backup`, and see both green.
+
+The members keep their account only if `Auth__EmailHashKey` has not changed.
 
 `pnpm run database:backup` saves the database of `DATABASE_URI` in the same folder, for instance before a risky migration.
 
@@ -59,18 +74,20 @@ In the Google Cloud console, the same job has "Execute with overrides", where `f
 
 ## Alerts
 
-Google Cloud sends them by email, to `TF_VAR_alert_email`, see [0042](../docs/adr/0042-google-watches-the-backup-and-the-database.md):
+Google Cloud sends them by email, to `TF_VAR_alert_email`, see [0042](../docs/adr/0042-google-watches-the-backup-and-the-database.md) and [0070](../docs/adr/0070-every-way-the-database-stops.md):
 
 | Alert | What it means |
 |---|---|
 | Does not answer | the API failed from two places for ten minutes |
 | Answers with errors | more than five server errors in five minutes |
+| Does not reach its database | a member opened the app and the database did not answer. Nothing regular asks it, because that would keep it awake |
 | No recent backup | no backup was kept, then followed by its erasure, for a day and a half |
 | Uses up the free hours | the database used 70, then 90 of its 100 hours of the month |
+| Uses up the free transfer | the database sent 3.5, then 4.5 of its 5 GB of the month |
 | No longer measures the hours | the `Database usage` workflow sent nothing for 23 hours, after a first measure |
 | Budget | the project spent 0.5 € in the month, then 1 € |
 
-**The hours wait for a key.** Without the `NEON_API_KEY` secret, the `Database usage` workflow does nothing and stays green, and its two alerts stay silent.
+**The hours wait for a key.** Without the `NEON_API_KEY` secret, the `Database usage` workflow does nothing and stays green, and its three alerts stay silent.
 
 ## Read an error
 
@@ -97,7 +114,7 @@ GitHub connects without a key. An account belongs to one workflow file, on `mast
 | `github-infrastructure` | `infrastructure.yml` | manages the resources described here, and the budget of this project only |
 | `github-deploy` | `deploy.yml` | pushes an image, updates the API and its commands, publishes the web app |
 | `github-database-usage` | `database-usage.yml` | sends a measure to the alerts, reads nothing |
-| `github-backup` | `backup.yml` | reads one secret, adds a file to the backups, cannot read or erase one, starts the nightly erasure |
+| `github-backup` | `backup.yml` | reads one secret, adds a file to the backups, cannot read or erase one, starts the erasure that follows |
 | `decaps-api` | none, the API runs under it | reads the secrets of the API, adds, reads and erases the photos of the members |
 
 ## Set it up, once
@@ -158,7 +175,7 @@ The values are typed in the [Secret Manager console](https://console.cloud.googl
 |---|---|
 | `ConnectionStrings__Decaps` | `Host=...;Database=...;Username=...;Password=...;SSL Mode=VerifyFull`, with the direct address of Neon, without `-pooler` and without the quotes that Neon copies around it |
 | `Admin__Emails` | the email addresses of the admins, separated by commas. An admin creates their account without the invitation link |
-| `Auth__EmailHashKey` | 64 random characters, for example from `openssl rand -hex 32`. **Never change it**: every member would lose their account, and their notifications |
+| `Auth__EmailHashKey` | 64 random characters, for example from `openssl rand -hex 32`. **Never change it**: every member would lose their account, and their notifications. Keep a copy in the password manager of Adrien: a backup of the database does not hold it, and gives no account back without it |
 | `Auth__Google__ClientSecret` | the secret of the OAuth client, see below |
 | `Beta__InvitationCode` | at least 16 random letters and digits. The invitation is `https://SITE_NAME.web.app/?invitation=CODE`, and a new code switches off the old link |
 | `Email__ResendApiKey` | a key of Resend that can only send emails, on the account where the domain of `Email:From` in `appsettings.json` is verified |
