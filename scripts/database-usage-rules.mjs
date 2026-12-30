@@ -1,21 +1,32 @@
 const SECONDS_IN_AN_HOUR = 3600
-const METRIC = 'custom.googleapis.com/database/compute_hours'
+const BYTES_IN_A_GIGABYTE = 1_000_000_000
+const HOURS_METRIC = 'custom.googleapis.com/database/compute_hours'
+const GIGABYTES_METRIC = 'custom.googleapis.com/database/sent_gigabytes'
 
-export function hoursUsed(answer) {
-  const seconds = answer.project?.compute_time_seconds
-  if (!Number.isFinite(seconds))
-    throw new Error('Neon answered without compute_time_seconds, so the hours used are unknown.')
-  return seconds / SECONDS_IN_AN_HOUR
+function readNumber(answer, field) {
+  const value = answer.project?.[field]
+  if (!Number.isFinite(value))
+    throw new Error(`Neon answered without ${field}, so what the database used is unknown.`)
+  return value
 }
 
-export function measureOf({ hours, project, time }) {
+export function usageOf(answer) {
+  return {
+    hours: readNumber(answer, 'compute_time_seconds') / SECONDS_IN_AN_HOUR,
+    gigabytes: readNumber(answer, 'data_transfer_bytes') / BYTES_IN_A_GIGABYTE,
+  }
+}
+
+export function measuresOf({ usage, project, time }) {
+  const measureOf = (type, doubleValue) => ({
+    metric: { type },
+    resource: { type: 'global', labels: { project_id: project } },
+    points: [{ interval: { endTime: time.toISOString() }, value: { doubleValue } }],
+  })
   return {
     timeSeries: [
-      {
-        metric: { type: METRIC },
-        resource: { type: 'global', labels: { project_id: project } },
-        points: [{ interval: { endTime: time.toISOString() }, value: { doubleValue: hours } }],
-      },
+      measureOf(HOURS_METRIC, usage.hours),
+      measureOf(GIGABYTES_METRIC, usage.gigabytes),
     ],
   }
 }

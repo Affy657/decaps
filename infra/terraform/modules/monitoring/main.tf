@@ -34,6 +34,8 @@ locals {
   free_database_hours     = 100
   database_hours_warnings = toset(["70", "90"])
   database_hours_filter   = "resource.type = \"global\" AND metric.type = \"${google_monitoring_metric_descriptor.database_hours.type}\""
+  free_database_gigabytes = 5
+  gigabytes_warnings      = toset(["3.5", "4.5"])
 }
 
 data "google_project" "this" {
@@ -117,6 +119,40 @@ resource "google_monitoring_alert_policy" "errors" {
   }
 }
 
+resource "google_monitoring_alert_policy" "database_unreachable" {
+  display_name          = "Décaps' does not reach its database"
+  combiner              = "OR"
+  notification_channels = [google_monitoring_notification_channel.email.id]
+
+  conditions {
+    display_name = "A member opened the app and the database did not answer"
+
+    condition_threshold {
+      filter          = "resource.type = \"cloud_run_revision\" AND resource.label.service_name = \"${var.api_name}\" AND metric.type = \"run.googleapis.com/request_count\" AND metric.label.response_code = \"503\""
+      comparison      = "COMPARISON_GT"
+      threshold_value = 0
+      duration        = "0s"
+
+      aggregations {
+        alignment_period     = "300s"
+        per_series_aligner   = "ALIGN_DELTA"
+        cross_series_reducer = "REDUCE_SUM"
+      }
+    }
+  }
+
+  documentation {
+    subject = "Décaps': the database does not answer"
+    content = <<-EOT
+      Each opening of the app asks whether the database answers. This alert waits for an opening, because a regular check would keep the database awake and use up its free hours. The API gives the same answer when it cannot send a sign-in email.
+
+      1. Look whether Neon stopped the database: https://console.neon.tech/app/projects
+      2. If a limit of the month is reached, the Launch plan starts it again. It is paid by use, so it needs Adrien's agreement: https://neon.com/pricing
+      3. Otherwise read the errors: https://console.cloud.google.com/run/detail/europe-west1/${var.api_name}/logs?project=${var.project_id}
+    EOT
+  }
+}
+
 resource "google_monitoring_alert_policy" "backup_missing" {
   display_name          = "Décaps' has no recent backup"
   combiner              = "OR"
@@ -135,12 +171,12 @@ resource "google_monitoring_alert_policy" "backup_missing" {
   documentation {
     subject = "Décaps': no backup for a day and a half"
     content = <<-EOT
-      The nightly backup did not arrive, or the erasure that follows it failed.
+      The backup did not arrive, or the erasure that follows it failed.
 
       1. Read the last runs: https://github.com/Affy657/decaps/actions/workflows/backup.yml
       2. Press "Run workflow" there. This alert closes by itself once a backup is kept.
 
-      GitHub turns the nightly workflows off after 60 days without activity on the repository. The same page has the button that turns them on again.
+      GitHub turns the scheduled workflows off after 60 days without activity on the repository. The same page has the button that turns them on again.
     EOT
   }
 }
@@ -186,6 +222,51 @@ resource "google_monitoring_alert_policy" "database_hours" {
 
       1. Read what is left: https://console.neon.tech/app/projects
       2. If the month does not fit, the Launch plan of Neon removes the limit. It is paid by the hour, so it needs Adrien's agreement: https://neon.com/pricing
+    EOT
+  }
+}
+
+resource "google_monitoring_metric_descriptor" "database_gigabytes" {
+  type         = "custom.googleapis.com/database/sent_gigabytes"
+  display_name = "Gigabytes sent by the database this month"
+  description  = "Data of the free plan of Neon sent since the start of the month, given by database-usage.yml."
+  metric_kind  = "GAUGE"
+  value_type   = "DOUBLE"
+  unit         = "GBy"
+}
+
+resource "google_monitoring_alert_policy" "database_gigabytes" {
+  display_name          = "Décaps' uses up the free transfer of its database"
+  combiner              = "OR"
+  notification_channels = [google_monitoring_notification_channel.email.id]
+
+  dynamic "conditions" {
+    for_each = local.gigabytes_warnings
+
+    content {
+      display_name = "${conditions.value} GB sent, out of ${local.free_database_gigabytes} for the month"
+
+      condition_threshold {
+        filter          = "resource.type = \"global\" AND metric.type = \"${google_monitoring_metric_descriptor.database_gigabytes.type}\""
+        comparison      = "COMPARISON_GT"
+        threshold_value = conditions.value
+        duration        = "0s"
+
+        aggregations {
+          alignment_period   = "3600s"
+          per_series_aligner = "ALIGN_MAX"
+        }
+      }
+    }
+  }
+
+  documentation {
+    subject = "Décaps': the database nears its monthly transfer"
+    content = <<-EOT
+      At ${local.free_database_gigabytes} GB sent, Neon stops the database until the first of the month, and the app with it.
+
+      1. Read what is left: https://console.neon.tech/app/projects
+      2. If the month does not fit, the Launch plan of Neon removes the limit. It is paid by use, so it needs Adrien's agreement: https://neon.com/pricing
     EOT
   }
 }
