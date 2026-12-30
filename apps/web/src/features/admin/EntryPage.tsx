@@ -2,7 +2,6 @@ import { Merge, Trash2 } from 'lucide-react'
 import { useParams } from 'react-router'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
-import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
 import type { WholeEntry } from '@/shared/api/client'
 import { ApiError } from '@/shared/api/errors'
@@ -21,6 +20,7 @@ import { EntryCodes } from './EntryCodes'
 import { EntryForm } from './EntryForm'
 import { EntryFrame } from '@/features/beers/EntryFrame'
 import { EntryInfo } from './EntryInfo'
+import { GhostReview } from './GhostReview'
 import { ReviewFacts } from './ReviewFacts'
 import { SideBySide } from './SideBySide'
 import { useDeleteBeer, useEntry, useReplacePhoto } from './useAdmin'
@@ -122,7 +122,7 @@ export function EntryPage() {
       {hasLeft ? (
         <LeftCatalog />
       ) : (
-        <Loaded query={query} loading={<LoadingMembers />}>
+        <Loaded query={query} loading={<GhostReview />}>
           {(entry) => <Entry entry={entry} onDeleted={goBack} />}
         </Loaded>
       )}

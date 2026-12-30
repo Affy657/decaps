@@ -1,11 +1,11 @@
 import { clsx } from 'clsx'
 import { useParams } from 'react-router'
 import { Loaded } from '@/features/friends/Loaded'
-import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import styles from './AdminPages.module.css'
+import { GhostEntries } from './GhostEntries'
 import {
   GAP_QUEUES,
   gapQueues,
@@ -18,6 +18,10 @@ import {
 import { NothingLeft } from './ReviewScreen'
 import { useCatalogGaps, useReviews } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
+
+const ROUND_PICTURES = new Set<Queue['id']>(['reports', 'feedback', 'incompleteBreweries'])
+
+const pictureOf = (id: Queue['id']) => (ROUND_PICTURES.has(id) ? 'cap' : 'beer')
 
 function WholeQueue({ queue }: { readonly queue: Queue | undefined }) {
   const admin = useAdminTexts()
@@ -36,7 +40,7 @@ function WholeQueue({ queue }: { readonly queue: Queue | undefined }) {
 function WaitingReviews({ id }: { readonly id: ReviewQueue }) {
   const query = useReviews()
   return (
-    <Loaded query={query} loading={<LoadingMembers />}>
+    <Loaded query={query} loading={<GhostEntries picture={pictureOf(id)} />}>
       {(reviews) => (
         <WholeQueue
           queue={reviewQueues(reviews, query.dataUpdatedAt).find((queue) => queue.id === id)}
@@ -49,7 +53,7 @@ function WaitingReviews({ id }: { readonly id: ReviewQueue }) {
 function WaitingGaps({ id }: { readonly id: GapQueue }) {
   const query = useCatalogGaps()
   return (
-    <Loaded query={query} loading={<LoadingMembers />}>
+    <Loaded query={query} loading={<GhostEntries picture={pictureOf(id)} />}>
       {(gaps) => (
         <WholeQueue queue={gapQueues(gaps, query.dataUpdatedAt).find((queue) => queue.id === id)} />
       )}

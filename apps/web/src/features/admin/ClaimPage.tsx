@@ -3,11 +3,11 @@ import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { Problem } from '@/features/account/Problem'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { Loaded } from '@/features/friends/Loaded'
-import { LoadingMembers } from '@/features/friends/MemberList'
 import type { ReviewedBeer, ClaimToCheck } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
 import { PATHS } from '@/shared/paths'
+import { GhostPair } from './GhostPair'
 import styles from './AdminPages.module.css'
 import { chosenBeer, claimPath } from './adminPaths'
 import { ChooseEntry, NoEntry } from './ChooseEntry'
@@ -81,7 +81,7 @@ function ChosenRight({ chosen, ...claim }: ClaimProps & { readonly chosen: Chose
   const search = useChosenEntries([chosen])
   const onHandled = () => void navigate(PATHS.reviews, { replace: true })
   return (
-    <Loaded query={search} loading={<LoadingMembers />}>
+    <Loaded query={search} loading={<GhostPair />}>
       {([right]) =>
         right === undefined ? (
           <NoEntry />

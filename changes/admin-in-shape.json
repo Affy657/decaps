@@ -1,0 +1,4 @@
+{
+  "kind": "fixed",
+  "changelog": "**The admin loads in its own shape**: lists, entries, reviews and figures wait at their place instead of a spinner."
+}

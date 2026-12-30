@@ -234,7 +234,7 @@ A wait with an unknown end, under a second or two. A list that loads fills its f
 
 ### Ghosts
 
-The shape of a page that is on its way. It holds the ghosts of the page, hidden from screen readers, and tells them that it loads. A ghost borrows the styles of the element that it stands for, so that nothing moves when the content lands: `e2e/loading.spec.ts` measures it. A light crosses each shape, and stays away when the phone asks for less motion.
+The shape of a page that is on its way. It holds the ghosts of the page, hidden from screen readers, and tells them that it loads. With `fillsScreen`, it stretches to the bottom of the screen, for a page that ends with foam. A ghost borrows the styles of the element that it stands for, so that nothing moves when the content lands: `e2e/loading.spec.ts` measures it. A light crosses each shape, and stays away when the phone asks for less motion.
 
 ### GhostLine
 

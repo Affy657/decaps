@@ -19,6 +19,11 @@
   gap: var(--space-4);
 }
 
+.ghostPage {
+  display: grid;
+  gap: var(--space-6);
+}
+
 .heading {
   font: var(--font-section);
 }

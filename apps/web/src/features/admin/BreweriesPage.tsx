@@ -2,7 +2,6 @@ import { clsx } from 'clsx'
 import { Factory, Plus } from 'lucide-react'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
-import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
 import { SearchedList } from '@/features/friends/SearchedList'
 import type { BreweryEntry } from '@/shared/api/client'
@@ -15,6 +14,7 @@ import { useGoBack } from '@/shared/useGoBack'
 import styles from './AdminPages.module.css'
 import { knownBreweryPath, NEW_BREWERY_PATH } from './adminPaths'
 import { AdminRow } from './AdminRow'
+import { GhostCatalog } from './GhostCatalog'
 import { useBreweries } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
 
@@ -70,7 +70,7 @@ export function BreweriesPage() {
   const admin = useAdminTexts()
   return (
     <Screen title={admin.breweries} onBack={useGoBack(PATHS.reviews)}>
-      <Loaded query={useBreweries()} loading={<LoadingMembers />}>
+      <Loaded query={useBreweries()} loading={<GhostCatalog picture="cap" />}>
         {(breweries) =>
           breweries.length > 0 ? (
             <BreweryList breweries={breweries} />

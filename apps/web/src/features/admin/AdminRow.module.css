@@ -62,6 +62,11 @@
   font: var(--font-label);
 }
 
+.ghostTitle {
+  width: 100%;
+  font: var(--font-label);
+}
+
 .detail {
   font-weight: var(--font-weight-bold);
 }

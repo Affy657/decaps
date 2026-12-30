@@ -4,6 +4,7 @@ import { Problem } from '@/features/account/Problem'
 import type { ReportToCheck, StrikeReason } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import { ConfirmedAction } from './ConfirmedAction'
+import { GhostReviewedMember } from './GhostReviewedMember'
 import { OptionalStrike } from './OptionalStrike'
 import { ReviewedMember } from './ReviewedMember'
 import { ReviewScreen, type ReviewedProps } from './ReviewScreen'
@@ -99,6 +100,7 @@ export function ReportPage() {
   const { reportId } = useParams()
   return (
     <ReviewScreen
+      loading={<GhostReviewedMember />}
       titleOf={() => admin.reportTitle}
       find={({ reports }) => reports.find(({ id }) => id === reportId)}
     >

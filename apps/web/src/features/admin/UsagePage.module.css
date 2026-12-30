@@ -21,12 +21,21 @@
   white-space: nowrap;
 }
 
-.bar {
+.bar,
+.ghostBar {
   width: var(--space-6);
   height: calc(var(--usage-bar-height) * var(--ratio));
   min-height: 2px;
   border-radius: var(--space-1) var(--space-1) 0 0;
   background: var(--color-progress);
+}
+
+.ghostWeek > * {
+  justify-content: center;
+}
+
+.ghostBar {
+  background: var(--color-ghost-words);
 }
 
 .figure {

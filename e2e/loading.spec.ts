@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { answerAdmin } from './admin'
 import { answerVisitor, openWhileWaiting } from './account'
 
 const FRAME = 'svg[viewBox="0 0 114 134"]'
@@ -57,6 +58,34 @@ const LANDINGS = [
     known: BREWERY_REQUEST,
   },
   { what: 'the list of the countries', address: '/app/map', shape: '[class*="_country_"]' },
+]
+
+const SECOND_CHECK_REQUEST = /\/api\/admin\/second-check$/
+const FIELD = '[class*="_field_"]'
+const FRAMES = '[class*="_frames_"]'
+const ADMIN_LANDINGS = [
+  { what: 'the first waiting beer', address: '/app/admin/reviews', shape: ROW },
+  {
+    what: 'the first beer found',
+    address: '/app/admin/codes/02000000000909?beer=la-factice&name=La+Factice&search=fac',
+    shape: ROW,
+  },
+  { what: 'the beer to check', address: '/app/admin/reviews/photo', shape: FRAME },
+  {
+    what: 'the member to answer',
+    address: '/app/admin/feedback/received-idea',
+    shape: '[class*="_badge_"]',
+  },
+  { what: 'a known beer', address: '/app/admin/beers/la-factice', shape: FRAME },
+  { what: 'a brewery', address: '/app/admin/breweries/brasserie-de-la-factice', shape: FIELD },
+  {
+    what: 'the pair to merge',
+    address: '/app/admin/merge?beer=la-factice&name=La+Factice&other=factice&otherName=Factice',
+    shape: FRAMES,
+  },
+  { what: 'the member', address: '/app/admin/members/Lucas', shape: '[class*="_head_"]' },
+  { what: 'the first week', address: '/app/admin/usage', shape: '[class*="_weeks_"]' },
+  { what: 'the access', address: '/app/admin/assistant', shape: '[class*="_access_"]' },
 ]
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
@@ -122,9 +151,17 @@ for (const [address, row] of Object.entries(ROWS)) {
   })
 }
 
-for (const { what, address, shape, known } of LANDINGS) {
+type Landing = {
+  readonly what: string
+  readonly address: string
+  readonly shape: string
+  readonly known?: RegExp
+}
+
+function testLanding(landing: Landing, answerAll?: (page: Page) => Promise<void>) {
+  const { what, address, shape, known } = landing
   test(`${what} lands where it was waiting, ${address}`, async ({ page }) => {
-    const answer = await openWhileWaiting(page, address, { known })
+    const answer = await openWhileWaiting(page, address, { known, answerAll })
     await expect(page.locator(GHOSTS).first()).toBeAttached()
     const waiting = await placeOf(page, `main ${shape}`)
     answer()
@@ -133,6 +170,12 @@ for (const { what, address, shape, known } of LANDINGS) {
     expect(Math.abs(landed.top - waiting.top)).toBeLessThan(ONE_TEXT_LINE)
     expect(Math.abs(landed.height - waiting.height)).toBeLessThan(ONE_TEXT_LINE)
   })
+}
+
+for (const landing of LANDINGS) testLanding(landing)
+testLanding({ what: 'the admin', address: '/app/admin/reviews', shape: ROW }, answerAdmin)
+for (const landing of ADMIN_LANDINGS) {
+  testLanding({ known: SECOND_CHECK_REQUEST, ...landing }, answerAdmin)
 }
 
 test('a long list of common beers keeps the place of its search', async ({ page }) => {

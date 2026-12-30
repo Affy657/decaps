@@ -2,7 +2,6 @@ import { clsx } from 'clsx'
 import { Beer, Plus } from 'lucide-react'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
-import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
 import { SearchedList } from '@/features/friends/SearchedList'
 import type { CatalogEntry } from '@/shared/api/client'
@@ -15,6 +14,7 @@ import { useListInSteps } from '@/shared/useListInSteps'
 import styles from './AdminPages.module.css'
 import { entryPath, NEW_ENTRY_PATH } from './adminPaths'
 import { EntryRow } from './EntryRow'
+import { GhostCatalog } from './GhostCatalog'
 import { useCatalog } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
 
@@ -61,7 +61,7 @@ export function CatalogPage() {
   return (
     <Screen title={admin.beers} onBack={useGoBack(PATHS.reviews)}>
       <AddBeer />
-      <Loaded query={useCatalog()} loading={<LoadingMembers />}>
+      <Loaded query={useCatalog()} loading={<GhostCatalog isCounted />}>
         {(beers) =>
           beers.length > 0 ? (
             <SearchedList

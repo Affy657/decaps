@@ -1,7 +1,6 @@
 import { Bot, Unplug } from 'lucide-react'
 import { useState } from 'react'
 import { Loaded } from '@/features/friends/Loaded'
-import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
 import type { AssistantAccess } from '@/shared/api/client'
 import { Card } from '@/shared/components/Card/Card'
@@ -15,6 +14,7 @@ import styles from './AssistantPage.module.css'
 import { AssistantRepairs } from './AssistantRepairs'
 import { ConfirmedAction } from './ConfirmedAction'
 import { CopyButton } from './CopyButton'
+import { GhostAccess } from './GhostAccess'
 import { useAssistant, useCloseAssistant } from './useAssistant'
 
 type OpenAccessProps = { readonly access: AssistantAccess; readonly readAt: number }
@@ -69,7 +69,7 @@ export function AssistantPage() {
       onBack={goBack}
     >
       <div className={styles.page}>
-        <Loaded query={query} loading={<LoadingMembers />}>
+        <Loaded query={query} loading={<GhostAccess />}>
           {({ address, access, repairCount, repairs, factCount, facts }) => (
             <>
               <div className={pages.section}>

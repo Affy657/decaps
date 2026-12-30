@@ -1,11 +1,11 @@
 import type { ReactElement } from 'react'
 import { Loaded } from '@/features/friends/Loaded'
-import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
+import { GhostQueues } from './GhostQueues'
 import { KeySetup } from './KeySetup'
 import styles from './SecondCheck.module.css'
 import { SecondCheckForm } from './SecondCheckForm'
@@ -19,24 +19,25 @@ export function SecondCheckGate({ children }: { readonly children: ReactElement 
   const check = useSecondCheck()
   const { isSettingUp, steps } = useKeySetup()
   if (check.data?.isOpen === true && !isSettingUp) return children
+  const isKnown = check.data !== undefined
   const info = check.data?.isSetUp === true ? secondCheck.gateInfo : secondCheck.setUpInfo
   return (
     <Screen
-      title={admin.secondCheck}
-      info={{ title: admin.secondCheck, text: info }}
+      title={isKnown ? admin.secondCheck : admin.title}
+      {...(isKnown && { info: { title: admin.secondCheck, text: info } })}
       onBack={goBack}
     >
-      <div className={styles.page}>
-        <Loaded query={check} loading={<LoadingMembers />}>
-          {({ isSetUp }) =>
-            isSetUp && !isSettingUp ? (
+      <Loaded query={check} loading={<GhostQueues />}>
+        {({ isSetUp }) => (
+          <div className={styles.page}>
+            {isSetUp && !isSettingUp ? (
               <SecondCheckForm submitLabel={secondCheck.open} />
             ) : (
               <KeySetup startLabel={secondCheck.start} {...steps} />
-            )
-          }
-        </Loaded>
-      </div>
+            )}
+          </div>
+        )}
+      </Loaded>
     </Screen>
   )
 }
