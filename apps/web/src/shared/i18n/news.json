@@ -1,6 +1,27 @@
 {
   "versions": [
     {
+      "version": "0.50.0",
+      "date": "2026-12-30",
+      "added": [
+        {
+          "fr": "L’icône de l’appli te fait signe quand une notification t’attend. Il faut avoir activé les notifications.",
+          "en": "The icon of the app gives you a sign when a notification is waiting. Notifications need to be on."
+        },
+        {
+          "fr": "L’écran reste allumé pendant que tu montres ton QR code. Prends ton temps, il ne s’endort plus.",
+          "en": "The screen stays on while you show your QR code. Take your time, it no longer dozes off."
+        }
+      ],
+      "changed": [],
+      "fixed": [
+        {
+          "fr": "Ton profil, les albums et les brasseries montrent aussi leur forme pendant qu’ils se remplissent, et plus rien ne saute.",
+          "en": "Your profile, the albums and the breweries also show their shape while they fill up, and nothing jumps any more."
+        }
+      ]
+    },
+    {
       "version": "0.49.0",
       "date": "2026-12-30",
       "added": [
