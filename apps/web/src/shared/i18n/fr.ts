@@ -200,9 +200,8 @@ export const fr = {
     formatKinds,
     alcohol: (percent: number) => `${decimalFormat.format(percent)}\u00a0%`,
     alcoholUnits: (count: number) => countOf(count, 'unité d’alcool', 'unités d’alcool'),
-    alcoholUnitName: 'unités d’alcool',
-    alcoholUnitRule:
-      'Unités d’alcool. Un demi (25 cl) à 5\u00a0% en contient une, soit 10 g d’alcool pur.',
+    alcoholUnitName: 'Unités d’alcool',
+    alcoholUnitRule: 'Un demi (25 cl) à 5\u00a0% contient une unité, soit 10 g d’alcool pur.',
     volume: (centiliters: number) =>
       centiliters < CENTILITERS_PER_LITER
         ? `${decimalFormat.format(centiliters)} cl`

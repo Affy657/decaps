@@ -551,7 +551,7 @@ describe('AddBeer', () => {
     await userEvent.clear(screen.getByLabelText('Nom de la bière'))
     await typeName('bobard')
     expect(screen.queryByRole('button', { name: SUGGESTED })).not.toBeInTheDocument()
-    await vi.waitFor(() => expect(searchBeers).toHaveBeenLastCalledWith('bobard', null))
+    await vi.waitFor(() => expect(searchBeers).toHaveBeenLastCalledWith('bobard', null, GTIN))
     expect(screen.queryByRole('button', { name: SUGGESTED })).not.toBeInTheDocument()
   })
 
@@ -656,7 +656,7 @@ describe('AddBeer', () => {
   it('says that the admin checks each new beer, and what a fake one costs', async () => {
     await reachEntry()
     expect(screen.getByText('Vérifiée par l’admin')).toBeInTheDocument()
-    await press('Comment ta bière est vérifiée')
+    await press('En savoir plus : Comment ta bière est vérifiée')
     expect(screen.getByText(/tu peux recevoir un blâme/)).toBeInTheDocument()
   })
 
@@ -727,7 +727,7 @@ describe('AddBeer', () => {
       await chooseBottle()
       await press('Ajouter au catalogue')
       await vi.waitFor(() => expect(onAdded).toHaveBeenCalled())
-      expect(findLookAlikes).toHaveBeenCalledWith('Canular Sans alcool', true)
+      expect(findLookAlikes).toHaveBeenCalledWith('Canular Sans alcool', true, GTIN)
       expect(sent()).toMatchObject({
         beer: { name: 'Canular Sans alcool' },
         alcoholByVolume: '0',
@@ -738,7 +738,7 @@ describe('AddBeer', () => {
       await reachEntry()
       await userEvent.click(freeSwitch())
       await typeName('canu')
-      await vi.waitFor(() => expect(searchBeers).toHaveBeenLastCalledWith('canu', true))
+      await vi.waitFor(() => expect(searchBeers).toHaveBeenLastCalledWith('canu', true, GTIN))
     })
 
     it('lets go of a chosen beer that has alcohol', async () => {
@@ -808,7 +808,7 @@ describe('AddBeer', () => {
     it('asks whether it is that one, then links the code to it', async () => {
       const { container } = await sendEntry('Canular')
       expect(await screen.findByRole('dialog', { name: ONE })).toHaveTextContent(/Rouge, 4,5/)
-      expect(findLookAlikes).toHaveBeenCalledWith('Canular', null)
+      expect(findLookAlikes).toHaveBeenCalledWith('Canular', null, GTIN)
       expect(await axe(container)).toHaveNoViolations()
       expect(addBeer).not.toHaveBeenCalled()
       await press('Oui, c’est elle')
@@ -824,7 +824,7 @@ describe('AddBeer', () => {
       await chooseBottle()
       await press('Ajouter au catalogue')
       await screen.findByRole('dialog', { name: ONE })
-      expect(findLookAlikes).toHaveBeenCalledWith('Canular Cerise', null)
+      expect(findLookAlikes).toHaveBeenCalledWith('Canular Cerise', null, GTIN)
     })
 
     it('asks for the version when it is another one, then no more', async () => {

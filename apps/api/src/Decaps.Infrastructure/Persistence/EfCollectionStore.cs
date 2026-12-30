@@ -26,15 +26,8 @@ public sealed class EfCollectionStore(DecapsDbContext context, TimeProvider time
             .OrderByDescending(collected => collected.Formats.Any(format => format.ScanId == scan))
             .FirstOrDefaultAsync(cancellationToken);
 
-    public async Task<bool> IsNeverSeenAsync(BeerId beer, MemberId member, CancellationToken cancellationToken) =>
-        !await context.CollectedBeers.AnyAsync(
-            collected => collected.BeerId == beer
-                && collected.MemberId != member
-                && collected.Formats.Any(format => format.RemovedAt == null),
-            cancellationToken)
-        && !await context.Additions.AnyAsync(
-            addition => addition.BeerId == beer && addition.Name != null,
-            cancellationToken);
+    public Task<bool> IsNeverSeenAsync(BeerId beer, MemberId member, CancellationToken cancellationToken) =>
+        context.IsNeverSeenAsync(beer, member, cancellationToken);
 
     public Task<bool> TrySaveAsync(CollectedBeer collected, CancellationToken cancellationToken) =>
         TrySaveAsync(collected, cancelled => LockAsync(collected, cancelled), cancellationToken);

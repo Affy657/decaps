@@ -185,7 +185,7 @@ export function MapPage() {
   return (
     <Screen
       title={map.title}
-      info={{ ariaLabel: common.about(map.title), text: map.info }}
+      info={{ title: map.title, text: map.info }}
       onBack={useGoBack(PATHS.series)}
       aboveBar
     >

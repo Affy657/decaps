@@ -11,10 +11,11 @@ import {
   type Addition,
 } from './additionApi'
 
+const CODE = '02000000000909' as Gtin
 const PHOTO = new Blob(['photo'], { type: 'image/webp' })
 const ADDITION: Omit<Addition, 'beer'> = {
   scanId: '019b4f00-0000-7000-8000-000000000001',
-  gtin: '02000000000909' as Gtin,
+  gtin: CODE,
   photo: PHOTO,
   format: 'bottle33',
   variant: null,
@@ -31,34 +32,39 @@ describe('additionApi', () => {
   it('asks the catalog for the beers that match', async () => {
     const beers = [{ id: 'canular', name: 'Canular Cerise', color: 'red' }]
     stubApi({ 'GET /beers': () => Response.json(beers) })
-    expect(await searchBeers('canu', null)).toEqual(beers)
+    expect(await searchBeers('canu', null, CODE)).toEqual(beers)
   })
 
   it('says whether the beer has alcohol when it is known', async () => {
     stubApi({ 'GET /beers': () => Response.json([]) })
-    await searchBeers('canu', true)
-    await findLookAlikes('canu', false)
-    await searchBeers('canu', null)
+    await searchBeers('canu', true, CODE)
+    await findLookAlikes('canu', false, CODE)
+    await searchBeers('canu', null, CODE)
     const addresses = vi.mocked(fetch).mock.calls.map(([request]) => new Request(request).url)
     expect(addresses.map((url) => new URL(url).searchParams.get('alcoholFree'))).toEqual([
       'true',
       'false',
       null,
     ])
+    expect(addresses.map((url) => new URL(url).searchParams.get('code'))).toEqual([
+      CODE,
+      CODE,
+      CODE,
+    ])
   })
 
   it('sends an addition without its question when the catalog cannot be searched', async () => {
     const beers = [{ id: 'canular', name: 'Canular Cerise', color: 'red' }]
     stubApi({ 'GET /beers': () => Response.json(beers) })
-    expect(await findLookAlikes('canu', null)).toEqual(beers)
+    expect(await findLookAlikes('canu', null, CODE)).toEqual(beers)
     stubApi({ 'GET /beers': () => new Response(null, { status: 500 }) })
-    expect(await findLookAlikes('canu', null)).toEqual([])
+    expect(await findLookAlikes('canu', null, CODE)).toEqual([])
   })
 
   it('waits five seconds for the look-alikes at most', async () => {
     const timeout = vi.spyOn(AbortSignal, 'timeout')
     stubApi({ 'GET /beers': () => Response.json([]) })
-    await findLookAlikes('canu', null)
+    await findLookAlikes('canu', null, CODE)
     expect(timeout).toHaveBeenCalledWith(5000)
   })
 

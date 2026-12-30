@@ -54,7 +54,7 @@ function SentBeer({ addition, day, isOwned }: SentBeerProps) {
 }
 
 export function SentBeersPage() {
-  const { common, sentBeers } = useTexts()
+  const { sentBeers } = useTexts()
   const goBack = useGoBack(PATHS.profile)
   const additions = useOwnAdditions()
   const { collection } = useCollection()
@@ -63,7 +63,7 @@ export function SentBeersPage() {
   return (
     <Screen
       title={sentBeers.title}
-      info={{ ariaLabel: common.about(sentBeers.title), text: sentBeers.checked }}
+      info={{ title: sentBeers.title, text: sentBeers.checked }}
       onBack={goBack}
     >
       <Loaded query={additions} loading={<LoadingMembers />}>

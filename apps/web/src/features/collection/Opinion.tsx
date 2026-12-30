@@ -1,5 +1,5 @@
 import { Card } from '@/shared/components/Card/Card'
-import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
+import { WithInfo } from '@/shared/components/WithInfo/WithInfo'
 import { RatingInput } from '@/shared/components/RatingInput/RatingInput'
 import type { Rating } from '@/shared/domain/rating'
 import type { Taste } from '@/shared/domain/taste'
@@ -15,13 +15,13 @@ type OpinionProps = {
 }
 
 export function Opinion({ rating, onRate, taste, onDescribe }: OpinionProps) {
-  const { beer, beerPage, common } = useTexts()
+  const { beer, beerPage } = useTexts()
   return (
     <section className={styles.section}>
       <div className={styles.heading}>
-        <InfoBubble ariaLabel={common.about(beerPage.rate)} text={beerPage.rateHint}>
+        <WithInfo info={{ title: beerPage.rate, text: beerPage.rateHint }}>
           <h2 className={styles.title}>{beerPage.rate}</h2>
-        </InfoBubble>
+        </WithInfo>
       </div>
       <Card className={styles.card}>
         <div className={styles.stars}>

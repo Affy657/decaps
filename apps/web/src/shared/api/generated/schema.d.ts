@@ -1728,6 +1728,7 @@ export interface components {
             kind: components["schemas"]["AdditionKind"];
             gtin: string;
             beer: components["schemas"]["ScannedBeerResponse"];
+            typedName: null | string;
             origin: null | string;
             member: null | string;
             /** Format: date-time */
@@ -2974,6 +2975,7 @@ export interface operations {
             query?: {
                 search?: string;
                 alcoholFree?: boolean;
+                code?: string;
             };
             header?: never;
             path?: never;

@@ -56,7 +56,7 @@ function ClosedAccess({ address }: { readonly address: string }) {
 }
 
 export function AssistantPage() {
-  const { admin, common } = useTexts()
+  const { admin } = useTexts()
   const { assistant } = usePageTexts()
   const goBack = useGoBack(PATHS.reviews)
   const [listPages, setListPages] = useState(1)
@@ -65,7 +65,7 @@ export function AssistantPage() {
   return (
     <Screen
       title={admin.assistant}
-      info={{ ariaLabel: common.about(admin.assistant), text: assistant.info }}
+      info={{ title: admin.assistant, text: assistant.info }}
       onBack={goBack}
     >
       <div className={styles.page}>

@@ -10,7 +10,10 @@ internal sealed record SentAddition(
     IQueryable<object> Saved,
     IQueryable<object>? CodeTaken,
     PhotoName? Photo,
-    IReadOnlyCollection<object> Rows);
+    IReadOnlyCollection<object> Rows)
+{
+    public Func<CancellationToken, Task> Alongside { get; init; } = _ => Task.CompletedTask;
+}
 
 internal static class LimitedAdditions
 {
@@ -51,6 +54,7 @@ internal static class LimitedAdditions
                     return AdditionOutcome.CodeTaken;
                 }
 
+                await sent.Alongside(cancelled);
                 await context.ProfilePhotos.Where(announced => announced.Name == sent.Photo).ExecuteDeleteAsync(cancelled);
                 await transaction.CommitAsync(cancelled);
                 return AdditionOutcome.Added;

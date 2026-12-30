@@ -22,6 +22,7 @@ const ADDITION = {
   member: 'Lucas',
   addedAt: NOW,
   photo: '/api/admin/additions/new-beer/photo',
+  typedName: null,
   origin: 'Brasserie du Canular, Lille',
   lookAlikes: [
     {
@@ -45,7 +46,7 @@ const ADDITION = {
     },
   },
 }
-const NO_CLUE = { origin: null, lookAlikes: [], similarCode: null }
+const NO_CLUE = { typedName: null, origin: null, lookAlikes: [], similarCode: null }
 const CAN_TO_CHECK = {
   id: 'can',
   gtin: '02000000000909',

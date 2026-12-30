@@ -89,7 +89,7 @@ Approved on 2026-12-23. The values will be adjusted with usage.
 
 - **The goal is to record beers**, and that is what gets rewarded. Rating, noting a taste, liking, following, scanning again or coming back every day earns nothing.
 - **A first time rewards variety, never the quantity**, see [decision 0025](adr/0025-first-times-give-xp.md). It goes to the beer that arrived first, and counts as soon as the entry gives the color, the style or the brand.
-- **The first member who adds a beer discovers it**, even when we had already written its page, see [decision 0045](adr/0045-discover-a-beer-of-the-catalog.md). Nothing waits for a check, since the page is already right.
+- **The first member who adds a beer discovers it**, even when we had already written its page, see [decision 0045](adr/0045-discover-a-beer-of-the-catalog.md). The XP waits for no check. That first scan asks for the photo, the name and the format, as for a beer that nobody knows, and files them under the page that we had, see [decision 0074](adr/0074-a-beer-written-ahead-is-found-by-its-first-scan.md).
 - **Each level costs 10 XP more than the previous one.** Level 1 takes 10 XP, level 10 takes 550, level 20 takes 2,100.
 - **A badge wears a ring from some levels on**, and friends see it everywhere: copper at 3, silver at 6, gold at 10, ruby at 15, emerald at 20, brewer at 30.
 - **Deleting** a beer or a format removes its XP. A first time then goes to the next beer that has it. The XP earned by helping the catalog stays.

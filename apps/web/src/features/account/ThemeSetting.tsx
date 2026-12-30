@@ -31,7 +31,7 @@ export function ThemeSetting() {
       <Sheet
         open={open}
         title={theme.title}
-        info={{ ariaLabel: common.about(theme.title), text: theme.scope }}
+        info={{ title: theme.title, text: theme.scope }}
         closeLabel={common.close}
         onClose={() => setOpen(false)}
       >

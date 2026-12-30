@@ -41,7 +41,7 @@ type UnownedBeerProps = {
 
 export function UnownedBeer({ beer: known, notice }: UnownedBeerProps) {
   const texts = useTexts()
-  const { beerPage, common, sending } = texts
+  const { beerPage, sending } = texts
   const beer = withShownName(known, texts)
   const { friends, tasteProfile } = beer
   const onStage = useFormatsOnStage(formatsOfFriends(friends))
@@ -54,11 +54,7 @@ export function UnownedBeer({ beer: known, notice }: UnownedBeerProps) {
           onStage={onStage}
           formatsTitle={beerPage.friendsFormats}
           formatsGuide={<FormatsGuide />}
-          info={
-            known.name === null
-              ? { ariaLabel: common.about(beer.name.toLowerCase()), text: beerPage.unchecked }
-              : undefined
-          }
+          info={known.name === null ? { title: beer.name, text: beerPage.unchecked } : undefined}
         >
           {beer.isChecked && <ShareMenu beer={beer} />}
         </BeerStage>

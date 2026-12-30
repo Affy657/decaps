@@ -15,6 +15,7 @@ paths:
 - **Nothing from Open Food Facts, not even for a test or a mockup**: no name, code or photo, see `docs/adr/0020-*`.
 - A production entry comes from the label, our photo, the photo of a member, or public sources that we noted, see `docs/adr/0038-*`.
 - **A barcode found on the web needs two different sites that give it for that exact format**, because a wrong code opens the wrong beer. One site alone is not enough: leave the code out. A shop often lists the code of the pack under the name of the bottle.
+- **A beer that nobody checked on a real can carries `IsWrittenAhead`.** The loader in production and `add_beer` set it, and a new way of entering beers sets it too: without it, the first scan shows our unchecked facts, see `docs/adr/0074-*`.
 - A site whose terms forbid taking its data is not a source, and neither is a copy of Open Food Facts. A photo never comes from the web.
 - `catalogue/` holds invented beers only, with codes that start with `02`, which no real product uses. A beer in a test follows the same rule.
 

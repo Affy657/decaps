@@ -18,6 +18,7 @@ import { initialOf } from '@/shared/domain/member'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './FeedbackSpecimens.module.css'
+import { InfoSheet } from '@/shared/components/WithInfo/InfoSheet'
 import { Row, Specimen } from './Specimen'
 
 const BADGE_COLORS = ['black', 'blonde', 'amber', 'red', 'brown', 'green'] as const
@@ -81,6 +82,23 @@ function SheetSpecimen() {
       >
         <p>{design.longText}</p>
       </Sheet>
+    </Specimen>
+  )
+}
+
+function InfoSheetSpecimen() {
+  const { design } = usePageTexts()
+  const [open, setOpen] = useState(false)
+  return (
+    <Specimen name="InfoSheet">
+      <Button fullWidth variant="secondary" onClick={() => setOpen(true)}>
+        {design.sampleMember}
+      </Button>
+      <InfoSheet open={open} title={design.sampleMember} onClose={() => setOpen(false)}>
+        <p>{design.longText}</p>
+        <h3>{design.secondary}</h3>
+        <p>{design.emptyText}</p>
+      </InfoSheet>
     </Specimen>
   )
 }
@@ -197,6 +215,7 @@ export function FeedbackSpecimens() {
       </Specimen>
       <PageHeaderSpecimen />
       <SheetSpecimen />
+      <InfoSheetSpecimen />
       <MessageScreenSpecimen />
       <MissingFrameSpecimen />
     </>

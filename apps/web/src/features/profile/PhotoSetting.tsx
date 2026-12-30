@@ -67,7 +67,7 @@ export function PhotoSetting({ hasPhoto }: { readonly hasPhoto: boolean }) {
       <Sheet
         open={open}
         title={profilePhoto.title}
-        info={{ ariaLabel: common.about(profilePhoto.title), text: profilePhoto.text }}
+        info={{ title: profilePhoto.title, text: profilePhoto.text }}
         closeLabel={common.close}
         onClose={close}
       >

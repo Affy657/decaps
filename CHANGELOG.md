@@ -2,6 +2,21 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.46.0] - 2026-12-30
+
+### Added
+
+- **Try a brown bottom bar**: a switch in the blue flask of the admin paints it on this phone, on every page.
+
+### Changed
+
+- **Every "i" of the app opens a sheet from the bottom of the screen**, like the color or the style of a beer, instead of a brown bubble over the page.
+- **The first scan of a beer that we wrote ahead asks for its photo**: it feels like any beer that nobody knew, and still lands in the right brewery and the right series.
+
+### Fixed
+
+- **A discovery stays one when we already had its page**: a member who adds a beer under another spelling keeps "Du jamais vu" once the admin joins it to a page that nobody had.
+
 ## [0.45.0] - 2026-12-30
 
 ### Added

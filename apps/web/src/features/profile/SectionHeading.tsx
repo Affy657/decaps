@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { WithInfo, type Explanation } from '@/shared/components/InfoBubble/InfoBubble'
+import type { Explanation } from '@/shared/components/WithInfo/explanation'
+import { WithInfo } from '@/shared/components/WithInfo/WithInfo'
 import styles from './SectionHeading.module.css'
 
 type SectionHeadingProps = {

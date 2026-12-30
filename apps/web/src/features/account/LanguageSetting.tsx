@@ -59,7 +59,7 @@ export function LanguageSetting() {
       <Sheet
         open={open}
         title={language.title}
-        info={{ ariaLabel: common.about(language.title), text: language.scope }}
+        info={{ title: language.title, text: language.scope }}
         closeLabel={common.close}
         onClose={() => setOpen(false)}
       >

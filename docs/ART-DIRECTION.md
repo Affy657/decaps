@@ -240,7 +240,7 @@ The profile of another member was drawn again on 2026-12-28. Adrien chose it amo
 |---|---|
 | The two badges, yours smaller, and the cap of the beers in common | The cap opens those beers. It is the only tilted element of the screen |
 | "Suivre", or "Dans tes amis" once followed | The big button becomes a small white pill, and a tap on it stops following |
-| The figures of both members | Beers, formats, level and average rating, with a bar shared between the two. A figure that is missing leaves its bar empty. The last line says how much your ratings agree, and its bubble says how it is counted |
+| The figures of both members | Beers, formats, level and average rating, with a bar shared between the two. A figure that is missing leaves its bar empty. The last line says how much your ratings agree, and its "i" says how it is counted |
 | Their favorites | The first one in large, as on your profile. A single favorite has its name beside it |
 | "En commun", on the foam | The beer that divides you the most, then three others with both ratings. "Tout voir" opens the whole list when there are more |
 | Their beers, in piles of caps | The same piles as on your profile, standing still. A pile opens their collection on its color, "Tout voir" opens it whole |

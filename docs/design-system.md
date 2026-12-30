@@ -162,9 +162,9 @@ An action that an icon is enough to understand. `ariaLabel` is required. `presse
 | `danger` | removes one item of a list |
 | `test` | the blue flask that only the admin sees, to test a case. Never for a member |
 
-### InfoBubble
+### WithInfo
 
-A small "i" after a title, for those who want to know more. The explanation opens in a dark bubble under the title, over the content, and leaves with a second tap, a tap elsewhere or Escape, which keeps the sheet around it open. `icon` starts it with the icon that it explains. `Sheet` and `PageHeader` take it through `info`. Without it, the screen must still be clear: an error, a confirmation or a consequence that cannot be undone is never hidden there.
+A small "i" after a title, for those who want to know more. It opens an `InfoSheet` that carries the name of what it explains, over the page or over the sheet around it, which stays open. `Sheet` and `PageHeader` take it through `info`. Without it, the screen must still be clear: an error, a confirmation or a consequence that cannot be undone is never hidden there.
 
 ## Input
 
@@ -236,7 +236,7 @@ A wait with an unknown end, under a second or two. A list that loads fills its f
 
 ### PageHeader
 
-The title of a page, on its band of foam. Its buttons touch the top of the screen, under the bar of the phone, which has the same color, and so do those of the profile, of a beer and of a member. A button that floats over the camera or a scene keeps `--space-1` above it. `start` holds the back arrow, next to a smaller title, and the children are the actions on the right. A title too long shrinks until its longest word fits on a line and the whole title in about five, thanks to `fittingWords`. `detail` says one more thing after the title, smaller, such as the formats next to the beers: both shrink to hold on one line, thanks to `fittingOnOneLine`, and `detail` goes under the title only when they would be too small to read. `info` adds an `InfoBubble` after the title.
+The title of a page, on its band of foam. Its buttons touch the top of the screen, under the bar of the phone, which has the same color, and so do those of the profile, of a beer and of a member. A button that floats over the camera or a scene keeps `--space-1` above it. `start` holds the back arrow, next to a smaller title, and the children are the actions on the right. A title too long shrinks until its longest word fits on a line and the whole title in about five, thanks to `fittingWords`. `detail` says one more thing after the title, smaller, such as the formats next to the beers: both shrink to hold on one line, thanks to `fittingOnOneLine`, and `detail` goes under the title only when they would be too small to read. `info` adds the "i" of `WithInfo` after the title.
 
 ### SectionTabs
 
@@ -244,7 +244,11 @@ The pages of the friends, under the title that they share. Each one keeps its ad
 
 ### Sheet
 
-A question or a few settings, above the current screen. It is a real modal window: the page behind does not move, Escape and a tap outside close it, the title takes the focus, then the button that opened it gets it back. A long title shrinks, then stops after three lines. The main action goes into `footer`, which stays visible when the content scrolls. When it closes, it slides away with its last words, out of reach of a finger and of a screen reader. `onClosed` runs once it has slid away and given the focus back, for a screen that wants the focus elsewhere. `info` adds an `InfoBubble` after the title.
+A question or a few settings, above the current screen. It is a real modal window: the page behind does not move, Escape and a tap outside close it, the title takes the focus, then the button that opened it gets it back. A long title shrinks, then stops after three lines. The main action goes into `footer`, which stays visible when the content scrolls. When it closes, it slides away with its last words, out of reach of a finger and of a screen reader. `onClosed` runs once it has slid away and given the focus back, for a screen that wants the focus elsewhere. `info` adds the "i" of `WithInfo` after the title.
+
+### InfoSheet
+
+A sheet that only explains: paragraphs, and an `h3` for each part when there are several. Nothing to choose, so no main action. The "i" of `WithInfo` opens it, and so does a word that a member can touch, such as the color of a beer.
 
 ### MissingFrame
 

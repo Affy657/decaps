@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { WithInfo } from '@/shared/components/InfoBubble/InfoBubble'
+import { WithInfo } from '@/shared/components/WithInfo/WithInfo'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './Shelf.module.css'
 
@@ -17,9 +17,7 @@ export function Shelf({ title, count, to, info, children }: ShelfProps) {
   const { common } = useTexts()
   return (
     <section className={styles.shelf}>
-      <WithInfo
-        info={info === undefined ? undefined : { ariaLabel: common.about(title), text: info }}
-      >
+      <WithInfo info={info === undefined ? undefined : { title, text: info }}>
         <h2 className={styles.title}>
           <Link className={styles.heading} to={to}>
             {title} <span className={styles.count}>{common.number(count)}</span>

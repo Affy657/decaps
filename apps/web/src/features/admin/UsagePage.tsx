@@ -3,7 +3,7 @@ import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
 import type { Usage, WeekOfUse } from '@/shared/api/client'
 import { Card } from '@/shared/components/Card/Card'
-import { WithInfo } from '@/shared/components/InfoBubble/InfoBubble'
+import { WithInfo } from '@/shared/components/WithInfo/WithInfo'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
@@ -63,11 +63,10 @@ function MeasureCard({ measure, weeks }: MeasureCardProps) {
 }
 
 function ReturningMembers({ joinedCount, returnedCount }: Readonly<Omit<Usage, 'weeks'>>) {
-  const { common } = useTexts()
   const { usage } = usePageTexts()
   return (
     <Card as="section">
-      <WithInfo info={{ ariaLabel: common.about(usage.returning), text: usage.returningInfo }}>
+      <WithInfo info={{ title: usage.returning, text: usage.returningInfo }}>
         <h2 className={pages.heading}>{usage.returning}</h2>
       </WithInfo>
       {joinedCount === 0 ? (
@@ -80,12 +79,12 @@ function ReturningMembers({ joinedCount, returnedCount }: Readonly<Omit<Usage, '
 }
 
 export function UsagePage() {
-  const { admin, common } = useTexts()
+  const { admin } = useTexts()
   const { usage } = usePageTexts()
   return (
     <Screen
       title={admin.usage}
-      info={{ ariaLabel: common.about(admin.usage), text: usage.info }}
+      info={{ title: admin.usage, text: usage.info }}
       onBack={useGoBack(PATHS.reviews)}
     >
       <Loaded query={useUsage()} loading={<LoadingMembers />}>

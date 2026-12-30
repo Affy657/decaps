@@ -4,7 +4,7 @@ import { FormatField } from '@/features/beers/FormatField'
 import { ApiError } from '@/shared/api/errors'
 import { problemText } from '@/shared/api/problem'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
-import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
+import { WithInfo } from '@/shared/components/WithInfo/WithInfo'
 import { isBeerName } from '@/shared/domain/beer'
 import { printedCode, type Gtin } from '@/shared/domain/gtin'
 import type { Texts } from '@/shared/i18n/texts'
@@ -110,9 +110,9 @@ export function CheckEntry({
       intro={
         <>
           <p className={styles.code}>{identify.code(printedCode(gtin))}</p>
-          <InfoBubble ariaLabel={words.aboutReview} text={words.reviewText}>
+          <WithInfo info={{ title: words.aboutReview, text: words.reviewText }}>
             <p className={styles.code}>{identify.reviewed}</p>
-          </InfoBubble>
+          </WithInfo>
         </>
       }
       problem={problem.general}
@@ -130,6 +130,7 @@ export function CheckEntry({
       {isBeer ? (
         <>
           <BeerNameField
+            gtin={gtin}
             beer={draft}
             alcoholFree={readAlcoholFree(draft)}
             knownHint={identify.knownBeer}

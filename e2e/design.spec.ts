@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 const OPENED = [
   { name: 'Sheet', screenshot: 'OpenSheet' },
-  { name: 'InfoBubble', screenshot: 'OpenInfoBubble' },
+  { name: 'InfoSheet', screenshot: 'OpenInfoSheet' },
 ]
 const SCREENSHOT_MS = 2000
 const SHOW_ALONE = `

@@ -1,4 +1,3 @@
-import { Beer } from 'lucide-react'
 import { useState, type SyntheticEvent } from 'react'
 import { Screen } from '@/features/friends/Screen'
 import { Button } from '@/shared/components/Button/Button'
@@ -82,8 +81,7 @@ export function UnitPricePage() {
     <Screen
       title={tools.unitPrice}
       info={{
-        ariaLabel: common.about(beer.alcoholUnitName),
-        icon: Beer,
+        title: beer.alcoholUnitName,
         text: beer.alcoholUnitRule,
       }}
       onBack={goBack}

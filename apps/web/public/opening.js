@@ -52,6 +52,7 @@ function reloadOnce({ target }) {
 
 if (CSS.supports('color', 'light-dark(#fff, #000)')) {
   showTheme(readKept('theme'))
+  if (readKept('bottom-bar') === 'brown') document.documentElement.dataset.bottomBar = 'brown'
   askForTexts(textFiles[findLanguage()])
   wakeServer()
   addEventListener('error', reloadOnce, true)

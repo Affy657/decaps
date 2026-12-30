@@ -159,7 +159,7 @@ export function SendBeer({ beer, isShareable }: SendBeerProps) {
       <Sheet
         open={isOpen}
         title={texts.sending.title(beer.name)}
-        info={{ ariaLabel: texts.common.about(texts.sending.open), text: texts.sending.rule }}
+        info={{ title: texts.sending.open, text: texts.sending.rule }}
         closeLabel={texts.common.close}
         onClose={() => setIsOpen(false)}
         footer={hasFooter ? <SendingFooter sending={sending} /> : undefined}
