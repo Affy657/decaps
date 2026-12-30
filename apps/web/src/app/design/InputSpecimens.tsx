@@ -92,7 +92,10 @@ function SearchFieldSpecimen() {
       <SearchField label={design.fieldLabel} value="" onChange={setTyped} />
       <SearchField label={design.fieldLabel} value={typed} onChange={setTyped} close={close} />
       <SuggestedTexts
-        names={[design.sampleBeer, design.longBeer]}
+        texts={[
+          { text: design.sampleBeer, count: 1 },
+          { text: design.longBeer, count: 1 },
+        ]}
         typed={design.sampleBeer.slice(0, 2)}
         onChoose={setTyped}
       />

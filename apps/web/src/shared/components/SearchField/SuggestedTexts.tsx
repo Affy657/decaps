@@ -1,26 +1,23 @@
-import { useMemo } from 'react'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { markedParts, suggestTexts } from '@/shared/suggestTexts'
+import { markedParts, type SuggestedText } from '@/shared/suggestTexts'
 import styles from './SuggestedTexts.module.css'
 
 type SuggestedTextsProps = {
-  readonly names: readonly string[]
+  readonly texts: readonly SuggestedText[]
   readonly typed: string
   readonly onChoose: (text: string) => void
 }
 
-export function SuggestedTexts({ names, typed, onChoose }: SuggestedTextsProps) {
+export function SuggestedTexts({ texts, typed, onChoose }: SuggestedTextsProps) {
   const { common } = useTexts()
-  const suggested = useMemo(() => suggestTexts(names, typed), [names, typed])
-  if (suggested.length === 0) return null
   const choose = (text: string) => {
     vibrate('tap')
     onChoose(text)
   }
   return (
     <ul className={styles.texts} aria-label={common.suggestions}>
-      {suggested.map(({ text, count }) => (
+      {texts.map(({ text, count }) => (
         <li key={text}>
           <button
             type="button"

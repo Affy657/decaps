@@ -1,11 +1,14 @@
 import { clsx } from 'clsx'
 import { Search, X } from 'lucide-react'
-import { useRef, type KeyboardEvent } from 'react'
+import { useMemo, useRef, type KeyboardEvent } from 'react'
 import { focusOnMount } from '@/shared/focusOnMount'
+import { suggestTexts } from '@/shared/suggestTexts'
 import { IconButton } from '../IconButton/IconButton'
 import styles from './SearchField.module.css'
 import { SuggestedTexts } from './SuggestedTexts'
 import { useOpenedHere } from './useOpenedHere'
+
+const NO_NAMES: readonly string[] = []
 
 type SearchFieldProps = {
   readonly label: string
@@ -20,13 +23,16 @@ export function SearchField({
   label,
   value,
   focused = false,
-  names,
+  names = NO_NAMES,
   onChange,
   close,
 }: SearchFieldProps) {
   const fieldRef = useRef<HTMLDivElement>(null)
   const suggestions = useOpenedHere(fieldRef)
-  const areSuggested = names !== undefined && suggestions.isOpen && value.trim() !== ''
+  const suggested = useMemo(
+    () => (suggestions.isOpen ? suggestTexts(names, value) : []),
+    [suggestions.isOpen, names, value],
+  )
 
   const leaveOnKey = ({ key, currentTarget }: KeyboardEvent<HTMLInputElement>) => {
     if (key === 'Enter') {
@@ -34,7 +40,7 @@ export function SearchField({
       currentTarget.blur()
     }
     if (key !== 'Escape') return
-    if (areSuggested) suggestions.close()
+    if (suggested.length > 0) suggestions.close()
     else close?.onClose()
   }
   const change = (text: string) => {
@@ -69,9 +75,9 @@ export function SearchField({
           <IconButton icon={X} ariaLabel={close.label} onClick={close.onClose} />
         </div>
       )}
-      {areSuggested && (
+      {suggested.length > 0 && (
         <div className={styles.suggestions}>
-          <SuggestedTexts names={names} typed={value} onChoose={choose} />
+          <SuggestedTexts texts={suggested} typed={value} onChoose={choose} />
         </div>
       )}
     </div>

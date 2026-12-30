@@ -111,6 +111,13 @@ describe('SearchField', () => {
     expect(onClose).toHaveBeenCalledOnce()
   })
 
+  it('closes the search at once with the Escape key when nothing is suggested', async () => {
+    const onClose = vi.fn()
+    render(withTexts(<Searching onClose={onClose} />))
+    await userEvent.keyboard('Pipeau{Escape}')
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
   it.each([
     ['the search is confirmed', () => userEvent.keyboard('{Enter}')],
     ['the page is touched', () => userEvent.click(screen.getByText('Elsewhere'))],

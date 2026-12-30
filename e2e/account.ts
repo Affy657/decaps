@@ -653,10 +653,12 @@ export const thenTouching =
   }
 
 export const thenSearching =
-  (open: OpenScreen): OpenScreen =>
+  (open: OpenScreen, typed?: string): OpenScreen =>
   async (page, address) => {
     await open(page, address)
-    await page.getByRole('searchbox').click()
+    const search = page.getByRole('searchbox')
+    await search.click()
+    if (typed !== undefined) await search.fill(typed)
     await page.getByRole('list', { name: 'Suggestions' }).waitFor()
   }
 

@@ -568,6 +568,11 @@ export const EXTREME_SCREENS = [
   },
   {
     address: '/app/tools/unit-price',
+    name: 'the suggestions of the beer to choose',
+    open: thenSearching(openThen('Choisir dans ma collection'), 'a'),
+  },
+  {
+    address: '/app/tools/unit-price',
     name: 'a beer with a long name',
     open: openThen('Choisir dans ma collection', /^La Très Véritable/),
   },
