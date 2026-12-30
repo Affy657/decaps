@@ -19,6 +19,12 @@
   container-type: size;
 }
 
+.drawn {
+  display: grid;
+  padding: var(--space-4);
+  place-items: center;
+}
+
 .band {
   height: var(--foam-band-height);
 }

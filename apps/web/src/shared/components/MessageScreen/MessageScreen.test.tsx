@@ -15,6 +15,13 @@ describe('MessageScreen', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
+  it('leaves the room to the picture when a title says it all', () => {
+    const { container, rerender } = render(<MessageScreen title="Allow the camera" />)
+    expect(container.querySelector('.short')).toBeInTheDocument()
+    rerender(<MessageScreen title="No network" description="Try again later." />)
+    expect(container.querySelector('.short')).not.toBeInTheDocument()
+  })
+
   it('has no accessibility violation', async () => {
     const { container } = render(
       <MessageScreen title="No network" description="Try again later." picture={null}>

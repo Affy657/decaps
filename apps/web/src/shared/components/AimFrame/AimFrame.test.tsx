@@ -13,6 +13,13 @@ it('shows what waits inside the frame', async () => {
   expect(await axe(container)).toHaveNoViolations()
 })
 
+it('darkens nothing around a drawing', () => {
+  const { container, rerender } = render(<AimFrame />)
+  expect(container.querySelector('.drawn')).not.toBeInTheDocument()
+  rerender(<AimFrame look="drawn" />)
+  expect(container.querySelector('.drawn')).toBeInTheDocument()
+})
+
 it('sweeps only while it looks for something', () => {
   const { container, rerender } = render(<AimFrame sweeping />)
   expect(container.querySelector('.line')).toBeInTheDocument()

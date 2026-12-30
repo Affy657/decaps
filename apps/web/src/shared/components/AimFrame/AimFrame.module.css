@@ -1,4 +1,6 @@
 .frame {
+  --aim-color: var(--color-highlight);
+
   position: relative;
   display: grid;
   width: var(--aim-width);
@@ -9,10 +11,16 @@
   box-shadow: 0 0 0 100vmax var(--color-camera-veil);
 }
 
+.drawn {
+  --aim-color: var(--color-accent);
+
+  box-shadow: none;
+}
+
 .corners {
   position: absolute;
   inset: calc(-1 * var(--space-1-5));
-  border: var(--space-2) solid var(--color-highlight);
+  border: var(--space-2) solid var(--aim-color);
   border-radius: calc(var(--radius-xl) + var(--space-1));
   mask: conic-gradient(
       from 270deg at var(--aim-corner) var(--aim-corner),
@@ -29,7 +37,7 @@
   top: 8%;
   height: var(--aim-line);
   border-radius: var(--radius-full);
-  background: var(--color-highlight);
+  background: var(--aim-color);
   animation: sweep var(--duration-aim) ease-in-out infinite alternate;
 }
 

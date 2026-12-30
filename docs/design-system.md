@@ -67,7 +67,7 @@ A foam panel with its bumps, down to the bottom of the screen: the second half o
 
 ### AimFrame
 
-The yellow corners that say where to aim, over the image of the camera. It darkens everything around it, so its parent hides what overflows. It is for a barcode: the photo of a beer has its own outline, `BeerOutline` in `features/identify`, in the shape of a can or a bottle. `sweeping` moves the reading line.
+The yellow corners that say where to aim, over the image of the camera. It darkens everything around it, so its parent hides what overflows. It is for a barcode: the photo of a beer has its own outline, `BeerOutline` in `features/identify`, in the shape of a can or a bottle. `sweeping` moves the reading line. `look="drawn"` leaves the camera out: the corners alone, in the accent color, around something drawn on the beer.
 
 ## Beers
 
@@ -252,4 +252,4 @@ The picture of a page or a member that does not exist: an empty frame with a que
 
 ### MessageScreen
 
-A whole screen for one message: an error, a permission, a page that does not exist. A picture on the beer, the words and the actions on the foam. `tone="error"` has the message read aloud at once.
+A whole screen for one message: an error, a permission, a page that does not exist. A picture on the beer, the words and the actions on the foam. `tone="error"` has the message read aloud at once. Without a `description`, the foam only takes the room of the title and the actions, and the picture gets the rest.
