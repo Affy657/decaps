@@ -8,7 +8,7 @@ import { ownedExtra } from '@/features/extras/testExtras'
 import type { CollectionAnswer, OwnAddition, OwnedExtra, Profile } from '@/shared/api/client'
 import tierStyles from '@/shared/components/Cap/CapTier.module.css'
 import { heldAnswer, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
-import shelfStyles from './MyShelves.module.css'
+import figureStyles from './MyFigures.module.css'
 import { openProfile } from './testProfile'
 
 const POSTICHE = ownedBeer({
@@ -99,16 +99,16 @@ describe('ProfilePage', () => {
     const names = ['Original', 'Citron', 'Myrtille', 'Abricot']
     answerWith(collection, {}, { extras: names.map((name) => ownedExtra(name)) })
     const { container } = openProfile()
-    const link = await screen.findByRole('link', { name: '4 Hors-\u2060série' })
+    const link = await screen.findByRole('link', { name: '4 hors-\u2060série' })
     expect(link).toHaveAttribute('href', '/app/extras')
-    expect(link.querySelectorAll(`.${shelfStyles['can']}`)).toHaveLength(3)
+    expect(link.querySelectorAll(`.${figureStyles['can']}`)).toHaveLength(3)
     expect(await axe(container)).toHaveNoViolations()
   })
 
   it('leaves the series, the map and the wish list to their own tab', async () => {
     const requests = answerWith({}, {}, { extras: [ownedExtra('Citron')] })
     openProfile()
-    await screen.findByRole('link', { name: '1 Hors-\u2060série' })
+    await screen.findByRole('link', { name: '1 hors-\u2060série' })
     expect(screen.queryByRole('link', { name: /Envies|Séries|Brasseries/ })).not.toBeInTheDocument()
     expect(requests.map(({ route }) => route)).not.toEqual(
       expect.arrayContaining([expect.stringMatching(/wishes|series|breweries/)]),
@@ -120,7 +120,7 @@ describe('ProfilePage', () => {
     openProfile()
     await screen.findByRole('list', { name: '2 bières' })
     await waitFor(() => expect(requests.map(({ route }) => route)).toContain('GET /me/extras'))
-    expect(screen.queryByRole('link', { name: /Hors/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /hors/ })).not.toBeInTheDocument()
   })
 
   it('keeps quiet about the beers sent as long as there are none', async () => {
@@ -183,17 +183,19 @@ describe('ProfilePage', () => {
     ])
   })
 
-  it('shows my average rating once a beer is rated', async () => {
+  it('counts my beers, and leads to them', async () => {
     answerWith({})
     openProfile()
-    expect(await screen.findByRole('heading', { name: 'Note moyenne' })).toBeInTheDocument()
-    expect(screen.getByText('3,5')).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: '2 bières' })).toHaveAttribute(
+      'href',
+      '/app/collection',
+    )
   })
 
   it('leads from my average rating to my beers, the best rated first', async () => {
     answerWith({})
     openProfile()
-    expect(await screen.findByRole('link', { name: /Note moyenne/ })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: '3,5 moyenne' })).toHaveAttribute(
       'href',
       '/app/collection?order=bestRated',
     )
@@ -202,43 +204,32 @@ describe('ProfilePage', () => {
   it('leaves out the average rating until a beer is rated', async () => {
     answerWith({ beers: [ownedBeer({ rating: null })] })
     openProfile()
-    await screen.findByRole('list', { name: '1 format' })
-    expect(screen.queryByRole('heading', { name: 'Note moyenne' })).not.toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: '1 format' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /moyenne/ })).not.toBeInTheDocument()
   })
 
-  it('shows the formats that I have, the most frequent first', async () => {
-    answerWith({})
+  it('has no figure at all with nothing collected', async () => {
+    answerWith({ beers: [] })
     openProfile()
-    const formats = within(await screen.findByRole('list', { name: '3 formats' }))
+    await screen.findByRole('heading', { name: 'Pas encore de bière' })
+    expect(screen.queryByRole('link', { name: /\d bières?$/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /formats?$/ })).not.toBeInTheDocument()
+  })
+
+  it('opens the formats that I have, the most frequent first', async () => {
+    answerWith({})
+    const { container } = openProfile()
+    await userEvent.click(await screen.findByRole('button', { name: '3 formats' }))
+    const sheet = within(screen.getByRole('dialog', { name: '3 formats' }))
+    const formats = within(sheet.getByRole('list', { name: '3 formats' }))
     expect(formats.getAllByRole('listitem').map((format) => format.textContent)).toEqual([
       '33 cl Bouteille 2',
       '50 cl Canette 1',
     ])
-    expect(screen.queryByRole('button', { name: 'Tout voir' })).not.toBeInTheDocument()
-  })
-
-  it('leads from a format to the beers that I have in it', async () => {
-    answerWith({})
-    openProfile()
-    const formats = within(await screen.findByRole('list', { name: '3 formats' }))
     expect(formats.getAllByRole('link').map((format) => format.getAttribute('href'))).toEqual([
       '/app/collection?filters=bottle33',
       '/app/collection?filters=can50',
     ])
-  })
-
-  it('lines up every format that I have, and shows them all at once in a sheet', async () => {
-    const formats = (['slimCan25', 'can33', 'can44', 'can50'] as const).map((format) =>
-      Object.assign(formatWith(format), { volumeCentiliters: null }),
-    )
-    answerWith({ beers: [ownedBeer({ formats })] })
-    const { container } = openProfile()
-    const row = within(await screen.findByRole('list', { name: '4 formats' }))
-    expect(row.getAllByRole('listitem')).toHaveLength(4)
-    await userEvent.click(screen.getByRole('button', { name: 'Tout voir' }))
-    const sheet = within(screen.getByRole('dialog', { name: '4 formats' }))
-    expect(sheet.getAllByRole('listitem')).toHaveLength(4)
-    expect(sheet.getAllByRole('link')).toHaveLength(4)
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.click(sheet.getByRole('button', { name: 'Fermer' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()

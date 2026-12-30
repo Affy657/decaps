@@ -524,6 +524,7 @@ export const EXTREME_SCREENS = [
     open: openThen('Choisir dans ma collection', /^La Très Véritable/),
   },
   { address: '/app/profile', name: 'my level', open: openThen(/^Niveau \d/) },
+  { address: '/app/profile', name: 'my formats', open: openThen(/formats$/) },
   { address: '/app/profile/favorites', name: 'a favorite', open: openThen(/^Favori 1/) },
   { address: '/app/scan', name: 'a new beer', open: tasteBeer },
   { address: '/app/scan', name: 'the entry of a new beer', open: openLookAlikes(5) },

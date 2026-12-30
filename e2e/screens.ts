@@ -97,6 +97,7 @@ export const SCREENS = [
   ].map((address) => ({ address, name: address, open: openAsMember })),
   { address: '/app/friends', name: 'all the piles', open: openAllPiles },
   { address: '/app/profile', name: 'my level', open: openMyLevel },
+  { address: '/app/profile', name: 'my formats', open: openThen(/formats$/) },
   {
     address: '/app/tools',
     name: 'a fact about alcohol',

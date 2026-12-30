@@ -52,26 +52,29 @@ test('a setting keeps the words of its label whole next to a long value', async 
   }
 })
 
-const roomRightOf = (title: Locator) =>
-  title.evaluate((element) => {
-    const words = document.createRange()
-    words.selectNodeContents(element)
-    const card = element.closest('a')
-    const arrow = card?.querySelector(':scope > span > svg')?.getBoundingClientRect()
-    const edge = arrow?.width ? arrow.left : (card?.getBoundingClientRect().right ?? 0)
-    return edge - words.getBoundingClientRect().right
-  })
-
 for (const width of [320, 360, 393]) {
   test.describe(`on a phone of ${width} px`, () => {
     test.use({ viewport: { width, height: 700 } })
 
-    test('the words of the card of the cans keep clear of its arrow', async ({ page }) => {
+    test('the figures of my profile keep inside their own tile', async ({ page }) => {
       await openAtExtremes(page, '/app/profile')
-      const name = /Hors.*série$/
-      const title = page.getByRole('link', { name }).getByText(name)
-      await expect(title).toBeVisible()
-      expect(await roomRightOf(title)).toBeGreaterThanOrEqual(0)
+      const values = page
+        .getByRole('listitem')
+        .filter({ hasText: /(bières|formats|moyenne|hors.*série)$/ })
+        .locator('strong')
+      await expect(values).toHaveCount(4)
+      const room = await values.evaluateAll((elements) =>
+        elements.map(
+          (value) => (value.parentElement?.clientWidth ?? 0) - value.getBoundingClientRect().width,
+        ),
+      )
+      expect(Math.min(...room)).toBeGreaterThanOrEqual(0)
+    })
+
+    test('my level stays inside the screen', async ({ page }) => {
+      await openAtExtremes(page, '/app/profile')
+      const level = await page.getByRole('button', { name: /^Niveau/ }).boundingBox()
+      expect((level?.x ?? width) + (level?.width ?? width)).toBeLessThanOrEqual(width)
     })
   })
 }

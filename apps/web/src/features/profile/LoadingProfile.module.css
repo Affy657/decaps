@@ -1,11 +1,18 @@
 .level {
   display: grid;
   place-items: center;
-  min-height: var(--row-height);
+  min-height: var(--button-height);
   margin-top: var(--space-2);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-full);
   background: var(--color-veil);
   font-weight: var(--font-weight-bold);
+}
+
+.figures {
+  height: var(--figures-height);
+  margin: 0 var(--page-gutter) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-veil);
 }
 
 .favorites {
@@ -20,25 +27,4 @@
   align-items: end;
   justify-content: space-between;
   padding: var(--space-8) var(--page-gutter);
-}
-
-.statistics {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.cap {
-  flex: none;
-  width: var(--own-average-cap-size);
-  height: var(--own-average-cap-size);
-  border-radius: var(--radius-full);
-  background: var(--color-line);
-}
-
-.line {
-  flex: 1;
-  height: var(--tap-target-min);
-  border-radius: var(--radius-lg);
-  background: var(--color-line);
 }

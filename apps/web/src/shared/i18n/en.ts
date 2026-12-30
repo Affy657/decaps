@@ -370,9 +370,13 @@ export const en: Texts = {
   },
   profile: {
     memberSince: (date) => `Member since ${monthFormat.format(date)}`,
-    averageRating: 'Average rating',
+    number: (value) => decimalFormat.format(value),
+    figures: {
+      beers: (count) => (count === 1 ? 'beer' : 'beers'),
+      formats: (count) => (count === 1 ? 'format' : 'formats'),
+      average: 'average',
+    },
     otherColor: 'Other',
-    allFormats: 'See all',
     missing: 'This member does not exist',
     missingText: 'This profile no longer exists, or the link is incomplete.',
     seeFriends: 'See my friends',

@@ -1,7 +1,6 @@
 import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -38,21 +37,12 @@ export function MyLevel(props: LevelDetailsProps) {
         aria-label={label}
         onClick={() => setOpen(true)}
       >
-        <span className={styles.line}>
-          <strong className={styles.number}>{words}</strong>
-          <strong className={styles.earned}>{total}</strong>
+        <strong className={styles.number}>{words}</strong>
+        <span className={styles.progress}>
+          <ProgressBar ratio={levelProgress} ariaLabel={words} />
         </span>
-        <ProgressBar ratio={levelProgress} ariaLabel={words} />
-        <span className={styles.line}>
-          {remaining}
-          {next && (
-            <span className={styles.next}>
-              <MemberBadge member={{ ...props.profile, tier: next.tier }} />
-              {tiers.at(next.level)}
-            </span>
-          )}
-          <ChevronRight className={styles.chevron} aria-hidden="true" />
-        </span>
+        <span>{remaining}</span>
+        <ChevronRight className={styles.chevron} aria-hidden="true" />
       </button>
       <Sheet open={open} title={words} closeLabel={common.close} onClose={close}>
         <LevelDetails {...props} />
