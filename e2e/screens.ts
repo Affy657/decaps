@@ -91,6 +91,7 @@ export const SCREENS = [
     '/app/settings/devices',
     '/app/settings/blocked',
     '/app/settings/data',
+    '/app/settings/notifications',
     '/app/feedback',
     '/app/tools',
     '/app/tools/unit-price',

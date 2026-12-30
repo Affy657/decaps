@@ -20,6 +20,7 @@ public sealed class TryNotificationTests
     private readonly InMemoryCatalog _catalog = new();
     private readonly InMemoryCollectionStore _collection = new(Blonde);
     private readonly InMemoryDevices _devices = new();
+    private readonly InMemoryMutedNotifications _muted = new();
     private readonly List<int> _pushedWhenWaiting = [];
     private readonly HurriedTime _time;
 
@@ -54,7 +55,7 @@ public sealed class TryNotificationTests
         var trial = await TryAsync(kind);
 
         _devices.Pushed.Should().Equal(new Pushed(Phone, expected, MemberLanguage.French));
-        trial.Should().Be(new NotificationTrial(Devices: 1, Reached: 1));
+        trial.Should().Be(new NotificationTrial(Devices: 1, Reached: 1, IsMuted: false));
     }
 
     [Fact]
@@ -77,7 +78,7 @@ public sealed class TryNotificationTests
     {
         var trial = await TryAsync(NotificationKind.NewFollower);
 
-        trial.Should().Be(new NotificationTrial(Devices: 0, Reached: 0));
+        trial.Should().Be(new NotificationTrial(Devices: 0, Reached: 0, IsMuted: false));
         _time.Waits.Should().BeEmpty();
     }
 
@@ -90,7 +91,19 @@ public sealed class TryNotificationTests
 
         var trial = await TryAsync(NotificationKind.NewFollower);
 
-        trial.Should().Be(new NotificationTrial(Devices: 2, Reached: 1));
+        trial.Should().Be(new NotificationTrial(Devices: 2, Reached: 1, IsMuted: false));
+    }
+
+    [Fact]
+    public async Task Answers_at_once_when_this_kind_is_muted()
+    {
+        _devices.Add(Adrien, Phone);
+        _muted.Mute(Adrien, NotificationKind.NewFollower);
+
+        var trial = await TryAsync(NotificationKind.NewFollower);
+
+        trial.Should().Be(new NotificationTrial(Devices: 1, Reached: 0, IsMuted: true));
+        _time.Waits.Should().BeEmpty();
     }
 
     [Fact]
@@ -113,6 +126,7 @@ public sealed class TryNotificationTests
             _accounts,
             _collection,
             _catalog,
-            new NotifyMember(_devices, _accounts, _devices, _time),
+            _muted,
+            new NotifyMember(_devices, _accounts, _muted, _devices, _time),
             _time).ExecuteAsync(Adrien.Id, kind);
 }

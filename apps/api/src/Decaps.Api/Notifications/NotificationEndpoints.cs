@@ -2,12 +2,15 @@ using System.Security.Claims;
 using Decaps.Api.Errors;
 using Decaps.Api.Members;
 using Decaps.Application.Notifications;
+using Decaps.Domain.Notifications;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Decaps.Api.Notifications;
 
 public static class NotificationEndpoints
 {
+    private const string MutedPath = "/me/notifications/muted";
+
     public static IEndpointRouteBuilder MapNotificationEndpoints(this IEndpointRouteBuilder routes)
     {
         routes.MapGet("/me/notifications", ReadAsync)
@@ -18,6 +21,13 @@ public static class NotificationEndpoints
             .ProducesApiProblem(StatusCodes.Status401Unauthorized);
         routes.MapPut("/me/notifications/seen", SeeAsync)
             .WithName("SeeNotifications")
+            .ProducesApiProblem(StatusCodes.Status400BadRequest)
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized);
+        routes.MapGet(MutedPath, ReadMutedAsync)
+            .WithName("ReadMutedNotifications")
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized);
+        routes.MapPut(MutedPath, MuteAsync)
+            .WithName("MuteNotifications")
             .ProducesApiProblem(StatusCodes.Status400BadRequest)
             .ProducesApiProblem(StatusCodes.Status401Unauthorized);
         return routes;
@@ -51,6 +61,22 @@ public static class NotificationEndpoints
             body.Until.ToUniversalTime(),
             time.GetUtcNow(),
             cancellationToken);
+        return TypedResults.NoContent();
+    }
+
+    private static async Task<Ok<MutedNotificationsResponse>> ReadMutedAsync(
+        ClaimsPrincipal user,
+        IMutedNotificationStore muted,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(new MutedNotificationsResponse(await muted.ReadAsync(user.GetMemberId(), cancellationToken)));
+
+    private static async Task<NoContent> MuteAsync(
+        MutedNotificationsBody body,
+        ClaimsPrincipal user,
+        IMutedNotificationStore muted,
+        CancellationToken cancellationToken)
+    {
+        await muted.ReplaceAsync(MutedNotifications.Of(user.GetMemberId(), body.Kinds), cancellationToken);
         return TypedResults.NoContent();
     }
 }

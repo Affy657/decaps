@@ -147,14 +147,14 @@ describe('the test button', () => {
     expect(sheet.queryByRole('button', { name: 'Compte suspendu' })).not.toBeInTheDocument()
   })
 
-  it('offers the real notifications on the settings, except during a test', async () => {
-    openAt('/app/settings', { isAdmin: true })
+  it('offers the real notifications where they are chosen, except during a test', async () => {
+    openAt('/app/settings/notifications', { isAdmin: true })
     const sheet = await openSheet()
     await userEvent.click(sheet.getByRole('button', { name: 'Notifications' }))
-    expect(sheet.getByRole('button', { name: 'Un membre te suit' })).toBeInTheDocument()
-    expect(sheet.queryByRole('button', { name: 'Compte suspendu' })).not.toBeInTheDocument()
-    await userEvent.click(sheet.getByRole('button', { name: 'Blâmes' }))
-    await userEvent.click(sheet.getByRole('button', { name: 'Premier blâme' }))
+    expect(sheet.getByRole('button', { name: 'Quelqu’un te suit' })).toBeInTheDocument()
+    expect(sheet.queryByRole('button', { name: 'Dix appareils connectés' })).not.toBeInTheDocument()
+    await userEvent.click(sheet.getByRole('button', { name: 'Compte' }))
+    await userEvent.click(sheet.getByRole('button', { name: 'Quelques notifications coupées' }))
     await waitFor(() => expect(currentSimulation()).not.toBeNull())
     const during = await openSheet()
     await userEvent.click(during.getByRole('button', { name: OTHER_PAGES }))
@@ -168,17 +168,17 @@ describe('the test button', () => {
     expect(sheet.queryByRole('button', { name: 'Notifications' })).not.toBeInTheDocument()
     await userEvent.click(sheet.getByRole('button', { name: OTHER_PAGES }))
     await userEvent.click(sheet.getByRole('button', { name: 'Notifications' }))
-    expect(sheet.getByRole('button', { name: 'Un membre te suit' })).toBeInTheDocument()
+    expect(sheet.getByRole('button', { name: 'Quelqu’un te suit' })).toBeInTheDocument()
   })
 
   it('leads to the second check when the server asks for it', async () => {
-    const { path } = openAt('/app/settings', {
+    const { path } = openAt('/app/settings/notifications', {
       isAdmin: true,
       answers: { 'POST /admin/notifications/trial': refusal(403, 'secondCheckNeeded') },
     })
     const sheet = await openSheet()
     await userEvent.click(sheet.getByRole('button', { name: 'Notifications' }))
-    await userEvent.click(sheet.getByRole('button', { name: 'Un membre te suit' }))
+    await userEvent.click(sheet.getByRole('button', { name: 'Quelqu’un te suit' }))
     expect(await sheet.findByRole('alert')).toHaveTextContent('Il faut un nouveau code')
     await userEvent.click(sheet.getByRole('button', { name: 'Donner un code' }))
     await waitFor(() => expect(path()).toBe('/app/admin/reviews'))

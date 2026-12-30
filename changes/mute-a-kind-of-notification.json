@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**Notifications, kind by kind**: a page of the settings mutes the ones you do not want, among seven kinds. A muted one no longer rings, and stays in the bell.",
+  "news": {
+    "fr": "Choisis tes notifications une par une dans les réglages. Celles que tu coupes ne sonnent plus, mais restent dans la cloche.",
+    "en": "Choose your notifications one by one in the settings. The ones you mute no longer ring, but stay in the bell."
+  }
+}

@@ -21,12 +21,16 @@ export type SimulationSheetProps = {
   readonly open: boolean
   readonly profile: Profile
   readonly texts: PageTexts['simulations']
+  readonly kinds: PageTexts['notifications']['kinds']
   readonly onChoose: (simulation: Simulation) => void
   readonly onStop: (() => void) | undefined
   readonly onClose: () => void
 }
 
-type CaseChoiceProps = Pick<SimulationSheetProps, 'profile' | 'texts' | 'onChoose' | 'onClose'> & {
+type CaseChoiceProps = Pick<
+  SimulationSheetProps,
+  'profile' | 'texts' | 'kinds' | 'onChoose' | 'onClose'
+> & {
   readonly isSimulating: boolean
 }
 
@@ -55,7 +59,7 @@ function CaseList({ cases, names, profile, onChoose }: CaseListProps) {
   )
 }
 
-function CaseChoice({ texts, profile, isSimulating, onChoose, onClose }: CaseChoiceProps) {
+function CaseChoice({ texts, kinds, profile, isSimulating, onChoose, onClose }: CaseChoiceProps) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [showsEveryPage, setShowsEveryPage] = useState(false)
@@ -64,7 +68,8 @@ function CaseChoice({ texts, profile, isSimulating, onChoose, onClose }: CaseCho
   const ofThisPage = choicesOn(pathname, profile)
   const choices = showsEveryPage ? EVERY_CHOICE : ofThisPage
   const selected = chosen ?? ofThisPage[0]?.place
-  const sendsNotifications = !isSimulating && (showsEveryPage || pathname === PATHS.settings)
+  const sendsNotifications =
+    !isSimulating && (showsEveryPage || pathname === PATHS.notificationSettings)
   const subjects: readonly Subject[] = [
     ...choices.map(({ place }) => place),
     ...(sendsNotifications ? ([NOTIFICATIONS] as const) : []),
@@ -105,7 +110,7 @@ function CaseChoice({ texts, profile, isSimulating, onChoose, onClose }: CaseCho
           />
         ))}
       {selected === NOTIFICATIONS && (
-        <NotificationTrials texts={texts.notifications} onProve={prove} />
+        <NotificationTrials texts={texts.notifications} names={kinds} onProve={prove} />
       )}
       <Button variant="ghost" fullWidth onClick={changePages}>
         {showsEveryPage ? texts.thisPage : texts.everyPage}

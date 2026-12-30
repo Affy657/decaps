@@ -48,6 +48,11 @@ const PAGES: readonly Page[] = [
   { name: 'profile', paths: [under(PATHS.profile)] },
   { name: 'devices', paths: [PATHS.devices], openedFrom: 'settings' },
   { name: 'blockedMembers', paths: [PATHS.blockedMembers], openedFrom: 'settings' },
+  {
+    name: 'notificationSettings',
+    paths: [PATHS.notificationSettings],
+    openedFrom: 'settings',
+  },
   { name: 'myData', paths: [PATHS.myData], openedFrom: 'settings' },
   { name: 'settings', paths: [PATHS.settings] },
   { name: 'unitPrice', paths: [PATHS.unitPrice], openedFrom: 'tools' },

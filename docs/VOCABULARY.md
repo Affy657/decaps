@@ -67,6 +67,7 @@ These words are the ones of the interface, in its two languages. The other words
 | (not displayed) | Mailbox | Where several written forms of an address arrive, such as with a `+tag` | Alias |
 | Nouveautés | What's new | What each version of the app brought, for the members | Changelog, notes de version |
 | Notification | Notification | What another member did that concerns you, or the approval of what you sent. The phone shows it if you turned them on, and the app keeps it for 30 days, as a `ReceivedNotification` in the code | Alerte, push |
+| Couper une sorte de notification | Mute a kind of notification | Keep a kind from reaching the phones, while the app still shows it. A `MutedNotifications` in the code, where a `NotificationKind` is one of the seven kinds | Désactiver, bloquer, silencieux |
 | Outils | Tools | The four buttons of the profile for what helps around beer, without being in a collection | Utilitaires |
 | Jeu des capsules | Cap game | The game that waits for the network with the member | Mini-jeu, easter egg |
 | Calculateur | Calculator | A page of the tools that works out a figure from what the member types | Simulateur, outil |

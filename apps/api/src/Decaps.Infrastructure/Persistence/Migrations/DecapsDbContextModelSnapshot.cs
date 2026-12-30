@@ -1346,6 +1346,23 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("strikes", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Notifications.MutedNotifications", b =>
+                {
+                    b.Property<Guid>("MemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("member_id");
+
+                    b.PrimitiveCollection<string[]>("Kinds")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("kinds");
+
+                    b.HasKey("MemberId")
+                        .HasName("pk_muted_notifications");
+
+                    b.ToTable("muted_notifications", (string)null);
+                });
+
             modelBuilder.Entity("Decaps.Domain.Notifications.ReceivedNotification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2127,6 +2144,16 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_strikes_members_member_id");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Notifications.MutedNotifications", b =>
+                {
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithOne()
+                        .HasForeignKey("Decaps.Domain.Notifications.MutedNotifications", "MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_muted_notifications_members_member_id");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Notifications.ReceivedNotification", b =>

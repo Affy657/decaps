@@ -19,13 +19,13 @@ import styles from './TestButton.module.css'
 import type { SimulationSheetProps } from './SimulationSheet'
 
 const SimulationSheet = lazy(async () => {
-  const [{ SimulationSheet: Sheet }, { simulations }] = await Promise.all([
+  const [{ SimulationSheet: Sheet }, { notifications, simulations }] = await Promise.all([
     import('./SimulationSheet'),
     loadPageTexts(),
   ])
   return {
-    default: (props: Omit<SimulationSheetProps, 'texts'>) => (
-      <Sheet {...props} texts={simulations} />
+    default: (props: Omit<SimulationSheetProps, 'texts' | 'kinds'>) => (
+      <Sheet {...props} texts={simulations} kinds={notifications.kinds} />
     ),
   }
 })

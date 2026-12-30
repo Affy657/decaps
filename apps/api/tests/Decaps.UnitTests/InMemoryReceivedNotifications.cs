@@ -9,7 +9,7 @@ internal sealed class InMemoryReceivedNotifications : IReceivedNotificationStore
     public List<ReceivedNotification> Kept { get; } = [];
 
     public DeliverNotification Deliver(InMemoryDevices devices, InMemoryAccounts accounts, TimeProvider time) =>
-        new(this, new NotifyMember(devices, accounts, devices, time), time);
+        new(this, new NotifyMember(devices, accounts, new InMemoryMutedNotifications(), devices, time), time);
 
     public Task KeepAsync(IReadOnlyCollection<ReceivedNotification> received, CancellationToken cancellationToken)
     {

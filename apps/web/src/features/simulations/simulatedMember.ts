@@ -43,6 +43,8 @@ export const memberAnswers = (profile: Profile): SimulatedAnswers => ({
   'GET /me/notifications': answering(EVERY_NOTIFICATION),
   'GET /me/notifications/new': answering({ count: 0 }),
   'PUT /me/notifications/seen': DONE,
+  'GET /me/notifications/muted': answering({ kinds: [] }),
+  'PUT /me/notifications/muted': DONE,
   'GET /me/following': answering(FOLLOWED),
   'GET /me/followers': answering(FOLLOWERS),
   'GET /me/blocked-members': answering(BLOCKED),

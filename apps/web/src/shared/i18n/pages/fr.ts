@@ -35,6 +35,20 @@ export const fr = {
       photoApproved: 'Ta photo est validée, merci\u00a0:',
       changeApproved: 'Ton info est sur la fiche, merci\u00a0:',
     },
+    choose: 'Choisir mes notifications',
+    onThisPhone: 'Sur ce téléphone',
+    info: 'Ce que tu coupes ne fait plus sonner, mais reste dans la cloche. Chaque sorte se règle pour tous tes appareils, et le premier bouton pour ce téléphone seulement.',
+    friends: 'Tes amis',
+    additions: 'Tes ajouts',
+    kinds: {
+      newFollower: 'Quelqu’un te suit',
+      cheerReceived: 'On trinque avec toi',
+      beerReceived: 'On t’envoie une bière',
+      beerTasted: 'On goûte ta bière envoyée',
+      additionApproved: 'Ton ajout est validé',
+      photoApproved: 'Ta photo est validée',
+      changeApproved: 'Ton info est validée',
+    },
     emptyTitle: 'Rien à signaler',
     emptyText: 'Quand un ami te suit, trinque avec toi ou t’envoie une bière, ça s’affiche ici.',
   },
@@ -971,6 +985,10 @@ export const fr = {
             text: 'Ton message et ton pseudo, que seul l’admin lit, jusqu’à la suppression du compte.',
           },
           {
+            name: 'Les sortes de notifications que tu coupes',
+            text: 'Pour ne plus faire sonner tes appareils, jusqu’à ce que tu les remettes ou que tu supprimes ton compte.',
+          },
+          {
             name: 'L’adresse de notification de ton téléphone',
             text: 'Si tu actives les notifications, jusqu’à ce que tu les coupes, que tu déconnectes ce téléphone ou que tu supprimes ton compte.',
           },
@@ -1123,24 +1141,16 @@ export const fr = {
     notifications: {
       title: 'Notifications',
       leaving: 'Elle part dans 5\u00a0secondes, verrouille ton téléphone.',
-      outcome: ({ devices, reached }: NotificationTrial) => {
+      outcome: ({ devices, reached, isMuted }: NotificationTrial) => {
         if (devices === 0) {
           return 'Aucun appareil à prévenir. Active d’abord les notifications dans les réglages.'
         }
+        if (isMuted) return 'Tu as coupé cette sorte de notification.'
         if (reached === 0) return 'Aucun de tes appareils ne l’a acceptée.'
         const sent = `Partie vers ${countOf(reached, 'appareil', 'appareils')}`
         return reached === devices ? `${sent}.` : `${sent} sur ${devices}.`
       },
       prove: 'Donner un code',
-      kinds: {
-        newFollower: 'Un membre te suit',
-        cheerReceived: 'On trinque à ta découverte',
-        beerReceived: 'On t’envoie une bière',
-        beerTasted: 'Un ami a goûté ta bière',
-        additionApproved: 'Ton ajout est validé',
-        photoApproved: 'Ta photo est validée',
-        changeApproved: 'Ton info est validée',
-      },
     },
     cases: {
       strikes: {
@@ -1162,6 +1172,9 @@ export const fr = {
         nobodyBlocked: 'Aucun membre bloqué',
         stuckUnblocking: 'Déblocage en panne',
         stuckDevice: 'Appareil impossible à déconnecter',
+        mutedKinds: 'Quelques notifications coupées',
+        stuckMuting: 'Choix des notifications en panne',
+        brokenKinds: 'Choix des notifications impossible à lire',
         hugeData: 'Mes données, avec 180 bières',
         emptyData: 'Mes données, sans aucune bière',
         brokenData: 'Mes données impossibles à lire',

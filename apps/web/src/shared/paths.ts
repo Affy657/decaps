@@ -25,6 +25,7 @@ export const PATHS = {
   devices: '/app/settings/devices',
   blockedMembers: '/app/settings/blocked',
   myData: '/app/settings/data',
+  notificationSettings: '/app/settings/notifications',
   notifications: '/app/notifications',
   feedback: '/app/feedback',
   news: '/app/news',

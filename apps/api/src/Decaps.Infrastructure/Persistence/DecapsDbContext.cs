@@ -60,6 +60,8 @@ public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) :
 
     public DbSet<SentNotification> SentNotifications => Set<SentNotification>();
 
+    public DbSet<MutedNotifications> MutedNotifications => Set<MutedNotifications>();
+
     public DbSet<ReceivedNotification> ReceivedNotifications => Set<ReceivedNotification>();
 
     public DbSet<ProfilePhoto> ProfilePhotos => Set<ProfilePhoto>();
