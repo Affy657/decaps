@@ -16,7 +16,7 @@ services:
 
   restore:
     <<: *postgres
-    command: [/scripts/restore.sh]
+    entrypoint: [bash, -euo, pipefail, /scripts/restore.sh]
     environment:
       DATABASE_URI:
 

@@ -2101,6 +2101,7 @@ export interface components {
             email: string;
             language: components["schemas"]["MemberLanguage"];
             invitation?: null | string;
+            screen?: null | string;
         };
         LoginCodeResponse: {
             membersOnly: boolean;
@@ -2626,6 +2627,7 @@ export interface components {
         SessionBody: {
             email: string;
             code: string;
+            screenKey?: null | string;
         };
         SessionResponse: {
             profileNeeded: boolean;

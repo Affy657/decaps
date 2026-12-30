@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router'
-import { TasteBars } from '@/features/beers/TasteBars'
 import { dataOf } from '@/shared/api/answers'
 import { apiClient, type PublicBeer } from '@/shared/api/client'
 import { ApiError } from '@/shared/api/errors'
@@ -8,11 +7,12 @@ import { problemOf } from '@/shared/api/problem'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
+import { AboutBeer } from './AboutBeer'
 import { BeerOutage, MissingBeer } from './BeerMessages'
 import { BeerPanel } from './BeerPanel'
 import { BeerStage } from './BeerStage'
-import { EveryMember } from './EveryMember'
 import { LoadingBeer } from './LoadingBeer'
+import { OtherMembers } from './OtherMembers'
 import styles from './PublicBeerPage.module.css'
 import { useFormatsOnStage } from './shownFormats'
 
@@ -31,8 +31,6 @@ function VisitedBeer({ beer }: { readonly beer: PublicBeer }) {
   const onStage = useFormatsOnStage(beer.formats.map((format) => ({ format })))
   return (
     <BeerPanel
-      reader="visitor"
-      beer={beer}
       stage={
         <BeerStage
           beer={beer}
@@ -42,8 +40,13 @@ function VisitedBeer({ beer }: { readonly beer: PublicBeer }) {
         />
       }
     >
-      <EveryMember totals={beer.totals} />
-      {beer.tasteProfile !== null && <TasteBars profile={beer.tasteProfile} />}
+      <OtherMembers friends={[]} totals={beer.totals} />
+      <AboutBeer
+        beer={beer}
+        reader="visitor"
+        format={onStage.shown?.format}
+        tasteProfile={beer.tasteProfile}
+      />
       <div className={styles.open}>
         <ButtonLink to={PATHS.home}>{beerPage.openApp}</ButtonLink>
       </div>

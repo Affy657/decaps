@@ -17,7 +17,7 @@ function CodeEntry({ pending }: { readonly pending: PendingCode }) {
   const navigate = useNavigate()
   const sending = useSendCode()
   const opening = useOpenSession()
-  const { email, sentAt, membersOnly } = sending.data ?? pending
+  const { email, sentAt, membersOnly, screenKey } = sending.data ?? pending
   const expired = isExpired(opening.error)
   const invitedText = membersOnly ? texts.signIn.codeTextMembersOnly : texts.signIn.codeText
   const codeText = readInvitation() === null ? texts.signIn.codeTextIfMember : invitedText
@@ -33,7 +33,7 @@ function CodeEntry({ pending }: { readonly pending: PendingCode }) {
   const resend = () => sending.mutate(email, { onSuccess: () => opening.reset() })
   const open = (code: string) =>
     opening.mutate(
-      { email, code },
+      { email, code, screenKey },
       {
         onSuccess: (isProfileNeeded) => {
           if (isProfileNeeded) void navigate(PATHS.newProfile, { replace: true })

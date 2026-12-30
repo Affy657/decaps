@@ -16,8 +16,8 @@ public sealed class BeerTotalsTests
 
     [Fact]
     public void Averages_the_ratings_given_and_rounds_to_one_decimal() =>
-        new BeerTotals([Opinion(4), Opinion(4), Opinion(4.5m), Opinion(stars: null)])
-            .AverageRating.Should().Be(4.2m);
+        new BeerTotals([Opinion(4), Opinion(4.5m), Opinion(stars: null)])
+            .AverageRating.Should().Be(4.3m, "4.25 is rounded up");
 
     [Fact]
     public void Has_no_average_before_the_first_rating() =>

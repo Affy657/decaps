@@ -11,7 +11,7 @@ import stage from './BeerStage.module.css'
 import { FillingBottle } from './FillingBottle'
 import styles from './LoadingBeer.module.css'
 
-const LINES = ['name', 'secondLine', 'facts', 'heading', 'rating'] as const
+const LINES = ['heading', 'rating', 'friends'] as const
 
 type LoadingBeerProps = { readonly backTo?: string }
 

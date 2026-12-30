@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**A sign-in code belongs to the screen that asked for it**, with its own attempts. A suspended account cannot be replaced with a variant of the same address.",
+  "news": {
+    "fr": "Le code reçu par email ne marche plus que sur l’écran qui l’a demandé : personne ne peut l’utiliser à ta place.",
+    "en": "The code you get by email now only works on the screen that asked for it: nobody can use it in your place."
+  }
+}

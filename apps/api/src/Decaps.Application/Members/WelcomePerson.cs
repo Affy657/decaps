@@ -8,6 +8,7 @@ public sealed class WelcomePerson(
     IMemberStore members,
     ISessionStore sessions,
     ISignUpStore signUps,
+    IIdentityHasher hasher,
     IUsage usage,
     AlertAboutNewDevice alertAboutNewDevice,
     TimeProvider time)
@@ -37,12 +38,13 @@ public sealed class WelcomePerson(
             return new OpenSessionResult.SignedIn(token, session.ExpiresAt);
         }
 
-        if (await members.IsExcludedAsync(email, now, cancellationToken))
+        var mailbox = address is { } written ? hasher.Hash(written.Mailbox) : email;
+        if (await members.IsExcludedAsync(email, mailbox, now, cancellationToken))
         {
             return new OpenSessionResult.Excluded();
         }
 
-        var signUp = SignUp.Start(email, token, now + SignUpLifetime);
+        var signUp = SignUp.Start(email, token, now + SignUpLifetime, mailbox);
         await signUps.AddAsync(signUp, cancellationToken);
         return new OpenSessionResult.ProfileNeeded(token, signUp.ExpiresAt);
     }

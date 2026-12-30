@@ -128,7 +128,7 @@ const errors: Record<ApiErrorCode, string> = {
   signUpExpired: 'Reconnecte-toi pour créer ton profil.',
   notInvited: 'Pour t’inscrire, ouvre d’abord ton lien d’invitation.',
   addressExcluded:
-    'Le compte lié à cette adresse a été supprimé après une suspension. Tu ne peux pas te réinscrire avec elle pendant un an.',
+    'Le compte lié à cette adresse a été suspendu. Tu ne peux pas en créer un autre avec elle pendant un an.',
   accountSuspended: 'Ton compte est suspendu.',
   invalidPhoto: 'On ne peut pas utiliser cette photo. Essaie avec une autre.',
   invalidBeerName: 'Écris le nom de la bière, de 2 à 80 caractères.',
@@ -195,7 +195,6 @@ export const fr = {
     formatKinds,
     alcohol: (percent: number) => `${decimalFormat.format(percent)}\u00a0%`,
     alcoholUnits: (count: number) => countOf(count, 'unité d’alcool', 'unités d’alcool'),
-    alcoholUnitsNumber: (count: number) => decimalFormat.format(count),
     alcoholUnitName: 'unités d’alcool',
     alcoholUnitRule:
       'Unités d’alcool. Un demi (25 cl) à 5\u00a0% en contient une, soit 10 g d’alcool pur.',
@@ -243,7 +242,7 @@ export const fr = {
     level: (level: number) => `${level} sur 5`,
     average: (average: number) => `${averageFormat.format(average)} sur 5`,
     averageNumber: (average: number) => averageFormat.format(average),
-    notedBy: (count: number) => `Noté par ${countOf(count, 'membre', 'membres')}`,
+    notedBy: (count: number) => `Goût, noté par ${countOf(count, 'membre', 'membres')}`,
     hint: 'Une bière grillée a un goût de café, de caramel ou de chocolat. Retouche une capsule pour l’effacer.',
     confirm: 'Valider',
   },
@@ -998,10 +997,13 @@ export const fr = {
     rate: 'Ta note',
     rateHint:
       'Glisse ton doigt sur les étoiles pour mettre une demi-étoile. Pour enlever ta note, glisse tout à gauche.',
-    removeRating: 'Retirer',
+    removeRating: 'Retirer ma note',
+    about: 'La bière',
     colorAndStyle: 'Couleur et style',
     yourFormats: 'Tes formats',
     everyFormat: 'Tous les formats !',
+    formatsFound: (count: number, total: number) =>
+      `${countOf(count, 'format', 'formats')} sur ${total}`,
     formats: 'Formats',
     moreActions: 'Plus d’actions',
     everyMember: 'Tous les membres',
@@ -1010,7 +1012,7 @@ export const fr = {
     likes: 'j’aime',
     haveIt: 'l’ont',
     openApp: 'Ouvrir Décaps’',
-    scannedOn: (date: Date) => withFirst(dayFormat.format(date)),
+    scannedOn: (date: Date) => `Scannée le ${withFirst(dayFormat.format(date))}`,
     friendsFormats: 'Les formats de tes amis',
     unsavedRating: 'Ta note a glissé, elle n’est pas enregistrée',
     unsavedLike: 'Ton cœur a eu un raté, il n’est pas enregistré',
@@ -1154,6 +1156,8 @@ export const fr = {
     info: 'Si l’info que tu envoies est juste, tu gagnes des XP une fois qu’on l’a vérifiée.',
     photo: 'Sa photo',
     formatPhoto: 'La photo de ce format',
+    several: (names: readonly string[]) =>
+      `Il manque ${listFormat.format(Array.from(names, (name) => name.toLowerCase()))}`,
     fields: { alcoholByVolume: 'Son degré', color: 'Sa couleur', style: 'Son style' },
     alone: {
       alcoholByVolume: 'Il manque son degré',

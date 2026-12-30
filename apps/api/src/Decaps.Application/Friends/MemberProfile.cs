@@ -1,3 +1,4 @@
+using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
 
 namespace Decaps.Application.Friends;
@@ -7,4 +8,8 @@ public sealed record MemberProfile(
     bool IsFollowed,
     IReadOnlyList<FavoriteBeer> Favorites,
     CollectionStatistics Statistics,
-    int CommonBeerCount);
+    IReadOnlyList<Rating?> Ratings,
+    int CommonBeerCount)
+{
+    public decimal? AverageRating => Friends.AverageRating.Of(Ratings);
+}

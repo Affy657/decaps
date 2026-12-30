@@ -45,14 +45,14 @@ for (const colorScheme of ['light', 'dark'] as const) {
 test('the end of the page stays above a notice', async ({ page }) => {
   await openAsMember(page, `/app/collection/${BEER}`)
   await page.route(`**/api/me/collection/${BEER}/like`, (route) => route.fulfill({ status: 400 }))
-  const totals = page.getByRole('list', { name: 'Tous les membres' })
+  const lastPart = page.getByRole('region', { name: 'La bière' })
   await page.getByRole('button', { name: 'Aimer cette bière' }).click()
   const notice = page.getByRole('alert')
   await expect(notice).toBeVisible()
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   await expect
     .poll(async () => {
-      const [end, alert] = await Promise.all([totals.boundingBox(), notice.boundingBox()])
+      const [end, alert] = await Promise.all([lastPart.boundingBox(), notice.boundingBox()])
       return end !== null && alert !== null && end.y + end.height <= alert.y
     })
     .toBe(true)

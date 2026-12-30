@@ -60,6 +60,13 @@ const openMenu = async () =>
 
 const ABOUT_UNITS = 'En savoir plus : unités d’alcool'
 
+const TOTALS = { memberCount: 48, ratingCount: 41, averageRating: 4.1, likeCount: 23 }
+
+function openPipeauWith(change: Parameters<typeof catalogBeerWith>[0]) {
+  stubApi({ ...ANSWERS, 'GET /beers/pipeau': () => Response.json(catalogBeerWith(change)) })
+  return open('/app/collection/pipeau')
+}
+
 describe('BeerPage', () => {
   beforeEach(() => {
     stubApi(ANSWERS)
@@ -84,7 +91,7 @@ describe('BeerPage', () => {
       })
       const { container } = open(address)
       expect(await screen.findByText('Née un soir de carnaval.')).toBeInTheDocument()
-      expect(screen.getByRole('heading', { name: 'Brasserie' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'La bière' })).toBeInTheDocument()
       expect(
         screen.getByRole('link', { name: 'Brasserie de la Factice Belgique' }),
       ).toHaveAttribute('href', '/app/breweries/factice')
@@ -101,7 +108,7 @@ describe('BeerPage', () => {
         ),
     })
     const { container } = open('/app/collection/postiche')
-    expect(await screen.findByRole('link', { name: 'Sa photo' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Il manque sa photo' })).toHaveAttribute(
       'href',
       '/app/collection/postiche/formats/bottle33/photo',
     )
@@ -109,7 +116,18 @@ describe('BeerPage', () => {
     cleanup()
     open('/app/collection/pipeau')
     expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Sa photo' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Il manque sa photo' })).not.toBeInTheDocument()
+  })
+
+  it('asks for the only info that the page misses in one touch', async () => {
+    stubApi({
+      ...ANSWERS,
+      'GET /me/collection': () =>
+        Response.json(collectionOf(ownedBeer({ color: null, awaitedFields: ['color'] }))),
+    })
+    open('/app/collection/postiche')
+    await userEvent.click(await screen.findByRole('button', { name: 'Il manque sa couleur' }))
+    expect(screen.getByRole('dialog', { name: 'Quelle est sa couleur ?' })).toBeInTheDocument()
   })
 
   it('says what the page of the beer misses, and nothing on a complete page', async () => {
@@ -126,7 +144,12 @@ describe('BeerPage', () => {
         Response.json(collectionOf(incomplete, ownedBeer({ id: 'pipeau' }))),
     })
     const { container } = open('/app/collection/postiche')
-    const missing = await screen.findByRole('list', { name: 'Il manque' })
+    const summary = await screen.findByRole('button', {
+      name: 'Il manque son degré, sa couleur, son style et sa photo',
+    })
+    expect(screen.queryByRole('list', { name: 'Il manque' })).not.toBeInTheDocument()
+    await userEvent.click(summary)
+    const missing = screen.getByRole('list', { name: 'Il manque' })
     expect(
       within(missing)
         .getAllByRole('button')
@@ -142,7 +165,7 @@ describe('BeerPage', () => {
     cleanup()
     open('/app/collection/pipeau')
     expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
-    expect(screen.queryByRole('list', { name: 'Il manque' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Il manque/)).not.toBeInTheDocument()
   })
 
   it('offers to photograph the shown format only, once another one has its photo', async () => {
@@ -162,7 +185,7 @@ describe('BeerPage', () => {
     })
     const { container } = open('/app/collection/postiche')
     const shownPhoto = () => container.querySelector('image')?.getAttribute('href')
-    const link = { name: 'La photo de ce format' }
+    const link = { name: 'Il manque la photo de ce format' }
     await screen.findByRole('heading', { level: 1 })
     expect(shownPhoto()).toBe('/can50')
     expect(screen.queryByRole('link', link)).not.toBeInTheDocument()
@@ -194,11 +217,11 @@ describe('BeerPage', () => {
     })
     const { unmount } = open('/app/collection/pipeau')
     expect(await screen.findByText('Une blague.')).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Brasserie' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Brasserie/ })).not.toBeInTheDocument()
     unmount()
     open('/app/collection/postiche')
-    expect(await screen.findByRole('heading', { name: 'Brasserie' })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Son histoire' })).not.toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: /Brasserie/ })).toBeInTheDocument()
+    expect(screen.queryByText('Une blague.')).not.toBeInTheDocument()
   })
 
   it('shows the average taste of a beer, owned or not', async () => {
@@ -227,10 +250,10 @@ describe('BeerPage', () => {
   it('shows one format in large, and the others on demand', async () => {
     const { container } = open('/app/collection/la-factice-ambree')
     expect(await screen.findByRole('heading', { name: 'La Factice Ambrée' })).toHaveFocus()
-    expect(screen.getByRole('link', { name: 'Ambrée' })).toBeInTheDocument()
-    expect(screen.getByText('6 %')).toBeInTheDocument()
-    expect(screen.getByText('14 décembre')).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: '1,6 unité d’alcool' })).toHaveTextContent('1,6')
+    expect(await screen.findByRole('link', { name: 'Ambrée' })).toBeInTheDocument()
+    expect(screen.getByText('Ambrée, 6 %')).toBeInTheDocument()
+    expect(screen.getByText('Scannée le 14 décembre')).toBeInTheDocument()
+    expect(screen.getByText('1,6 unité d’alcool')).toBeInTheDocument()
     const choice = within(screen.getByRole('group', { name: 'Tes formats' }))
     expect(choice.getAllByRole('button').map((chip) => chip.getAttribute('aria-label'))).toEqual([
       'Bouteille 25 cl',
@@ -240,9 +263,9 @@ describe('BeerPage', () => {
     expect(choice.getByRole('button', { name: 'Bouteille 33 cl', pressed: true })).toBeVisible()
     await userEvent.click(choice.getByRole('button', { name: 'Bouteille 75 cl' }))
     expect(choice.getByRole('button', { name: 'Bouteille 75 cl', pressed: true })).toBeVisible()
-    expect(screen.getByText('19 décembre')).toBeInTheDocument()
-    expect(screen.queryByText('14 décembre')).not.toBeInTheDocument()
-    expect(screen.getByRole('img', { name: '3,6 unités d’alcool' })).toBeInTheDocument()
+    expect(screen.getByText('Scannée le 19 décembre')).toBeInTheDocument()
+    expect(screen.queryByText(/14 décembre/)).not.toBeInTheDocument()
+    expect(screen.getByText('3,6 unités d’alcool')).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -272,7 +295,7 @@ describe('BeerPage', () => {
       'href',
       '/app/styles/tripel',
     )
-    expect(screen.getByText('Ambrée, 7,8 %')).toBeInTheDocument()
+    expect(screen.getByText('Ambrée, triple, 7,8 %')).toBeInTheDocument()
   })
 
   it('shows the formats still to find among mine, the smallest first', async () => {
@@ -298,7 +321,7 @@ describe('BeerPage', () => {
     ])
     expect(choice.getAllByRole('button')).toHaveLength(2)
     expect(choice.getByRole('button', { name: 'Bouteille 75 cl', pressed: true })).toBeVisible()
-    expect(screen.getByText('2 sur 4')).toBeInTheDocument()
+    expect(await screen.findByText('2 formats sur 4')).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -309,7 +332,7 @@ describe('BeerPage', () => {
         Response.json(collectionOf(ownedBeer({ knownFormats: ['bottle33', 'can50'] }))),
     })
     open('/app/collection/postiche')
-    expect(await screen.findByText('1 sur 2')).toBeInTheDocument()
+    expect(await screen.findByText('1 format sur 2')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Canette 50 cl, à trouver' })).toBeInTheDocument()
   })
 
@@ -321,7 +344,7 @@ describe('BeerPage', () => {
 
   it('offers no choice for a single format', async () => {
     open('/app/collection/pipeau')
-    expect(await screen.findByText('33 cl')).toBeInTheDocument()
+    expect(await screen.findByText('Bouteille 33 cl')).toBeInTheDocument()
     expect(screen.queryByRole('group', { name: 'Tes formats' })).not.toBeInTheDocument()
     expect(screen.queryByText('Tous les formats !')).not.toBeInTheDocument()
   })
@@ -339,8 +362,8 @@ describe('BeerPage', () => {
     const beer = ownedBeer({ alcoholByVolume: null })
     stubApi({ 'GET /me/collection': () => Response.json(collectionOf(beer)) })
     open('/app/collection/postiche')
-    expect(await screen.findByText('33 cl')).toBeInTheDocument()
-    expect(screen.queryByRole('img', { name: /unité/ })).not.toBeInTheDocument()
+    expect(await screen.findByText('Bouteille 33 cl')).toBeInTheDocument()
+    expect(screen.queryByText(/unité/)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: ABOUT_UNITS })).not.toBeInTheDocument()
   })
 
@@ -348,23 +371,29 @@ describe('BeerPage', () => {
     const beer = ownedBeer({ alcoholByVolume: 0 })
     stubApi({ 'GET /me/collection': () => Response.json(collectionOf(beer)) })
     open('/app/collection/postiche')
-    expect(await screen.findByText('0 %')).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: '0 unité d’alcool' })).toBeInTheDocument()
+    expect(await screen.findByText(/, 0 %$/)).toBeInTheDocument()
+    expect(await screen.findByText('0 unité d’alcool')).toBeInTheDocument()
   })
 
   it('rates, refines to a half, then removes the rating', async () => {
     open('/app/collection/pipeau')
     const rating = await screen.findByRole('slider', { name: 'Ta note' })
-    expect(screen.getByText('À noter')).toBeInTheDocument()
     expect(rating).toHaveAttribute('aria-valuetext', 'pas encore notée')
     const fourth = document.querySelector('[data-star="4"]')
     await userEvent.click(fourth as Element)
     expect(rating).toHaveAttribute('aria-valuetext', '4 sur 5')
     await userEvent.click(document.querySelector('[data-star="4"]') as Element)
     expect(rating).toHaveAttribute('aria-valuetext', '3,5 sur 5')
-    await userEvent.click(screen.getByRole('button', { name: 'Retirer' }))
-    expect(screen.getByText('À noter')).toBeInTheDocument()
-    expect(rating).toHaveFocus()
+    await openMenu()
+    await userEvent.click(screen.getByRole('button', { name: 'Retirer ma note' }))
+    expect(rating).toHaveAttribute('aria-valuetext', 'pas encore notée')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('offers to remove a rating only once there is one', async () => {
+    open('/app/collection/pipeau')
+    await openMenu()
+    expect(screen.queryByRole('button', { name: 'Retirer ma note' })).not.toBeInTheDocument()
   })
 
   it('likes the beer', async () => {
@@ -398,21 +427,11 @@ describe('BeerPage', () => {
     expect(screen.queryByRole('link', { name: /Changer le format/ })).not.toBeInTheDocument()
   })
 
-  it('says what kind of container is shown', async () => {
-    const beer = ownedBeer({ formats: formats(['can33', 33, '14'], ['bottle33', 33, '15']) })
-    stubApi({ 'GET /me/collection': () => Response.json(collectionOf(beer)) })
-    open('/app/collection/postiche')
-    expect(await screen.findByText('Canette')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Bouteille 33 cl' }))
-    expect(screen.getByText('Bouteille')).toBeInTheDocument()
-    expect(screen.queryByText('Canette')).not.toBeInTheDocument()
-  })
-
   it('writes the first day of a month in full', async () => {
     const beer = ownedBeer({ formats: formats(['can50', 50, '01']) })
     stubApi({ 'GET /me/collection': () => Response.json(collectionOf(beer)) })
     open('/app/collection/postiche')
-    expect(await screen.findByText('1er décembre')).toBeInTheDocument()
+    expect(await screen.findByText('Scannée le 1er décembre')).toBeInTheDocument()
   })
 
   it('goes back to the same view of the collection', async () => {
@@ -450,7 +469,7 @@ describe('BeerPage', () => {
     open('/app/collection/pipeau')
     await screen.findByRole('heading', { name: 'Lucas l’a aussi' })
     const titles = screen.getAllByRole('heading', { level: 2 }).map((title) => title.textContent)
-    expect(titles).toEqual(['Ta note', 'Lucas l’a aussi'])
+    expect(titles).toEqual(['Ta note', 'Lucas l’a aussi', 'La bière'])
   })
 
   it.each([
@@ -555,54 +574,70 @@ describe('BeerPage', () => {
   })
 
   it('counts all the members', async () => {
-    stubApi({
-      ...ANSWERS,
-      'GET /beers/pipeau': () =>
-        Response.json(
-          catalogBeerWith({
-            totals: { memberCount: 48, ratingCount: 41, averageRating: 4.1, likeCount: 23 },
-          }),
-        ),
+    const { container } = openPipeauWith({
+      totals: TOTALS,
     })
-    const { container } = open('/app/collection/pipeau')
     const totals = within(await screen.findByRole('list', { name: 'Tous les membres' }))
     expect(totals.getAllByRole('listitem').map((total) => total.textContent)).toEqual([
       '4,1 41 notes',
-      '23 j’aime',
-      '48 l’ont',
+      '23',
+      '48',
     ])
+    expect(totals.getByRole('img', { name: '23 j’aime' })).toBeInTheDocument()
+    expect(totals.getByRole('img', { name: '48 l’ont' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
   it('leaves out the totals that would tell who gave them', async () => {
-    stubApi({
-      ...ANSWERS,
-      'GET /beers/pipeau': () =>
-        Response.json(
-          catalogBeerWith({
-            totals: { memberCount: 2, ratingCount: 0, averageRating: null, likeCount: null },
-          }),
-        ),
+    openPipeauWith({
+      totals: { memberCount: 2, ratingCount: 0, averageRating: null, likeCount: null },
     })
-    open('/app/collection/pipeau')
     const totals = within(await screen.findByRole('list', { name: 'Tous les membres' }))
-    expect(totals.getAllByRole('listitem').map((total) => total.textContent)).toEqual(['2 l’ont'])
+    expect(totals.getAllByRole('listitem').map((total) => total.textContent)).toEqual(['2'])
   })
 
   it('does not count a single member', async () => {
-    stubApi({
-      ...ANSWERS,
-      'GET /beers/pipeau': () =>
-        Response.json(
-          catalogBeerWith({
-            friends: [friendWithBeer({ username: 'Lucas' })],
-            totals: { memberCount: 1, ratingCount: 0, averageRating: null, likeCount: null },
-          }),
-        ),
+    openPipeauWith({
+      friends: [friendWithBeer({ username: 'Lucas' })],
+      totals: { memberCount: 1, ratingCount: 0, averageRating: null, likeCount: null },
     })
-    open('/app/collection/pipeau')
     await screen.findByRole('heading', { name: 'Lucas l’a aussi' })
-    expect(screen.queryByText('Tous les membres')).not.toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Tous les membres' })).not.toBeInTheDocument()
+  })
+
+  it('gathers the friends, the cheers and all the members under one title', async () => {
+    openPipeauWith({
+      friends: [friendWithBeer({ username: 'Lucas' })],
+      cheers: ['Inès'],
+      totals: TOTALS,
+    })
+    const around = within(await screen.findByRole('region', { name: 'Lucas l’a aussi' }))
+    expect(around.getByRole('link', { name: /^Lucas/ })).toBeInTheDocument()
+    expect(around.getByText('Inès a trinqué à ta découverte')).toBeInTheDocument()
+    expect(around.getByRole('list', { name: 'Tous les membres' })).toBeInTheDocument()
+  })
+
+  it('does not speak of all the members when only a toast is there', async () => {
+    openPipeauWith({
+      cheers: ['Inès'],
+      totals: { memberCount: 1, ratingCount: 0, averageRating: null, likeCount: null },
+    })
+    const around = within(await screen.findByRole('region', { name: 'Chez tes amis' }))
+    expect(around.getByText('Inès a trinqué à ta découverte')).toBeInTheDocument()
+  })
+
+  it('waits for the friends to describe the beer, so that nothing moves under the finger', async () => {
+    stubApi({ ...ANSWERS, 'GET /beers/pipeau': () => new Promise<Response>(() => undefined) })
+    open('/app/collection/pipeau')
+    await screen.findByRole('heading', { name: 'Ta note' })
+    expect(screen.queryByRole('heading', { name: 'La bière' })).not.toBeInTheDocument()
+  })
+
+  it('names the members when no friend has the beer', async () => {
+    openPipeauWith({
+      totals: TOTALS,
+    })
+    expect(await screen.findByRole('heading', { name: 'Tous les membres' })).toBeInTheDocument()
   })
 
   it('shares the link of the beer', async () => {
@@ -731,9 +766,9 @@ describe('BeerPage', () => {
     expect(await screen.findByRole('heading', { name: 'Sornette', level: 1 })).toHaveFocus()
     expect(screen.getByText('Ambrée, 7,8 %')).toBeInTheDocument()
     const choice = within(screen.getByRole('group', { name: 'Les formats de tes amis' }))
-    expect(screen.getByRole('img', { name: '2,1 unités d’alcool' })).toBeInTheDocument()
+    expect(screen.getByText('2,1 unités d’alcool')).toBeInTheDocument()
     await userEvent.click(choice.getByRole('button', { name: 'Canette 50 cl' }))
-    expect(screen.getByRole('img', { name: '3,1 unités d’alcool' })).toBeInTheDocument()
+    expect(screen.getByText('3,1 unités d’alcool')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Pas dans ta collection/ })).toHaveAttribute(
       'href',
       '/app/scan',
@@ -776,7 +811,7 @@ describe('BeerPage', () => {
     open('/app/collection/sornette')
     expect(await screen.findByRole('heading', { name: 'Sornette' })).toBeInTheDocument()
     expect(screen.queryByText('Chez tes amis')).not.toBeInTheDocument()
-    expect(screen.queryByRole('img', { name: /unité/ })).not.toBeInTheDocument()
+    expect(screen.queryByText(/unité/)).not.toBeInTheDocument()
   })
 
   it('shows a beer of the friends after a second try', async () => {

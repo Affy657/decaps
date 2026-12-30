@@ -60,6 +60,7 @@ const LEADING_TO_BEER: Places = {
   'Bière trouvée': [...FOUND_BEERS, 'Bière déjà dans la collection'],
   'Limites et pannes': REFUSED_BEERS,
 }
+const NEARLY_EMPTY = /presque vide/i
 const WITHOUT_PHOTO: Places = {
   'Bière trouvée': ['Nouvelle bière, fiche presque vide', 'Nouvelle bière, sans photo'],
   Collection: ['Bière sans photo', 'Fiche presque vide', 'Fiche presque vide, envoi raté'],
@@ -177,13 +178,15 @@ async function checkPhoto(page: Page, simulated: Case) {
   const { name, width } = simulated
   const take = page.getByRole('link', { name: /^(Il manque sa|Sa) photo/ })
   if (!isAmong(WITHOUT_PHOTO, simulated)) return expect(take, name).toHaveCount(0)
+  if (NEARLY_EMPTY.test(name)) await page.getByRole('button', { name: /^Il manque .* et / }).click()
   await take.click()
   await takePhoto(page)
   await checkFit(page, `${name}, once taken`, width)
   await page.getByRole('button', { name: 'Envoyer' }).click()
   await page.getByRole('button', { name: 'Voir la bière' }).click()
-  await expect(take).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'Merci pour la photo !' })).toBeHidden()
   await waitForCase(page, name)
+  await expect(page.getByText(/^Il manque .*photo/), name).toHaveCount(0)
   await checkFit(page, `${name}, once sent`, width)
 }
 

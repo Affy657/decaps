@@ -148,8 +148,8 @@ Cute little drawings, blue or pink background, except the test flask of the admi
 
 ## Screen choices approved with the mockup
 
-- **Beer page**: one format in large, then your rating, your friends and all the members. See its [new drawing](#screens-added-after-the-canvas).
-- **Rating**: the finger slides along the stars by halves, and the cap with the figure follows above it. A tap is worth a whole star, tapping it again a half less. Sliding before the first star clears it, like "Retirer". Chosen by Adrien on 2026-12-25 over buttons for more and less.
+- **Beer page**: one format in large with its name, then your rating, your friends and the beer. See its [new drawing](#screens-added-after-the-canvas).
+- **Rating**: the finger slides along the stars by halves, and the cap with the figure follows above it. A tap is worth a whole star, tapping it again a half less. Sliding before the first star clears it, like "Retirer ma note". Chosen by Adrien on 2026-12-25 over buttons for more and less.
 - **Taste**: one row under the stars opens a sheet, with five caps per flavor. Touching the same cap again clears the flavor. The average of the members is five bars with their figure, on the page of the beer.
 - **Deletion**: a sheet lists the formats, with "Supprimer toute la bière" at the bottom.
 - **Leaderboard**: stacks of caps in the colors of the beers. Drawn again on 2026-12-25, see below.
@@ -249,18 +249,18 @@ A member without a beer only shows the badges, the figures and "Pas encore de bi
 
 The comparison had a page of its own until 2026-12-28, which repeated this one. Adrien asked for a single page, and chose to keep the figures at the top rather than two piles face to face. Its former address opens the profile.
 
-The beer page was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup.
+The beer page was drawn again on 2026-12-30. Adrien chose it among three drawings, because the ratings of the friends show without a touch. It replaces the one of 2026-12-25.
 
 | From top to bottom | What it does |
 |---|---|
-| The beer in large, tilted, with its volume, its date and its units beside it | Shows one format at a time. Below, one chip for each format changes the one that is shown, in a row that scrolls sideways |
-| The heart and the menu | The menu holds the actions that are rare: share, suggest a change, remove |
-| Your rating | The stars, with the number in a tilted cap that sticks out of the card, the second tilted element of the screen |
-| Your friends who have it | One cap for each friend, with their rating as a medal, in a row that scrolls sideways |
-| All the members | The average rating, the hearts and the owners. The hearts are left out while fewer than three members have the beer, since they would tell who gave them |
-| The average taste | One bar for each flavor, once three members noted the beer |
-| Its story | At most 600 characters, so it stays on the page. Left out when nobody wrote it |
-| Its brewery | The name, in three lines at most, and the country. Leads to the page of the brewery. Left out when we do not know it. The color, the style and the strength stand at the top of the page and are not repeated |
+| The beer in large, tilted, with its name, its color, its style, its strength and its date beside it | Shows one format at a time. Below, one chip for each format changes the one that is shown, in a row that scrolls sideways. A single format is written there |
+| The heart, the sending and the menu | The menu holds the actions that are rare: share, suggest a change, remove the rating, remove the beer |
+| "Ta note" | The stars and the taste. The cap with the figure only shows under a finger that slides |
+| "Il manque son degré et sa photo" | One line. It asks at once when a single thing is missing, else it opens the list. Left out on a complete page |
+| "2 amis l'ont aussi" | One card: a cap for each friend with their rating as a medal, who raised a glass, then the average rating, the hearts and the owners of all the members. The hearts are left out while fewer than three members have the beer, since they would tell who gave them. The title is "Tous les membres" when no friend has the beer |
+| "La bière" | One card: the average taste once three members noted the beer, the units of alcohol, the formats found, the links to your beers of that color and to the guide of the style, the story, then the brewery, in three lines at most, and its country. What nobody knows is left out |
+
+**A white pill is always something to touch.** What only informs is plain text.
 
 A beer that you do not have opens the same page without the heart, the rating and the menu that changes it. "J'aimerais la goûter", with a bookmark, stands above the link to the scan. Once touched, it becomes the white button "Dans ta liste d'envies", and a second tap takes the beer out.
 

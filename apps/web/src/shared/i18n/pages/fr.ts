@@ -832,7 +832,7 @@ export const fr = {
           },
           {
             name: 'L’empreinte de ton email, si ton compte est supprimé pendant une suspension',
-            text: 'On la garde un an, pour refuser une nouvelle inscription avec cette adresse. Elle ne permet pas de retrouver l’adresse.',
+            text: 'On la garde un an, pour refuser une nouvelle inscription avec cette adresse ou une de ses variantes. Elle ne permet pas de retrouver l’adresse.',
           },
           {
             name: 'Les retours que tu envoies',
@@ -844,7 +844,7 @@ export const fr = {
           },
           {
             name: 'Tes connexions et les codes envoyés',
-            text: 'Pour la sécurité, et pour compter combien de membres reviennent. Pour chaque appareil connecté, on garde son type, son navigateur, le jour de sa connexion et celui de sa dernière visite, jusqu’à ce que tu le déconnectes. Sinon, c’est effacé la nuit qui suit ses 180 jours de connexion. Tu les vois dans les réglages. Les codes et la date des alertes de nouvel appareil sont effacés au bout de deux jours au plus. Avec Google, ton adresse est chiffrée le temps de te connecter, puis effacée la nuit suivante au plus tard.',
+            text: 'Pour la sécurité, et pour compter combien de membres reviennent. Pour chaque appareil connecté, on garde son type, son navigateur, le jour de sa connexion et celui de sa dernière visite, jusqu’à ce que tu le déconnectes. Sinon, c’est effacé la nuit qui suit ses 180 jours de connexion. Tu les vois dans les réglages. Avec un code, on garde aussi l’empreinte de ton adresse internet, pour que personne d’autre ne puisse épuiser tes demandes. Les codes, cette empreinte et la date des alertes de nouvel appareil sont effacés au bout de deux jours au plus. Avec Google, ton adresse est chiffrée le temps de te connecter, puis effacée la nuit suivante au plus tard.',
           },
         ],
       },
@@ -921,7 +921,7 @@ export const fr = {
       {
         title: 'Les sauvegardes',
         paragraphs: [
-          'Une copie de la base est faite chaque nuit et gardée 30 jours. Après la suppression de ton compte, tes données disparaissent donc des sauvegardes au bout de 30 jours.',
+          'Une copie de la base est faite chaque jour et gardée 30 jours. Après la suppression de ton compte, tes données disparaissent donc des sauvegardes au bout de 30 jours.',
         ],
         entries: [],
       },

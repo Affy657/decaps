@@ -64,6 +64,7 @@ import {
   UNCHECKED_BEERS,
   UNCHECKED_FEED,
 } from './sampleFriends'
+import { collectionUntilPhoto, collectionWith } from './sampleCollections'
 import { PHOTO } from './sampleReviews'
 import { caseAt } from './simulatedCase'
 import { daysFromNow } from './daysFromNow'
@@ -79,15 +80,13 @@ const COPIED_COLLECTION = { ...COLLECTION, beers: COLLECTION.beers.map(toCollect
 
 const fromLastNight = (key: QueryKey, data: unknown) => ({ key, data, readAt: LAST_NIGHT })
 
-const collectionWith = (beer: OwnedBeer) => ({ ...COLLECTION, beers: [beer, ...COLLECTION.beers] })
-
 const inOpenedStyle = (beer: OwnedBeer): OwnedBeer => ({ ...beer, style: OPENED_STYLE })
 
 const missingFacts = (answers: SimulatedAnswers) =>
   caseAt(
     beerPath(NEARLY_EMPTY.id),
     {
-      'GET /me/collection': answering(collectionWith(NEARLY_EMPTY)),
+      'GET /me/collection': collectionUntilPhoto(NEARLY_EMPTY),
       'GET /beers/{beer}': answering(catalogBeerOf(NEARLY_EMPTY)),
       ...answers,
     },
@@ -236,25 +235,14 @@ export const collectionCases = {
   ),
   breweriesFailure: caseAt(PATHS.breweries, { 'GET /breweries': BROKEN }),
   photoMissing: caseAt(beerPath(NEVER_PHOTOGRAPHED.id), {
-    'GET /me/collection': [
-      answering(collectionWith(NEVER_PHOTOGRAPHED)),
-      answering(
-        collectionWith({
-          ...NEVER_PHOTOGRAPHED,
-          ownPhotos: [{ format: 'bottle33', address: PHOTO }],
-          missingPhotos: [],
-        }),
-      ),
-    ],
+    'GET /me/collection': collectionUntilPhoto(NEVER_PHOTOGRAPHED),
     'GET /beers/{beer}': answering(catalogBeerOf(NEVER_PHOTOGRAPHED)),
   }),
   formatPhotoMissing: caseAt(beerPath(PHOTOGRAPHED_IN_ONE_FORMAT.id), {
-    'GET /me/collection': answering(
-      collectionWith({
-        ...PHOTOGRAPHED_IN_ONE_FORMAT,
-        ownPhotos: [{ format: 'can50', address: PHOTO }],
-      }),
-    ),
+    'GET /me/collection': collectionUntilPhoto({
+      ...PHOTOGRAPHED_IN_ONE_FORMAT,
+      ownPhotos: [{ format: 'can50', address: PHOTO }],
+    }),
     'GET /beers/{beer}': answering(catalogBeerOf(PHOTOGRAPHED_IN_ONE_FORMAT)),
   }),
   factsMissing: missingFacts({}),

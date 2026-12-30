@@ -18,6 +18,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Npgsql;
 
 namespace Decaps.Infrastructure;
 
@@ -25,6 +26,7 @@ public static class ServiceCollectionExtensions
 {
     private const string ConnectionName = "Decaps";
     private const int ConnectionRetries = 2;
+    private const int MostConnections = 10;
 
     private static readonly TimeSpan LongestRetryDelay = TimeSpan.FromSeconds(1);
 
@@ -39,7 +41,7 @@ public static class ServiceCollectionExtensions
         return services
             .AddDbContext<DecapsDbContext>((provider, options) => options
                 .UseNpgsql(
-                    provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.ConnectionString,
+                    WithFewConnections(provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.ConnectionString),
                     postgres => postgres.EnableRetryOnFailure(ConnectionRetries, LongestRetryDelay, errorCodesToAdd: null))
                 .UseSnakeCaseNamingConvention())
             .AddScoped<IBeerCatalog, EfBeerCatalog>()
@@ -93,4 +95,7 @@ public static class ServiceCollectionExtensions
         await using var scope = services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<DecapsDbContext>().Database.MigrateAsync();
     }
+
+    private static string WithFewConnections(string? connection) =>
+        new NpgsqlConnectionStringBuilder(connection) { MaxPoolSize = MostConnections }.ConnectionString;
 }
