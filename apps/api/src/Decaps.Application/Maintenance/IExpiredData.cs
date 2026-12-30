@@ -14,6 +14,8 @@ public interface IExpiredData
 
     Task EraseSignInAlertsAsync(DateTimeOffset sentUntil, CancellationToken cancellationToken);
 
+    Task EraseSentNotificationsAsync(DateTimeOffset sentUntil, CancellationToken cancellationToken);
+
     Task EraseAssistantAccessesAsync(DateTimeOffset approvedUntil, CancellationToken cancellationToken);
 
     Task EraseSuspendedMembersAsync(

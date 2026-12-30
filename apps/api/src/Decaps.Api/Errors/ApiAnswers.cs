@@ -18,6 +18,8 @@ internal static class ApiAnswers
             CatalogChange.OnlyOneAlcoholFree =>
                 ApiProblems.Problem(StatusCodes.Status409Conflict, ErrorCode.OnlyOneAlcoholFree),
             CatalogChange.Blocked => ApiProblems.Problem(StatusCodes.Status403Forbidden, ErrorCode.AdditionsBlocked),
+            CatalogChange.TooMany =>
+                ApiProblems.Problem(StatusCodes.Status429TooManyRequests, ErrorCode.TooManyCorrections),
             _ => DoneOrNotFound(change == CatalogChange.Done),
         };
 

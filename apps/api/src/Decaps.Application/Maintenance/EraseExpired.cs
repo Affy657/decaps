@@ -3,6 +3,7 @@ using Decaps.Application.Members;
 using Decaps.Application.Photos;
 using Decaps.Domain.Assistants;
 using Decaps.Domain.Members;
+using Decaps.Domain.Notifications;
 
 namespace Decaps.Application.Maintenance;
 
@@ -19,6 +20,7 @@ public sealed class EraseExpired(IExpiredData expired, ICollectionStore collecti
         await expired.EraseGoogleReturnsAsync(now, cancellationToken);
         await expired.EraseLoginCodesAsync(now - LoginCodeLimits.Memory, cancellationToken);
         await expired.EraseSignInAlertsAsync(now - SignInAlert.Memory, cancellationToken);
+        await expired.EraseSentNotificationsAsync(now - SentNotification.Memory, cancellationToken);
         await expired.EraseAssistantAccessesAsync(AssistantAccess.ApprovalOfExpired(now), cancellationToken);
 
         await expired.EraseSuspendedMembersAsync(now - Member.TimeToContest, now, cancellationToken);

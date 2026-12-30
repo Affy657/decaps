@@ -112,7 +112,7 @@ Approved on 2026-12-23.
 - The barcode and the photo are required to create an entry.
 - A rejected entry leaves the collection, along with its XP.
 - A collection takes at most 5 new beers in 10 minutes, 8 in 1 hour, 15 in 4 hours and 30 in 24 hours, after the first 10 of the member. The admin has no limit.
-- At most 30 additions to the catalog per member per day.
+- At most 30 additions to the catalog and 50 corrections per member per day.
 - The admin can block a member's additions.
 - The admin can give a member a strike, by hand, for a fake beer, false information, an off-topic photo, offensive content or abusive reports. The first warns, the second blocks the additions for 30 days, the third suspends the account, and each one expires after 6 months. A serious case suspends at once.
 - Refusing an addition or a suggested change can give a strike, when the admin chooses a reason. None is chosen in advance.

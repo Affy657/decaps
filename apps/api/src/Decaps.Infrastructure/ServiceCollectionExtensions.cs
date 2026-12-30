@@ -8,6 +8,7 @@ using Decaps.Application.Extras;
 using Decaps.Application.Friends;
 using Decaps.Application.Maintenance;
 using Decaps.Application.Members;
+using Decaps.Application.Notifications;
 using Decaps.Application.Reviews;
 using Decaps.Application.Series;
 using Decaps.Application.Strikes;
@@ -56,6 +57,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<IFriendStore, EfFriendStore>()
             .AddScoped<IBlockStore, EfBlockStore>()
             .AddScoped<ICheerStore, EfCheerStore>()
+            .AddScoped<ISentNotificationStore, EfSentNotificationStore>()
             .AddScoped<ISentBeerStore, EfSentBeerStore>()
             .AddScoped<IWishStore, EfWishStore>()
             .AddScoped<ISeriesStore, EfSeriesStore>()

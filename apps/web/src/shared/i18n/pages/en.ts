@@ -792,6 +792,10 @@ export const en: PageTexts = {
             text: 'The beer it is about, until you change your mind, your friend removes the beer or one of you deletes their account.',
           },
           {
+            name: 'The notifications you set off',
+            text: 'When you follow a member or raise a glass with them, we remember the day and the time, so that they are not told twice. It is erased after two days at most.',
+          },
+          {
             name: 'The beers you send',
             text: 'To which friend, when, with which word and the day they try it, until your account or theirs is deleted.',
           },
@@ -1100,6 +1104,8 @@ export const en: PageTexts = {
         factsMissing: 'Page almost empty',
         factNotSent: 'Page almost empty, failed sending',
         suggestChange: 'Change to suggest',
+        tooManyCorrections: 'Too many changes suggested',
+        correctionsBlocked: 'Changes blocked',
         beerRemoved: 'Beer removed from the catalog',
         styleWithoutBeer: 'Style without a beer',
         styleFull: 'Style with many beers',

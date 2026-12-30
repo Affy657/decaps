@@ -20,6 +20,7 @@ public sealed class RaiseCheerTests
     private readonly InMemoryCheers _cheers = new() { NewBeers = { [(Lucas.Username, Sornette)] = Discovery } };
     private readonly InMemoryAccounts _accounts = new() { Members = { Adrien, Lucas } };
     private readonly InMemoryDevices _devices = new();
+    private readonly InMemorySentNotifications _sent = new();
 
     [Fact]
     public async Task Keeps_the_cheer_on_the_scan_that_brought_the_beer()
@@ -46,6 +47,23 @@ public sealed class RaiseCheerTests
     }
 
     [Fact]
+    public async Task Tells_the_friend_once_for_each_beer_when_the_member_starts_again()
+    {
+        var other = new BeerId(Guid.CreateVersion7());
+        _cheers.NewBeers[(Lucas.Username, other)] = Discovery with { Scan = new ScanId(Guid.CreateVersion7()) };
+        _devices.Add(Lucas, Phone);
+        await RaiseAsync(Adrien, Sornette);
+        _cheers.Cheers.Clear();
+
+        await RaiseAsync(Adrien, Sornette);
+        await RaiseAsync(Adrien, other);
+
+        _devices.Pushed.Select(pushed => pushed.Notification).Should().Equal(
+            new Notification.CheerReceived(Adrien.Username, Sornette, "Sornette"),
+            new Notification.CheerReceived(Adrien.Username, other, "Sornette"));
+    }
+
+    [Fact]
     public async Task Refuses_your_own_beer()
     {
         _devices.Add(Lucas, Phone);
@@ -67,7 +85,8 @@ public sealed class RaiseCheerTests
     private Task<bool> RaiseAsync(Member member, BeerId beer, bool leavesAtOnce = false)
     {
         var time = new FixedTime(Now);
-        return new RaiseCheer(_cheers, _accounts, new NotifyMember(_devices, _accounts, _devices, time), time).ExecuteAsync(
+        var notifyOnceADay = new NotifyOnceADay(_sent, new NotifyMember(_devices, _accounts, _devices, time));
+        return new RaiseCheer(_cheers, _accounts, notifyOnceADay, time).ExecuteAsync(
             member.Id,
             Lucas.Username,
             beer,
