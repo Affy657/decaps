@@ -2,6 +2,13 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.48.2] - 2026-12-30
+
+### Changed
+
+- **The page of a beer tells about the beer first**: its taste, its formats and its brewery come before the friends who have it.
+- **The cards turn cream in the dark theme**, instead of a bright white.
+
 ## [0.48.1] - 2026-12-30
 
 ### Changed

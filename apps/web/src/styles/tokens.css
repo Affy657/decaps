@@ -115,7 +115,7 @@
   --color-foam-shadow: light-dark(var(--p-amber-900), var(--p-stout-1000));
 
   --color-surface: var(--color-foam);
-  --color-surface-raised: var(--p-white);
+  --color-surface-raised: light-dark(var(--p-white), var(--p-cream));
   --color-pill: var(--color-surface-raised);
   --color-chip: light-dark(var(--p-white), var(--p-stout-800));
   --color-on-chip: light-dark(var(--p-ink), var(--p-cream));
@@ -160,6 +160,7 @@
   --color-danger: var(--p-red-700);
   --color-test: var(--p-blue-600);
   --color-on-test: var(--p-white);
+  --color-google-button: var(--p-white);
   --color-google-blue: var(--p-google-blue);
   --color-google-green: var(--p-google-green);
   --color-google-yellow: var(--p-google-yellow);

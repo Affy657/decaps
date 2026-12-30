@@ -37,7 +37,7 @@ Never pink or blue as a background. Blue has one meaning: the flask of the admin
 
 ### Dark theme
 
-The beer becomes a stout and the foam turns beige. Bottles, white cards, stickers and beer type colors stay the same.
+The beer becomes a stout and the foam turns beige. White cards, tiles and buttons turn cream, so that nothing dazzles in a dark bar. Adrien chose the cream on 2026-12-30, over brown cards and over the white. Bottles, outlines, stickers and beer type colors stay the same, and so does the Google button, whose white belongs to the brand.
 
 | Role | Light | Dark |
 |---|---|---|
@@ -45,6 +45,7 @@ The beer becomes a stout and the foam turns beige. Bottles, white cards, sticker
 | Foam | `#FFF7E3` | `#EBCF9C` |
 | Foam shading | `#F6DDA6`, `#FFE3A1` | `#D3AE72`, `#D6B277` |
 | Line under the foam | `#E98F00` | `#160703` |
+| Cards, tiles, fields, white buttons | `#FFFFFF` | `#FFE9C2` |
 | Text laid on the beer | `#2E1207` | `#FFE9C2` |
 | Text on foam, on a card or on yellow | `#2E1207` | `#2E1207` |
 | Destructive link laid on the beer | `#7E130C` | `#FFA595` |
@@ -262,8 +263,8 @@ The beer page was drawn again on 2026-12-30. Adrien chose it among three drawing
 | The heart, the sending and the menu | The menu holds the actions that are rare: share, suggest a change, remove the rating, remove the beer |
 | "Ta note" | The stars and the taste. The cap with the figure only shows under a finger that slides |
 | "Il manque son degré et sa photo" | One line. It asks at once when a single thing is missing, else it opens the list. Left out on a complete page |
-| "2 amis l'ont aussi" | One card: a cap for each friend with their rating as a medal, who raised a glass, then the average rating, the hearts and the owners of all the members. The hearts are left out while fewer than three members have the beer, since they would tell who gave them. The title is "Tous les membres" when no friend has the beer |
 | "La bière" | One card: the average taste once three members noted the beer, the units of alcohol, the formats found, the color, the style and the strength, the story, then the brewery, in three lines at most, and its country. A taste, the color, the style and the strength each open a sheet that tells what it is and where it comes from. What nobody knows is left out |
+| "2 amis l'ont aussi" | Last on the page, since Adrien asked on 2026-12-30 for the beer before the others. One card: a cap for each friend with their rating as a medal, who raised a glass, then the average rating, the hearts and the owners of all the members. The hearts are left out while fewer than three members have the beer, since they would tell who gave them. The title is "Tous les membres" when no friend has the beer |
 
 **A white pill is always something to touch.** What only informs is plain text.
 
