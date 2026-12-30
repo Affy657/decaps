@@ -1,6 +1,6 @@
 # 0066 Map of the breweries
 
-- Status: Accepted, except the way in from the profile, see [0068](0068-pages-by-section.md)
+- Status: Accepted, completed by [0077](0077-a-wall-of-breweries.md), except the way in from the profile, see [0068](0068-pages-by-section.md)
 - Date: 2026-12-29
 
 ## Context

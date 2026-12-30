@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import { findBreweries } from '@/features/breweries/foundBreweries'
+import { breweryIn } from '@/features/breweries/testBreweries'
 import { toCollectedBeer } from '@/features/collection/collectedBeer'
 import { ownedBeer } from '@/features/collection/testBeers'
-import { findBreweries } from './foundBreweries'
 import { toMap } from './projection'
 import { startOf, viewOfCountry } from './startOfMap'
-import { breweryIn } from './testBreweries'
 import { toScreen, type View } from './view'
 
 const SIZE = { width: 400, height: 460 }

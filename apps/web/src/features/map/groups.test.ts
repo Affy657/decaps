@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest'
+import { findBreweries } from '@/features/breweries/foundBreweries'
+import { breweryIn } from '@/features/breweries/testBreweries'
 import { toCollectedBeer } from '@/features/collection/collectedBeer'
 import { ownedBeer } from '@/features/collection/testBeers'
-import { findBreweries, isPlaced } from './foundBreweries'
 import { groupBreweries, groupOf, nameGroup, steadyScale } from './groups'
-import { breweryIn } from './testBreweries'
+import { placeBreweries } from './placedBreweries'
 
 const FAR = 0.015
 const NEAR = 1
 
 const placed = (...breweries: readonly ReturnType<typeof breweryIn>[]) =>
-  findBreweries(breweries, []).filter(isPlaced)
+  placeBreweries(findBreweries(breweries, []))
 
 const LILLE = breweryIn('Lille', 'Fable')
 const ROUBAIX = breweryIn('Roubaix', 'Ruse')
@@ -33,10 +34,9 @@ describe('groupBreweries', () => {
 
   it('puts first the breweries that I found', () => {
     const mine = [toCollectedBeer(ownedBeer({ id: 'songe blonde' }))]
-    const breweries = findBreweries(
-      [LILLE, breweryIn('Lille', 'Bobard'), LYON, breweryIn('Lyon', 'Songe')],
-      mine,
-    ).filter(isPlaced)
+    const breweries = placeBreweries(
+      findBreweries([LILLE, breweryIn('Lille', 'Bobard'), LYON, breweryIn('Lyon', 'Songe')], mine),
+    )
     const [group] = groupBreweries(breweries, FAR)
     expect(group?.breweries.map(({ name }) => name)[0]).toBe('Songe')
   })

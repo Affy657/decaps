@@ -14,31 +14,39 @@ import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { breweryPlace } from '@/shared/i18n/countryName'
+import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useFoldedList } from '@/shared/useFoldedList'
 import { useGoBack } from '@/shared/useGoBack'
 import styles from './BreweryPage.module.css'
+import { Coaster } from './Coaster'
 import { IconLabel } from './IconLabel'
 import { useBrewery } from './useBrewery'
 
 const GHOSTS = 3
 const FOLDED_BEERS = 9
 
-function Origin({ brewery }: { readonly brewery: Brewery }) {
+function Identity({ brewery }: { readonly brewery: Brewery }) {
   const texts = useTexts()
+  const page = usePageTexts()
   const { foundedIn } = brewery
   return (
-    <ul className={styles.origin}>
-      <li>
-        <IconLabel icon={MapPin}>{breweryPlace(brewery, texts)}</IconLabel>
-      </li>
-      {foundedIn !== null && (
+    <div className={styles.identity}>
+      <div className={styles.coaster}>
+        <Coaster name={brewery.name} />
+      </div>
+      <ul className={styles.origin}>
         <li>
-          <IconLabel icon={CalendarDays}>{texts.brewery.since(foundedIn)}</IconLabel>
+          <IconLabel icon={MapPin}>{breweryPlace(brewery, texts)}</IconLabel>
         </li>
-      )}
-    </ul>
+        {foundedIn !== null && (
+          <li>
+            <IconLabel icon={CalendarDays}>{page.brewery.since(foundedIn)}</IconLabel>
+          </li>
+        )}
+      </ul>
+    </div>
   )
 }
 
@@ -48,7 +56,8 @@ type MyBeersProps = {
 }
 
 function MyBeers({ mine, total }: MyBeersProps) {
-  const { brewery, common } = useTexts()
+  const { common } = useTexts()
+  const { brewery } = usePageTexts()
   const { shown, hiddenCount, listRef, unfold } = useFoldedList(mine, FOLDED_BEERS)
   return (
     <FoundBeers
@@ -98,16 +107,18 @@ export function BreweryPage() {
           <Loaded query={collection} loading={loading}>
             {({ beers }) => (
               <>
+                <Identity brewery={known} />
                 {known.beers.length > 0 && (
                   <MyBeers
                     mine={beers.filter(({ id }) => known.beers.includes(id))}
                     total={known.beers.length}
                   />
                 )}
-                <FoamPanel>
-                  <Origin brewery={known} />
-                  {known.story !== null && <StoryCard story={known.story} />}
-                </FoamPanel>
+                {known.story !== null && (
+                  <FoamPanel>
+                    <StoryCard story={known.story} />
+                  </FoamPanel>
+                )}
               </>
             )}
           </Loaded>
