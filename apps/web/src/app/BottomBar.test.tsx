@@ -35,6 +35,7 @@ describe('BottomBar', () => {
     ['/app/collection/postiche', 'Collection'],
     ['/app/series', 'Albums'],
     ['/app/breweries', 'Albums'],
+    ['/app/map', 'Albums'],
     ['/app/wishes', 'Albums'],
     ['/app/activity', 'Amis'],
     ['/app/friends', 'Amis'],

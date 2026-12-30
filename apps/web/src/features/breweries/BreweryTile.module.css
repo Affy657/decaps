@@ -1,0 +1,21 @@
+.brewery {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  border-radius: var(--radius-lg);
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+
+.name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--font-size-chip);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--name-lines);
+}

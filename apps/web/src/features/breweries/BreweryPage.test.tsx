@@ -40,10 +40,16 @@ describe('BreweryPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'Brasserie de la Factice', level: 1 }),
     ).toBeInTheDocument()
-    expect(screen.getByText('Faussebourg, Belgique')).toBeInTheDocument()
+    expect(await screen.findByText('Faussebourg, Belgique')).toBeInTheDocument()
     expect(screen.getByText('Depuis 1897')).toBeInTheDocument()
     expect(screen.getByText('Trois sœurs et un rideau rouge.')).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('opens on its initials, next to where it is', async () => {
+    answerWith({ name: 'Abbaye des Trois Bobards' })
+    openBreweries(ADDRESS)
+    expect(await screen.findByText('TB')).toBeInTheDocument()
   })
 
   it('shows my beers of this brewery, and how many of all I have', async () => {

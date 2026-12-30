@@ -2,10 +2,11 @@ import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
 import { countryName } from '@/shared/i18n/countryName'
+import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { useFoldedList } from '@/shared/useFoldedList'
 import styles from './CountryRows.module.css'
-import type { FoundCountry } from './foundBreweries'
+import type { FoundCountry } from './placedBreweries'
 
 const FOLDED_COUNTRIES = 6
 
@@ -16,6 +17,7 @@ type CountryRowsProps = {
 
 export function CountryRows({ countries, onChoose }: CountryRowsProps) {
   const texts = useTexts()
+  const { map } = usePageTexts()
   const { shown, hiddenCount, listRef, unfold } = useFoldedList(countries, FOLDED_COUNTRIES)
   return (
     <>
@@ -23,13 +25,13 @@ export function CountryRows({ countries, onChoose }: CountryRowsProps) {
         <ul ref={listRef} className={styles.countries}>
           {shown.map(({ country, breweries, found }) => {
             const name = countryName(country, texts)
-            const count = texts.map.outOf(found, breweries.length)
+            const count = map.outOf(found, breweries.length)
             return (
               <li key={country}>
                 <button
                   type="button"
                   className={styles.country}
-                  aria-label={texts.map.group(name, count)}
+                  aria-label={map.group(name, count)}
                   onClick={() => onChoose(country)}
                 >
                   <span className={styles.name}>{name}</span>

@@ -242,7 +242,8 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 - Delete a format or the beer, with an undo.
 - Wish list: the beers to find, kept from the page of a beer that you do not have. It opens from the tab of the series.
 - Series, shown as "Albums": lists of beers to complete, that open from the bottom bar. The screen of a new beer names those that move on.
-- Map: where the beers come from. The breweries found and those left to find, by place and by country. It opens from the tab of the series.
+- Breweries: a wall of beer mats, those found first, then those left to find. It opens from the tab of the series.
+- Map: where the beers come from. The breweries found and those left to find, by place and by country. It opens from the tab of the series and from the breweries.
 
 **Friends**
 - Search, follow, unfollow, share your link.

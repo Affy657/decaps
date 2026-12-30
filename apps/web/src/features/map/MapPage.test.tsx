@@ -3,13 +3,15 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
+import { breweryIn } from '@/features/breweries/testBreweries'
 import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
 import type { MappedBrewery } from '@/shared/api/client'
+import { keepLanguageChoice } from '@/shared/i18n/languages'
+import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import { PATHS } from '@/shared/paths'
 import { refusal, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { MapPage } from './MapPage'
-import { breweryIn } from './testBreweries'
 
 const BREWERIES = [
   breweryIn('Lille', 'Fable'),
@@ -28,15 +30,19 @@ type Opening = {
 
 function openMap(
   breweries: readonly MappedBrewery[] = BREWERIES,
-  { address = PATHS.breweries, answer = () => Response.json(breweries) }: Opening = {},
+  { address = PATHS.map, answer = () => Response.json(breweries) }: Opening = {},
 ) {
   stubApi({
     'GET /breweries': () => answer(),
     'GET /me/collection': () => Response.json(collectionOf(...MINE.map((id) => ownedBeer({ id })))),
   })
-  const router = createMemoryRouter([{ path: PATHS.breweries, Component: MapPage }], {
-    initialEntries: [address],
-  })
+  keepLanguageChoice('fr')
+  const router = createMemoryRouter(
+    [{ path: PATHS.map, loader: loadPageTexts, Component: MapPage }],
+    {
+      initialEntries: [address],
+    },
+  )
   return { router, ...render(withApp(<RouterProvider router={router} />)) }
 }
 
@@ -133,12 +139,12 @@ describe('MapPage', () => {
   })
 
   it('comes back to the map as I left it', async () => {
-    openMap(BREWERIES, { address: `${PATHS.breweries}?brewery=leurre` })
+    openMap(BREWERIES, { address: `${PATHS.map}?brewery=leurre` })
     expect(await heading('Lyon')).toBeInTheDocument()
   })
 
   it('forgets a choice that no longer exists', async () => {
-    openMap(BREWERIES, { address: `${PATHS.breweries}?brewery=gone` })
+    openMap(BREWERIES, { address: `${PATHS.map}?brewery=gone` })
     expect(await heading('2 brasseries sur 6')).toBeInTheDocument()
   })
 
@@ -179,6 +185,7 @@ describe('MapPage', () => {
     const many = Array.from({ length: 12 }, (_, place) => breweryIn('Lille', `Fable ${place}`))
     openMap(many)
     await userEvent.click(await cap('Lille, 0 sur 12'))
+    await heading('Lille')
     expect(listed()).toHaveLength(8)
     await userEvent.click(screen.getByRole('button', { name: /4/ }))
     expect(listed()).toHaveLength(12)

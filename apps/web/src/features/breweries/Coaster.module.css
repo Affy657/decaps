@@ -1,0 +1,57 @@
+.coaster {
+  --coaster-ink: var(--color-on-cap);
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  container-type: inline-size;
+  border: var(--chip-outline) solid var(--color-coaster);
+  border-radius: var(--coaster-corner);
+  background: var(--color-brown-glass);
+  box-shadow: var(--shadow-hard);
+  color: var(--coaster-ink);
+}
+
+.coaster::after {
+  content: '';
+  position: absolute;
+  inset: var(--coaster-seam-inset);
+  border: 1px dashed currentcolor;
+  border-radius: var(--coaster-seam-corner);
+  opacity: var(--opacity-coaster-seam);
+  pointer-events: none;
+}
+
+.initials {
+  font-family: var(--font-family-title);
+  font-size: var(--coaster-initials-size);
+  line-height: 1;
+}
+
+.toFind {
+  --coaster-ink: var(--color-text);
+
+  border-color: var(--color-blank-coaster);
+  background: var(--color-blank-coaster);
+}
+
+.toFind .initials {
+  opacity: var(--opacity-coaster-to-find);
+}
+
+.cap {
+  --cap-size: var(--option-cap-size);
+  --cap-font-size: var(--font-size-cap-md);
+  --cap-shadow-drop: var(--shadow-drop);
+
+  position: absolute;
+  right: var(--coaster-overhang);
+  bottom: var(--coaster-overhang);
+  z-index: var(--layer-content);
+}
+
+.count {
+  font-size: min(var(--cap-font-size), var(--fitting-size));
+}
