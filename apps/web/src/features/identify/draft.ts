@@ -42,10 +42,12 @@ export const EMPTY_DRAFT: Draft = {
   format: null,
 }
 
-export const draftFor = (gtin: Gtin): Draft => ({
-  ...EMPTY_DRAFT,
-  kind: isEnergyDrinkCode(gtin) ? 'energyDrink' : 'beer',
-})
+const USUAL_ENERGY_DRINK_FORMAT: BeerFormat = 'slimCan25'
+
+export const draftFor = (gtin: Gtin): Draft =>
+  isEnergyDrinkCode(gtin)
+    ? { ...EMPTY_DRAFT, kind: 'energyDrink', format: USUAL_ENERGY_DRINK_FORMAT }
+    : EMPTY_DRAFT
 
 const ALCOHOL_FREE_STRENGTH = '0'
 const NOTHING_READ = { variant: null, alcoholByVolume: null, origin: null }
@@ -88,6 +90,12 @@ export function renamed(draft: Draft, beer: NamedBeer): Draft {
     !isSaidAlcoholFree(draft.name)
   return isForgotten ? withoutAlcohol(changed) : changed
 }
+
+export const asKind = (draft: Draft, kind: AddedKind): Draft => ({
+  ...renamed(draft, { name: draft.name, knownBeer: null }),
+  kind,
+  format: kind === 'beer' && draft.format === USUAL_ENERGY_DRINK_FORMAT ? null : draft.format,
+})
 
 function completed(name: string, words: string): string {
   const alone = keptBeerName(name)

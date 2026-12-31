@@ -63,6 +63,7 @@ export function extraAdditionWith(facts: Partial<ExtraToCheck> = {}): ExtraToChe
     id: 'extra-addition-1',
     gtin: '02000000000909',
     extra: ownedExtra('Turbo Mouette').extra,
+    typedName: null,
     member: 'Lucas',
     addedAt: new Date().toISOString(),
     photo: '/api/admin/extra-additions/extra-addition-1/photo',

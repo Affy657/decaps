@@ -28,7 +28,9 @@ function GainRow({ notification, texts }: RowProps) {
         {beer !== null && <strong className={textStyles.clamped}>{beer.name}</strong>}
         <span>{texts.notifications.kinds[kind]}</span>
       </span>
-      <span className={styles.experience}>{shared.newBeer.earned(earnedExperience)}</span>
+      {earnedExperience > 0 && (
+        <span className={styles.experience}>{shared.newBeer.earned(earnedExperience)}</span>
+      )}
     </>
   )
 }

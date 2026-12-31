@@ -1,4 +1,4 @@
-# 0089 Uncap what is new when the app opens
+# 0091 Uncap what is new when the app opens
 
 - Status: Accepted
 - Date: 2026-12-31

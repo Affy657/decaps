@@ -133,6 +133,7 @@ function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }:
       <CheckEntry
         gtin={gtin}
         photoAddress={photo.address}
+        container={container}
         draft={draft}
         variantRef={variantRef}
         isVariantWanted={isVariantWanted}

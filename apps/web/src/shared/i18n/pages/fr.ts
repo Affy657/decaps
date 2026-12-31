@@ -586,6 +586,7 @@ export const fr = {
         .filter(Boolean)
         .join(', '),
     typedName: (name: string) => `Nom lu sur la bière : ${name}`,
+    typedCanName: (name: string) => `Nom lu sur la canette : ${name}`,
     origin: (origin: string) => `Brasserie ou pays : ${origin}`,
     lookAlikes: 'Déjà au catalogue ?',
     mergeWithBeer: (beer: string) => `Fusionner avec ${beer}`,

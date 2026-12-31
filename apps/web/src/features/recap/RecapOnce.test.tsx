@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -129,6 +129,20 @@ describe('RecapOnce', () => {
       .dispatchEvent(new Event('cancel', { bubbles: false, cancelable: true }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(seen()).toEqual([])
+  })
+
+  it('says nothing of the experience of an approval that gave none', async () => {
+    open({ notifications: [approval('a', 0)], earnedExperience: 0 })
+    await uncap()
+    expect(screen.getByText('Ton ajout est validé')).toBeInTheDocument()
+    expect(screen.queryByText(/XP/)).toBeNull()
+  })
+
+  it('is over when the browser closes it by itself', async () => {
+    open()
+    await uncap()
+    act(() => screen.getByRole<HTMLDialogElement>('dialog').close())
+    await waitFor(() => expect(screen.queryByRole('dialog', { hidden: true })).toBeNull())
   })
 
   it('stays away when nothing is new after all', async () => {

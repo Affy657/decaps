@@ -15,6 +15,8 @@ public sealed record Extra
 
     public PhotoName? Photo { get; init; }
 
+    public bool IsWrittenAhead { get; init; }
+
     public static Extra Describe(ExtraId id, BeerName name, BeerFormat format) =>
         new() { Id = id, Name = BeerText.Of(name), Family = ExtraFamily.EnergyDrink, Format = format };
 }

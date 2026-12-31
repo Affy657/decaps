@@ -160,8 +160,11 @@ export function RecapWindow({ recap, texts, onUncap, onClose }: RecapWindowProps
   }
   const leave = (event: SyntheticEvent) => {
     event.preventDefault()
-    if (isOpen) setStage('leaving')
-    else onClose()
+    if (stage === 'open') setStage('leaving')
+    if (stage === 'closed') onClose()
+  }
+  const reportBrowserClose = () => {
+    if (dialog.current?.open === false) onClose()
   }
 
   return (
@@ -170,6 +173,7 @@ export function RecapWindow({ recap, texts, onUncap, onClose }: RecapWindowProps
       className={clsx(styles.window, stage === 'leaving' && styles.leaving)}
       aria-labelledby={titleId}
       onCancel={leave}
+      onClose={reportBrowserClose}
     >
       <span className={styles.dark} />
       {isOpen ? (

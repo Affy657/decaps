@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  asKind,
   contentOf,
   EMPTY_DRAFT,
   fullNameOf,
@@ -124,4 +125,11 @@ describe('contentOf', () => {
       expect(contentOf(draftWith(wrong), FREE)).toBeNull()
     },
   )
+})
+
+describe('asKind', () => {
+  it('keeps the format that the member chose', () => {
+    const can = draftWith({ kind: 'energyDrink', format: 'can50' })
+    expect(asKind(can, 'beer')).toMatchObject({ kind: 'beer', format: 'can50' })
+  })
 })
