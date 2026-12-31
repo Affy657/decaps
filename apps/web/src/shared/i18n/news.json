@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "0.55.5",
+      "date": "2026-12-31",
+      "added": [],
+      "changed": [
+        {
+          "fr": "Une vraie cagette en bois pour tes albums, sur ton profil.",
+          "en": "A real wooden crate for your albums, on your profile."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.55.2",
       "date": "2026-12-31",
       "added": [],
