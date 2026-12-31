@@ -72,6 +72,20 @@ describe('Sheet', () => {
     expect(onClose).toHaveBeenCalledTimes(2)
   })
 
+  it('ignores the second tap of a double tap while it slides in', async () => {
+    const onClose = vi.fn()
+    const getAnimations = vi
+      .spyOn(Element.prototype, 'getAnimations')
+      .mockReturnValue([{ playState: 'running' } as Animation])
+    render(sheet(true, onClose))
+    const scrim = screen.getByRole('button', { hidden: true, name: '' })
+    await userEvent.click(scrim)
+    expect(onClose).not.toHaveBeenCalled()
+    getAnimations.mockReturnValue([])
+    await userEvent.click(scrim)
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
   it('reports a close coming from the browser', () => {
     const onClose = vi.fn()
     render(

@@ -53,10 +53,10 @@ export function BloodAlcoholPage() {
   const { tools } = useTexts()
   const { bloodAlcohol } = usePageTexts()
   const goBack = useGoBack(PATHS.profile)
-  const now = useNow()
   const choices = useBeerChoices()
   const { log, weigh, add, remove } = useDrinkLog()
   const { weight, drinks } = log
+  const now = Math.max(useNow(), drinks[0]?.drunkAt ?? 0)
   const estimate = estimateFrom(drinks, weight, now)
   return (
     <Screen title={tools.bloodAlcohol} aside={<Method />} onBack={goBack}>

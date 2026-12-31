@@ -38,5 +38,7 @@ export const isAfterGap = (places: readonly WorldPlace[], position: number): boo
 export const myPlaceIn = (places: readonly WorldPlace[]): WorldPlace | undefined =>
   places.find(({ isYou }) => isYou)
 
-export const myRankAmong = (piles: readonly Pile[], statistic: Statistic): number | null =>
-  myPlaceIn(rankPiles(piles, statistic))?.rank ?? null
+export function myRankAmong(piles: readonly Pile[], statistic: Statistic): number | null {
+  const mine = myPlaceIn(rankPiles(piles, statistic))
+  return mine === undefined || mine.scores[statistic] === 0 ? null : mine.rank
+}

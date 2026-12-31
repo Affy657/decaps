@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 export function useBrokenPhoto(address: string | undefined) {
   const [broken, setBroken] = useState<string | null>(null)
@@ -11,5 +11,11 @@ export function useBrokenPhoto(address: string | undefined) {
     },
     [address],
   )
+  useEffect(() => {
+    if (broken === null) return undefined
+    const tryAgain = () => setBroken(null)
+    addEventListener('online', tryAgain)
+    return () => removeEventListener('online', tryAgain)
+  }, [broken])
   return { isBroken: address !== undefined && broken === address, watch }
 }

@@ -202,6 +202,19 @@ describe('GamePage', () => {
     expect(placeOfPile(canvas)).toBeGreaterThan(start)
   })
 
+  it('goes back to the first finger when the second one is lifted', async () => {
+    await openGame()
+    fireEvent.pointerDown(board(), { clientX: 20, pointerId: 1, pointerType: 'touch' })
+    fireEvent.pointerDown(board(), { clientX: 200, pointerId: 2, pointerType: 'touch' })
+    fireEvent.pointerUp(board(), { clientX: 200, pointerId: 2, pointerType: 'touch' })
+    await after(300)
+    const start = placeOfPile(canvas)
+    fireEvent.pointerMove(board(), { clientX: 20, pointerId: 1, pointerType: 'touch' })
+    fireEvent.pointerMove(board(), { clientX: 60, pointerId: 1, pointerType: 'touch' })
+    await after(500)
+    expect(placeOfPile(canvas)).toBeGreaterThan(start)
+  })
+
   it('stops while the member is elsewhere, and waits for them to touch the screen', async () => {
     await openGame()
     await catchCaps(3)

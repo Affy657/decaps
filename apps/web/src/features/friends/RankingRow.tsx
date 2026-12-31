@@ -50,13 +50,17 @@ export function RankingRow({ risesAs, ...bar }: BarProps & { readonly risesAs: N
   const { username, isYou, rank } = place
   const score = place.scores[statistic]
   const name = isYou ? friends.you : username
+  const written = leaderboard.scores[statistic](score)
+  const isRanked = score > 0
   return (
     <Link
       className={styles.link}
       to={isYou ? PATHS.profile : memberPath(username)}
-      aria-label={leaderboard.ranked(name, leaderboard.scores[statistic](score), beer.rank(rank))}
+      aria-label={
+        isRanked ? leaderboard.ranked(name, written, beer.rank(rank)) : `${name}, ${written}`
+      }
     >
-      <span className={styles.rank}>{rank}</span>
+      <span className={styles.rank}>{isRanked && rank}</span>
       <MemberBadge member={place} />
       <span className={styles.words}>
         <span className={styles.name}>{name}</span>

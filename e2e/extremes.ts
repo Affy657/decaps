@@ -36,6 +36,7 @@ export const LONG_NAME = 'La Très Véritable et Très Ancienne Bière Inventée
   .slice(0, LONGEST_NAME)
   .trim()
 export const WIDEST_USERNAME = 'W'.repeat(LONGEST_USERNAME)
+const THEIR_USERNAME = 'M'.padStart(LONGEST_USERNAME, 'W')
 export const WIDEST_DESCRIPTION = 'W'.repeat(LONGEST_DESCRIPTION)
 export const WIDEST_FEEDBACK = 'W'.repeat(LONGEST_FEEDBACK)
 
@@ -188,10 +189,10 @@ const catalogBeer = {
   sentBy: senders,
 }
 
-const profileOf = (username: string) => ({
+const THEIR_PROFILE = {
   ...PROFILE,
   ...memberAt(0),
-  username,
+  username: THEIR_USERNAME,
   description: WIDEST_DESCRIPTION,
   favorites: many(4, describe),
   followed: true,
@@ -202,7 +203,7 @@ const profileOf = (username: string) => ({
   level: 156,
   commonBeerCount: 12_345,
   extraCount: 12_345,
-})
+}
 
 const THEIR_BEERS = beers.map((beer) => ({ ...beer, rating: 0.5 }))
 
@@ -306,11 +307,11 @@ const ANSWERS: Record<string, unknown> = {
     beers: beers.slice(0, 200).map(({ id }) => id),
     logo: null,
   },
-  '/api/members/Lucas': profileOf(WIDEST_USERNAME),
+  '/api/members/Lucas': THEIR_PROFILE,
   '/api/members/Lucas/collection': THEIR_BEERS,
-  [`/api/members/${WIDEST_USERNAME}/collection`]: THEIR_BEERS,
+  [`/api/members/${THEIR_USERNAME}/collection`]: THEIR_BEERS,
   '/api/members/Lucas/extras': THEIR_EXTRAS,
-  [`/api/members/${WIDEST_USERNAME}/extras`]: THEIR_EXTRAS,
+  [`/api/members/${THEIR_USERNAME}/extras`]: THEIR_EXTRAS,
   '/api/beers': many(5, (place) => ({
     id: `beer-${place}`,
     name: nameAt(place),
@@ -350,7 +351,7 @@ export async function openAtExtremes(page: Page, address: string): Promise<void>
 async function openToVisitorAtExtremes(page: Page, address: string): Promise<void> {
   await page.route(/^https?:\/\/[^/]+\/api\//, (route) => route.fulfill({ status: 401, json: {} }))
   await answerWith(page, {
-    '/api/profiles/lucas': profileOf(WIDEST_USERNAME),
+    '/api/profiles/lucas': THEIR_PROFILE,
     '/api/beers/extreme/public': { ...catalogBeer, formats: BEER_FORMATS },
   })
   await page.goto(address)
