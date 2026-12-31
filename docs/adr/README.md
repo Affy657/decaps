@@ -30,7 +30,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0022](0022-screens-move-with-react.md) | Screens that move with the view transitions of React | Accepted |
 | [0023](0023-release-when-ready.md) | A version goes online as soon as it is ready | Replaced by 0035 |
 | [0024](0024-notifications-by-web-push.md) | Notifications by web push, without a new secret | Accepted |
-| [0025](0025-first-times-give-xp.md) | First times give XP | Accepted |
+| [0025](0025-first-times-give-xp.md) | First times give XP | Accepted, its values changed by 0086 |
 | [0026](0026-badges-change-with-the-level.md) | Badges change with the level | Accepted |
 | [0027](0027-breweries-and-stories.md) | Breweries and stories | Accepted |
 | [0028](0028-raise-a-glass-to-a-new-beer.md) | Raise a glass to a friend's new beer | Accepted |
@@ -50,7 +50,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0042](0042-google-watches-the-backup-and-the-database.md) | Google Cloud watches the backup and the hours of the database | Accepted |
 | [0043](0043-versions-without-asking-until-the-beta.md) | Until the beta opens, versions go online without asking | Accepted, until the beta opens |
 | [0044](0044-email-about-a-new-device.md) | An email about a new device, within a limit | Accepted |
-| [0045](0045-discover-a-beer-of-the-catalog.md) | The first member who adds a beer of the catalog discovers it | Accepted |
+| [0045](0045-discover-a-beer-of-the-catalog.md) | The first member who adds a beer of the catalog discovers it | Accepted, its XP changed by 0086 |
 | [0046](0046-ask-members-for-missing-photos.md) | Members send the photo that a beer of the catalog misses | Accepted |
 | [0047](0047-member-data-in-a-spreadsheet.md) | Members download their data in a spreadsheet made on the phone | Accepted |
 | [0048](0048-second-check-for-the-admin.md) | The admin asks for a second check | Accepted |
@@ -91,6 +91,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0083](0083-joke-about-what-is-not-a-beer.md) | Joke about what is not a beer | Accepted |
 | [0084](0084-open-on-the-phones-stuck-on-ios-16.md) | Open on the phones stuck on iOS 16 | Accepted |
 | [0085](0085-the-test-cases-stay-off-the-site.md) | The test cases stay off the site online | Accepted |
+| [0086](0086-slower-levels.md) | Slower levels, and less for the first to arrive | Accepted |
 
 ## Format
 

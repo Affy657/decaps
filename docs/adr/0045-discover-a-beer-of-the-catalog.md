@@ -1,6 +1,6 @@
 # 0045 The first member who adds a beer of the catalog discovers it
 
-- Status: Accepted, completed by [0074](0074-a-beer-written-ahead-is-found-by-its-first-scan.md)
+- Status: Accepted, completed by [0074](0074-a-beer-written-ahead-is-found-by-its-first-scan.md), its XP changed by [0086](0086-slower-levels.md)
 - Date: 2026-12-28
 
 ## Context

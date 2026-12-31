@@ -35,7 +35,7 @@ public sealed class CollectionEndpointsTests(PostgresApiFixture api) : IClassFix
         root.GetProperty("outcome").GetString().Should().Be("newBeer");
         root.GetProperty("format").GetString().Should().Be("can50");
         root.GetProperty("beerCount").GetInt32().Should().Be(1);
-        root.GetProperty("earnedExperience").GetInt32().Should().Be(35);
+        root.GetProperty("earnedExperience").GetInt32().Should().Be(25);
         root.GetProperty("gainedTier").ValueKind.Should().Be(JsonValueKind.Null);
         root.GetProperty("newTraits").Deserialize<NewTraitsResponse>(ApiJson.Options)
             .Should().Be(new NewTraitsResponse(BeerColor.Blonde, BeerStyle.Abbey, "La Factice"));
@@ -43,7 +43,7 @@ public sealed class CollectionEndpointsTests(PostgresApiFixture api) : IClassFix
         root.GetProperty("beer").GetProperty("style").GetString().Should().Be("abbey");
         root.GetProperty("beer").GetProperty("formats")[0].GetProperty("volumeCentiliters").GetDecimal().Should().Be(50);
         root.GetProperty("progress").Deserialize<ProgressResponse>(ApiJson.Options).Should().BeEquivalentTo(
-            new ProgressResponse(Experience: 35, Level: 2, LevelProgress: 5 / 30d, RemainingExperience: 25, Tier: null),
+            new ProgressResponse(Experience: 25, Level: 1, LevelProgress: 15 / 25d, RemainingExperience: 10, Tier: null),
             options => options.Using<double>(ratio => ratio.Subject.Should().BeApproximately(ratio.Expectation, 0.0001))
                 .WhenTypeIs<double>());
     }
@@ -51,8 +51,11 @@ public sealed class CollectionEndpointsTests(PostgresApiFixture api) : IClassFix
     [Fact]
     public async Task Tells_the_tier_that_a_scan_gives()
     {
-        var other = await api.AddCodeAsync(await api.AddBeerAsync());
-        (await OutcomeAsync(other.Value, "can50")).Should().Be("newBeer");
+        for (var added = 0; added < 3; added++)
+        {
+            var other = await api.AddCodeAsync(await api.AddBeerAsync());
+            (await OutcomeAsync(other.Value, "can50")).Should().Be("newBeer");
+        }
 
         using var answer = await ScanAsync(PostgresApiFixture.CanCode);
 
@@ -72,13 +75,13 @@ public sealed class CollectionEndpointsTests(PostgresApiFixture api) : IClassFix
         (await OutcomeAsync("02000000009902")).Should().Be("unknownCode");
 
         var collection = await ReadAsync(_adrien);
-        collection.Progress.Experience.Should().Be(40);
+        collection.Progress.Experience.Should().Be(30);
         collection.FirstTimes.Should().BeEquivalentTo(
             new FirstTimesResponse([BeerColor.Blonde], [BeerStyle.Abbey], BrandCount: 1));
         collection.Tiers.Select(step => (step.Tier, step.Level, step.RemainingExperience)).Should().StartWith(
-            [(Tier.Copper, 3, 20), (Tier.Silver, 6, 170)]);
+            [(Tier.Copper, 3, 45), (Tier.Silver, 6, 255)]);
         collection.ExperienceGains.Should().Be(new ExperienceGainsResponse(
-            NewBeer: 10, NewFormat: 5, NewColor: 10, NewStyle: 10, NewBrand: 5, DiscoveredBeer: 20, NewCode: 5, BeerPhoto: 5, Correction: 5));
+            NewBeer: 10, NewFormat: 5, NewColor: 5, NewStyle: 5, NewBrand: 5, DiscoveredBeer: 5, NewCode: 5, BeerPhoto: 5, Correction: 5));
         collection.Beers.Should().ContainSingle().Which.Formats
             .Select(format => (format.Format, format.VolumeCentiliters))
             .Should().Equal((BeerFormat.Bottle33, null), (BeerFormat.Can50, 50m));
@@ -168,7 +171,7 @@ public sealed class CollectionEndpointsTests(PostgresApiFixture api) : IClassFix
     public async Task Tells_what_an_addition_brings_before_it_is_made()
     {
         using var missing = await LookUpAsync(PostgresApiFixture.CanCode);
-        missing.RootElement.GetProperty("earnedExperience").GetInt32().Should().Be(35);
+        missing.RootElement.GetProperty("earnedExperience").GetInt32().Should().Be(25);
         missing.RootElement.GetProperty("newTraits").GetProperty("style").GetString().Should().Be("abbey");
         missing.RootElement.GetProperty("experienceGains").GetProperty("newBeer").GetInt32().Should().Be(10);
         missing.RootElement.GetProperty("progress").GetProperty("experience").GetInt32().Should().Be(0);
@@ -182,8 +185,8 @@ public sealed class CollectionEndpointsTests(PostgresApiFixture api) : IClassFix
 
         using var other = await LookUpAsync(PostgresApiFixture.KnownCode);
         other.RootElement.GetProperty("earnedExperience").GetInt32().Should().Be(5);
-        other.RootElement.GetProperty("progress").GetProperty("experience").GetInt32().Should().Be(35);
-        other.RootElement.GetProperty("nextProgress").GetProperty("experience").GetInt32().Should().Be(40);
+        other.RootElement.GetProperty("progress").GetProperty("experience").GetInt32().Should().Be(25);
+        other.RootElement.GetProperty("nextProgress").GetProperty("experience").GetInt32().Should().Be(30);
         other.RootElement.GetProperty("gainedTier").ValueKind.Should().Be(JsonValueKind.Null);
     }
 

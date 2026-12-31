@@ -75,7 +75,7 @@ public sealed class LookUpCodeTests
         var shown = (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.NotOwned>().Subject;
 
         shown.NewTraits.Should().Be(new BeerTraits(BeerColor.Blonde, null, "La Factice"));
-        shown.EarnedExperience.Should().Be(25);
+        shown.EarnedExperience.Should().Be(20);
         shown.Collection.Progress.Experience.Should().Be(0);
     }
 
@@ -88,20 +88,20 @@ public sealed class LookUpCodeTests
         var shown = (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.NotOwned>().Subject;
 
         shown.IsDiscovery.Should().BeTrue();
-        shown.EarnedExperience.Should().Be(45);
+        shown.EarnedExperience.Should().Be(25);
     }
 
     [Fact]
     public async Task Tells_the_level_that_an_addition_leads_to()
     {
         var beer = (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.NotOwned>().Subject;
-        beer.NextProgress.Should().Be(beer.Collection.Progress.After(25));
+        beer.NextProgress.Should().Be(beer.Collection.Progress.After(20));
         beer.NextProgress.Level.Should().Be(1);
 
-        Own(BeerFormat.Bottle75);
+        Own(BeerFormat.Bottle75, BeerFormat.Bottle33, BeerFormat.Can50);
 
         var format = (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.OtherFormatOwned>().Subject;
-        format.NextProgress.Experience.Should().Be(30);
+        format.NextProgress.Experience.Should().Be(35);
         format.NextProgress.Level.Should().Be(2);
     }
 
@@ -158,7 +158,7 @@ public sealed class LookUpCodeTests
 
         result.Format.Should().Be(format);
         result.Beer.Formats.Select(owned => owned.Format).Should().Equal(BeerFormat.Bottle75);
-        result.Collection.Progress.Experience.Should().Be(25);
+        result.Collection.Progress.Experience.Should().Be(20);
         _collections.Stored!.Formats.Should().ContainSingle();
     }
 
@@ -253,11 +253,16 @@ public sealed class LookUpCodeTests
 
     private void ReachTheLimit() => _collections.OtherAdditions.AddRange(Enumerable.Repeat(Now, 15));
 
-    private void Own(BeerFormat format) =>
-        _collections.Stored = CollectedBeer.Uncap(
-            Adrien.Id,
-            SampleBeers.Blonde.Id,
-            new BeerScan(new ScanId(Guid.CreateVersion7()), CanCode, format, Now));
+    private void Own(BeerFormat format, params BeerFormat[] others)
+    {
+        _collections.Stored = CollectedBeer.Uncap(Adrien.Id, SampleBeers.Blonde.Id, ScanOf(format));
+        foreach (var other in others)
+        {
+            _collections.Stored.Add(ScanOf(other));
+        }
+    }
+
+    private static BeerScan ScanOf(BeerFormat format) => new(new ScanId(Guid.CreateVersion7()), CanCode, format, Now);
 
     private async Task<bool> PickAsync() =>
         (await LookUpAsync(UnsortedCode)).Should().BeOfType<ScanResult.Collected>().Subject.IsFormatPicked;
