@@ -1,8 +1,0 @@
-{
-  "kind": "changed",
-  "changelog": "**Open on older iPhones**: from iOS 16.4 instead of 17.5, so an iPhone 8 or an iPhone X can use the app. The welcome tour, the feedback form and the choice of the favorites also fit small and sideways screens.",
-  "news": {
-    "fr": "L’appli marche maintenant sur les iPhone plus anciens, dès iOS 16.4.",
-    "en": "The app now works on older iPhones, from iOS 16.4."
-  }
-}

@@ -1,8 +1,0 @@
-{
-  "kind": "fixed",
-  "changelog": "**Steadier additions**: the first times and the tier of a beer show right after it is added, a tap on \"Scan\" no longer drops a beer being sent, and a product that is not a beer keeps its joke when the limit is reached.",
-  "news": {
-    "fr": "Tes premières fois et ta nouvelle capsule s’affichent dès que tu ajoutes une bière.",
-    "en": "Your first times and your new cap show up as soon as you add a beer."
-  }
-}
