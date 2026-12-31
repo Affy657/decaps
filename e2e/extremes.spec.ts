@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test'
 import { LONG_NAME, openAtExtremes, sendBeer, scanNewBeer } from './extremes'
+import { openEntry } from './scan'
 
 const shareOf = (text: Locator) =>
   text.evaluate((element) => {
@@ -117,5 +118,20 @@ for (const width of [320, 360, 393]) {
       const level = await page.getByRole('button', { name: /^Niveau/ }).boundingBox()
       expect((level?.x ?? width) + (level?.width ?? width)).toBeLessThanOrEqual(width)
     })
+
+    for (const textSize of ['100%', '200%']) {
+      test(`no field of a new beer goes past its name with a text at ${textSize}`, async ({ page }) => {
+        await openEntry(page)
+        await page.addStyleTag({ content: `html { font-size: ${textSize} }` })
+        const fields = page.getByRole('textbox')
+        await expect(fields).toHaveCount(4)
+        const farthest = () =>
+          fields.evaluateAll((inputs) => {
+            const [name = 0, ...others] = inputs.map((input) => input.getBoundingClientRect().right)
+            return Math.max(...others) - name
+          })
+        await expect.poll(farthest).toBeCloseTo(0, 0)
+      })
+    }
   })
 }
