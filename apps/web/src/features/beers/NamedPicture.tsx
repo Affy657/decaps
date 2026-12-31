@@ -1,4 +1,6 @@
+import { clsx } from 'clsx'
 import type { ReactNode } from 'react'
+import textStyles from '@/styles/text.module.css'
 import styles from './NamedPicture.module.css'
 import { OpenedBeer } from './OpenedBeer'
 
@@ -12,7 +14,7 @@ export function NamedPicture({ name, opens, children }: NamedPictureProps) {
   return (
     <span aria-hidden="true">
       <OpenedBeer beer={opens}>{children}</OpenedBeer>
-      <span className={styles.name}>{name}</span>
+      <span className={clsx(textStyles.clamped, styles.name)}>{name}</span>
     </span>
   )
 }

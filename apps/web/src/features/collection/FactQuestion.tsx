@@ -34,7 +34,7 @@ export function FactQuestion({ beerId, children }: FactQuestionProps) {
       {children(ask, isAnswered)}
       {isAnswered && isClosed && (
         <p ref={showOnMount} tabIndex={-1} className={clsx(rowStyles.row, styles.thanks)}>
-          <PartyPopper className={styles.icon} aria-hidden="true" />
+          <PartyPopper aria-hidden="true" />
           {missingInfo.thanks}
         </p>
       )}

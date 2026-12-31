@@ -3,13 +3,6 @@
   margin-inline: auto;
 }
 
-.content {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-5);
-  padding: var(--space-3) var(--space-3-5) calc(var(--space-6) + var(--safe-bottom));
-}
-
 .section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -33,11 +26,6 @@
   margin-block: calc(var(--space-2-5) * -1);
 }
 
-.smile {
-  width: var(--icon-size);
-  height: var(--icon-size);
-}
-
 .rows > :not(:first-child, dialog) {
   border-top: 2px dashed var(--color-line);
   border-radius: 0;
@@ -49,12 +37,6 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2-5);
-}
-
-.icon {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
 }
 
 .legal {

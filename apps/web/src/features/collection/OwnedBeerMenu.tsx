@@ -67,17 +67,17 @@ export function OwnedBeerMenu({ beer, isShareable, onRemoveRating }: OwnedBeerMe
       <div className={styles.actions}>
         {isShareable && <ShareBeer beer={beer} />}
         <ButtonLink variant="secondary" to={beerChangePath(beer.id)}>
-          <Pencil className={styles.icon} aria-hidden="true" />
+          <Pencil aria-hidden="true" />
           {suggestChange.title}
         </ButtonLink>
         {onRemoveRating !== undefined && (
           <Button variant="secondary" fullWidth onClick={removeRating}>
-            <StarOff className={styles.icon} aria-hidden="true" />
+            <StarOff aria-hidden="true" />
             {beerPage.removeRating}
           </Button>
         )}
         <Button variant="danger" fullWidth onClick={() => setIsRemoving(true)}>
-          <Trash2 className={styles.icon} aria-hidden="true" />
+          <Trash2 aria-hidden="true" />
           {hasSeveral ? removal.open : removal.removeBeer}
         </Button>
       </div>

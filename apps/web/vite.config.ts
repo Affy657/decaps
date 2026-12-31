@@ -183,7 +183,7 @@ export default defineConfig(({ mode }) => ({
             },
             {
               name: groupByFirstLoad(),
-              test: /[\\/](?:src[\\/](?:features|shared)|lucide-react)[\\/]/,
+              test: /[\\/](?:src[\\/](?:features|shared|styles)|lucide-react)[\\/]/,
               minShareCount: 2,
               includeDependenciesRecursively: false,
             },

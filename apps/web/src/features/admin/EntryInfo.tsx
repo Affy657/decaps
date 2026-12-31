@@ -55,7 +55,7 @@ export function EntryInfo({ entry: { id, info } }: { readonly entry: WholeEntry 
         />
         <Problem error={error} />
         <ButtonLink to={NEW_BREWERY_PATH} variant="ghost">
-          <Plus className={styles.icon} aria-hidden="true" />
+          <Plus aria-hidden="true" />
           {admin.addBrewery}
         </ButtonLink>
         <StoryFields
@@ -69,7 +69,7 @@ export function EntryInfo({ entry: { id, info } }: { readonly entry: WholeEntry 
         )}
         <Problem error={saving.error} />
         <Button type="submit" fullWidth loading={saving.isPending}>
-          <Check className={styles.icon} aria-hidden="true" />
+          <Check aria-hidden="true" />
           {admin.saveInfo}
         </Button>
         <output className={formStyles.hint}>{saving.isSuccess && admin.saved}</output>

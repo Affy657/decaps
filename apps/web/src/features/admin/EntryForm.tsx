@@ -37,7 +37,7 @@ export function EntryForm({ entry }: { readonly entry: WholeEntry }) {
       )}
       <Problem error={saving.error} />
       <Button type="submit" fullWidth loading={saving.isPending}>
-        <Check className={styles.icon} aria-hidden="true" />
+        <Check aria-hidden="true" />
         {admin.saveBeer}
       </Button>
       <output className={styles.hint}>{saving.isSuccess && admin.saved}</output>

@@ -9,7 +9,6 @@ import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { EmptyBottle } from './EmptyBottle'
-import styles from './OutageScreen.module.css'
 import { SpilledBottle } from './SpilledBottle'
 
 function descriptionOf(problem: Problem, texts: Texts): string {
@@ -45,7 +44,7 @@ export function OutageScreen({ problem, onRetry }: OutageScreenProps) {
       }
     >
       <Button fullWidth onClick={retry}>
-        <RotateCw className={styles.icon} aria-hidden="true" />
+        <RotateCw aria-hidden="true" />
         {texts.common.retry}
       </Button>
       {isOffline && (

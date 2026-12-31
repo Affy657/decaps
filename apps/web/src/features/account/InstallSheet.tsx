@@ -5,6 +5,7 @@ import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './InstallSheet.module.css'
 import { acceptOffer, type InstallationWay } from './installation'
+import offer from './offer.module.css'
 
 const APP_ICON = '/icon-192.png'
 
@@ -38,8 +39,8 @@ export function InstallSheet({ way, reason, open, onClose }: InstallSheetProps) 
 
   return (
     <Sheet open={open} title={installation.title} closeLabel={common.close} onClose={onClose}>
-      <div className={styles.content}>
-        <div className={styles.promise}>
+      <div className={offer.content}>
+        <div className={offer.promise}>
           <img className={styles.app} src={APP_ICON} alt="" />
           {way !== 'offer' && <p>{reason ?? installation.ways[way]}</p>}
         </div>

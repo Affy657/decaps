@@ -13,7 +13,6 @@ import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { PATHS } from '@/shared/paths'
 import { AdditionPhoto } from './AdditionPhoto'
-import styles from './AdminPages.module.css'
 import { entryPath, knownBreweryPath } from './adminPaths'
 import { AdminRow } from './AdminRow'
 import { EntryFrame } from '@/features/beers/EntryFrame'
@@ -146,7 +145,7 @@ export function BreweryToCompleteRow({ brewery }: { readonly brewery: BreweryToC
     <AdminRow
       picture={
         <Cap>
-          <Factory className={styles.icon} />
+          <Factory />
         </Cap>
       }
       title={name}

@@ -41,8 +41,6 @@
 }
 
 .check {
-  width: var(--icon-size);
-  height: var(--icon-size);
   stroke-width: 4;
   visibility: hidden;
 }

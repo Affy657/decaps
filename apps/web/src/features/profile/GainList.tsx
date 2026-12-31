@@ -35,7 +35,7 @@ export function GainList({ gains }: GainListProps) {
       <ul aria-label={myLevel.gains} className={styles.gains}>
         {GAINS.map(([gain, Icon]) => (
           <li key={gain} className={styles.gain}>
-            <Icon className={styles.icon} aria-hidden="true" />
+            <Icon aria-hidden="true" />
             <span className={styles.words}>{myLevel[gain]}</span>
             <strong className={styles.earned}>{newBeer.earned(gains[gain])}</strong>
           </li>

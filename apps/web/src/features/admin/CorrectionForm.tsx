@@ -60,16 +60,16 @@ export function CorrectionForm({ addition, onHandled }: CorrectionFormProps) {
       )}
       <Problem error={approval.error} />
       <Button type="submit" fullWidth loading={approval.isPending}>
-        <Check className={styles.icon} aria-hidden="true" />
+        <Check aria-hidden="true" />
         {admin.approveAddition[addition.kind]}
       </Button>
       <ButtonLink to={entryPath(beer.id)} variant="ghost">
-        <Barcode className={styles.icon} aria-hidden="true" />
+        <Barcode aria-hidden="true" />
         {admin.photoAndCodes}
       </ButtonLink>
       {isBeer && (
         <ButtonLink to={mergePath(beer)} variant="ghost">
-          <Merge className={styles.icon} aria-hidden="true" />
+          <Merge aria-hidden="true" />
           {admin.mergeThis}
         </ButtonLink>
       )}

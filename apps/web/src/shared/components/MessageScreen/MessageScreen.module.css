@@ -15,8 +15,6 @@
 
 .foam {
   position: relative;
-  display: grid;
-  grid-template-rows: auto 1fr;
   min-height: var(--screen-foam-height, 46dvh);
 }
 
@@ -29,7 +27,7 @@
   flex-direction: column;
   justify-content: space-between;
   gap: var(--space-8);
-  padding: 0 var(--page-gutter) var(--screen-end, calc(var(--space-6) + var(--safe-bottom)));
+  padding: 0 var(--page-gutter) var(--screen-end, var(--page-end));
   background: var(--color-foam);
   color: var(--color-text);
 }

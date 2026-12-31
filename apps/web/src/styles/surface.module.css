@@ -1,0 +1,9 @@
+.raised {
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-hard);
+  color: var(--color-text);
+}
+
+.raised:focus-visible {
+  box-shadow: var(--shadow-focus);
+}

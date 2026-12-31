@@ -21,9 +21,3 @@
   gap: var(--space-3);
   padding-block: var(--space-4) var(--space-2);
 }
-
-.icon {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
-}

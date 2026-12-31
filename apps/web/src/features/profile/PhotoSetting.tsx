@@ -32,7 +32,7 @@ function PictureInput({ icon: Icon, label, camera, onPick }: PictureInputProps) 
           className={styles.input}
           onChange={pick}
         />
-        <Icon className={styles.icon} aria-hidden="true" />
+        <Icon aria-hidden="true" />
         {label}
       </label>
     </Card>
@@ -77,7 +77,7 @@ export function PhotoSetting({ hasPhoto }: { readonly hasPhoto: boolean }) {
           {hasPhoto && (
             <Card>
               <button type="button" className={styles.remove} onClick={remove}>
-                <Trash2 className={styles.icon} aria-hidden="true" />
+                <Trash2 aria-hidden="true" />
                 {profilePhoto.remove}
               </button>
             </Card>

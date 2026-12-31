@@ -1,6 +1,8 @@
+import { clsx } from 'clsx'
 import { Link } from 'react-router'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { breweryPath } from '@/shared/paths'
+import textStyles from '@/styles/text.module.css'
 import styles from './BreweryTile.module.css'
 import { Coaster } from './Coaster'
 import type { FoundBrewery } from './foundBreweries'
@@ -12,7 +14,7 @@ export function BreweryTile({ brewery }: { readonly brewery: FoundBrewery }) {
   return (
     <Link className={styles.brewery} to={breweryPath(id)} aria-label={`${name}, ${state}`}>
       <Coaster name={name} logo={logo} count={mine.length} />
-      <span className={styles.name}>{name}</span>
+      <span className={clsx(textStyles.clamped, styles.name)}>{name}</span>
     </Link>
   )
 }

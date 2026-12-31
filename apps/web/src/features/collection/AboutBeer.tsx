@@ -12,6 +12,7 @@ import { countryName } from '@/shared/i18n/countryName'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { breweryPath, PATHS } from '@/shared/paths'
+import textStyles from '@/styles/text.module.css'
 import styles from './AboutBeer.module.css'
 import type { CollectionFilter } from './collectionFilters'
 import { filteredCollectionPath } from './collectionView'
@@ -53,7 +54,7 @@ function PartLink({ to, icon, children }: PartLinkProps) {
     <Link className={styles.link} to={to}>
       {icon}
       <span className={styles.words}>{children}</span>
-      <ChevronRight className={styles.icon} aria-hidden="true" />
+      <ChevronRight aria-hidden="true" />
     </Link>
   )
 }
@@ -79,7 +80,7 @@ function GuideRow({ icon, name, title = name, children }: GuideRowProps) {
           <>
             {icon}
             <span className={styles.words}>{name}</span>
-            <ChevronRight className={styles.icon} aria-hidden="true" />
+            <ChevronRight aria-hidden="true" />
           </>
         }
       >
@@ -144,10 +145,7 @@ function Guides({ beer: { color, style, alcoholByVolume }, isOwned }: GuidesProp
         </GuideRow>
       )}
       {style !== null && (
-        <GuideRow
-          name={capitalized(beer.styles[style])}
-          icon={<Hop className={styles.icon} aria-hidden="true" />}
-        >
+        <GuideRow name={capitalized(beer.styles[style])} icon={<Hop aria-hidden="true" />}>
           <OriginGuide guide={guide.styles[style]} mine={isOwned ? style : null} />
         </GuideRow>
       )}
@@ -155,7 +153,7 @@ function Guides({ beer: { color, style, alcoholByVolume }, isOwned }: GuidesProp
         <GuideRow
           name={guide.strength.share(beer.alcohol(alcoholByVolume))}
           title={guide.strength.title}
-          icon={<Percent className={styles.icon} aria-hidden="true" />}
+          icon={<Percent aria-hidden="true" />}
         >
           <StrengthGuide />
         </GuideRow>
@@ -174,11 +172,8 @@ function Origin({ info }: OriginProps) {
     <>
       {story !== null && <p className={styles.story}>{texts.story.tell(story)}</p>}
       {brewery !== null && (
-        <PartLink
-          to={breweryPath(brewery.id)}
-          icon={<Factory className={styles.icon} aria-hidden="true" />}
-        >
-          <span className={styles.name}>{brewery.name}</span>{' '}
+        <PartLink to={breweryPath(brewery.id)} icon={<Factory aria-hidden="true" />}>
+          <span className={textStyles.clamped}>{brewery.name}</span>{' '}
           <span className={styles.country}>{countryName(brewery.country, texts)}</span>
         </PartLink>
       )}

@@ -22,12 +22,6 @@
   width: var(--round-button-size);
 }
 
-.icon {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
-}
-
 .problem {
   flex-basis: 100%;
 }

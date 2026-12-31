@@ -27,7 +27,7 @@ function Actions({ title, icon: Icon, actions }: ActionsProps) {
       <ul className={styles.list}>
         {actions.map((action) => (
           <li key={action} className={styles.action}>
-            <Icon className={pages.icon} aria-hidden="true" />
+            <Icon aria-hidden="true" />
             {action}
           </li>
         ))}

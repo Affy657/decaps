@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { PileOfCaps } from '@/features/beers/PileOfCaps'
 import type { BeerColor } from '@/shared/domain/beer'
 import { useTexts } from '@/shared/i18n/useTexts'
+import textStyles from '@/styles/text.module.css'
 import type { ColorCount } from './collectionStatistics'
 import styles from './ColorPiles.module.css'
 import { pileHeight } from './pileHeight'
@@ -18,7 +19,7 @@ function ColorPile({ color, beerCount, tallest, pathOf }: ColorPileProps) {
   const isEmpty = beerCount === 0
   const pile = (
     <>
-      <strong className={clsx(styles.count, isEmpty && styles.unseen)}>{beerCount}</strong>{' '}
+      <strong className={clsx(styles.count, isEmpty && textStyles.unseen)}>{beerCount}</strong>{' '}
       <PileOfCaps ghost={isEmpty} color={color} capCount={pileHeight(beerCount, tallest)} />
       <span className={styles.color}>
         {color === null ? profile.otherColor : beer.colors[color]}

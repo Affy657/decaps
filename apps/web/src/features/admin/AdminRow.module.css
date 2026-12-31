@@ -50,14 +50,6 @@
   overflow-wrap: anywhere;
 }
 
-.title,
-.detail {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--name-lines);
-}
-
 .title {
   font: var(--font-label);
 }
@@ -69,10 +61,4 @@
 
 .detail {
   font-weight: var(--font-weight-bold);
-}
-
-.chevron {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
 }

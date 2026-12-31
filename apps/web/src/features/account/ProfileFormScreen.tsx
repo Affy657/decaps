@@ -9,6 +9,7 @@ import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { initialOf } from '@/shared/domain/member'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { foamAtTop } from '@/shared/topOfScreen'
+import layoutStyles from '@/styles/layout.module.css'
 import styles from './ProfileFormScreen.module.css'
 
 type ProfileFormScreenProps = {
@@ -40,7 +41,7 @@ export function ProfileFormScreen({
     onSubmit()
   }
   return (
-    <main className={styles.page}>
+    <main className={layoutStyles.pageOnFoam}>
       <PageHeader
         title={title}
         start={
@@ -61,7 +62,7 @@ export function ProfileFormScreen({
           {photoSetting}
         </div>
       </div>
-      <div ref={foamAtTop} className={styles.foam} data-surface="light">
+      <div ref={foamAtTop} className={layoutStyles.foamToBottom} data-surface="light">
         <FoamEdge />
         <form className={styles.form} noValidate onSubmit={submit}>
           {children}

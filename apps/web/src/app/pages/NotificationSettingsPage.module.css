@@ -1,6 +1,0 @@
-.page {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-5);
-  padding: var(--space-3) var(--space-3-5) calc(var(--space-6) + var(--safe-bottom));
-}

@@ -42,7 +42,7 @@ export function FollowButton({ member, place }: FollowButtonProps) {
           aria-label={labels[look]}
           onClick={toggle}
         >
-          {followed && <UserCheck className={styles.icon} aria-hidden="true" />}
+          {followed && <UserCheck aria-hidden="true" />}
           {look === 'friend' && friends.followed}
           {look === 'toFollow' && friends.follow}
         </Button>

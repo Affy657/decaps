@@ -17,14 +17,10 @@
 }
 
 .name {
-  display: -webkit-box;
-  overflow: hidden;
   font: var(--font-label);
   font-size: var(--font-size-row);
   hyphens: auto;
   overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--name-lines);
 }
 
 @media (max-width: 22rem) {

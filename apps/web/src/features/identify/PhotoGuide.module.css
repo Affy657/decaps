@@ -35,9 +35,3 @@
   gap: var(--space-1);
   overflow-wrap: anywhere;
 }
-
-.icon {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
-}

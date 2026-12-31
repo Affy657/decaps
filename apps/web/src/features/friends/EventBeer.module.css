@@ -21,12 +21,8 @@
 }
 
 .name {
-  display: -webkit-box;
-  overflow: hidden;
   max-width: 100%;
   font: var(--font-label);
   hyphens: auto;
   overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--name-lines);
 }

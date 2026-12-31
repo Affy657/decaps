@@ -35,7 +35,7 @@ export function LookAlikes({ addition }: { readonly addition: AdditionToCheck })
                 variant="ghost"
                 ariaLabel={admin.mergeWithBeer(beer.name)}
               >
-                <Merge className={styles.icon} aria-hidden="true" />
+                <Merge aria-hidden="true" />
                 {admin.merge}
               </ButtonLink>
             }

@@ -145,7 +145,7 @@ function Change({ review, readAt, onHandled }: ReviewedProps<ChangeToCheck>) {
             disabled={accepted.length === 0}
             onClick={() => approval.mutate(accepted, { onSuccess: onHandled })}
           >
-            <Check className={styles.icon} aria-hidden="true" />
+            <Check aria-hidden="true" />
             {hasSeveral
               ? admin.approveChanges(accepted.length, corrections.length)
               : admin.approveChange}

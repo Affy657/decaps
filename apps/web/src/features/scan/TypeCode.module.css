@@ -1,11 +1,3 @@
-.page {
-  display: grid;
-  grid-template-rows: auto auto 1fr;
-  max-width: var(--page-max-width);
-  min-height: 100dvh;
-  margin-inline: auto;
-}
-
 .code {
   padding: var(--space-3) var(--space-3) var(--space-4);
 }
@@ -16,9 +8,6 @@
   gap: var(--space-2-5);
   padding: var(--space-4) var(--space-3);
   border-radius: var(--radius-lg);
-  background: var(--color-surface-raised);
-  box-shadow: var(--shadow-hard);
-  color: var(--color-text);
 }
 
 .digits {
@@ -79,17 +68,12 @@
   font-weight: var(--font-weight-bold);
 }
 
-.foam {
-  display: grid;
-  grid-template-rows: auto 1fr;
-}
-
 .keys {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   align-content: start;
   gap: var(--space-2-5);
-  padding: 0 var(--page-gutter) calc(var(--space-6) + var(--safe-bottom));
+  padding: 0 var(--page-gutter) var(--page-end);
   background: var(--color-foam);
 }
 

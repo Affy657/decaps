@@ -28,7 +28,7 @@ export function QueueSection({ queue: { id, count, rows } }: { readonly queue: Q
       {count > SHOWN_ROWS && (
         <div className={styles.more}>
           <ButtonLink to={queuePath(id)} variant="ghost">
-            <ListChecks className={styles.icon} aria-hidden="true" />
+            <ListChecks aria-hidden="true" />
             {admin.seeAll(count)}
           </ButtonLink>
         </div>

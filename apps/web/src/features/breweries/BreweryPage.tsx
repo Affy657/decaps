@@ -20,6 +20,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useFoldedList } from '@/shared/useFoldedList'
 import { useGoBack } from '@/shared/useGoBack'
+import layoutStyles from '@/styles/layout.module.css'
 import styles from './BreweryPage.module.css'
 import { Coaster } from './Coaster'
 import { GhostBrewery } from './GhostBrewery'
@@ -71,7 +72,7 @@ function MyBeers({ mine, total }: MyBeersProps) {
       ratio={mine.length / total}
     >
       {mine.length > 0 ? (
-        <ul ref={listRef} className={styles.tiles}>
+        <ul ref={listRef} className={layoutStyles.beerTiles}>
           {shown.map((beer) => (
             <li key={beer.id}>
               <BeerCard beer={beer} />

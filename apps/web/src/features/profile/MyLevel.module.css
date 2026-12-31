@@ -9,17 +9,10 @@
   margin-top: var(--space-2);
   padding: var(--space-2) var(--space-3-5) var(--space-2-5);
   border-radius: var(--radius-xl);
-  background: var(--color-surface-raised);
-  box-shadow: var(--shadow-hard);
-  color: var(--color-text);
   font-weight: var(--font-weight-bold);
   text-align: start;
   cursor: pointer;
   transition: scale var(--duration-pop) var(--ease-pop);
-}
-
-.level:focus-visible {
-  box-shadow: var(--shadow-focus);
 }
 
 .level:active {

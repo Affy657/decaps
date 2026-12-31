@@ -2,6 +2,7 @@ import { clsx } from 'clsx'
 import { ChevronRight, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { Cap } from '@/shared/components/Cap/Cap'
+import textStyles from '@/styles/text.module.css'
 import rowStyles from './CardRow.module.css'
 import styles from './PanelLink.module.css'
 
@@ -24,12 +25,12 @@ function Content({ icon: Icon, title, detail }: PanelContent) {
   return (
     <>
       <Cap>
-        <Icon className={styles.icon} aria-hidden="true" />
+        <Icon aria-hidden="true" />
       </Cap>
       <span className={styles.words}>
-        <strong className={styles.title}>{title}</strong> {detail}
+        <strong className={clsx(textStyles.clamped, styles.title)}>{title}</strong> {detail}
       </span>
-      <ChevronRight className={styles.chevron} aria-hidden="true" />
+      <ChevronRight aria-hidden="true" />
     </>
   )
 }

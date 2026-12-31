@@ -19,7 +19,7 @@ export function PhotoGuide({ problem }: { readonly problem: LightProblem | null 
           identify.photoText
         ) : (
           <>
-            <TriangleAlert className={styles.icon} aria-hidden="true" />
+            <TriangleAlert aria-hidden="true" />
             {identify.lightProblems[problem]}
           </>
         )}
@@ -27,7 +27,7 @@ export function PhotoGuide({ problem }: { readonly problem: LightProblem | null 
       <ul className={styles.tips}>
         {TIPS.map(({ name, Icon }) => (
           <li key={name} className={styles.tip}>
-            <Icon className={styles.icon} aria-hidden="true" />
+            <Icon aria-hidden="true" />
             {identify.photoTips[name]}
           </li>
         ))}

@@ -59,7 +59,7 @@ function Code({ beer, code }: CodeProps) {
           )}
           <ReplaceCode misread={code.gtin} />
           <ButtonLink to={movedCodePath(code.gtin, beer)} variant="ghost">
-            <ArrowRightLeft className={styles.icon} aria-hidden="true" />
+            <ArrowRightLeft aria-hidden="true" />
             {admin.moveCode}
           </ButtonLink>
           <ConfirmedAction

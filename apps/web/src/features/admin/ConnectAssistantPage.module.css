@@ -1,7 +1,7 @@
 .page {
   display: grid;
   gap: var(--space-4);
-  padding: var(--space-4) var(--page-gutter) calc(var(--space-6) + var(--safe-bottom));
+  padding: var(--space-4) var(--page-gutter) var(--page-end);
 }
 
 .card {

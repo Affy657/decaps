@@ -20,7 +20,7 @@ function CodesLeft({ count }: { readonly count: number }) {
   return (
     <Card>
       <div className={styles.left}>
-        <KeyRound className={styles.icon} aria-hidden="true" />
+        <KeyRound aria-hidden="true" />
         <h2 className={styles.count}>{secondCheck.codesLeft(count)}</h2>
         {count <= FEW_CODES && <StatusTag tone="bad">{secondCheck.almostNone}</StatusTag>}
       </div>

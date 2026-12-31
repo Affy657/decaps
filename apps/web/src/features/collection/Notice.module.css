@@ -59,12 +59,6 @@
   }
 }
 
-.icon {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
-}
-
 .text {
   flex: 1;
   font-weight: var(--font-weight-bold);

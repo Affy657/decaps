@@ -10,7 +10,7 @@ type IconLabelProps = {
 export function IconLabel({ icon: Icon, children }: IconLabelProps) {
   return (
     <span className={styles.label}>
-      <Icon className={styles.icon} aria-hidden="true" />
+      <Icon aria-hidden="true" />
       {children}
     </span>
   )

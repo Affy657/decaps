@@ -7,7 +7,7 @@ import { Screen } from '@/features/friends/Screen'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
-import styles from './NotificationSettingsPage.module.css'
+import layoutStyles from '@/styles/layout.module.css'
 
 export function NotificationSettingsPage() {
   const { notifications } = useTexts()
@@ -16,7 +16,7 @@ export function NotificationSettingsPage() {
   const muted = useMutedNotifications()
   return (
     <Screen title={notifications.title} onBack={goBack}>
-      <div className={styles.page}>
+      <div className={layoutStyles.stackOfCards}>
         <NotificationSetting />
         <Loaded query={muted} loading={<GhostNotificationKinds />}>
           {(kinds) => <NotificationKinds muted={kinds} disabled={isOn === false} />}

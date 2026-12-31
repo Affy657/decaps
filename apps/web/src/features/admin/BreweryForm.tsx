@@ -87,7 +87,7 @@ export function BreweryForm({ brewery, start, onSaved }: BreweryFormProps) {
       )}
       <Problem error={saving.error} />
       <Button type="submit" fullWidth loading={saving.isPending}>
-        <Check className={styles.icon} aria-hidden="true" />
+        <Check aria-hidden="true" />
         {admin.saveBrewery}
       </Button>
     </form>

@@ -6,14 +6,10 @@
 }
 
 .name {
-  display: -webkit-box;
-  overflow: hidden;
   font-size: min(var(--font-size-lg), var(--font-size-button));
   font-weight: var(--font-weight-heavy);
   line-height: var(--line-height-tight);
   overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--name-lines);
 }
 
 .facts {

@@ -18,9 +18,3 @@
 .hint {
   font-weight: var(--font-weight-bold);
 }
-
-.icon {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
-}

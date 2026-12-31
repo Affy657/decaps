@@ -30,7 +30,7 @@ function GivenStrike({ member, strike }: { readonly member: string; readonly str
     <AdminRow
       picture={
         <Cap tone="red">
-          <ShieldAlert className={pages.icon} aria-hidden="true" />
+          <ShieldAlert aria-hidden="true" />
         </Cap>
       }
       title={strikes.about(strikes.reasons[reason], beerName)}

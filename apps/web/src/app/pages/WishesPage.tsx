@@ -16,6 +16,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { beerPath, PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { useListInSteps } from '@/shared/useListInSteps'
+import layoutStyles from '@/styles/layout.module.css'
 import styles from './WishesPage.module.css'
 
 const STEP = 60
@@ -28,7 +29,7 @@ function WishList({ wishes }: { readonly wishes: readonly NamedWish[] }) {
   const { listRef, shown, nextCount, showNext } = useListInSteps(wishes, STEP)
   return (
     <div className={styles.list}>
-      <ul ref={listRef} className={styles.tiles} aria-label={texts.wishes.title}>
+      <ul ref={listRef} className={layoutStyles.beerTiles} aria-label={texts.wishes.title}>
         {shown.map((beer) => (
           <li key={beer.id}>
             <Link className={cardStyles.card} to={beerPath(beer.id)} aria-label={beer.name}>

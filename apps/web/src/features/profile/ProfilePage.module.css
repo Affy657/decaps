@@ -4,16 +4,6 @@
   min-height: calc(100dvh - var(--bar-height) - var(--safe-bottom));
 }
 
-.content {
-  position: relative;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  width: 100%;
-  max-width: var(--page-max-width);
-  margin-inline: auto;
-}
-
 .end {
   display: grid;
   padding: 0 var(--page-gutter) var(--space-10);
