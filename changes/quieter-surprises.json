@@ -1,8 +1,0 @@
-{
-  "kind": "fixed",
-  "changelog": "**Fewer surprises**: a double tap no longer closes a sheet or removes a whole beer, a search finds \"saint-omer\" with its hyphen, nobody is first with nothing, photos come back with the network, and the camera wakes up after the phone was locked.",
-  "news": {
-    "fr": "Les doubles touchers ne ferment plus les feuilles, et la caméra se réveille quand tu reviens sur l’appli.",
-    "en": "Double taps no longer close the sheets, and the camera wakes up when you come back to the app."
-  }
-}
