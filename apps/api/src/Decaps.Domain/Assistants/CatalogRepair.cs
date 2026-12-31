@@ -48,6 +48,13 @@ public sealed class CatalogRepair
     public static CatalogRepair ApproveExtra(Extra typed, Extra right, Gtin code, DateTimeOffset at) =>
         Of(RepairKind.AdditionApproved, null, right.Name.Value, [code], typed.Name.Value, at);
 
+    public static CatalogRepair CorrectExtra(
+        Extra wrong,
+        Extra right,
+        IReadOnlyList<Gtin> codes,
+        DateTimeOffset at) =>
+        Of(RepairKind.ExtraCorrected, null, right.Name.Value, codes, wrong.Name.Value, at);
+
     private static CatalogRepair Of(
         RepairKind kind,
         NamedBeer beer,
