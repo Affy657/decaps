@@ -23,6 +23,7 @@ public sealed class NotificationTextTests
         { new Notification.AdditionApproved(Beer, BeerName), PageOfBeer },
         { new Notification.PhotoApproved(Beer, BeerName, IsInCatalog: false), PageOfBeer },
         { new Notification.ChangeApproved(Beer, BeerName), PageOfBeer },
+        { new Notification.SeveralApproved(NotificationKind.AdditionApproved, Count: 8), "/app/notifications" },
     };
 
     private static string PageOfBeer => $"/app/collection/{Beer.Value}";
@@ -41,6 +42,13 @@ public sealed class NotificationTextTests
 
         text.Navigate.AbsolutePath.Should().Be(page);
     }
+
+    [Theory]
+    [InlineData(MemberLanguage.French, "8 de tes ajouts sont validés, merci")]
+    [InlineData(MemberLanguage.English, "8 of your additions are approved, thank you")]
+    public void Counts_several_approvals(MemberLanguage language, string title) =>
+        NotificationText.For(new Notification.SeveralApproved(NotificationKind.PhotoApproved, Count: 8), language, App)
+            .Title.Should().Be(title);
 
     [Fact]
     public void Covers_every_notification()

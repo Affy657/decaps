@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**A single notification for several approvals**: when beers, photos or facts that you sent are approved one after the other, your phone rings once, about ten minutes after the last one.",
+  "news": {
+    "fr": "Plusieurs de tes ajouts validés d’affilée\u00a0? Ton téléphone ne sonne plus qu’une fois.",
+    "en": "Several of your additions approved in a row? Your phone now rings only once."
+  }
+}

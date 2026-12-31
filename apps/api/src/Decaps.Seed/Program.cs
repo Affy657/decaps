@@ -37,9 +37,9 @@ var services = new ServiceCollection()
     .RequireWebPageOnStart()
     .AddScoped<AnnounceApprovals>()
     .AddScoped<BatchPublication>()
-    .AddScoped<DeliverNotification>()
     .AddScoped<NotifyMember>()
-    .AddScoped<QueueDownload>();
+    .AddScoped<QueueDownload>()
+    .AddScoped<TellApprovals>();
 
 await using var provider = services.BuildServiceProvider();
 await using var scope = provider.CreateAsyncScope();

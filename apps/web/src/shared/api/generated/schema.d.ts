@@ -2515,6 +2515,8 @@ export interface components {
         };
         NotificationTrialBody: {
             kind: components["schemas"]["NotificationKind"];
+            /** @default false */
+            isSeveral: boolean;
         };
         NotificationTrialResponse: {
             /** Format: int32 */

@@ -144,6 +144,7 @@ public sealed class MissingPhotoTests(PostgresApiFixture api) : IClassFixture<Po
 
         await DecideAsync("approval");
 
+        await api.WaitForCalmAsync();
         phone.ShownBy(api.Push).Should().ContainSingle()
             .Which.GetProperty("title").GetString().Should().Be("Ta photo de Postiche Lune est validée, merci");
     }
@@ -158,6 +159,7 @@ public sealed class MissingPhotoTests(PostgresApiFixture api) : IClassFixture<Po
 
         await DecideAsync("approval");
 
+        await api.WaitForCalmAsync();
         phone.ShownBy(api.Push).Should().ContainSingle()
             .Which.GetProperty("title").GetString().Should().Be("Ta photo de Postiche Lune est dans le catalogue, merci");
     }

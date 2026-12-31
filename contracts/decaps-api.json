@@ -10974,6 +10974,10 @@
         "properties": {
           "kind": {
             "$ref": "#/components/schemas/NotificationKind"
+          },
+          "isSeveral": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
