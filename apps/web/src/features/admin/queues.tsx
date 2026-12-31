@@ -1,5 +1,5 @@
 import type { ComponentType, ReactElement } from 'react'
-import type { AdditionToCheck, CatalogGaps, Reviews } from '@/shared/api/client'
+import type { AdditionToCheck, BeerToComplete, CatalogGaps, Reviews } from '@/shared/api/client'
 import {
   AdditionRow,
   BeerToCompleteRow,
@@ -23,10 +23,12 @@ export const REVIEW_QUEUES = [
   'feedback',
 ] as const
 
-export const GAP_QUEUES = ['incompleteBeers', 'incompleteBreweries'] as const
+export const GAP_QUEUES = ['incompleteBeers', 'incompleteBreweries', 'beersToFind'] as const
 
 export type ReviewQueue = (typeof REVIEW_QUEUES)[number]
 export type GapQueue = (typeof GAP_QUEUES)[number]
+
+export const waitsForMembers = (id: ReviewQueue | GapQueue) => id === 'beersToFind'
 
 export type Queue = {
   readonly id: ReviewQueue | GapQueue
@@ -59,13 +61,13 @@ export function reviewQueues(reviews: Reviews, readAt: number): readonly Queue[]
 }
 
 export function gapQueues(gaps: CatalogGaps, readAt: number): readonly Queue[] {
+  const rowsOf = (beers: readonly BeerToComplete[]) =>
+    beers.map((beer) => <BeerToCompleteRow key={beer.id} waiting={beer} readAt={readAt} />)
   return [
     {
       id: 'incompleteBeers',
       count: gaps.beerCount,
-      rows: gaps.beers.map((beer) => (
-        <BeerToCompleteRow key={beer.id} waiting={beer} readAt={readAt} />
-      )),
+      rows: rowsOf(gaps.beers),
     },
     {
       id: 'incompleteBreweries',
@@ -73,6 +75,11 @@ export function gapQueues(gaps: CatalogGaps, readAt: number): readonly Queue[] {
       rows: gaps.breweries.map((brewery) => (
         <BreweryToCompleteRow key={brewery.id} brewery={brewery} />
       )),
+    },
+    {
+      id: 'beersToFind',
+      count: gaps.toFindCount,
+      rows: rowsOf(gaps.toFind),
     },
   ]
 }

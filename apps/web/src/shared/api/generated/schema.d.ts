@@ -2098,6 +2098,9 @@ export interface components {
             beerCount: number;
             beers: components["schemas"]["BeerToCompleteResponse"][];
             /** Format: int32 */
+            toFindCount: number;
+            toFind: components["schemas"]["BeerToCompleteResponse"][];
+            /** Format: int32 */
             breweryCount: number;
             breweries: components["schemas"]["BreweryToCompleteResponse"][];
         };

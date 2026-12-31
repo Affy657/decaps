@@ -5,6 +5,7 @@ using Decaps.Api.CatalogGaps;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
 using Decaps.Tests;
+using Microsoft.EntityFrameworkCore;
 
 namespace Decaps.Api.IntegrationTests;
 
@@ -51,6 +52,27 @@ public sealed class CatalogGapsEndpointsTests(PostgresApiFixture api) : IClassFi
 
         found!.ToCheck.Should().BeFalse();
         found.AddedAt.Should().BeCloseTo(addition.AddedAt, TimeSpan.FromMilliseconds(1));
+    }
+
+    [Fact]
+    public async Task Sets_apart_a_beer_written_ahead_until_a_member_has_it()
+    {
+        var beer = await api.AddBeerAsync();
+        await api.InDatabaseAsync(context => context.Beers
+            .Where(known => known.Id == beer)
+            .ExecuteUpdateAsync(
+                change => change.SetProperty(known => known.IsWrittenAhead, true),
+                TestContext.Current.CancellationToken));
+
+        var waiting = await ReadAsync();
+        waiting.ToFind.Should().ContainSingle(found => found.Id == beer.Value);
+        waiting.Beers.Should().NotContain(found => found.Id == beer.Value);
+
+        using var finder = await api.CreateMemberClientAsync(collected: beer);
+
+        var found = await ReadAsync();
+        found.ToFind.Should().NotContain(known => known.Id == beer.Value);
+        found.Beers.Should().ContainSingle(known => known.Id == beer.Value);
     }
 
     [Fact]

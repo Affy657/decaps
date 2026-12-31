@@ -340,6 +340,7 @@ export const en: PageTexts = {
       feedback: 'Feedback from members',
       incompleteBeers: 'Beers to complete',
       incompleteBreweries: 'Breweries to complete',
+      beersToFind: 'Beers to find',
     },
     navigation: 'Admin',
     everything: 'See everything',

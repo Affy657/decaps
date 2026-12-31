@@ -50,12 +50,16 @@ public sealed record BreweryToCompleteResponse(
 public sealed record CatalogGapsResponse(
     int BeerCount,
     IReadOnlyList<BeerToCompleteResponse> Beers,
+    int ToFindCount,
+    IReadOnlyList<BeerToCompleteResponse> ToFind,
     int BreweryCount,
     IReadOnlyList<BreweryToCompleteResponse> Breweries)
 {
     public static CatalogGapsResponse From(FoundGaps found) => new(
         found.BeerCount,
         [.. found.Beers.Select(BeerToCompleteResponse.From)],
+        found.ToFindCount,
+        [.. found.ToFind.Select(BeerToCompleteResponse.From)],
         found.BreweryCount,
         [.. found.Breweries.Select(BreweryToCompleteResponse.From)]);
 }

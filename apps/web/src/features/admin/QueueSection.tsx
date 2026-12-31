@@ -4,7 +4,7 @@ import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import styles from './AdminPages.module.css'
 import { queuePath } from './adminPaths'
 import { CountCap } from './CountCap'
-import type { Queue } from './queues'
+import { waitsForMembers, type Queue } from './queues'
 import sectionStyles from './QueueSection.module.css'
 import { useAdminTexts } from './useAdminTexts'
 
@@ -20,7 +20,7 @@ export function QueueSection({ queue: { id, count, rows } }: { readonly queue: Q
         <h2 id={titleId} className={styles.heading}>
           {admin.queues[id]}
         </h2>
-        <CountCap count={count} />
+        <CountCap count={count} quiet={waitsForMembers(id)} />
       </div>
       <ul className={styles.list} aria-labelledby={titleId}>
         {rows.slice(0, SHOWN_ROWS)}

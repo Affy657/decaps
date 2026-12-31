@@ -16,6 +16,7 @@ public sealed class EfCatalogGaps(DecapsDbContext context) : ICatalogGaps
                     .Min(addition => (DateTimeOffset?)addition.AddedAt),
                 context.Additions.Any(addition =>
                     addition.BeerId == beer.Id && addition.Status == ReviewStatus.ToCheck && addition.Name != null),
+                context.BeersToFind().Any(waiting => waiting.Id == beer.Id),
                 context.BeerCodes.Any(code => code.BeerId == beer.Id && !code.IsPack && code.Format == null),
                 context.BeerInfos.Any(info => info.BeerId == beer.Id && info.BreweryId != null),
                 context.BeerInfos.Any(info => info.BeerId == beer.Id && info.Story != null)))

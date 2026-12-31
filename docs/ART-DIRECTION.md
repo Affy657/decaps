@@ -233,6 +233,8 @@ Thirteen more were built without a drawing, from the blocks of the other screens
 
 The admin is the only part laid out for a computer too, asked by Adrien on 2026-12-28. From 1024 px, a menu on the left names each kind of work with its count, the lists use the width, and a page keeps the photo beside the form. A phone keeps one column, without the menu.
 
+**"Bières à trouver" closes the board of the admin**: the beers that we wrote ahead and that nobody scanned yet, under the breweries to complete. Its count is on a white cap, and bare in the menu, because nothing there waits for the admin. Red stays for what does. Chosen by Adrien on 2026-12-31 among three drawings, over a button of the catalog and over two tabs in "Bières à compléter".
+
 "Mon profil" was drawn again on 2026-12-30. Adrien chose it among three drawings, because the figures come first. It replaces the one of 2026-12-25. The sign-up date closes the page, so that the top stays light.
 
 | From top to bottom | What it does |

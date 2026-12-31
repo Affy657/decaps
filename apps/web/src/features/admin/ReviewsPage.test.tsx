@@ -214,6 +214,35 @@ describe('ReviewsPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('sets apart the beers that nobody scanned yet, after everything else', async () => {
+    const toFind = Array.from({ length: 6 }, (_, index) =>
+      beerToCompleteWith({ id: `beer-${index}`, name: `Bobard ${index}`, memberCount: 0 }),
+    )
+    answerWith({}, gapsWith({ beers: [beerToCompleteWith()], toFind }))
+    const { container } = openAdmin('/app/admin/reviews')
+    const waiting = within(await screen.findByRole('region', { name: 'Bières à trouver' }))
+    expect(waiting.getAllByRole('listitem')).toHaveLength(5)
+    expect(waiting.getByRole('link', { name: 'Voir les 6' })).toHaveAttribute(
+      'href',
+      '/app/admin/queues/beersToFind',
+    )
+    const complete = within(screen.getByRole('list', { name: 'Bières à compléter' }))
+    expect(complete.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      expect.stringContaining('Toc Pils'),
+    ])
+    expect(
+      screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
+    ).toEqual(['Bières à compléter', 'Bières à trouver'])
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('shows the beers to find when they are all that is left', async () => {
+    answerWith({}, gapsWith({ toFind: [beerToCompleteWith()] }))
+    openAdmin('/app/admin/reviews')
+    expect(await screen.findByRole('list', { name: 'Bières à trouver' })).toBeInTheDocument()
+    expect(screen.queryByText('Tout est à jour')).not.toBeInTheDocument()
+  })
+
   it('counts each kind, and shows its first five', async () => {
     const additions = Array.from({ length: 7 }, (_, index) =>
       additionWith({ id: `beer-${index}`, beer: addedBeerWith({ name: `Pipeau ${index}` }) }),
@@ -254,6 +283,7 @@ describe('ReviewsPage', () => {
       'Retours des membres',
       'Bières à compléter',
       'Brasseries à compléter',
+      'Bières à trouver',
     ]) {
       expect(screen.queryByText(title)).not.toBeInTheDocument()
     }

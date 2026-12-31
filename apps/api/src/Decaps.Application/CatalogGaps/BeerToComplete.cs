@@ -7,6 +7,7 @@ public sealed record BeerToComplete(
     int MemberCount,
     DateTimeOffset? AddedAt,
     bool IsToCheck,
+    bool IsToFind,
     bool HasUnknownFormat,
     bool HasBrewery,
     bool HasStory)

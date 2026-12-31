@@ -105,7 +105,7 @@ Approved on 2026-12-23.
 2. The member types the name, with known beers suggested along the way, then picks the format. We fill in the rest.
 3. The beer enters their collection with 10 XP. The 5 discovery XP arrive after the check, and so do the first times, since we fill in the color, the style and the brand.
 
-**The back office**: every new entry lands in a queue. It is processed in batches, in a session with Claude, who prepares the entry and the photo. The admin approves, corrects, merges or rejects. The same page lists the beers and the breweries that miss something, those without any data first, so that we look it up and fill them. It also gives the whole catalog, beers and breweries, by name and with a search.
+**The back office**: every new entry lands in a queue. It is processed in batches, in a session with Claude, who prepares the entry and the photo. The admin approves, corrects, merges or rejects. The same page lists the beers and the breweries that miss something, those without any data first, so that we look it up and fill them. The beers that we wrote ahead and that nobody scanned yet have a list of their own, "Bières à trouver", so that they do not hide what the members added. It also gives the whole catalog, beers and breweries, by name and with a search.
 
 **Before the check**: during the beta, friends see the entry right away, without the member's photo. Once the app is open to the public, they will see it only after the check.
 

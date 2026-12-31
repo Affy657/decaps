@@ -8852,6 +8852,8 @@
         "required": [
           "beerCount",
           "beers",
+          "toFindCount",
+          "toFind",
           "breweryCount",
           "breweries"
         ],
@@ -8862,6 +8864,16 @@
             "format": "int32"
           },
           "beers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BeerToCompleteResponse"
+            }
+          },
+          "toFindCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "toFind": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BeerToCompleteResponse"
