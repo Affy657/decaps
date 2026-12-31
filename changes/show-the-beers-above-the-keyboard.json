@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**The beers already in the catalog show above the keyboard**: the name goes up to the top of the screen as soon as they appear.",
+  "news": {
+    "fr": "Quand tu écris le nom d’une bière, il remonte en haut de l’écran : celles déjà au catalogue ne se cachent plus derrière le clavier.",
+    "en": "When you type the name of a beer, it moves up to the top of the screen: the ones already in the catalog no longer hide behind the keyboard."
+  }
+}
