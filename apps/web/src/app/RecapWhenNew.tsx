@@ -1,7 +1,5 @@
-import { lazy, Suspense, useMemo, useState, type ComponentType } from 'react'
+import { lazy, Suspense, useState, type ComponentType } from 'react'
 import { useLocation } from 'react-router'
-import { isInstallationOfferDue } from '@/features/account/installationOffer'
-import { isPasskeyOfferDue } from '@/features/account/passkeyOffer'
 import { useNewNotifications } from '@/features/notifications/useReceivedNotifications'
 import { useHasReadEveryStrike } from '@/features/strikes/useStrikes'
 import { PATHS } from '@/shared/paths'
@@ -25,10 +23,9 @@ const Recap = lazy<ComponentType<RecapProps>>(async () => {
 
 function useIsRecapDue(): boolean {
   const { pathname } = useLocation()
-  const hasOffer = useMemo(() => isInstallationOfferDue() || isPasskeyOfferDue(), [])
   const hasReadEveryStrike = useHasReadEveryStrike()
   const hasNews = useNewNotifications() > 0
-  return hasNews && hasReadEveryStrike && !hasOffer && OPENED_FROM.has(pathname)
+  return hasNews && hasReadEveryStrike && OPENED_FROM.has(pathname)
 }
 
 export function RecapWhenNew() {

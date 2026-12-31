@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { expectInstallationOffer } from '@/features/account/installationOffer'
@@ -6,6 +6,7 @@ import { expectPasskeyOffer } from '@/features/account/passkeyOffer'
 import { recapWith } from '@/features/recap/testRecap'
 import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
+import { forgetPasskeyPhone, stubPasskeyPhone } from '@/shared/test/passkeyPhone'
 import { withApp } from '@/shared/test/withApp'
 import { MemberRoute } from './MemberRoute'
 
@@ -22,6 +23,9 @@ const UNREAD_STRIKE = {
   rank: 1,
   isAcknowledged: false,
 }
+
+const onAndroid = () =>
+  vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 16)')
 
 function open({ path = '/app/collection', count = 1, strikes = [] as unknown[] } = {}) {
   const requests = stubApi({
@@ -47,7 +51,8 @@ const settled = async (asked: () => readonly string[]) => {
 
 describe('the recap of what is new', () => {
   afterEach(() => {
-    vi.unstubAllGlobals()
+    forgetPasskeyPhone()
+    vi.restoreAllMocks()
     localStorage.clear()
   })
 
@@ -79,10 +84,22 @@ describe('the recap of what is new', () => {
   it.each([
     ['of a passkey', expectPasskeyOffer],
     ['of the installation', expectInstallationOffer],
-  ])('leaves its turn to the offer %s', async (_, expectOffer) => {
+  ])('comes before the offer %s, which waits for another opening', async (_, expectOffer) => {
+    stubPasskeyPhone()
+    onAndroid()
     expectOffer()
-    const { asked } = open()
-    await settled(asked)
-    expect(asked()).not.toContain(RECAP)
+    open()
+    const dialog = await screen.findByRole('dialog', { name: recap.title })
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await act(() => new Promise((resolve) => setTimeout(resolve, 300)))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('leaves its turn to an offer when nothing is new', async () => {
+    onAndroid()
+    expectInstallationOffer()
+    open({ count: 0 })
+    expect(await screen.findByRole('dialog', { name: /sous la main|at hand/ })).toBeInTheDocument()
   })
 })

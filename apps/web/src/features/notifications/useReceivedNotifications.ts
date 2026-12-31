@@ -21,14 +21,16 @@ async function seeNotifications(until: string): Promise<void> {
   checkAnswer(await apiClient.PUT('/me/notifications/seen', { body: { until } }))
 }
 
-export function useNewNotifications(): number {
-  const { data = 0 } = useQuery({
+const useCount = () =>
+  useQuery({
     queryKey: NEW_NOTIFICATIONS_KEY,
     queryFn: countNewNotifications,
     refetchOnWindowFocus: 'always',
   })
-  return data
-}
+
+export const useNewNotifications = (): number => useCount().data ?? 0
+
+export const useIsNewCounted = (): boolean => useCount().isFetched
 
 export function useReceivedNotifications() {
   return useQuery({
