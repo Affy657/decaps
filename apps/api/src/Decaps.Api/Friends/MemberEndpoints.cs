@@ -31,20 +31,20 @@ public static class MemberEndpoints
 
     private static async Task<Ok<IReadOnlyList<MemberSummaryResponse>>> SearchAsync(
         ClaimsPrincipal user,
-        IFriendStore friends,
+        IFollowStore follows,
         CancellationToken cancellationToken,
         string? username = null) =>
         TypedResults.Ok(Username.TryCreate(username, out var beginning)
-            ? MemberSummaryResponse.From(await friends.SearchAsync(user.GetMemberId(), beginning, cancellationToken))
+            ? MemberSummaryResponse.From(await follows.SearchAsync(user.GetMemberId(), beginning, cancellationToken))
             : []);
 
     private static async Task<Results<Ok<MemberProfileResponse>, ProblemHttpResult>> ReadProfileAsync(
         string username,
         ClaimsPrincipal user,
-        IFriendStore friends,
+        IMemberPages pages,
         CancellationToken cancellationToken) =>
         Username.TryCreate(username, out var known)
-            && await friends.ReadProfileAsync(user.GetMemberId(), known, cancellationToken) is { } profile
+            && await pages.ReadProfileAsync(user.GetMemberId(), known, cancellationToken) is { } profile
             ? TypedResults.Ok(MemberProfileResponse.From(profile))
             : ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.UnknownMember);
 
@@ -61,10 +61,10 @@ public static class MemberEndpoints
     private static async Task<Results<Ok<MemberExtraResponse[]>, ProblemHttpResult>> ReadExtrasAsync(
         string username,
         ClaimsPrincipal user,
-        IFriendStore friends,
+        IMemberPages pages,
         CancellationToken cancellationToken) =>
         Username.TryCreate(username, out var known)
-            && await friends.ReadExtrasAsync(user.GetMemberId(), known, cancellationToken) is { } extras
+            && await pages.ReadExtrasAsync(user.GetMemberId(), known, cancellationToken) is { } extras
             ? TypedResults.Ok(extras.Select(MemberExtraResponse.From).ToArray())
             : ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.UnknownMember);
 }

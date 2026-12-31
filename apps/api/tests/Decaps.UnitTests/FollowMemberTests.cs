@@ -12,7 +12,7 @@ public sealed class FollowMemberTests
     private static readonly Member Adrien = SampleMembers.Of("Adrien", new EmailHash("adrien"));
     private static readonly Member Lucas = SampleMembers.Of("Lucas", new EmailHash("lucas"));
 
-    private readonly InMemoryFriendStore _friends = new() { Members = [Adrien, Lucas] };
+    private readonly InMemoryFollows _known = new() { Members = [Adrien, Lucas] };
     private readonly InMemoryAccounts _accounts = new() { Members = { Adrien, Lucas } };
     private readonly InMemoryDevices _devices = new();
     private readonly InMemorySentNotifications _sent = new();
@@ -23,7 +23,7 @@ public sealed class FollowMemberTests
     {
         (await FollowAsync("Lucas")).Should().Be(FollowResult.Followed);
 
-        _friends.Follows.Should().ContainSingle()
+        _known.Follows.Should().ContainSingle()
             .Which.Should().BeEquivalentTo(new { FollowerId = Adrien.Id, FollowedId = Lucas.Id, Since = Now });
     }
 
@@ -57,11 +57,11 @@ public sealed class FollowMemberTests
     {
         _devices.Add(Lucas, "https://web.push.apple.com/phone");
         await FollowAsync("Lucas");
-        _friends.Follows.Clear();
+        _known.Follows.Clear();
 
         await FollowAsync("Lucas", at: Now.AddHours(hours));
 
-        _friends.Follows.Should().ContainSingle();
+        _known.Follows.Should().ContainSingle();
         _devices.Pushed.Should().HaveCount(expected);
     }
 
@@ -72,7 +72,7 @@ public sealed class FollowMemberTests
     {
         (await FollowAsync(name)).Should().Be(expected);
 
-        _friends.Follows.Should().BeEmpty();
+        _known.Follows.Should().BeEmpty();
         _devices.Pushed.Should().BeEmpty();
     }
 
@@ -81,7 +81,7 @@ public sealed class FollowMemberTests
         Username.TryCreate(name, out var username);
         var time = new FixedTime(at ?? Now);
         var notifyOnceADay = new NotifyOnceADay(_sent, _received.Deliver(_devices, _accounts, time));
-        return new FollowMember(_friends, _accounts, notifyOnceADay, time)
+        return new FollowMember(_known, _accounts, notifyOnceADay, time)
             .ExecuteAsync(Adrien.Id, username, leavesAtOnce ? new CancellationToken(canceled: true) : TestContext.Current.CancellationToken);
     }
 }

@@ -72,33 +72,33 @@ public static class FriendEndpoints
     private static async Task<Results<NoContent, ProblemHttpResult>> UnfollowAsync(
         string username,
         ClaimsPrincipal user,
-        IFriendStore friends,
+        IFollowStore follows,
         CancellationToken cancellationToken)
     {
         var member = user.GetMemberId();
         if (!Username.TryCreate(username, out var known)
-            || await friends.FindAsync(member, known, cancellationToken) is not { } followed)
+            || await follows.FindAsync(member, known, cancellationToken) is not { } followed)
         {
             return UnknownMember();
         }
 
-        await friends.RemoveAsync(member, followed, cancellationToken);
+        await follows.RemoveAsync(member, followed, cancellationToken);
         return TypedResults.NoContent();
     }
 
     private static async Task<Ok<IReadOnlyList<MemberSummaryResponse>>> ReadFollowingAsync(
         ClaimsPrincipal user,
-        IFriendStore friends,
+        IFollowStore follows,
         CancellationToken cancellationToken) =>
         TypedResults.Ok(MemberSummaryResponse.From(
-            await friends.ReadFollowingAsync(user.GetMemberId(), cancellationToken)));
+            await follows.ReadFollowingAsync(user.GetMemberId(), cancellationToken)));
 
     private static async Task<Ok<IReadOnlyList<MemberSummaryResponse>>> ReadFollowersAsync(
         ClaimsPrincipal user,
-        IFriendStore friends,
+        IFollowStore follows,
         CancellationToken cancellationToken) =>
         TypedResults.Ok(MemberSummaryResponse.From(
-            await friends.ReadFollowersAsync(user.GetMemberId(), cancellationToken)));
+            await follows.ReadFollowersAsync(user.GetMemberId(), cancellationToken)));
 
     private static async Task<Ok<PileResponse[]>> ReadLeaderboardAsync(
         ClaimsPrincipal user,
@@ -136,20 +136,20 @@ public static class FriendEndpoints
 
     private static async Task<Ok<FriendBeerResponse[]>> ReadFeedAsync(
         ClaimsPrincipal user,
-        IFriendStore friends,
+        IFriendBeers friendBeers,
         CancellationToken cancellationToken)
     {
-        var beers = await friends.ReadLatestBeersAsync(user.GetMemberId(), cancellationToken);
+        var beers = await friendBeers.ReadLatestBeersAsync(user.GetMemberId(), cancellationToken);
         return TypedResults.Ok(beers.Select(FriendBeerResponse.From).ToArray());
     }
 
     private static async Task<Results<Ok<BeerResponse>, ProblemHttpResult>> ReadBeerAsync(
         Guid beer,
         ClaimsPrincipal user,
-        IFriendStore friends,
+        IFriendBeers friendBeers,
         ISentBeerStore sentBeers,
         CancellationToken cancellationToken) =>
-        await friends.ReadBeerAsync(user.GetMemberId(), new BeerId(beer), cancellationToken) is { } known
+        await friendBeers.ReadBeerAsync(user.GetMemberId(), new BeerId(beer), cancellationToken) is { } known
             ? TypedResults.Ok(BeerResponse.From(
                 known,
                 await sentBeers.ReadSendersAsync(user.GetMemberId(), known.Beer.Id, cancellationToken)))

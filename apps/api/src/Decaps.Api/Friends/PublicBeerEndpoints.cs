@@ -21,21 +21,21 @@ public static class PublicBeerEndpoints
 
     private static async Task<Results<Ok<PublicBeerResponse>, ProblemHttpResult>> ReadAsync(
         Guid beer,
-        IFriendStore friends,
+        IFriendBeers friendBeers,
         CancellationToken cancellationToken) =>
-        await friends.ReadPublicBeerAsync(new BeerId(beer), cancellationToken) is { } shown
+        await friendBeers.ReadPublicBeerAsync(new BeerId(beer), cancellationToken) is { } shown
             ? TypedResults.Ok(PublicBeerResponse.From(shown))
             : ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.Unexpected);
 
     private static async Task<ContentHttpResult> OpenPageAsync(
         string beer,
-        IFriendStore friends,
+        IFriendBeers friendBeers,
         IWebPage webPage,
         HttpContext context,
         CancellationToken cancellationToken)
     {
         var shown = Guid.TryParse(beer, out var known)
-            ? await friends.ReadPublicBeerAsync(new BeerId(known), cancellationToken)
+            ? await friendBeers.ReadPublicBeerAsync(new BeerId(known), cancellationToken)
             : null;
         return await LinkPage.OpenAsync(
             webPage,

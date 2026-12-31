@@ -11,7 +11,7 @@ public sealed class ReadLeaderboardTests
     [Fact]
     public async Task Ranks_by_beers_whatever_their_color_and_keeps_the_names_in_order()
     {
-        var friends = new InMemoryFriendStore
+        var friends = new InMemoryFriendLeaderboard
         {
             Piles =
             [
