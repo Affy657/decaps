@@ -237,7 +237,7 @@ describe('LeaderboardPage', () => {
     expect(namesOf(ranking)).toEqual([
       'Toi, 88 formats, 1re place',
       'Inès, 63 formats, 2e place',
-      'Théo, 0 format, 3e place',
+      'Théo, 0 format',
     ])
     expect(screen.getByText(/entre amis$/, { selector: 'span' })).toHaveTextContent(
       'N° 1 entre amis',
@@ -252,7 +252,7 @@ describe('LeaderboardPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('lists every statistic with my rank among my friends', async () => {
+  it('lists every statistic with my rank among my friends, once I have something', async () => {
     answerWith([
       pileWith({ username: 'Inès', beerCount: 63, scores: { formats: 63, countries: 2 } }),
       pileWith({
@@ -265,17 +265,28 @@ describe('LeaderboardPage', () => {
     openFriends('/app/friends')
     await userEvent.click(await screen.findByRole('button', { name: 'Classer par : Bières' }))
     const list = screen.getByRole('list', { name: 'Classer par' })
-    expect(rowsOf(list).map((row) => row.textContent)).toEqual([
+    expect(rowsOf(list).map((row) => row.textContent.trim())).toEqual([
       'Bières 2e',
       'Formats N°\u202f1',
-      'Niveau N°\u202f1',
-      'Albums N°\u202f1',
-      'Brasseries N°\u202f1',
+      'Niveau',
+      'Albums',
+      'Brasseries',
       'Pays N°\u202f1',
-      'Styles N°\u202f1',
-      'Du jamais vu N°\u202f1',
+      'Styles',
+      'Du jamais vu',
     ])
     expect(within(list).getByRole('button', { current: true })).toHaveTextContent('Bières')
+  })
+
+  it('ranks nobody who has nothing yet', async () => {
+    answerWith([
+      pileWith({ username: 'Inès', beerCount: 63, scores: { styles: 2 } }),
+      pileWith({ username: 'Adrien', isYou: true, beerCount: 47 }),
+    ])
+    openFriends('/app/friends?by=styles')
+    const row = await screen.findByRole('link', { name: /^Toi, 0 style/ })
+    expect(row).toHaveAccessibleName('Toi, 0 style')
+    expect(row).not.toHaveTextContent('2')
   })
 
   it('opens on the statistic of the address, and on the beers when it is unknown', async () => {

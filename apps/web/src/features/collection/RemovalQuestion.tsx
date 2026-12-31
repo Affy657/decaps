@@ -65,11 +65,9 @@ export function RemovalActions({ hasSeveral, onRemoveBeer, onKeepBeer }: Removal
       <Button variant="danger" fullWidth onClick={onRemoveBeer}>
         {hasSeveral ? removal.removeWholeBeer : removal.removeBeer}
       </Button>
-      {!hasSeveral && (
-        <Button variant="secondary" fullWidth onClick={onKeepBeer}>
-          {removal.keepBeer}
-        </Button>
-      )}
+      <Button variant="secondary" fullWidth onClick={onKeepBeer}>
+        {removal.keepBeer}
+      </Button>
     </div>
   )
 }

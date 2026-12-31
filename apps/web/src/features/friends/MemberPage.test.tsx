@@ -485,6 +485,15 @@ describe('MemberPage', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/profile'))
   })
 
+  it('sends the member to their own profile from an address without its accent', async () => {
+    stubApi({
+      'GET /me': () => Response.json({ ...SAMPLE_PROFILE, username: 'Inès' }),
+      'GET /members/ines': () => Response.json(profileWith({ username: 'Inès' })),
+    })
+    const { router } = openFriends('/app/members/ines')
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/profile'))
+  })
+
   it('elides the name of a member that starts with a vowel', async () => {
     answerWith(profileWith({ username: 'Inès' }), true)
     openFriends('/app/members/Lucas')

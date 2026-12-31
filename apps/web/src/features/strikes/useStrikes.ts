@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { checkAnswer, dataOf } from '@/shared/api/answers'
 import { apiClient, type OwnStrike } from '@/shared/api/client'
+import { isMissing } from '@/shared/api/errors'
 import { PROFILE_KEY } from '@/shared/api/queryClient'
 
 const STRIKES_KEY = ['strikes']
@@ -44,6 +45,11 @@ export function useAcknowledge() {
           strike.id === read ? { ...strike, isAcknowledged: true } : strike,
         ),
       )
+      void queryClient.invalidateQueries({ queryKey: PROFILE_KEY })
+    },
+    onError: (error) => {
+      if (!isMissing(error)) return
+      void queryClient.invalidateQueries({ queryKey: STRIKES_KEY })
       void queryClient.invalidateQueries({ queryKey: PROFILE_KEY })
     },
   })

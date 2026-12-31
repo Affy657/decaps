@@ -48,6 +48,9 @@ export function onCameraLost(stream: MediaStream, listener: () => void): void {
   track?.addEventListener('ended', listener, { once: true })
 }
 
+export const isCameraAsleep = (stream: MediaStream): boolean =>
+  stream.getVideoTracks().some(({ muted, readyState }) => muted || readyState === 'ended')
+
 export function stopCamera(stream: MediaStream | null): void {
   for (const track of stream?.getTracks() ?? []) track.stop()
 }

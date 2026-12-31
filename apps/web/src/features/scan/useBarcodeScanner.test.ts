@@ -74,6 +74,19 @@ function renderScanner(element = fakeVideo()) {
   })
 }
 
+function filmWithTrack(facts: Partial<MediaStreamTrack> = {}) {
+  const track = Object.assign(new EventTarget(), {
+    stop: stopTrack,
+    applyConstraints: vi.fn(() => Promise.resolve()),
+    ...facts,
+  })
+  getUserMedia.mockResolvedValue({
+    getVideoTracks: () => [track],
+    getTracks: () => [track],
+  } as unknown as MediaStream)
+  return track
+}
+
 function answerPermission(query: () => Promise<{ readonly state: PermissionState }>) {
   Object.defineProperty(navigator, 'permissions', { configurable: true, value: { query } })
 }
@@ -497,20 +510,41 @@ describe('useBarcodeScanner', () => {
 
   it('says when the phone takes the camera back', async () => {
     detectInOrder()
-    const track = Object.assign(new EventTarget(), {
-      stop: stopTrack,
-      applyConstraints: vi.fn(() => Promise.resolve()),
-    })
-    getUserMedia.mockResolvedValue({
-      getVideoTracks: () => [track],
-      getTracks: () => [track],
-    } as unknown as MediaStream)
+    const track = filmWithTrack()
     const { result } = renderScanner()
     await act(() => result.current.start())
     act(() => {
       track.dispatchEvent(new Event('ended'))
     })
     expect(result.current.error).toBe('camera-failed')
+  })
+
+  it.each([
+    ['opens a camera that froze while the phone was locked again', true, 2],
+    ['leaves a camera that still films alone when the member comes back', false, 1],
+  ])('%s', async (_, isFrozen, openings) => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    detectInOrder()
+    filmWithTrack({ readyState: 'live', muted: isFrozen })
+    const { result } = renderScanner()
+    await act(() => result.current.start())
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    await act(() => vi.advanceTimersByTimeAsync(2000))
+    vi.useRealTimers()
+    expect(getUserMedia).toHaveBeenCalledTimes(openings)
+    expect(result.current.status).toBe('scanning')
+  })
+
+  it('opens the camera again when it fell asleep behind the beer it read', async () => {
+    const track = filmWithTrack()
+    detectInOrder(...steady(VALID_CODE), ...steady(OTHER_CODE))
+    const result = await readOneCode()
+    Object.assign(track, { muted: true })
+    act(() => result.current.scan())
+    expect(result.current.status).toBe('resuming')
+    await waitFor(() => expect(getUserMedia).toHaveBeenCalledTimes(2))
   })
 
   it('stops the camera when the video cannot play', async () => {

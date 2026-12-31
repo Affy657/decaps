@@ -175,6 +175,13 @@ describe('removing from the collection', () => {
     expect(page.sent()).toEqual(['DELETE /me/collection/ambree'])
   })
 
+  it('puts the way out last, where a second tap on the menu lands', async () => {
+    open('ambree', {})
+    await askToRemove('Supprimer')
+    const [last] = within(screen.getByRole('dialog')).getAllByRole('button').slice(-1)
+    expect(last).toHaveAccessibleName('Garder la bière')
+  })
+
   it('keeps the beer when the member changes their mind', async () => {
     const page = open('pipeau', {})
     await askToRemove('Supprimer la bière')

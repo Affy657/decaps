@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { reloadOnUpdate } from './reloadOnUpdate'
 
 const CONTROLLER = {} as ServiceWorker
@@ -19,6 +19,7 @@ function openPage(controller: ServiceWorker | null = CONTROLLER) {
     receiveVersion: () => serviceWorker.dispatchEvent(new Event('controllerchange')),
     changePage: (isBroken = false) => {
       for (const [listener] of onPageChange.mock.calls) listener(isBroken)
+      if (!isBroken) vi.runAllTimers()
     },
     touch: () => page.dispatchEvent(new Event('pointerdown')),
     type: () => page.dispatchEvent(new Event('keydown')),
@@ -28,6 +29,23 @@ function openPage(controller: ServiceWorker | null = CONTROLLER) {
 }
 
 describe('reloadOnUpdate', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('lets a page that leaves start its last work, and waits for it', () => {
+    const { reload, receiveVersion, changePage, touch, isBusy } = openPage()
+    touch()
+    receiveVersion()
+    setTimeout(() => isBusy.mockReturnValue(true), 600)
+    changePage()
+    expect(reload).not.toHaveBeenCalled()
+  })
+
   it('opens the new version on a page that nobody has touched yet', () => {
     const { reload, receiveVersion, isResting } = openPage()
     isResting.mockReturnValue(false)

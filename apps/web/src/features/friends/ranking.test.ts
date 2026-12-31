@@ -48,6 +48,11 @@ describe('myRankAmong', () => {
     ]
     expect([myRankAmong(piles, 'beers'), myRankAmong(piles, 'styles')]).toEqual([2, 1])
   })
+
+  it('gives no rank to a member who has nothing yet', () => {
+    const piles = [pileWith({ beerCount: 0 }), pileWith({ isYou: true, beerCount: 0 })]
+    expect(myRankAmong(piles, 'beers')).toBeNull()
+  })
 })
 
 describe('foldRanking', () => {

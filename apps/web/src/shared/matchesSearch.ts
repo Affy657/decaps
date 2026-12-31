@@ -15,6 +15,7 @@ export function holdsWords(text: string, words: string): boolean {
 }
 
 export function matchesSearch(search: string): (name: string) => boolean {
-  const words = plain(search).split(/\s+/)
-  return (name) => words.every((word) => plain(name).includes(word))
+  const words = wordsOf(search)
+  const parts = words.length === 0 ? [plain(search).trim()] : words
+  return (name) => parts.every((part) => plain(name).includes(part))
 }

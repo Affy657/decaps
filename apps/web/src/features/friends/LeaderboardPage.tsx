@@ -99,7 +99,7 @@ export function FriendsLeaderboardPage() {
           return (
             <div className={styles.page}>
               <MyPlace
-                places={places}
+                places={myRankAmong(piles, statistic) === null ? [] : places}
                 among={friends.amongFriends}
                 risesAs={`friendsRank-${statistic}`}
               >

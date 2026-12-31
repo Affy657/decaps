@@ -138,11 +138,17 @@ export function playRound(canvas: HTMLCanvasElement, game: Game): () => void {
     else pointAt(clientX)
   }
   const follow = ({ pointerId, pointerType, clientX }: PointerEvent) => {
-    if (pointerType !== 'touch') pointAt(clientX)
-    else if (finger?.id === pointerId) {
-      round = aimAt(round, round.aim + (clientX - finger.x) * SLIDE_GAIN)
-      finger = { id: pointerId, x: clientX }
+    if (pointerType !== 'touch') {
+      pointAt(clientX)
+      return
     }
+    finger ??= { id: pointerId, x: clientX }
+    if (finger.id !== pointerId) return
+    round = aimAt(round, round.aim + (clientX - finger.x) * SLIDE_GAIN)
+    finger = { id: pointerId, x: clientX }
+  }
+  const lift = ({ pointerId }: PointerEvent) => {
+    if (finger?.id === pointerId) finger = null
   }
   const pause = () => {
     if (document.visibilityState !== 'hidden' || !isStarted || round.finalCount !== null) return
@@ -157,6 +163,8 @@ export function playRound(canvas: HTMLCanvasElement, game: Game): () => void {
   }
   canvas.addEventListener('pointerdown', press, { signal })
   canvas.addEventListener('pointermove', follow, { signal })
+  canvas.addEventListener('pointerup', lift, { signal })
+  canvas.addEventListener('pointercancel', lift, { signal })
   document.addEventListener('visibilitychange', pause, { signal })
   window.addEventListener('keydown', step, { signal })
   window.addEventListener(

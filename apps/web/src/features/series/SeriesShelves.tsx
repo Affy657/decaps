@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, type ComponentType } from 'react'
 import { countFound, type FoundBrewery } from '@/features/breweries/foundBreweries'
 import type { WishedBeer } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -18,11 +18,15 @@ const MOST_CRATES = 8
 const NO_WISH: readonly WishedBeer[] = []
 const NO_BREWERY: readonly FoundBrewery[] = []
 
-const BreweriesInSight = lazy(async () => ({
-  default: (await import('@/features/map/BreweriesInSight')).BreweriesInSight,
-}))
-
 type BreweriesProps = { readonly breweries: readonly FoundBrewery[] }
+
+const BreweriesInSight = lazy<ComponentType<BreweriesProps>>(async () => {
+  try {
+    return { default: (await import('@/features/map/BreweriesInSight')).BreweriesInSight }
+  } catch {
+    return { default: () => null }
+  }
+})
 
 function SmallMap({ breweries }: BreweriesProps) {
   const isDrawn = useIsDrawn()
