@@ -43,7 +43,7 @@ public sealed class TryNotificationTests
         { NotificationKind.BeerTasted, new Notification.BeerTasted(NotificationSender.Of(Adrien), Blonde.Id, Blonde.Name) },
         { NotificationKind.AdditionApproved, new Notification.AdditionApproved(Blonde.Id, Blonde.Name) },
         { NotificationKind.PhotoApproved, new Notification.PhotoApproved(Blonde.Id, Blonde.Name, IsInCatalog: true) },
-        { NotificationKind.ChangeApproved, new Notification.ChangeApproved(Blonde.Id, Blonde.Name) },
+        { NotificationKind.ChangeApproved, new Notification.ChangeApproved(Blonde.Id, Blonde.Name, EarnedFacts: 1) },
     };
 
     private static Notification Several => new Notification.SeveralApproved(NotificationKind.AdditionApproved, Count: 8);

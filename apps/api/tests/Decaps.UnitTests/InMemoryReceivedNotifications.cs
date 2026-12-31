@@ -31,7 +31,8 @@ internal sealed class InMemoryReceivedNotifications : IReceivedNotificationStore
                 Sender: null,
                 Beer: null,
                 received.ReceivedAt,
-                IsNew: !_seen.Contains(received.Id))),
+                IsNew: !_seen.Contains(received.Id),
+                received.EarnedExperience)),
         ]);
 
     public Task<int> CountNewAsync(MemberId recipient, CancellationToken cancellationToken) =>

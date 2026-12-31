@@ -3,7 +3,7 @@ import { toCollectedBeer } from '@/features/collection/collectedBeer'
 import { toCollectedExtra } from '@/features/extras/collectedExtra'
 import { EXTRAS_KEY } from '@/features/extras/useExtras'
 import { RECORD_NAME } from '@/features/game/record'
-import type { OwnedBeer, Tier, TierStep } from '@/shared/api/client'
+import type { OwnedBeer, Recap, Tier, TierStep } from '@/shared/api/client'
 import { writtenCopy } from '@/shared/api/copies'
 import {
   beerChangePath,
@@ -28,7 +28,7 @@ import {
   worldKey,
 } from '@/shared/api/friendKeys'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
-import { answering, BROKEN, DONE, refusing, SILENT } from '@/shared/simulation/simulation'
+import { answering, BROKEN, DONE, onceSent, refusing, SILENT } from '@/shared/simulation/simulation'
 import { writtenNumbers } from '@/shared/shownNumbers'
 import { STRIKES_KNOWN } from '@/shared/strikesKnown'
 import {
@@ -81,6 +81,13 @@ import {
   MANY_NOTIFICATIONS,
   UNCHECKED_NOTIFICATIONS,
 } from './sampleNotifications'
+import {
+  APPROVED_RECAP,
+  FRIENDS_RECAP,
+  LEVEL_RECAP,
+  LONG_ABSENCE_RECAP,
+  LONGEST_RECAP,
+} from './sampleRecap'
 import { placesBy, STRANGERS, worldOf, worldWithMe } from './sampleWorld'
 import { PHOTO } from './sampleReviews'
 import { caseAt } from './simulatedCase'
@@ -324,6 +331,24 @@ export const activityCases = {
 const countingNew = (count: number): SimulatedAnswers => ({
   'GET /me/notifications/new': [answering({ count }), answering({ count: 0 })],
 })
+
+const celebrating = (recap: Recap) =>
+  caseAt(PATHS.collection, {
+    'GET /me/notifications/new': onceSent(
+      'PUT /me/notifications/seen',
+      answering({ count: recap.notifications.length }),
+      answering({ count: 0 }),
+    ),
+    'GET /me/recap': answering(recap),
+  })
+
+export const recapCases = {
+  approvals: celebrating(APPROVED_RECAP),
+  levelGained: celebrating(LEVEL_RECAP),
+  longAbsence: celebrating(LONG_ABSENCE_RECAP),
+  friendsOnly: celebrating(FRIENDS_RECAP),
+  longestNames: celebrating(LONGEST_RECAP),
+}
 
 export const notificationCases = {
   someNew: caseAt(PATHS.activity, {

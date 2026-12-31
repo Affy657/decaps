@@ -19,6 +19,7 @@ import {
 import { NOTHING_TO_COMPLETE } from './sampleGaps'
 import { EVERY_NOTIFICATION } from './sampleNotifications'
 import { TWO_PASSKEYS } from './samplePasskeys'
+import { NOTHING_NEW } from './sampleRecap'
 import {
   BREWERIES,
   BREWERIES_WITHOUT_LOGO,
@@ -49,6 +50,7 @@ export const memberAnswers = (profile: Profile): SimulatedAnswers => ({
   'GET /me/sent-beers': answering(NOTHING_SENT),
   'GET /me/notifications': answering(EVERY_NOTIFICATION),
   'GET /me/notifications/new': answering({ count: 0 }),
+  'GET /me/recap': answering(NOTHING_NEW),
   'PUT /me/notifications/seen': DONE,
   'GET /me/notifications/muted': answering({ kinds: [] }),
   'PUT /me/notifications/muted': DONE,

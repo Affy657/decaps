@@ -173,6 +173,15 @@ export const fr = {
     emptyTitle: 'Rien à signaler',
     emptyText: 'Quand un ami te suit, trinque avec toi ou t’envoie une bière, ça s’affiche ici.',
   },
+  recap: {
+    title: 'Ça a bougé\u00a0!',
+    waiting: (count: number): string => (count > 1 ? 'nouvelles' : 'nouvelle'),
+    open: 'Touche pour décapsuler',
+    others: (count: number) => `et ${countOf(count, 'autre', 'autres')}`,
+    friends: 'On parle de toi\u00a0!',
+    take: 'Je prends\u00a0!',
+    great: 'Trop bien',
+  },
   breweries: {
     found: 'Trouvées',
     toFind: 'À trouver',
@@ -1135,7 +1144,7 @@ export const fr = {
           },
           {
             name: 'Les notifications que tu reçois',
-            text: 'De qui, à quel sujet, quand, et si tu l’as vue, pour te les montrer dans l’appli même si ton téléphone ne les affiche pas. C’est effacé au bout de 30 jours, ou avec ton compte, celui du membre ou la bière concernée.',
+            text: 'De qui, à quel sujet, quand, combien d’infos ont été validées, et si tu l’as vue, pour te les montrer dans l’appli même si ton téléphone ne les affiche pas. C’est effacé au bout de 30 jours, ou avec ton compte, celui du membre ou la bière concernée.',
           },
           {
             name: 'Les bières que tu envoies',
@@ -1313,6 +1322,7 @@ export const fr = {
       collection: 'Collection',
       activity: 'Actualité',
       friends: 'Amis',
+      recap: 'Ce qui a changé',
       receivedNotifications: 'Notifications reçues',
       profile: 'Profil',
       strikes: 'Blâmes',
@@ -1519,6 +1529,13 @@ export const fr = {
         nothingInCommon: 'Rien en commun',
         fewCommonRatings: 'Peu de notes en commun',
         commonBeersFailure: 'Bières en commun en panne',
+      },
+      recap: {
+        approvals: 'Trois validations',
+        levelGained: 'Passage de niveau et capsule',
+        longAbsence: 'Longue absence',
+        friendsOnly: 'Seulement des amis',
+        longestNames: 'Noms et nombres les plus longs',
       },
       receivedNotifications: {
         someNew: 'Trois nouvelles sur la cloche',

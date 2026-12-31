@@ -12,7 +12,7 @@ Replacing the last notification by the next, with the same tag, only works on An
 ## Decision
 
 1. **The phone rings once the approvals of a member have stopped for 10 minutes.** Each new approval starts the 10 minutes again. The members do not wait for each other.
-2. **One approval keeps its sentence**, with the name of the beer. **Several give their number**, "8 de tes ajouts sont validés, merci", and open the page of the notifications. A photo and a fact count as additions.
+2. **One approval keeps its sentence**, with the name of the beer. **Several give their number**, "8 de tes ajouts sont validés, merci", and open the collection, where the cap of [0093](0093-uncap-what-is-new.md) shows what they gave: the page of the notifications would mark them as seen first. A photo and a fact count as additions.
 3. **The app shows each approval at once**, on its own row of the page of the notifications, with its beer. What the member has seen there before the 10 minutes end is left out of the notification, and so are the kinds that they muted.
 4. **The approvals wait in the memory of the server.** Cloud Run gives no processor outside a request, so the check of `/health`, which Google asks every 5 minutes from several places, looks at what has waited long enough. It reads the memory only, and touches the database only when a notification has to leave: Neon still sleeps.
 5. **A server that stops sends what it still holds**, a deployment included.

@@ -1386,6 +1386,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("beer_id");
 
+                    b.Property<int?>("EarnedFacts")
+                        .HasColumnType("integer")
+                        .HasColumnName("earned_facts");
+
                     b.Property<string>("Kind")
                         .IsRequired()
                         .HasMaxLength(120)

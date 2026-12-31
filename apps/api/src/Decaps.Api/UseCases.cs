@@ -65,6 +65,7 @@ internal static class UseCases
             .AddScoped<ReadMemberBeers>()
             .AddScoped<ReadOwnPhoto>()
             .AddScoped<ReadOwnedBeers>()
+            .AddScoped<ReadRecap>()
             .AddScoped<ReadReportedPhoto>()
             .AddScoped<ReadSentBeers>()
             .AddScoped<ReadUsage>()

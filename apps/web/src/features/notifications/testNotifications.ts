@@ -26,5 +26,6 @@ export const received = (
   beer: kind === 'newFollower' ? null : PIPEAU,
   receivedAt: '2026-12-24T12:00:00Z',
   isNew: false,
+  earnedExperience: APPROVALS.has(kind) ? 5 : 0,
   ...facts,
 })

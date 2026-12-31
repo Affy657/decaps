@@ -1,0 +1,71 @@
+.level {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.cap {
+  --cap-size: var(--recap-level-cap-size);
+  --cap-shadow-drop: var(--shadow-drop);
+
+  position: relative;
+  flex: none;
+  width: var(--cap-size);
+  height: var(--cap-size);
+}
+
+.number {
+  font-family: var(--font-family-title);
+  font-size: min(var(--fitting-size), var(--font-size-cap-xl));
+  line-height: 1;
+}
+
+.slapped {
+  display: block;
+  animation: slap var(--reveal-level-cap) ease-out both;
+}
+
+.words {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.name {
+  font: var(--font-label);
+  font-size: var(--font-size-lg);
+  text-wrap: balance;
+}
+
+.fill {
+  --reveal-level-at: var(--recap-level-at);
+}
+
+.nextFill {
+  --reveal-level-at: var(--reveal-level);
+}
+
+.next {
+  font-size: var(--font-size-sm);
+}
+
+.notYet {
+  visibility: hidden;
+}
+
+@keyframes slap {
+  0% {
+    opacity: 0;
+    transform: scale(2.4) rotate(-16deg);
+  }
+
+  55% {
+    opacity: 1;
+    transform: scale(0.92) rotate(2deg);
+  }
+
+  100% {
+    transform: none;
+  }
+}

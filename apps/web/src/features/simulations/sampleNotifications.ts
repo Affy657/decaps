@@ -23,7 +23,7 @@ const senderOf = (kind: NotificationKind, place: number): ReceivedNotification['
   return { username, badgeColor, tier, photo }
 }
 
-const received = (
+export const received = (
   kind: NotificationKind,
   place: number,
   daysAgo: number,
@@ -44,6 +44,7 @@ const received = (
         },
   receivedAt: daysFromNow(-daysAgo),
   isNew: place < NEW_ONES,
+  earnedExperience: kind.endsWith('Approved') ? 5 : 0,
 })
 
 export const EVERY_NOTIFICATION: ReceivedNotification[] = KINDS.map((kind, place) =>
@@ -57,7 +58,7 @@ const hideBeer = ({ beer, ...notification }: ReceivedNotification): ReceivedNoti
 
 export const UNCHECKED_NOTIFICATIONS: ReceivedNotification[] = EVERY_NOTIFICATION.map(hideBeer)
 
-const written = (kind: NotificationKind, place: number): ReceivedNotification => {
+export const written = (kind: NotificationKind, place: number): ReceivedNotification => {
   const { sender, beer, ...notification } = received(kind, place, place / 4)
   return {
     ...notification,
