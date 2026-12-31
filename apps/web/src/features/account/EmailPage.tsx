@@ -8,7 +8,8 @@ import { PATHS } from '@/shared/paths'
 import { ArrivalScreen } from './ArrivalScreen'
 import styles from './form.module.css'
 import { readInvitation } from './invitation'
-import { InvitationReminder } from './InvitationReminder'
+import { withAccount } from './knownAccount'
+import { NoAccountLink } from './NoAccountLink'
 import { readPendingCode } from './pendingCode'
 import { useSendCode } from './useSendCode'
 
@@ -26,6 +27,7 @@ export function EmailPage() {
   const sending = useSendCode()
   const [email, setEmail] = useState('')
 
+  const goBack = () => void navigate(withAccount(PATHS.home))
   const enterCode = () => void navigate(PATHS.code)
   const submit = (event: SubmitEvent) => {
     event.preventDefault()
@@ -36,7 +38,7 @@ export function EmailPage() {
   }
 
   return (
-    <ArrivalScreen title={texts.signIn.emailTitle} onBack={() => void navigate(PATHS.home)}>
+    <ArrivalScreen title={texts.signIn.emailTitle} onBack={goBack}>
       <form className={styles.form} noValidate onSubmit={submit}>
         <Field label={texts.signIn.email} error={problemText(sending.error, texts)}>
           {(control) => (
@@ -54,7 +56,7 @@ export function EmailPage() {
         <Button type="submit" fullWidth loading={sending.isPending}>
           {texts.signIn.sendCode}
         </Button>
-        <InvitationReminder />
+        <NoAccountLink />
       </form>
     </ArrivalScreen>
   )

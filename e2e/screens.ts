@@ -53,10 +53,12 @@ const openThen = thenTouching(openAsMember)
 export const SCREENS = [
   ...[
     '/',
+    '/?account=yes',
     '/privacy',
     '/legal',
     '/app/sign-in',
     '/app/sign-in/code',
+    '/app/sign-in/invitation',
     '/app/new-profile',
     '/lucas',
     '/beers/beer-of-a-friend',

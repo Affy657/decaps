@@ -101,6 +101,17 @@ test('an invited person goes from the link to a new profile', async ({ page }) =
   await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()
 })
 
+test('a visitor without an invitation pastes the link of a friend', async ({ page, baseURL }) => {
+  await openAsVisitor(page, '/')
+  await page.getByRole('link', { name: 'J’ai une invitation' }).click()
+  await expect(page.getByRole('heading', { name: 'Il te manque l’invitation' })).toBeFocused()
+  await page.getByLabel('Lien d’invitation').fill(`Viens ! ${baseURL}/lucas?invitation=secret`)
+  await page.getByRole('button', { name: 'Continuer' }).click()
+  await expect(page).toHaveURL('/lucas')
+  await expect(page.getByRole('link', { name: 'Continuer avec Google' })).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('invitation'))).toBe('secret')
+})
+
 test('the back button turns the pages of the tour after a sign-up with Google', async ({
   page,
 }) => {
@@ -145,6 +156,7 @@ test('a member comes back from Google to the collection', async ({ page }) => {
   })
   await answerCollection(page)
   await page.goto('/')
+  await page.getByRole('link', { name: 'J’ai déjà un compte' }).click()
   await page.getByRole('link', { name: 'Continuer avec Google' }).click()
   await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()
   await expect(page).toHaveURL('/app/collection')

@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**The home says when the invitation is missing**: without one, it first asks whether you have an invitation or an account. The link that a friend sent can be pasted, and a Google account that is not known yet leads there too.",
+  "news": {
+    "fr": "Ton ami n’arrive pas à s’inscrire ? Il peut maintenant coller ton lien d’invitation dans l’appli.",
+    "en": "Your friend can’t sign up? They can now paste your invitation link in the app."
+  }
+}

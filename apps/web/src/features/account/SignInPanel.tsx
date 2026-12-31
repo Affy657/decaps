@@ -1,9 +1,10 @@
 import { clsx } from 'clsx'
-import { KeyRound } from 'lucide-react'
+import { KeyRound, Link2 } from 'lucide-react'
 import { useMemo, type ReactNode } from 'react'
-import { useLoaderData } from 'react-router'
+import { useLoaderData, useLocation, useSearchParams } from 'react-router'
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
+import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { Problem } from '@/shared/page/Problem'
 import { PATHS } from '@/shared/paths'
@@ -11,7 +12,8 @@ import { useSimulation } from '@/shared/simulation/useSimulation'
 import { isEmbeddedBrowser } from './embeddedBrowser'
 import { GoogleFailure } from './GoogleFailure'
 import { GoogleMark } from './GoogleMark'
-import { canAskForPasskey, knownPasskey } from './knownPasskey'
+import { saysAccount, withAccount } from './knownAccount'
+import { canAskForPasskey, canUseKnownPasskey } from './knownPasskey'
 import type { VisitorData } from './receiveVisitor'
 import styles from './SignInPanel.module.css'
 import { usePasskeySignIn } from './usePasskeySignIn'
@@ -20,9 +22,8 @@ function WaysToSignIn({ googleAddress }: { readonly googleAddress: string }) {
   const { home } = useTexts()
   const isSimulated = useSimulation() !== null
   const isEmbedded = isEmbeddedBrowser()
-  const canAsk = canAskForPasskey()
   const passkey = usePasskeySignIn()
-  const knowsOne = useMemo(() => canAsk && knownPasskey() !== null, [canAsk])
+  const knowsOne = useMemo(() => canUseKnownPasskey(), [])
   const signIn = () => passkey.mutate()
 
   return (
@@ -45,7 +46,7 @@ function WaysToSignIn({ googleAddress }: { readonly googleAddress: string }) {
       <ButtonLink to={PATHS.signIn} variant={isEmbedded ? 'secondary' : 'ghost'}>
         {home.signInByEmail}
       </ButtonLink>
-      {!knowsOne && canAsk && (
+      {!knowsOne && canAskForPasskey() && (
         <Button variant="ghost" loading={passkey.isPending} onClick={signIn}>
           {home.havePasskey}
         </Button>
@@ -54,17 +55,40 @@ function WaysToSignIn({ googleAddress }: { readonly googleAddress: string }) {
   )
 }
 
+function Question() {
+  const { home } = useTexts()
+  const { pathname } = useLocation()
+  return (
+    <>
+      <ButtonLink to={PATHS.invitation}>
+        <Link2 aria-hidden="true" />
+        {home.haveInvitation}
+      </ButtonLink>
+      <ButtonLink to={withAccount(pathname)} variant="secondary">
+        {home.haveAccount}
+      </ButtonLink>
+    </>
+  )
+}
+
 export function SignInPanel({ children }: { readonly children: ReactNode }) {
   const { about, home } = useTexts()
-  const { googleAddress, problem } = useLoaderData<VisitorData>()
+  const { googleAddress, isAsked, problem } = useLoaderData<VisitorData>()
+  const [address] = useSearchParams()
   return (
     <div className={styles.panel} data-surface="light">
       {problem === null ? (
-        <div className={styles.words}>{children}</div>
+        <div
+          ref={saysAccount(address) ? focusOnMount : undefined}
+          tabIndex={-1}
+          className={styles.words}
+        >
+          {children}
+        </div>
       ) : (
         <GoogleFailure problem={problem} />
       )}
-      <WaysToSignIn googleAddress={googleAddress} />
+      {isAsked ? <Question /> : <WaysToSignIn googleAddress={googleAddress} />}
       <p className={styles.legal}>{home.legal}</p>
       <nav className={styles.about} aria-label={about.title}>
         <ButtonLink variant="ghost" to={PATHS.privacy}>

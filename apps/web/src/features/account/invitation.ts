@@ -1,22 +1,25 @@
-import { keep, readKept } from '@/shared/storage'
+import { forget, keep, readKept } from '@/shared/storage'
 
 const INVITATION = 'invitation'
 
-const isEmpty = (code: string) => code.trim() === ''
+export const isInvitation = (code: string | null): code is string =>
+  code !== null && code.trim() !== ''
 
 export function readInvitation(): string | null {
   const code = readKept(INVITATION)
-  return code === null || isEmpty(code) ? null : code
+  return isInvitation(code) ? code : null
 }
 
 export function keepInvitation(code: string): void {
-  if (!isEmpty(code)) keep(INVITATION, code)
+  if (isInvitation(code)) keep(INVITATION, code)
 }
+
+export const forgetInvitation = () => forget(INVITATION)
 
 export const invitationIn = (address: URLSearchParams): string | null => address.get(INVITATION)
 
 export const invitationAfter = (asked: string | null): string | null =>
-  asked === null || isEmpty(asked) ? readInvitation() : asked
+  isInvitation(asked) ? asked : readInvitation()
 
 export const withInvitation = (address: string, invitation: string): string =>
   `${address}?${new URLSearchParams({ [INVITATION]: invitation }).toString()}`

@@ -59,5 +59,6 @@ test('a member creates the passkey that the app offers, signs in with it, then d
   await press(page, 'Supprimer')
   await expect(page.getByText('Tu n’en as pas encore.')).toBeVisible()
   await signOut(page)
+  await page.getByRole('link', { name: 'J’ai déjà un compte' }).click()
   await expect(page.getByRole('button', { name: 'J’ai déjà une passkey' })).toBeVisible()
 })

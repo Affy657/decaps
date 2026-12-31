@@ -1,10 +1,11 @@
+import { useLoaderData } from 'react-router'
 import { photoOf } from '@/features/beers/beerPhotos'
 import { FoamBank } from '@/shared/components/Foam/FoamBank'
 import { Rays } from '@/shared/components/Rays/Rays'
 import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './HomePage.module.css'
-import { readInvitation } from './invitation'
+import type { VisitorData } from './receiveVisitor'
 import { SignInPanel } from './SignInPanel'
 
 const BEERS = [
@@ -15,7 +16,8 @@ const BEERS = [
 
 function Welcome() {
   const { home } = useTexts()
-  if (readInvitation() !== null) return <p>{home.promise}</p>
+  const { isAsked } = useLoaderData<VisitorData>()
+  if (!isAsked) return <p>{home.promise}</p>
   return (
     <>
       <h2>{home.betaTitle}</h2>

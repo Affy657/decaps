@@ -58,6 +58,13 @@ const visitorRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('@/features/account/signInPages')).CodePage }),
   },
   {
+    path: PATHS.invitation,
+    ...named(({ invitation }) => invitation.missing),
+    lazy: async () => ({
+      Component: (await import('@/features/account/signInPages')).InvitationPage,
+    }),
+  },
+  {
     path: PATHS.googleReturn,
     ...named(({ common }) => common.loading),
     loader: receiveGoogleReturn,
