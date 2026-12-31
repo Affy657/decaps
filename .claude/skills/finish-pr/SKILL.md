@@ -80,6 +80,6 @@ A version is one commit, and it goes online exactly as its pull request tested i
    gh api -X PUT repos/Affy657/decaps/pulls/<number>/merge -f merge_method=merge -f sha=<release commit> -f commit_title='chore(release): merge X.Y.Z (#<number>)'
    ```
 
-4. Start `Release`. Until the beta opens, it needs no yes, see [0043](../../../docs/adr/0043-versions-without-asking-until-the-beta.md). After that, ask Adrien for each version. It does not wait for the CI of `master`.
+4. Start `Release`. During the beta, it needs no yes, see [0091](../../../docs/adr/0091-versions-without-asking-during-the-beta.md). After that, ask Adrien for each version. It does not wait for the CI of `master`.
 5. Give the version back to `next`, with a pull request from `master` to `next` merged by a **merge commit** too. Otherwise its changes would be told again in the following version.
 6. Tell Adrien what went online and what to try, with a screenshot of each screen that changed. The browser tests already take them: `e2e/phoneSizes.spec.ts` for the screens and `e2e/simulations.spec.ts` for the cases of the blue flask, run with `--project=narrow-android --output <folder>` and `-g <name of the screen>`. Choose a case with content rather than an empty form.
