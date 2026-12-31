@@ -39,7 +39,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0031](0031-send-a-beer-to-a-friend.md) | Send a beer to a friend | Accepted |
 | [0032](0032-strikes.md) | Strikes for abuse | Accepted |
 | [0033](0033-merge-in-parallel.md) | Pull requests merge without waiting for each other | Accepted |
-| [0034](0034-simulated-cases.md) | Simulated cases for the admin | Accepted |
+| [0034](0034-simulated-cases.md) | Simulated cases for the admin | Accepted, completed by 0085 |
 | [0035](0035-adrien-approves-each-version.md) | Adrien says yes to each version before it goes online | Accepted |
 | [0036](0036-release-from-a-frozen-commit.md) | A version leaves from a frozen commit, while the others merge | Accepted |
 | [0037](0037-gather-on-next.md) | Until the beta opens, the changes gather on `next` and are tested together | Accepted |
@@ -90,6 +90,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0082](0082-the-celebration-comes-with-the-scan.md) | The celebration comes with the scan | Accepted |
 | [0083](0083-joke-about-what-is-not-a-beer.md) | Joke about what is not a beer | Accepted |
 | [0084](0084-open-on-the-phones-stuck-on-ios-16.md) | Open on the phones stuck on iOS 16 | Accepted |
+| [0085](0085-the-test-cases-stay-off-the-site.md) | The test cases stay off the site online | Accepted |
 
 ## Format
 

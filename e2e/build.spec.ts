@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page, type Response } from '@playwright/test'
 import { openAsMember, openAsVisitor } from './account'
+import { openAsAdmin } from './admin'
 import { showToCamera } from './camera'
 import { collectConsoleErrors } from './console'
 
@@ -75,6 +76,15 @@ test('the build leaves out the component gallery', async ({ page }) => {
   )
   await page.goto('/design')
   await expect(page.getByRole('heading', { name: 'Ce membre n’existe pas' })).toBeVisible()
+})
+
+test('the build leaves out the test cases, even for the admin', async ({ page }) => {
+  await openAsAdmin(page, '/app/admin/reviews')
+  await page.waitForLoadState('networkidle')
+  await expect(page.getByRole('button', { name: 'Tester un cas' })).toHaveCount(0)
+  const worker = await (await page.request.get('/sw.js')).text()
+  expect(worker).toContain('BeerPage')
+  expect(worker).not.toMatch(/TestButton|SimulationSheet/)
 })
 
 test('the build registers its service worker', async ({ page, browserName }) => {

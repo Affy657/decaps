@@ -1,6 +1,6 @@
 # 0034 Simulated cases for the admin
 
-- Status: Accepted
+- Status: Accepted, completed by [0085](0085-the-test-cases-stay-off-the-site.md), which takes the flask off the site online and keeps its code
 - Date: 2026-12-28
 
 ## Context
