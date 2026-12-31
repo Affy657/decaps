@@ -37,7 +37,7 @@ Everything that grows has a limit, chosen for its place when the screen is writt
 - **Text grows with the text size of the phone, drawings do not.** A `--font-size-*` is in `rem`. A gap, a cap, a photo or a bar is in `--phone-rem`, which hardly grows, so the words get the room. A word written on a cap takes a `--font-size-cap-*`.
 - **Two levels of colors**: `--p-*` primitives never leave `tokens.css`, modules use the roles (`--color-*`).
 - A role is declared once, with `light-dark()`. The theme follows the phone, unless the member chooses one in the settings.
-- **An element with its own `color-scheme` carries `data-own-scheme`**, as the bottom bar does. Without it, its colors are right on the development server and wrong once built, see [0084](../../docs/adr/0084-open-on-the-phones-stuck-on-ios-16.md).
+- **An element with its own `color-scheme` carries `data-own-scheme`**, as the viewfinder of the scan does. Without it, its colors are right on the development server and wrong once built, see [0084](../../docs/adr/0084-open-on-the-phones-stuck-on-ios-16.md).
 - **The oldest phone runs iOS 16.4.** Look for the first Safari of a new property. A drawing shrinks with `scale`, never `zoom`. A `fieldset` is a flex column, never a grid, which writes its `legend` one word per line there.
 - `:hover` lives inside `@media (hover: hover)`.
 

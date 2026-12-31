@@ -1,11 +1,7 @@
 import { expect, test, type Locator } from '@playwright/test'
 import { answerMember, openAsMember } from './account'
-import { openAsAdmin } from './admin'
 import { EXTREME_SCREENS } from './extremes'
 import { watchNextMove } from './moves'
-
-const WHITE = 'rgb(255, 255, 255)'
-const BROWN = 'rgb(58, 26, 12)'
 
 const topOf = (part: Locator) => part.evaluate((element) => element.getBoundingClientRect().top)
 
@@ -58,26 +54,4 @@ test('the bottom bar shows the new page at once, without moving', async ({ page 
   const move = watchNextMove(page, 'bottom-bar')
   await page.getByRole('link', { name: 'Profil' }).click()
   expect(await move).toEqual({ isShown: true, movingParts: [] })
-})
-
-test('the admin tries the brown bar on the whole app, until they switch it off', async ({
-  page,
-}) => {
-  const colorOfBar = () =>
-    page
-      .getByRole('navigation', { name: 'Navigation' })
-      .evaluate((bar) => getComputedStyle(bar).backgroundColor)
-  const flip = async () => {
-    await page.getByRole('button', { name: 'Tester un cas' }).click()
-    await page.getByRole('switch', { name: 'Barre du bas brune' }).click()
-    await page.getByRole('button', { name: 'Fermer' }).click()
-  }
-  await openAsAdmin(page, '/app/profile')
-  expect(await colorOfBar()).toBe(WHITE)
-  await flip()
-  await expect.poll(colorOfBar).toBe(BROWN)
-  await page.goto('/app/friends')
-  await expect.poll(colorOfBar).toBe(BROWN)
-  await flip()
-  await expect.poll(colorOfBar).toBe(WHITE)
 })

@@ -15,10 +15,6 @@
   view-transition-name: bottom-bar;
 }
 
-:root[data-bottom-bar='brown'] .bar {
-  color-scheme: dark;
-}
-
 .tabs {
   display: flex;
   align-items: start;
