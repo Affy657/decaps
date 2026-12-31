@@ -1,8 +1,0 @@
-{
-  "kind": "added",
-  "changelog": "**A window offers to install the app** on the phone, once the tour is over. Closed, it comes back a single time, a week later.",
-  "news": {
-    "fr": "Installe Décaps’ sur ton écran d’accueil : une fenêtre te le propose et te montre comment faire.",
-    "en": "Install Décaps’ on your home screen: a window offers it and shows you how."
-  }
-}
