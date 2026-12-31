@@ -94,7 +94,7 @@
 .content {
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--space-3) var(--page-gutter) calc(var(--space-6) + var(--safe-bottom));
+  padding: var(--space-3) var(--page-gutter) var(--page-end);
 }
 
 .content:has(+ .footer) {

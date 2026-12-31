@@ -22,7 +22,7 @@ function AddBrewery() {
   const admin = useAdminTexts()
   return (
     <ButtonLink to={NEW_BREWERY_PATH}>
-      <Plus className={styles.icon} aria-hidden="true" />
+      <Plus aria-hidden="true" />
       {admin.addBrewery}
     </ButtonLink>
   )
@@ -48,7 +48,7 @@ function BreweryList({ breweries }: { readonly breweries: readonly BreweryEntry[
                   key={brewery.id}
                   picture={
                     <Cap>
-                      <Factory className={styles.icon} />
+                      <Factory />
                     </Cap>
                   }
                   title={brewery.name}

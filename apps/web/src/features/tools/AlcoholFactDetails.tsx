@@ -19,7 +19,7 @@ export function AlcoholFactDetails({ topic, calls, sources }: AlcoholFact) {
           variant={isUrgent ? 'primary' : 'ghost'}
           to={callAddress(phoneNumber)}
         >
-          <Phone className={styles.icon} aria-hidden="true" />
+          <Phone aria-hidden="true" />
           {alcoholFacts.call(phoneNumber)}
         </ButtonLink>
       ))}

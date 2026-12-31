@@ -1,8 +1,10 @@
+import { clsx } from 'clsx'
 import { Link } from 'react-router'
 import { BeerFrame } from '@/features/beers/BeerFrame'
 import { RatingCap } from '@/features/beers/RatingCap'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { beerPath } from '@/shared/paths'
+import textStyles from '@/styles/text.module.css'
 import type { RatedByBoth } from './agreement'
 import styles from './MostDivisive.module.css'
 
@@ -29,7 +31,7 @@ export function MostDivisive({ rated, username }: MostDivisiveProps) {
         <span className={styles.theirs}>
           <RatingCap rating={theirRating} place="row" />
         </span>
-        <span className={styles.name}>{beer.name}</span>
+        <span className={clsx(textStyles.clamped, styles.name)}>{beer.name}</span>
       </Link>
     </>
   )

@@ -1,0 +1,12 @@
+.content {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.promise {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-bottom: var(--space-2);
+  font-weight: var(--font-weight-bold);
+}

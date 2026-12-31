@@ -1,7 +1,9 @@
+import { clsx } from 'clsx'
 import { useCollectionQuery } from '@/features/collection/useCollection'
 import { WithInfo } from '@/shared/components/WithInfo/WithInfo'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
 import { useTexts } from '@/shared/i18n/useTexts'
+import surfaceStyles from '@/styles/surface.module.css'
 import {
   commonTastesOf,
   FEWEST_RATED_BEERS,
@@ -33,7 +35,7 @@ export function Agreement({ username }: { readonly username: string }) {
     text: comparison.tastesRule(FEWEST_RATED_BEERS, PERCENT_LOST_PER_STAR),
   }
   return (
-    <div className={styles.agreement} data-surface="light">
+    <div className={clsx(surfaceStyles.raised, styles.agreement)} data-surface="light">
       {both && (
         <WithInfo info={rule}>
           <AgreementBar tastes={commonTastesOf(both.mine, both.theirs)} />

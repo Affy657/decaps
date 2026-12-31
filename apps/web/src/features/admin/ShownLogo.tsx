@@ -21,7 +21,7 @@ export function ShownLogo({ brewery: { id, name, logo } }: ShownLogoProps) {
         texts={admin.removeLogo}
         change={removal}
         variant="ghostDanger"
-        icon={<Trash2 className={styles.icon} aria-hidden="true" />}
+        icon={<Trash2 aria-hidden="true" />}
         onConfirm={() => removal.mutate(undefined)}
       />
     </div>

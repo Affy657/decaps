@@ -68,11 +68,11 @@ export function MemberMenu({ member }: { readonly member: MemberProfile }) {
     <ActionsMenu {...menu} title={username}>
       <div className={styles.actions}>
         <Button variant="secondary" fullWidth onClick={() => setStep('report')}>
-          <Flag className={styles.icon} aria-hidden="true" />
+          <Flag aria-hidden="true" />
           {report.open(username)}
         </Button>
         <Button variant="danger" fullWidth onClick={() => setStep('block')}>
-          <Ban className={styles.icon} aria-hidden="true" />
+          <Ban aria-hidden="true" />
           {block.open(username)}
         </Button>
       </div>

@@ -17,13 +17,6 @@
   box-shadow: var(--shadow-focus);
 }
 
-.icon,
-.chevron {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
-}
-
 .chevron {
   margin-left: auto;
 }

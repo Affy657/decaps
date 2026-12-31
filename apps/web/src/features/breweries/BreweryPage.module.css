@@ -21,13 +21,6 @@
   list-style: none;
 }
 
-.tiles {
-  display: grid;
-  grid-template-columns: var(--beer-columns);
-  gap: var(--space-5) var(--space-3);
-  list-style: none;
-}
-
 .none {
   font: var(--font-section);
   text-align: center;

@@ -32,11 +32,6 @@
   transform: translateX(-50%);
 }
 
-.icon {
-  width: var(--icon-size);
-  height: var(--icon-size);
-}
-
 .pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

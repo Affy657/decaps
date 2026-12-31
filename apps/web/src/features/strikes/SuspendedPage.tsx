@@ -41,7 +41,7 @@ export function SuspendedPage({ deletionAt }: { readonly deletionAt: string }) {
           loading={signingOut.isPending}
           onClick={() => signingOut.mutate()}
         >
-          <LogOut className={styles.icon} aria-hidden="true" />
+          <LogOut aria-hidden="true" />
           {settings.signOut}
         </Button>
         <DeleteAccount />

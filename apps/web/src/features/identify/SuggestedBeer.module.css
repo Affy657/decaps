@@ -19,11 +19,7 @@
 }
 
 .name {
-  display: -webkit-box;
-  overflow: hidden;
   font-weight: var(--font-weight-bold);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--name-lines);
 }
 
 .facts {

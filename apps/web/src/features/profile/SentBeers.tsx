@@ -1,8 +1,10 @@
+import { clsx } from 'clsx'
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import type { OwnAddition, ReviewStatus } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
+import surfaceStyles from '@/styles/surface.module.css'
 import styles from './SentBeers.module.css'
 import { useOwnAdditions } from './useOwnAdditions'
 
@@ -14,7 +16,7 @@ export function SentBeers() {
   const { data: additions = [] } = useOwnAdditions()
   if (additions.length === 0) return null
   return (
-    <Link className={styles.sent} to={PATHS.sentBeers}>
+    <Link className={clsx(surfaceStyles.raised, styles.sent)} to={PATHS.sentBeers}>
       <span className={styles.words}>
         <span className={styles.title}>{sentBeers.title}</span>{' '}
         {sentBeers.count(
@@ -23,7 +25,7 @@ export function SentBeers() {
           countOf(additions, 'rejected'),
         )}
       </span>
-      <ChevronRight className={styles.chevron} aria-hidden="true" />
+      <ChevronRight aria-hidden="true" />
     </Link>
   )
 }

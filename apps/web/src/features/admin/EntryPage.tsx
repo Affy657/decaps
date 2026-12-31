@@ -61,7 +61,7 @@ function DeleteEntry({ entry, onDeleted }: EntryProps) {
       texts={{ ...deleteBeer, text: deleteBeer.text(entry.memberCount) }}
       change={deletion}
       variant="ghostDanger"
-      icon={<Trash2 className={styles.icon} aria-hidden="true" />}
+      icon={<Trash2 aria-hidden="true" />}
       onConfirm={() => deletion.mutate(undefined, { onSuccess: onDeleted })}
     />
   )
@@ -87,7 +87,7 @@ function Entry({ entry, onDeleted }: EntryProps) {
           <EntryInfo entry={entry} />
           <EntryCodes entry={entry} />
           <ButtonLink to={mergePath(entry)} variant="ghost">
-            <Merge className={styles.icon} aria-hidden="true" />
+            <Merge aria-hidden="true" />
             {admin.mergeThis}
           </ButtonLink>
           <DeleteEntry entry={entry} onDeleted={onDeleted} />

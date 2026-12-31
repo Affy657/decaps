@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Button } from '@/shared/components/Button/Button'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { useTexts } from '@/shared/i18n/useTexts'
+import offer from './offer.module.css'
 import styles from './PasskeyOfferSheet.module.css'
 import { closePasskeyOffer } from './passkeyOffer'
 import { Problem } from './Problem'
@@ -31,8 +32,8 @@ export function PasskeyOfferSheet() {
       closeLabel={common.close}
       onClose={close}
     >
-      <div className={styles.content}>
-        <div className={styles.promise}>
+      <div className={offer.content}>
+        <div className={offer.promise}>
           <Fingerprint className={styles.icon} aria-hidden="true" />
           <output>{isCreated ? passkeys.createdText : passkeys.offerText}</output>
         </div>

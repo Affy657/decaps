@@ -1,6 +1,8 @@
+import { clsx } from 'clsx'
 import { EntryFrame } from '@/features/beers/EntryFrame'
 import type { BeerSuggestion } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
+import textStyles from '@/styles/text.module.css'
 import styles from './SuggestedBeer.module.css'
 import { suggestedFacts } from './suggestedFacts'
 
@@ -12,7 +14,7 @@ export function SuggestedBeer({ beer }: { readonly beer: BeerSuggestion }) {
         <EntryFrame beer={beer} />
       </span>
       <span className={styles.words}>
-        <span className={styles.name}>{beer.name}</span>{' '}
+        <span className={clsx(textStyles.clamped, styles.name)}>{beer.name}</span>{' '}
         {facts !== '' && <span className={styles.facts}>{facts}</span>}
       </span>
     </span>

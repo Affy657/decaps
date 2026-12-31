@@ -90,7 +90,7 @@ export function NewEntryForm({ id, brand, moved, onCreated }: NewEntryFormProps)
       )}
       <Problem error={creation.error} />
       <Button type="submit" fullWidth loading={creation.isPending}>
-        <Check className={styles.icon} aria-hidden="true" />
+        <Check aria-hidden="true" />
         {admin.createBeer}
       </Button>
     </form>

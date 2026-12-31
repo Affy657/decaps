@@ -16,7 +16,7 @@ export function InfoButton({ title, text }: Explanation) {
         aria-label={common.about(title)}
         onClick={() => setIsOpen(true)}
       >
-        <Info className={styles.icon} aria-hidden="true" />
+        <Info aria-hidden="true" />
       </button>
       <InfoSheet open={isOpen} title={title} onClose={() => setIsOpen(false)}>
         <p>{text}</p>

@@ -23,7 +23,7 @@ export function DrunkBeers({ drinks, choices, now, onRemove }: DrunkBeersProps) 
     return bloodAlcohol.facts(time, beer.volume(centiliters), beer.alcohol(alcoholByVolume))
   }
   return (
-    <ul className={styles.drinks}>
+    <ul>
       {drinks.map((drink, place) => {
         const name = drink.name ?? bloodAlcohol.unnamed
         return (

@@ -24,13 +24,6 @@
   flex: 1 1 auto;
 }
 
-.name {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--name-lines);
-}
-
 .formats {
   display: flex;
   align-items: center;
@@ -77,12 +70,6 @@
 .country {
   color: var(--color-text-muted);
   font-weight: var(--font-weight-medium);
-}
-
-.icon {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
 }
 
 .color {

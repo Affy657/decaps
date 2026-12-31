@@ -6,6 +6,7 @@ import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { usePageTexts, type PageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
+import textStyles from '@/styles/text.module.css'
 import pages from './AdminPages.module.css'
 import { entryPath, knownBreweryPath } from './adminPaths'
 import { AdminRow } from './AdminRow'
@@ -28,8 +29,8 @@ function SourceLink({ source }: { readonly source: string }) {
   const site = siteOf(source)
   return (
     <ButtonLink variant="ghost" to={source} inNewTab ariaLabel={assistant.seeSource(site)}>
-      <ExternalLink className={pages.icon} aria-hidden="true" />
-      <span className={styles.site}>{site}</span>
+      <ExternalLink aria-hidden="true" />
+      <span className={clsx(textStyles.clamped, styles.site)}>{site}</span>
     </ButtonLink>
   )
 }
@@ -67,7 +68,7 @@ function FactRow({ fact, readAt }: FactRowProps) {
     <AdminRow
       picture={
         <Cap>
-          <Icon className={pages.icon} />
+          <Icon />
         </Cap>
       }
       title={entryName}

@@ -11,6 +11,7 @@ import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
+import layoutStyles from '@/styles/layout.module.css'
 import { FollowButton } from './FollowButton'
 import { GhostMember, GhostMemberWords } from './GhostMember'
 import { Loaded } from './Loaded'
@@ -58,7 +59,7 @@ export function MemberPage({ seriesFigure }: { readonly seriesFigure: ReactNode 
         <main className={styles.page}>
           <Bubbles moving behindPage />
           <MemberHeader member={member.data} />
-          <div className={styles.content}>
+          <div className={layoutStyles.fillingColumn}>
             <Loaded query={member} loading={<GhostMember />}>
               {(profile) => <MemberDetails member={profile} seriesFigure={seriesFigure} />}
             </Loaded>

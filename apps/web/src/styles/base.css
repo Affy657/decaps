@@ -47,6 +47,12 @@ a {
   touch-action: manipulation;
 }
 
+:where(.lucide) {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
 body::before {
   position: fixed;
   top: 0;

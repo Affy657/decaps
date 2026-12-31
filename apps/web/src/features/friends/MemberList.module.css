@@ -52,9 +52,3 @@
 .count {
   font-weight: var(--font-weight-bold);
 }
-
-.chevron {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
-}

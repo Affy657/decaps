@@ -20,9 +20,3 @@
 .beer:focus-visible {
   box-shadow: var(--shadow-focus);
 }
-
-.icon {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
-}

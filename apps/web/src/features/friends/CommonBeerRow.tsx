@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { Link } from 'react-router'
 import { BeerFrame } from '@/features/beers/BeerFrame'
 import { OpenedBeer } from '@/features/beers/OpenedBeer'
@@ -5,6 +6,7 @@ import { RatingCap } from '@/features/beers/RatingCap'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { NearbyItem } from '@/shared/nearby/NearbyItem'
 import { beerPath } from '@/shared/paths'
+import textStyles from '@/styles/text.module.css'
 import type { CommonBeer } from './commonBeers'
 import styles from './CommonBeerRow.module.css'
 
@@ -30,7 +32,7 @@ export function CommonBeerRow({ common, place, username }: CommonBeerRowProps) {
             <BeerFrame beer={beer} format={beer.formats[0].format} />
           </span>
         </OpenedBeer>
-        <span className={styles.name}>{beer.name}</span>
+        <span className={clsx(textStyles.clamped, styles.name)}>{beer.name}</span>
         <span>{theirRating !== null && <RatingCap rating={theirRating} place="row" />}</span>
       </Link>
     </NearbyItem>

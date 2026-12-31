@@ -49,13 +49,6 @@
   display: none;
 }
 
-.icon,
-.flying {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
-}
-
 .flying {
   animation: fly var(--duration-burst) var(--ease-land) backwards;
 }

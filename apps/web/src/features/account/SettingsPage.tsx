@@ -23,6 +23,7 @@ import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
+import layoutStyles from '@/styles/layout.module.css'
 import { DeleteAccount } from './DeleteAccount'
 import { FeedbackSettings } from './FeedbackSettings'
 import { InstallApp } from './InstallApp'
@@ -44,7 +45,7 @@ function HiddenGame() {
     <div className={styles.hiddenGame}>
       <LooseCap hold={hold} onFallen={() => void navigate(PATHS.game)}>
         <Cap>
-          <Smile className={styles.smile} aria-hidden="true" />
+          <Smile aria-hidden="true" />
         </Cap>
       </LooseCap>
     </div>
@@ -134,7 +135,7 @@ function LeaveSettings() {
       )}
       <div className={styles.leaving}>
         <Button variant="ghost" loading={signingOut.isPending} onClick={() => signingOut.mutate()}>
-          <LogOut className={styles.icon} aria-hidden="true" />
+          <LogOut aria-hidden="true" />
           {settings.signOut}
         </Button>
         <DeleteAccount />
@@ -160,7 +161,7 @@ export function SettingsPage({ children }: { readonly children?: ReactNode }) {
           />
         }
       />
-      <div className={styles.content}>
+      <div className={layoutStyles.stackOfCards}>
         <AppSettings />
         <AccountSettings>{children}</AccountSettings>
         <AboutSettings />

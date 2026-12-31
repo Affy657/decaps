@@ -76,7 +76,7 @@ function Destination({ to, icon: Icon, count, end = false, children }: Destinati
         end={end}
         className={({ isActive }) => clsx(styles.destination, isActive && styles.current)}
       >
-        <Icon className={styles.icon} aria-hidden="true" />
+        <Icon aria-hidden="true" />
         <span className={styles.name}>{children}</span>
         {count !== undefined && (
           <span className={clsx(styles.count, count > 0 && styles.waiting)}>

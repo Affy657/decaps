@@ -21,9 +21,6 @@
   width: var(--space-10);
   height: var(--space-10);
   border-radius: var(--radius-full);
-  background: var(--color-surface-raised);
-  box-shadow: var(--shadow-hard);
-  color: var(--color-text);
 }
 
 .pencil {

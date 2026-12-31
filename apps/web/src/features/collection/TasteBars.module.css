@@ -17,11 +17,6 @@
   min-height: var(--tap-target-min);
 }
 
-.icon {
-  width: var(--icon-size);
-  height: var(--icon-size);
-}
-
 .average {
   font-variant-numeric: tabular-nums;
   font-weight: var(--font-weight-bold);

@@ -15,11 +15,11 @@ import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
+import layoutStyles from '@/styles/layout.module.css'
 import { fillSeries, type FilledSeries } from './filledSeries'
 import { LoadedMemberSeries } from './LoadedMemberSeries'
 import { LoadedSeries, type LoadedSeriesProps } from './LoadedSeries'
 import { MissingBeer } from './MissingBeer'
-import styles from './SeriesPage.module.css'
 import { shelvesPath } from './useArrangement'
 import { useSeries } from './useSeries'
 
@@ -46,7 +46,7 @@ function Beers({ series, heading }: BeersProps) {
       count={texts.series.outOf(found, places.length)}
       ratio={found / places.length}
     >
-      <ul className={styles.tiles}>
+      <ul className={layoutStyles.beerTiles}>
         {places.map(({ beer, owned }) => (
           <li key={beer.id}>
             {owned === undefined ? (

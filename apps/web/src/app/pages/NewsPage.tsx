@@ -20,7 +20,7 @@ function ChangeList({ kind, changes }: ChangeListProps) {
   return (
     <div className={styles.kind}>
       <h3 className={styles.kindName}>
-        <Icon className={styles.icon} aria-hidden="true" />
+        <Icon aria-hidden="true" />
         {texts.news.kinds[kind]}
       </h3>
       <ul className={styles.changes}>

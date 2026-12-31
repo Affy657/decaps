@@ -17,7 +17,7 @@ export function BrokenPage({ texts }: BrokenPageProps) {
         picture={<SpilledBottle />}
       >
         <Button fullWidth onClick={() => window.location.reload()}>
-          <RotateCw className={styles.icon} aria-hidden="true" />
+          <RotateCw aria-hidden="true" />
           {texts.reload}
         </Button>
       </MessageScreen>

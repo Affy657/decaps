@@ -14,6 +14,7 @@ import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { memberPath } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
+import layoutStyles from '@/styles/layout.module.css'
 import { EmptyPanel } from './EmptyPanel'
 import { Loaded } from './Loaded'
 import { MemberGate } from './MemberGate'
@@ -61,7 +62,7 @@ function MemberCans({ username, extras }: MemberCansProps) {
       ) : (
         <CollectionHeader title={title} onBack={goBack} />
       )}
-      <div className={styles.content}>
+      <div className={layoutStyles.fillingColumn}>
         <Loaded
           query={extras}
           loading={<LoadingBeers text={memberExtras.loading} shelf={EXTRA_SHELF} />}

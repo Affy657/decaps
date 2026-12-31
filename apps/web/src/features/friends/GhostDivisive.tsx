@@ -1,7 +1,9 @@
+import { clsx } from 'clsx'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { GhostBadge } from '@/shared/components/Ghosts/GhostBadge'
 import { GhostLine } from '@/shared/components/Ghosts/GhostLine'
 import { useTexts } from '@/shared/i18n/useTexts'
+import textStyles from '@/styles/text.module.css'
 import styles from './MostDivisive.module.css'
 
 export function GhostDivisive() {
@@ -17,7 +19,7 @@ export function GhostDivisive() {
         <span className={styles.theirs}>
           <GhostBadge />
         </span>
-        <span className={styles.name}>
+        <span className={clsx(textStyles.clamped, styles.name)}>
           <GhostLine length="full" />
         </span>
       </div>

@@ -20,7 +20,7 @@ export function WishButton({ beer }: { readonly beer: CatalogBeer }) {
         loading={toggling.isPending}
         onClick={() => toggling.mutate()}
       >
-        <Icon className={styles.icon} aria-hidden="true" />
+        <Icon aria-hidden="true" />
         {isWished ? texts.wishes.wished : texts.wishes.wish}
       </Button>
       {problem !== undefined && (

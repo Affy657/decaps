@@ -1,5 +1,5 @@
 .section {
-  padding: var(--space-4) var(--page-gutter) calc(var(--space-6) + var(--safe-bottom));
+  padding: var(--space-4) var(--page-gutter) var(--page-end);
   font-weight: var(--font-weight-bold);
 }
 
@@ -47,10 +47,4 @@
 
 .ghostTag {
   --ghost-chip-height: var(--space-6);
-}
-
-.chevron {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
 }

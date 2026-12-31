@@ -36,7 +36,7 @@ function UndoNotice({ removal, onUndo }: UndoNoticeProps) {
   if (timeLeft === 0) return null
   return (
     <output className={clsx(styles.notice, styles.removal)}>
-      <Trash2 className={styles.icon} aria-hidden="true" />
+      <Trash2 aria-hidden="true" />
       <span className={styles.text}>{text}</span>
       <button type="button" className={styles.action} onClick={onUndo}>
         {texts.removal.undo}

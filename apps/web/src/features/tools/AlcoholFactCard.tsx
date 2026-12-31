@@ -13,7 +13,7 @@ export function AlcoholFactCard(fact: AlcoholFact) {
     <section aria-labelledby={heading}>
       <Card className={styles.card}>
         <h2 id={heading} className={styles.title}>
-          <Icon className={styles.icon} aria-hidden="true" />
+          <Icon aria-hidden="true" />
           {alcoholFacts.topics[topic].title}
         </h2>
         <AlcoholFactDetails {...fact} />

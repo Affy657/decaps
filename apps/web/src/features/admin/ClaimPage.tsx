@@ -66,7 +66,7 @@ function CompareBeers({ right, ...claim }: ClaimProps & { readonly right: Review
           </Card>
           <Problem error={approval.error} />
           <Button fullWidth loading={approval.isPending} onClick={approve}>
-            <Check className={styles.icon} aria-hidden="true" />
+            <Check aria-hidden="true" />
             {admin.approveClaim}
           </Button>
           <RejectClaim {...claim} />

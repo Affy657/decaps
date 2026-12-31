@@ -35,20 +35,10 @@
 }
 
 .name {
-  overflow: hidden;
   font-weight: var(--font-weight-bold);
   overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--name-lines);
 }
 
 .city {
   overflow-wrap: anywhere;
-}
-
-.chevron {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
 }

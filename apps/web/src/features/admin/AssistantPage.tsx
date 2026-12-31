@@ -33,7 +33,7 @@ function OpenAccess({ access, readAt }: OpenAccessProps) {
         texts={assistant.disconnect}
         change={closing}
         variant="ghostDanger"
-        icon={<Unplug className={pages.icon} aria-hidden="true" />}
+        icon={<Unplug aria-hidden="true" />}
         onConfirm={() => closing.mutate()}
       />
     </Card>

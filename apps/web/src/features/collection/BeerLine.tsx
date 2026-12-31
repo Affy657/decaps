@@ -1,8 +1,10 @@
+import { clsx } from 'clsx'
 import type { ReactNode } from 'react'
 import { BeerFrame } from '@/features/beers/BeerFrame'
 import { OpenedBeer } from '@/features/beers/OpenedBeer'
 import type { BeerFormat } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
+import textStyles from '@/styles/text.module.css'
 import styles from './BeerLine.module.css'
 import type { CollectedBeer } from './collectedBeer'
 import { FormatsIcon } from './FormatsIcon'
@@ -25,7 +27,7 @@ export function BeerLine({ beer, format, opens, children }: BeerLineProps) {
         </span>
       </OpenedBeer>
       <span className={styles.words}>
-        <span className={styles.name}>{name}</span>
+        <span className={clsx(textStyles.clamped, styles.name)}>{name}</span>
         <span className={styles.summary}>
           {color !== null && <span>{texts.beer.colors[color]}</span>}
           {formats.length > 1 && (

@@ -7,7 +7,7 @@ type IconDiscProps = { readonly icon: LucideIcon; readonly isUrgent?: boolean }
 export function IconDisc({ icon: Icon, isUrgent = false }: IconDiscProps) {
   return (
     <span className={clsx(styles.disc, isUrgent && styles.urgent)}>
-      <Icon className={styles.icon} aria-hidden="true" />
+      <Icon aria-hidden="true" />
     </span>
   )
 }

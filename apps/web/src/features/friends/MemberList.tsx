@@ -35,7 +35,7 @@ function MemberRow({ member, place }: MemberRowProps) {
           </span>
           <span className={styles.count}>{texts.collection.beers(beerCount)}</span>
         </span>
-        {!wasToFollow && <ChevronRight className={styles.chevron} aria-hidden="true" />}
+        {!wasToFollow && <ChevronRight aria-hidden="true" />}
       </Link>
       {wasToFollow && <FollowButton member={member} place="row" />}
     </NearbyItem>

@@ -6,6 +6,19 @@ What exists in the code, and when to use it. The intent is in the [art direction
 - **Tokens**: `apps/web/src/styles/tokens.css`. A screen uses the roles (`--color-*`), never the primitives (`--p-*`).
 - **Sizes**: a text is in `rem`, so it follows the text size of the phone. What is drawn, such as a gap, a cap or a photo, is in `--phone-rem`, which hardly grows. Android gives its text size through the `text-scale` tag of `index.html`, iPhone through `shared/textSize.ts`, up to twice the usual size.
 - **Components**: `apps/web/src/shared/components`. A screen assembles them and does not restyle them.
+- **Icons**: an icon of `lucide-react` has the size of `--icon-size` and never shrinks, without any class. A style sheet only names an icon to give it another size.
+- **Shared styles**: what several components do in the same way has one class, in `apps/web/src/styles`. A component adds it to its own class with `clsx`, and never sets the same properties again, because nothing says which of the two sheets the browser reads last.
+
+  | Class | Use |
+  |---|---|
+  | `textStyles.clamped` | a name that stops after `--name-lines` |
+  | `textStyles.unseen` | a text only for screen readers |
+  | `surfaceStyles.raised` | a white surface with its hard shadow and its focus, when `Card` does not fit |
+  | `layoutStyles.fillingColumn` | the content of a page, down to the bottom of the screen |
+  | `layoutStyles.pageOnFoam`, `layoutStyles.foamToBottom` | a page with a header, a scene, then foam down to the bottom |
+  | `layoutStyles.stackOfCards` | cards one below the other, as in the settings |
+  | `layoutStyles.beerTiles` | a grid of beers |
+
 - **Surfaces**: what sits on foam or on a card carries `data-surface="light"`, so that its accents stay brown in the dark theme. `Card`, `Sheet` and `MessageScreen` already do.
 
 ## Add or change a component

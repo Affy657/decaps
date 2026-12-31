@@ -25,7 +25,7 @@ function AddBeer() {
   return (
     <div className={styles.firstAction}>
       <ButtonLink to={NEW_ENTRY_PATH} variant="secondary">
-        <Plus className={styles.icon} aria-hidden="true" />
+        <Plus aria-hidden="true" />
         {admin.addBeer}
       </ButtonLink>
     </div>
