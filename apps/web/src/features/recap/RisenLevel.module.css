@@ -50,6 +50,10 @@
   font-size: var(--font-size-sm);
 }
 
+.notYet {
+  visibility: hidden;
+}
+
 @keyframes slap {
   0% {
     opacity: 0;

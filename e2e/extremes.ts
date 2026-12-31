@@ -12,6 +12,7 @@ import {
 } from './account'
 import { CAN_PICTURE, takePhoto } from './beerPhoto'
 import { showToCamera } from './camera'
+import { recapScreens } from './recap'
 import { SAMPLE_COLLECTION } from './sampleCollection'
 import { addUnknownBeer, answerCode, answerSuggestions, CODE, notOwned } from './scan'
 import { scoresOf } from './scores'
@@ -288,6 +289,7 @@ const ANSWERS: Record<string, unknown> = {
     beer: pick(NOTIFICATION_KINDS, place) === 'newFollower' ? null : sentBeer(place),
     receivedAt: DAY,
     isNew: true,
+    earnedExperience: pick(NOTIFICATION_KINDS, place)?.endsWith('Approved') ? 2000 : 0,
   })),
   '/api/beers/extreme': catalogBeer,
   '/api/beers/mystery': { ...BEER_TO_FIND, id: 'mystery', name: LONG_NAME },
@@ -341,7 +343,7 @@ export async function answerWith(page: Page, answers: Readonly<Record<string, un
   )
 }
 
-export async function openAtExtremes(page: Page, address: string): Promise<void> {
+async function answerExtremes(page: Page): Promise<void> {
   await answerMember(page)
   await page.route(/\/api\/beers\/beer-\d+$/, (route) => {
     const id = new URL(route.request().url()).pathname.split('/').at(-1)
@@ -351,6 +353,10 @@ export async function openAtExtremes(page: Page, address: string): Promise<void>
   await page.route(/\/api\/me\/collection\/[^/]+\/recipients$/, (route) =>
     route.fulfill({ json: recipients }),
   )
+}
+
+export async function openAtExtremes(page: Page, address: string): Promise<void> {
+  await answerExtremes(page)
   await page.goto(address)
 }
 
@@ -478,7 +484,15 @@ async function openCanEntry(page: Page) {
   await page.getByText('Choisis son format.').waitFor()
 }
 
+const EXTREME_RECAP = {
+  notifications: ANSWERS['/api/me/notifications'],
+  earnedExperience: 88_000,
+  progressBefore: { ...LEVEL.progress, level: 99, tier: 'emerald' },
+  progress: LEVEL.progress,
+}
+
 export const EXTREME_SCREENS = [
+  ...recapScreens(EXTREME_RECAP, answerExtremes),
   ...[
     '/app/collection',
     '/app/collection?layout=list',

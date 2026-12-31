@@ -60,6 +60,7 @@ describe('RecapOnce', () => {
     const { container, seen } = open({ notifications: [approval('a'), approval('b')] })
     expect(await theCap()).toHaveAccessibleName('2 nouvelles Touche pour décapsuler')
     expect(screen.getByRole('dialog', { name: 'Ça a bougé\u00a0!' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Ça a bougé\u00a0!' })).toHaveFocus()
     expect(seen()).toEqual([])
     expect(await axe(container)).toHaveNoViolations()
   })

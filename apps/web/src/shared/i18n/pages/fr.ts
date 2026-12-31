@@ -1143,7 +1143,7 @@ export const fr = {
           },
           {
             name: 'Les notifications que tu reçois',
-            text: 'De qui, à quel sujet, quand, et si tu l’as vue, pour te les montrer dans l’appli même si ton téléphone ne les affiche pas. C’est effacé au bout de 30 jours, ou avec ton compte, celui du membre ou la bière concernée.',
+            text: 'De qui, à quel sujet, quand, combien d’infos ont été validées, et si tu l’as vue, pour te les montrer dans l’appli même si ton téléphone ne les affiche pas. C’est effacé au bout de 30 jours, ou avec ton compte, celui du membre ou la bière concernée.',
           },
           {
             name: 'Les bières que tu envoies',

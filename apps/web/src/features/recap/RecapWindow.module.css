@@ -74,9 +74,12 @@
   display: grid;
   max-width: 100%;
   font-family: var(--font-family-title);
-  font-size: var(--font-size-cap-xl);
   font-weight: var(--font-weight-title);
   line-height: 1;
+}
+
+.word {
+  font-size: min(var(--fitting-size), var(--font-size-recap-word));
 }
 
 .count {
@@ -149,6 +152,12 @@
   text-align: center;
   text-wrap: balance;
   animation: bump var(--recap-bump) var(--recap-level-at) ease-out;
+}
+
+.onOneLine {
+  --title-lines: 1;
+
+  white-space: nowrap;
 }
 
 .footer {

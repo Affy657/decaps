@@ -249,7 +249,7 @@ The `Badge` of a member as the API gives them, photo and tier included. Lists an
 
 ### ProgressBar
 
-A share that is known, such as the level. `ratio` goes from 0 to 1, and `ariaLabel` says of what. `ariaValueText` replaces the percentage read aloud when the share means something else, such as 3.4 out of 5.
+A share that is known, such as the level. `ratio` goes from 0 to 1, and `ariaLabel` says of what. `ariaValueText` replaces the percentage read aloud when the share means something else, such as 3.4 out of 5. `from` is the share that it had before: the bar starts there instead of empty.
 
 ### CountingNumber
 

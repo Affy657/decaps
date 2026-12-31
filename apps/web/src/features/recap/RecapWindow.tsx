@@ -40,9 +40,11 @@ type ClosedCapProps = RecapProps & {
 
 function ClosedCap({ recap, texts, titleId, isPressed, onPress, onAnimationEnd }: ClosedCapProps) {
   const count = recap.notifications.length
+  const title = useRef<HTMLHeadingElement>(null)
+  useEffect(() => title.current?.focus(), [])
   return (
     <div className={styles.closed}>
-      <h2 id={titleId} className={styles.sticker}>
+      <h2 ref={title} id={titleId} tabIndex={-1} className={styles.sticker}>
         {texts.recap.title}
       </h2>
       <button type="button" className={styles.opener} aria-disabled={isPressed} onClick={onPress}>
@@ -55,7 +57,9 @@ function ClosedCap({ recap, texts, titleId, isPressed, onPress, onAnimationEnd }
               <span className={styles.count} style={fittingInCap(String(count))}>
                 {count}
               </span>{' '}
-              {texts.recap.waiting(count)}
+              <span className={styles.word} style={fittingInCap(texts.recap.waiting(count))}>
+                {texts.recap.waiting(count)}
+              </span>
             </span>
           </Cap>
         </span>{' '}
@@ -103,7 +107,7 @@ function Poured({ recap, texts, titleId, isLeaving, onTake, onAnimationEnd }: Po
           ref={title}
           id={titleId}
           tabIndex={-1}
-          className={styles.total}
+          className={clsx(styles.total, hasGained && styles.onOneLine)}
           style={fittingWords(hasGained ? newBeer.earned(earnedExperience) : texts.recap.friends)}
           onAnimationStart={hasGained ? reach : undefined}
         >

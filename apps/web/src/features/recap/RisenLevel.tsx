@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { useState, type AnimationEvent } from 'react'
 import type { Recap, Tier } from '@/shared/api/client'
 import { Cap } from '@/shared/components/Cap/Cap'
@@ -44,9 +45,10 @@ export function RisenLevel({ recap }: { readonly recap: Recap }) {
   const fills = levelFills(recap)
   const fill = fills[step] ?? { level: progress.level, from: 0, to: progress.levelProgress }
   const isReached = step > 0
+  const isLast = step === fills.length - 1
   const gainedTier = isReached && progress.tier !== progressBefore.tier ? progress.tier : null
   const showNext = ({ target, currentTarget }: AnimationEvent) => {
-    if (target !== currentTarget && step < fills.length - 1) setStep(step + 1)
+    if (target !== currentTarget && !isLast) setStep(step + 1)
   }
   return (
     <div className={styles.level}>
@@ -69,7 +71,7 @@ export function RisenLevel({ recap }: { readonly recap: Recap }) {
         >
           <ProgressBar from={fill.from} ratio={fill.to} ariaLabel={newBeer.level(fill.level)} />
         </div>
-        <small className={styles.next}>
+        <small className={clsx(styles.next, !isLast && styles.notYet)}>
           {levelUp.next(progress.remainingExperience, progress.level + 1)}
         </small>
       </div>

@@ -1127,7 +1127,7 @@ export const en: PageTexts = {
           },
           {
             name: 'The notifications you receive',
-            text: 'From whom, about what, when, and whether you saw it, to show them in the app even if your phone does not. Erased after 30 days, or with your account, the one of the member or the beer.',
+            text: 'From whom, about what, when, how many facts were approved, and whether you saw it, to show them in the app even if your phone does not. Erased after 30 days, or with your account, the one of the member or the beer.',
           },
           {
             name: 'The beers you send',
