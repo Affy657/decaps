@@ -259,16 +259,27 @@ export const fr = {
     usePasskey: 'Utiliser ma passkey',
     havePasskey: 'J’ai déjà une passkey',
     betaTitle: 'Bêta privée',
-    betaText: 'Pour t’inscrire, ouvre ton lien d’invitation. Déjà un compte ? Connecte-⁠toi.',
+    betaText: 'Pour t’inscrire, il te faut une invitation.',
+    haveInvitation: 'J’ai une invitation',
+    haveAccount: 'J’ai déjà un compte',
     problems: {
       refused: 'La connexion avec Google n’a pas marché. Réessaie, ou demande un code par email.',
-      notInvited: 'Pour t’inscrire, ouvre d’abord ton lien d’invitation.',
       addressExcluded: errors.addressExcluded,
       unmanagedAddress:
         'On ne peut pas utiliser l’adresse de ce compte Google. Demande plutôt un code par email.',
     },
     legal:
       'Réservé aux 18 ans et plus. L’abus d’alcool est dangereux pour la santé, à consommer avec modération.',
+  },
+  invitation: {
+    missing: 'Il te manque l’invitation',
+    needed: 'Pendant la bêta, il faut un lien pour s’inscrire. Colle celui que ton ami t’a envoyé.',
+    noAccount:
+      'Tu n’as pas encore de compte. Pour t’inscrire pendant la bêta, colle le lien que ton ami t’a envoyé.',
+    link: 'Lien d’invitation',
+    linkExample: (origin: string) => `${origin}/…`,
+    wrongLink: 'Ce n’est pas un lien d’invitation. Copie-le en entier, puis réessaie.',
+    follow: 'Continuer',
   },
   passkeys: {
     create: 'Créer une passkey',
@@ -296,7 +307,7 @@ export const fr = {
       `Si un compte existe pour ${email}, tu vas recevoir un code. Il est valable 10 minutes.`,
     codeTextMembersOnly: (email: string) =>
       `Si un compte existe pour ${email}, tu vas recevoir un code. Pour t’inscrire, continue avec Google dans ton navigateur, ou réessaie demain.`,
-    noAccount: 'Pas encore de compte ? Ouvre d’abord le lien d’invitation que tu as reçu.',
+    noAccount: 'Je n’ai pas de compte',
     code: 'Code à 6 chiffres',
     openSession: 'Me connecter',
     resend: 'Renvoyer un code',
@@ -361,7 +372,7 @@ export const fr = {
     beers: (count: number) => `${beersCount(count)}, et toi ?`,
     text: 'Scanne tes bières et compare ta collection à la sienne.',
     needsInvitation: (name: string) =>
-      `Pour t’inscrire, demande aussi le lien d’invitation à ${name}. Si tu as un compte, connecte-toi.`,
+      `Pour t’inscrire, demande aussi le lien d’invitation à ${name}.`,
     share: 'Partager mon profil',
     sheetTitle: 'Ton lien de profil',
     invitationTitle: 'Ton invitation',
@@ -890,7 +901,7 @@ export const fr = {
     discoveredBeer: 'Et si personne ne l’avait',
     newFormat: 'Nouveau format',
     newCode: 'Code-barres inconnu',
-    beerPhoto: 'Photo manquante',
+    beerPhoto: 'Photo manquante ou meilleure',
     correction: 'Info ou correction validée',
     rules:
       'Quand tu ajoutes ou corriges quelque chose au catalogue, tu gagnes tes XP une fois qu’on l’a vérifié. La même info ne rapporte qu’une fois. Pour une première couleur, un premier style ou une nouvelle marque, il faut que ce soit écrit sur la fiche. Si tu supprimes une bière ou un format, tu perds ses XP.',
@@ -1213,9 +1224,17 @@ export const fr = {
   suggestChange: {
     title: 'Proposer un changement',
     text: 'Tu peux proposer plusieurs changements à la fois. On les vérifie avant de changer la fiche.',
-    wrong: 'Qu’est-ce qui est faux ?',
-    nothingChosen: 'Choisis ce qui est faux.',
-    fields: { name: 'Nom', color: 'Couleur', style: 'Style', alcoholByVolume: 'Degré' },
+    what: 'Qu’est-ce qu’on change ?',
+    nothingChosen: 'Choisis ce qu’on change.',
+    fields: {
+      photo: 'Photo',
+      name: 'Nom',
+      color: 'Couleur',
+      style: 'Style',
+      alcoholByVolume: 'Degré',
+    },
+    newPhoto: 'La nouvelle photo',
+    retakePhoto: 'Reprendre',
     right: {
       name: 'Le bon nom',
       color: 'La bonne couleur',

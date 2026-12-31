@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useParams } from 'react-router'
+import { useLoaderData, useParams } from 'react-router'
 import { photoOf } from '@/features/beers/beerPhotos'
 import type { PublicProfile } from '@/shared/api/client'
 import { ApiError } from '@/shared/api/errors'
@@ -17,9 +17,9 @@ import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
 import { initialOf } from '@/shared/domain/member'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
-import { readInvitation } from './invitation'
 import { keepInviter } from './inviter'
 import styles from './ProfileLinkPage.module.css'
+import type { VisitorData } from './receiveVisitor'
 import { SignInPanel } from './SignInPanel'
 import { usePublicProfile } from './usePublicProfile'
 
@@ -95,6 +95,7 @@ function InviterBeers({ profile }: Pick<InviterProps, 'profile'>) {
 
 export function ProfileLinkPage() {
   const { common, home, profileLink } = useTexts()
+  const { isAsked } = useLoaderData<VisitorData>()
   const { username: linked = '' } = useParams()
   const { data: profile, error } = usePublicProfile(linked)
   if (isUnknown(error)) return <UnknownMember />
@@ -122,9 +123,7 @@ export function ProfileLinkPage() {
       <SignInPanel>
         {isNamed && <InviterBeers profile={profile} />}
         <p>{profileLink.text}</p>
-        {readInvitation() === null && (
-          <p>{isNamed ? profileLink.needsInvitation(username) : home.betaText}</p>
-        )}
+        {isAsked && <p>{isNamed ? profileLink.needsInvitation(username) : home.betaText}</p>}
       </SignInPanel>
     </main>
   )

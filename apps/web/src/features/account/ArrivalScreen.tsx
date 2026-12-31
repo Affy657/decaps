@@ -10,7 +10,7 @@ import { Envelope } from './Envelope'
 type ArrivalScreenProps = {
   readonly title: string
   readonly description?: string | undefined
-  readonly expired?: boolean
+  readonly refused?: boolean
   readonly onBack: () => void
   readonly children: ReactNode
 }
@@ -18,7 +18,7 @@ type ArrivalScreenProps = {
 export function ArrivalScreen({
   title,
   description,
-  expired = false,
+  refused = false,
   onBack,
   children,
 }: ArrivalScreenProps) {
@@ -30,11 +30,11 @@ export function ArrivalScreen({
       </div>
       <MessageScreen
         key={title}
-        tone={expired ? 'error' : 'neutral'}
+        tone={refused ? 'error' : 'neutral'}
         title={title}
         titleRef={focusOnMount}
         description={description}
-        picture={<Envelope expired={expired} />}
+        picture={<Envelope refused={refused} />}
       >
         {children}
       </MessageScreen>

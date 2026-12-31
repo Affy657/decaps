@@ -268,16 +268,27 @@ export const en: Texts = {
     usePasskey: 'Use my passkey',
     havePasskey: 'I already have a passkey',
     betaTitle: 'Private beta',
-    betaText: 'To sign up, open your invitation link. Already have an account? Sign in.',
+    betaText: 'To sign up, you need an invitation.',
+    haveInvitation: 'I have an invitation',
+    haveAccount: 'I already have an account',
     problems: {
       refused: 'The Google sign-in didn’t work. Try again, or get a code by email.',
-      notInvited: 'To sign up, open your invitation link first.',
       addressExcluded: errors.addressExcluded,
       unmanagedAddress:
         'We can’t use the address of this Google account. Get a code by email instead.',
     },
     legal:
       'For adults aged 18 and over. Alcohol abuse is dangerous for your health, drink in moderation.',
+  },
+  invitation: {
+    missing: 'Your invitation is missing',
+    needed: 'During the beta, you need a link to sign up. Paste the one your friend sent you.',
+    noAccount:
+      'You don’t have an account yet. To sign up during the beta, paste the link your friend sent you.',
+    link: 'Invitation link',
+    linkExample: (origin) => `${origin}/…`,
+    wrongLink: 'That isn’t an invitation link. Copy all of it, then try again.',
+    follow: 'Continue',
   },
   passkeys: {
     create: 'Create a passkey',
@@ -305,7 +316,7 @@ export const en: Texts = {
       `If an account exists for ${email}, you will receive a code. It is valid for 10 minutes.`,
     codeTextMembersOnly: (email) =>
       `If an account exists for ${email}, you will receive a code. To sign up, continue with Google in your browser, or try again tomorrow.`,
-    noAccount: 'No account yet? First open the invitation link you received.',
+    noAccount: 'I don’t have an account',
     code: '6-digit code',
     openSession: 'Sign in',
     resend: 'Send a new code',
@@ -368,8 +379,7 @@ export const en: Texts = {
     title: (name: string) => `${name} invites you`,
     beers: (count: number) => `${beersCount(count)}, and you?`,
     text: 'Scan your beers and compare your collection with theirs.',
-    needsInvitation: (name: string) =>
-      `To sign up, also ask ${name} for the invitation link. If you have an account, sign in.`,
+    needsInvitation: (name: string) => `To sign up, also ask ${name} for the invitation link.`,
     share: 'Share my profile',
     sheetTitle: 'Your profile link',
     invitationTitle: 'Your invitation',
@@ -893,7 +903,7 @@ export const en: Texts = {
     discoveredBeer: 'And if nobody had it',
     newFormat: 'New format',
     newCode: 'Unknown barcode',
-    beerPhoto: 'Missing photo',
+    beerPhoto: 'Missing or better photo',
     correction: 'Approved info or correction',
     rules:
       'When you add or correct something in the catalog, you earn your XP once we have checked it. The same info only counts once. A first color, a first style or a new brand has to be written on the beer page. If you delete a beer or a format, you lose its XP.',
@@ -1215,9 +1225,17 @@ export const en: Texts = {
   suggestChange: {
     title: 'Suggest a change',
     text: 'You can suggest several changes at once. We check them before changing the page.',
-    wrong: 'What is wrong?',
-    nothingChosen: 'Choose what is wrong.',
-    fields: { name: 'Name', color: 'Color', style: 'Style', alcoholByVolume: 'Strength' },
+    what: 'What should we change?',
+    nothingChosen: 'Choose what to change.',
+    fields: {
+      photo: 'Photo',
+      name: 'Name',
+      color: 'Color',
+      style: 'Style',
+      alcoholByVolume: 'Strength',
+    },
+    newPhoto: 'The new photo',
+    retakePhoto: 'Retake',
     right: {
       name: 'The right name',
       color: 'The right color',

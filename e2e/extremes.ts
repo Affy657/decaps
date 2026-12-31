@@ -10,7 +10,7 @@ import {
   thenSearching,
   thenTouching,
 } from './account'
-import { CAN_PICTURE, takePhoto } from './beerPhoto'
+import { CAN_PICTURE, takeBetterPhoto, takePhoto } from './beerPhoto'
 import { showToCamera } from './camera'
 import { recapScreens } from './recap'
 import { SAMPLE_COLLECTION } from './sampleCollection'
@@ -566,6 +566,15 @@ export const EXTREME_SCREENS = [
     address: `/app/collection/beer-0/formats/${BEER_FORMATS[0]}/photo`,
     name: 'taking a photo',
     open: openAtExtremes,
+  },
+  {
+    address: '/app/collection/beer-0/change',
+    name: 'a better photo of a beer',
+    open: async (page: Page, address: string) => {
+      await showToCamera(page, CODE)
+      await openAtExtremes(page, address)
+      await takeBetterPhoto(page)
+    },
   },
   { address: '/app/collection/beer-0', name: 'sending a beer', open: sendBeer },
   {

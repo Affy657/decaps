@@ -61,7 +61,7 @@ public sealed class AssistantCutOutTests(PostgresApiFixture api) : IClassFixture
 
         opened.Link!.AbsolutePath.Should().StartWith("/cut-outs/");
         opened.Photos.Should().Equal(
-            new WaitingPhoto(addition.Id.Value, Lune, BeerFormat.Can50, addition.Gtin.Value, HasCodeToProve: false));
+            new WaitingPhoto(addition.Id.Value, Lune, BeerFormat.Can50, addition.Gtin.Value, HasCodeToProve: false, ReplacesPhoto: false));
         api.CutOuts.Opened.Should().ContainSingle().Which.Photo.Should().Be(addition.Photo!.Value);
     }
 
@@ -86,9 +86,45 @@ public sealed class AssistantCutOutTests(PostgresApiFixture api) : IClassFixture
             sent => sent.Approve(DateTimeOffset.UtcNow),
             sent => sent.AskForAnotherPhoto(DateTimeOffset.UtcNow));
         var photographed = await api.AddBeerAsync();
-        await SendAsync(submission => Addition.OfPhoto(submission, photographed));
+        await SendAsync(
+            submission => Addition.OfPhoto(submission, photographed),
+            sent => sent.Approve(DateTimeOffset.UtcNow));
+        await SendAsync(submission => Addition.OfNewCode(submission, photographed));
         await api.PhotographAsync(photographed);
 
+        (await OpenAsync()).Photos.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Replaces_the_photo_of_a_beer_by_a_better_one()
+    {
+        await api.PhotographAsync(_beer);
+        var current = (await api.FindBeerAsync(_beer))!.PhotoOf(BeerFormat.Can50);
+        var better = await SendAsync(submission => Addition.OfPhoto(submission, _beer));
+        (await OpenAsync()).Photos.Should().ContainSingle()
+            .Which.Should().Match<WaitingPhoto>(photo => photo.Id == better.Id.Value && photo.ReplacesPhoto);
+        await SendBackAsync(better.Id.Value);
+
+        await CallAsync(_claude, "publish_cut_out", Naming(better.Id.Value, Lune));
+
+        (await api.FindBeerAsync(_beer))!.PhotoOf(BeerFormat.Can50).Should().NotBeNull().And.NotBe(current);
+        (await ReadAsync(better.Id)).Status.Should().Be(ReviewStatus.Approved);
+        (await OpenAsync()).Photos.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Puts_aside_a_better_photo_that_cannot_be_cut_out_and_keeps_the_current_one()
+    {
+        var shown = await SendAsync(
+            submission => Addition.OfPhoto(submission, _beer),
+            sent => sent.Approve(DateTimeOffset.UtcNow));
+        await api.PhotographAsync(_beer);
+        var poor = await SendAsync(submission => Addition.OfPhoto(submission, _beer));
+
+        await CallAsync(_claude, "ask_for_another_photo", Naming(poor.Id.Value, Lune));
+
+        (await ReadAsync(poor.Id)).IsPhotoToRetake.Should().BeTrue();
+        (await ReadAsync(shown.Id)).IsPhotoToRetake.Should().BeFalse();
         (await OpenAsync()).Photos.Should().BeEmpty();
     }
 

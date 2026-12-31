@@ -44,7 +44,7 @@ function CodeEntry({ pending }: { readonly pending: PendingCode }) {
     <ArrivalScreen
       title={expired ? texts.signIn.expiredTitle : texts.signIn.codeTitle}
       description={expired ? undefined : codeText(email)}
-      expired={expired}
+      refused={expired}
       onBack={changeEmail}
     >
       {expired ? (

@@ -113,7 +113,7 @@ describe('the passkey of the home', () => {
   it('stays behind the other ways on a phone that knows none', async () => {
     stubPasskeyPhone()
     openAsVisitor()
-    const { address } = openAt('/')
+    const { address } = openAt('/?account=yes')
     const passkey = await button('J’ai déjà une passkey')
     const email = screen.getByRole('link', { name: 'Recevoir un code par email' })
     expect(email.compareDocumentPosition(passkey)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
@@ -124,7 +124,7 @@ describe('the passkey of the home', () => {
 
   it('is not there on a phone without passkeys', async () => {
     openAsVisitor()
-    openAt('/')
+    openAt('/?account=yes')
     await screen.findByRole('link', { name: 'Recevoir un code par email' })
     expect(screen.queryByRole('button', { name: /passkey/ })).not.toBeInTheDocument()
   })
@@ -133,7 +133,7 @@ describe('the passkey of the home', () => {
     const phone = stubPasskeyPhone()
     phone.get.mockRejectedValue(new DOMException('refused', 'NotAllowedError'))
     openAsVisitor()
-    const { address } = openAt('/')
+    const { address } = openAt('/?account=yes')
     await userEvent.click(await button('J’ai déjà une passkey'))
     await waitFor(() => expect(phone.get).toHaveBeenCalled())
     await waitFor(async () => expect(await button('J’ai déjà une passkey')).toBeEnabled())

@@ -29,9 +29,9 @@ The cutout itself runs anywhere. The model is a public file of 224 MB, and an on
 ## Consequences
 
 - Whoever holds the link of a batch reads its photos for an hour. It is never written in a page, a commit or a pull request.
-- A photo already published, or already asked again, no longer appears in the list.
+- A photo already published, or already asked again, no longer appears in the list. One that a member suggests for a format that has a photo appears there until it is checked, see [0096](0096-members-suggest-a-better-photo.md).
 - The photo of an addition approved before leaves no line in the admin when it is published. The beer shows it.
-- When two members sent a photo of the same format, publishing one leaves the other to the admin if it still waits for a check.
+- When two members sent a photo of the same format, publishing one leaves the other in the list, as one that would replace it, if it only brings a photo and still waits for a check.
 - The photo of a can that is not a beer cannot be asked again: only a beer has this mark, see 0087.
 - The cutout needs 7 GB of free memory. Nothing else heavy, such as `pnpm dev`, runs beside it in an online session.
 - `pnpm run photos` stays for the photos of Adrien, and for what the tools do not do, such as a logo.

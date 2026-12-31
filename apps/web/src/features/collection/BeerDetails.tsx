@@ -87,6 +87,7 @@ export function BeerDetails({ beer, withFirstBeer }: BeerDetailsProps) {
           <SendBeer beer={beer} isShareable={known?.isChecked === true} />
           <OwnedBeerMenu
             beer={beer}
+            format={format}
             isShareable={known?.isChecked === true}
             onRemoveRating={removeRating}
           />

@@ -10,6 +10,8 @@ export const canAskForPasskey = () =>
 
 export const knownPasskey = () => readKept(KNOWN_PASSKEY)
 
+export const canUseKnownPasskey = () => canAskForPasskey() && knownPasskey() !== null
+
 export const keepKnownPasskey = (credential: string) => keep(KNOWN_PASSKEY, credential)
 
 export const forgetAnyKnownPasskey = () => forget(KNOWN_PASSKEY)

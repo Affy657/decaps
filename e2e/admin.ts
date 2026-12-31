@@ -14,6 +14,12 @@ const BEER = {
   volumeCentiliters: 33,
   catalogPhoto: null,
 }
+const CAN_PICTURE = '/src/features/beers/sample-photos/houblon-fictif-rouge-can50.webp'
+const PHOTOGRAPHED_BEER = {
+  ...BEER,
+  format: 'can50',
+  catalogPhoto: { small: CAN_PICTURE, large: CAN_PICTURE },
+}
 const ADDITION = {
   id: 'new-beer',
   kind: 'newBeer',
@@ -356,6 +362,7 @@ const ANSWERS = {
         similarCode: ADDITION.similarCode,
       },
       { ...ADDITION, id: 'photo', kind: 'photo', ...NO_CLUE },
+      { ...ADDITION, id: 'better-photo', kind: 'photo', beer: PHOTOGRAPHED_BEER, ...NO_CLUE },
     ],
     extras: [CAN_TO_CHECK],
     claims: [CLAIM, { ...CLAIM, id: 'typed-name', right: null, name: 'Factice' }],
@@ -397,6 +404,7 @@ export const ADMIN_SCREENS = [
   '/app/admin/reviews/new-beer',
   '/app/admin/reviews/new-code',
   '/app/admin/reviews/photo',
+  '/app/admin/reviews/better-photo',
   '/app/admin/extras/can',
   '/app/admin/claims/disputed-code',
   '/app/admin/claims/typed-name',

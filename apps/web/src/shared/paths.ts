@@ -3,6 +3,7 @@ export const PATHS = {
   app: '/app',
   signIn: '/app/sign-in',
   code: '/app/sign-in/code',
+  invitation: '/app/sign-in/invitation',
   googleReturn: '/app/sign-in/google',
   newProfile: '/app/new-profile',
   scan: '/app/scan',
@@ -72,7 +73,10 @@ export const FORMAT_KEY = 'format'
 export const beerInFormatPath = (beer: string, format: string) =>
   `${beerPath(beer)}?${FORMAT_KEY}=${format}`
 
-export const beerChangePath = (beer: string) => `${beerPath(beer)}/change`
+export function beerChangePath(beer: string, format?: string): string {
+  const change = `${beerPath(beer)}/change`
+  return format === undefined ? change : `${change}?${FORMAT_KEY}=${format}`
+}
 
 export const breweryPath = (brewery: string) => `${PATHS.breweries}/${brewery}`
 
