@@ -57,7 +57,10 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
             "show_extra_photo",
             "approve_extra",
             "list_extras",
-            "correct_extra");
+            "correct_extra",
+            "open_photos_to_cut_out",
+            "publish_cut_out",
+            "ask_for_another_photo");
         var complete = tools.Single(tool => tool.Name == "complete_beer").JsonSchema.ToString();
         complete.Should().Contain("paleAle").And.Contain("600 characters").And.NotContain("\"complete\"");
         var place = tools.Single(tool => tool.Name == "complete_brewery").JsonSchema.ToString();

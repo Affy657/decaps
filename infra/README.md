@@ -115,7 +115,7 @@ GitHub connects without a key. An account belongs to one workflow file, on `mast
 | `github-deploy` | `deploy.yml` | pushes an image, updates the API and its commands, publishes the web app |
 | `github-database-usage` | `database-usage.yml` | sends a measure to the alerts, reads nothing |
 | `github-backup` | `backup.yml` | reads one secret, adds a file to the backups, cannot read or erase one, starts the erasure that follows |
-| `decaps-api` | none, the API runs under it | reads the secrets of the API, adds, reads and erases the photos of the members |
+| `decaps-api` | none, the API runs under it | reads the secrets of the API, adds, reads and erases the photos of the members, and signs the links that open them for an hour, see [0095](../docs/adr/0095-cut-out-the-photos-from-anywhere.md) |
 
 ## Set it up, once
 

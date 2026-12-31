@@ -34,6 +34,7 @@ paths:
 ## Batches
 
 - `pnpm run photos data/<batch>` plays `fetch`, then `tools/cut-out`, which cuts the beers out and refuses the photos that would look bad.
+- An online session, or a computer without the secrets, uses `open_photos_to_cut_out` of the Décaps' connector and `tools/cut-out` with `--link`, see `docs/adr/0095-*`.
 - `Decaps.Seed fetch <folder>` writes `queue.json` and the photos of the members, `Decaps.Seed publish <folder>` reads `publication.json`. The `photo-batch` skill describes both files.
 - **`publish` applies everything or nothing**, in the order that the rules of the admin need: breweries, infos, logos, entries, codes, photos, new beers approved, duplicates merged, new codes approved, rejections, photos to take again.
 - A catalog photo comes in two heights, 320 and 960 px. A batch prepares it as a WebP with a transparent background. `CatalogPhoto` refuses another height, and never keeps metadata, which could tell where it was taken: a JPEG loses it, a WebP that has some is refused.

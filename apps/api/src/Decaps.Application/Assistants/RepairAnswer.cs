@@ -16,5 +16,7 @@ public enum RepairAnswer
     BeerAlreadyChecked,
     ExtraToCheck,
     NothingToCorrect,
+    CutOutMissing,
+    NotABeer,
     LimitReached,
 }

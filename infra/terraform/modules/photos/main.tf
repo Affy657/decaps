@@ -9,8 +9,11 @@ variable "location" {
 }
 
 variable "api" {
-  description = "IAM member that adds, reads and erases the photos."
-  type        = string
+  description = "Service account that adds, reads and erases the photos, and signs the links to them."
+  type = object({
+    name   = string
+    member = string
+  })
 }
 
 locals {
@@ -54,12 +57,35 @@ resource "google_storage_bucket" "members" {
       matches_prefix = ["access-logs/"]
     }
   }
+
+  lifecycle_rule {
+    action {
+      type = "Delete"
+    }
+    condition {
+      age            = 1
+      matches_prefix = ["cut-out-"]
+    }
+  }
 }
 
 resource "google_storage_bucket_iam_member" "api" {
   bucket = google_storage_bucket.members.name
   role   = "roles/storage.objectUser"
-  member = var.api
+  member = var.api.member
+}
+
+resource "google_project_iam_custom_role" "link_signer" {
+  role_id     = "linkSigner"
+  title       = "Signs links to the photos"
+  description = "Signs a link that opens one photo for an hour."
+  permissions = ["iam.serviceAccounts.signBlob"] # NOSONAR
+}
+
+resource "google_service_account_iam_member" "signs_links" {
+  service_account_id = var.api.name
+  role               = google_project_iam_custom_role.link_signer.id
+  member             = var.api.member
 }
 
 resource "google_storage_bucket_iam_member" "access_logs" {

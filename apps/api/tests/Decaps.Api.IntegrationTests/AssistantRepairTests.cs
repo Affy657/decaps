@@ -282,7 +282,7 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
             _claude,
             "approve_addition",
             Approving(photo, beer),
-            "A photo is prepared by hand before it is shown: leave it to the admin.");
+            "A photo is cut out before it is shown: open_photos_to_cut_out, then publish_cut_out, which approves it.");
 
         await api.AddNewBeerToCheckAsync(beer.Id);
         var code = await AddCodeToCheckAsync(beer);
