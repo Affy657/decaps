@@ -170,10 +170,8 @@ public sealed class EfCorrections(DecapsDbContext context, TimeProvider time) : 
             cancellationToken);
 
     private Task<bool> OwnsAsync(MemberId member, BeerId beer, CancellationToken cancellationToken) =>
-        context.CollectedBeers.AnyAsync(
-            collected => collected.MemberId == member
-                && collected.BeerId == beer
-                && collected.Formats.Any(format => format.RemovedAt == null),
+        context.OwnedBeers().AnyAsync(
+            collected => collected.MemberId == member && collected.BeerId == beer,
             cancellationToken);
 
     private async Task<bool> CanChooseAsync(MemberId member, RightBeer right, CancellationToken cancellationToken) =>

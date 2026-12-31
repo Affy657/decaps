@@ -130,11 +130,9 @@ public sealed class EfStrikes(DecapsDbContext context, TimeProvider time) : IStr
         MemberId id,
         Func<List<Strike>, bool> change,
         CancellationToken cancellationToken) =>
-        context.Database.CreateExecutionStrategy().ExecuteAsync(
+        context.InTransactionAsync(
             async cancelled =>
             {
-                context.ChangeTracker.Clear();
-                await using var transaction = await context.Database.BeginTransactionAsync(cancelled);
                 await context.LockAsync(id, cancelled);
                 var member = await context.Members.SingleOrDefaultAsync(candidate => candidate.Id == id, cancelled);
                 var given = await context.Strikes.Where(strike => strike.MemberId == id).ToListAsync(cancelled);
@@ -145,7 +143,6 @@ public sealed class EfStrikes(DecapsDbContext context, TimeProvider time) : IStr
 
                 member.Answer(new Standing(given));
                 await context.SaveChangesAsync(cancelled);
-                await transaction.CommitAsync(cancelled);
                 return true;
             },
             cancellationToken);

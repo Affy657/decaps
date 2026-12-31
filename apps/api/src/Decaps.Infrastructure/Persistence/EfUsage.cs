@@ -32,10 +32,8 @@ public sealed class EfUsage(DecapsDbContext context) : IUsage
                 Week.Of(week.Totals.StartsAt),
                 week.Totals.MemberCount,
                 week.Totals.ScanCount,
-                context.CollectedBeers.Count(collected =>
-                    collected.AddedAt >= week.Totals.StartsAt
-                    && collected.AddedAt < week.EndsAt
-                    && collected.Formats.Any(format => format.RemovedAt == null)),
+                context.OwnedBeers().Count(collected =>
+                    collected.AddedAt >= week.Totals.StartsAt && collected.AddedAt < week.EndsAt),
                 context.Follows.Count(follow => follow.Since >= week.Totals.StartsAt && follow.Since < week.EndsAt),
                 context.SentBeers.Count(sent => sent.SentAt >= week.Totals.StartsAt && sent.SentAt < week.EndsAt)))
             .ToListAsync(cancellationToken);

@@ -1,14 +1,14 @@
 namespace Decaps.Application.Maintenance;
 
-internal sealed class Attempts(CancellationToken cancellationToken)
+internal sealed class IndependentSteps(CancellationToken cancellationToken)
 {
     private readonly List<Exception> _failures = [];
 
-    public async Task TryAsync(Func<Task> attempt)
+    public async Task TryAsync(Func<Task> step)
     {
         try
         {
-            await attempt();
+            await step();
         }
         catch (Exception failure) when (!cancellationToken.IsCancellationRequested)
         {

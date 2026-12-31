@@ -21,8 +21,7 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
             .Select(beer => new
             {
                 beer.Id,
-                Members = context.CollectedBeers.Count(collected =>
-                    collected.BeerId == beer.Id && collected.Formats.Any(format => format.RemovedAt == null)),
+                Members = context.OwnedBeers().Count(collected => collected.BeerId == beer.Id),
                 Codes = context.BeerCodes.Count(code => code.BeerId == beer.Id),
                 IsToCheck = context.Additions.Any(addition =>
                     addition.BeerId == beer.Id && addition.Status == ReviewStatus.ToCheck && addition.Name != null),
