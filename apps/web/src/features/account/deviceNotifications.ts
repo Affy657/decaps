@@ -1,8 +1,14 @@
 import { checkAnswer, dataOf } from '@/shared/api/answers'
 import { apiClient } from '@/shared/api/client'
+import { WordedError } from '@/shared/api/problem'
+import type { Texts } from '@/shared/i18n/texts'
 import { currentSimulation } from '@/shared/simulation/simulation'
 
-export class NotificationsBlocked extends Error {}
+export class NotificationsBlocked extends WordedError {
+  textIn(texts: Texts): string {
+    return texts.notifications.blocked
+  }
+}
 
 const canNotify = () =>
   currentSimulation() === null &&

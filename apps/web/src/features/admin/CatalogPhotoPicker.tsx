@@ -1,7 +1,7 @@
 import type { UseMutationResult } from '@tanstack/react-query'
-import { Problem } from '@/features/account/Problem'
 import { PhotoPicker } from '@/features/identify/PhotoPicker'
 import type { BeerFormat } from '@/shared/domain/format'
+import { Problem } from '@/shared/page/Problem'
 import { useAdminTexts } from './useAdminTexts'
 import { useFormatName } from './useFormatName'
 

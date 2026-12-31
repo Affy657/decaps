@@ -1,10 +1,10 @@
-import { Problem } from '@/features/account/Problem'
 import type { useMyInvitation } from '@/features/account/useMyInvitation'
 import { Button } from '@/shared/components/Button/Button'
 import { GhostButton } from '@/shared/components/Ghosts/GhostButton'
 import { GhostLine } from '@/shared/components/Ghosts/GhostLine'
 import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { Problem } from '@/shared/page/Problem'
 import styles from './MissingInvitation.module.css'
 
 type MissingInvitationProps = {

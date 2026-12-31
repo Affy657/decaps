@@ -498,6 +498,7 @@
   --color-brown-glass: var(--p-bottle);
   --color-cardboard: var(--p-cream);
   --color-cardboard-shade: var(--p-foam-200);
+  --color-wood: var(--p-foam-400);
   --color-coaster: var(--p-white);
   --color-blank-coaster: light-dark(var(--p-foam-50), var(--p-foam-400));
   --color-metal: var(--p-metal);

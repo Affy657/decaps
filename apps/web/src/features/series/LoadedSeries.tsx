@@ -1,8 +1,8 @@
 import type { ReactElement, ReactNode } from 'react'
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import { useCollectionQuery } from '@/features/collection/useCollection'
-import { Loaded } from '@/features/friends/Loaded'
 import type { Series } from '@/shared/api/client'
+import { Loaded } from '@/shared/page/Loaded'
 import { useSeries } from './useSeries'
 
 export type LoadedSeriesProps = {

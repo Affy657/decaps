@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import {
+  FEATURE_EDGES,
   findComments,
   findCssViolations,
   findImportViolations,
@@ -8,6 +9,7 @@ import {
   findMissingSpecimens,
   findUndocumentedComponents,
   findUnknownTokens,
+  findUnusedEdges,
 } from './architecture-rules.mjs'
 
 const WEB_ROOT = 'apps/web'
@@ -27,6 +29,7 @@ function* walk(folder) {
 const toPosix = (path) => path.split(sep).join('/')
 const problems = []
 const webCode = []
+const webCodeAndTests = []
 const styledSources = []
 const report = (path, message) => problems.push(`${toPosix(path)}: ${message}`)
 
@@ -41,6 +44,7 @@ for (const path of walk(join(WEB_ROOT, 'src'))) {
     for (const line of findComments(source)) report(path, `line ${line}: comment`)
   }
   if (isCode) {
+    webCodeAndTests.push({ path: fromWebRoot, source })
     if (!isTest) webCode.push({ path: fromWebRoot.replace(/\.tsx?$/, ''), source })
     for (const message of findImportViolations(fromWebRoot, source)) report(path, message)
   }
@@ -53,6 +57,9 @@ for (const path of walk(join(WEB_ROOT, 'src'))) {
 }
 
 for (const { path, message } of findUnknownTokens(styledSources)) report(path, message)
+for (const message of findUnusedEdges(webCodeAndTests, FEATURE_EDGES)) {
+  report('scripts/architecture-rules.mjs', message)
+}
 for (const name of findMissingSpecimens(webCode)) {
   report(WEB_ROOT, `${name} is missing from the /design page`)
 }

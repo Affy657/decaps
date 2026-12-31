@@ -1,5 +1,5 @@
-import { Screen } from '@/features/friends/Screen'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { Screen } from '@/shared/page/Screen'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { DevicesSection } from './DevicesSection'

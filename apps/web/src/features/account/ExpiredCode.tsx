@@ -1,7 +1,7 @@
 import { Button } from '@/shared/components/Button/Button'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { Problem } from '@/shared/page/Problem'
 import styles from './form.module.css'
-import { Problem } from './Problem'
 
 type ExpiredCodeProps = {
   readonly sending: { readonly isPending: boolean; readonly error: Error | null }

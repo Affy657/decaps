@@ -3,8 +3,8 @@ import { useId, useState } from 'react'
 import { ChoiceCard } from '@/shared/components/ChoiceCard/ChoiceCard'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { SettingsRow } from '@/shared/page/SettingsRow'
 import { chooseTheme, shownThemeChoice, THEME_CHOICES, type ThemeChoice } from '@/shared/theme'
-import { SettingsRow } from './SettingsRow'
 import styles from './ThemeSetting.module.css'
 
 const ICONS: Record<ThemeChoice, LucideIcon> = { phone: Smartphone, light: Sun, dark: Moon }

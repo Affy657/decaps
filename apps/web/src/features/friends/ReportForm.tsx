@@ -1,11 +1,11 @@
 import type { UseMutationResult } from '@tanstack/react-query'
 import { Image, Pencil, User } from 'lucide-react'
 import { useId, useState } from 'react'
-import { Problem } from '@/features/account/Problem'
 import type { MemberProfile, ReportSubject } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import { ChoiceCard } from '@/shared/components/ChoiceCard/ChoiceCard'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { Problem } from '@/shared/page/Problem'
 import styles from './ReportForm.module.css'
 
 const ICONS = { photo: Image, username: User, description: Pencil }

@@ -1,6 +1,6 @@
-import { Problem } from '@/features/account/Problem'
 import { Button } from '@/shared/components/Button/Button'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { Problem } from '@/shared/page/Problem'
 import styles from './BlockQuestion.module.css'
 import type { useBlockMember } from './useBlocks'
 

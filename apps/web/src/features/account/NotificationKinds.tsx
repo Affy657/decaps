@@ -13,10 +13,10 @@ import type { NotificationKind } from '@/shared/api/client'
 import { Card } from '@/shared/components/Card/Card'
 import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
+import { Problem } from '@/shared/page/Problem'
+import { GhostToggle, SettingsToggle } from '@/shared/page/SettingsRow'
 import { ADDITION_KINDS, FRIEND_KINDS } from './notificationKinds'
 import styles from './NotificationKinds.module.css'
-import { Problem } from './Problem'
-import { GhostToggle, SettingsToggle } from './SettingsRow'
 import { useMuteNotifications } from './useMutedNotifications'
 
 const KIND_ICONS: Readonly<Record<NotificationKind, LucideIcon>> = {

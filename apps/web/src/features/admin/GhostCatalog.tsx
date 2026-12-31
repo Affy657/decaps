@@ -1,6 +1,6 @@
-import { GhostSearch } from '@/features/friends/SearchedList'
 import { GhostLine } from '@/shared/components/Ghosts/GhostLine'
 import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
+import { GhostSearch } from '@/shared/page/SearchedList'
 import type { GhostAdminRowProps } from './GhostAdminRow'
 import { GhostAdminRows } from './GhostAdminRows'
 

@@ -12,9 +12,9 @@ import {
 } from '@/shared/i18n/languages'
 import { useLanguageChoice } from '@/shared/i18n/useLanguageChoice'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { Problem } from '@/shared/page/Problem'
+import { SettingsRow } from '@/shared/page/SettingsRow'
 import styles from './LanguageSetting.module.css'
-import { Problem } from './Problem'
-import { SettingsRow } from './SettingsRow'
 import { useEditProfile } from './useProfile'
 
 type LanguageOptionProps = {

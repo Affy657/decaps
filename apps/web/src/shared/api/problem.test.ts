@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError } from './errors'
-import { problemOf } from './problem'
+import { loadTexts } from '../i18n/texts'
+import { problemOf, problemText, WordedError } from './problem'
+
+const texts = await loadTexts('fr')
+
+class Refused extends WordedError {
+  textIn() {
+    return 'Refused by the phone'
+  }
+}
 
 describe('problemOf', () => {
   it('finds nothing wrong', () => {
@@ -21,4 +30,22 @@ describe('problemOf', () => {
       expect(problemOf(error, false)).toBe('serverDown')
     },
   )
+})
+
+describe('problemText', () => {
+  it('says nothing when nothing is wrong', () => {
+    expect(problemText(null, texts)).toBeUndefined()
+  })
+
+  it('says what the server refused', () => {
+    expect(problemText(new ApiError(400, 'invalidGtin'), texts)).toBe(texts.errors.invalidGtin)
+  })
+
+  it('says that nothing answers', () => {
+    expect(problemText(new TypeError('Failed to fetch'), texts)).toBe(texts.common.unreachable)
+  })
+
+  it('lets an error speak for itself', () => {
+    expect(problemText(new Refused(), texts)).toBe('Refused by the phone')
+  })
 })

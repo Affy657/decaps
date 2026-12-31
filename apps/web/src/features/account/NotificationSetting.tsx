@@ -4,10 +4,10 @@ import { Card } from '@/shared/components/Card/Card'
 import { WithInfo } from '@/shared/components/WithInfo/WithInfo'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { Problem } from '@/shared/page/Problem'
+import { SettingsRow, SettingsToggle } from '@/shared/page/SettingsRow'
 import { useInstallationWay } from './installation'
 import { InstallSheet } from './InstallSheet'
-import { Problem } from './Problem'
-import { SettingsRow, SettingsToggle } from './SettingsRow'
 import { useNotifications } from './useNotifications'
 
 function InstallFirst() {

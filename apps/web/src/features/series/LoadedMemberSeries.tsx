@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
-import { Loaded } from '@/features/friends/Loaded'
 import { useMemberCollection } from '@/features/friends/useFriends'
+import { Loaded } from '@/shared/page/Loaded'
 import { fillSeries } from './filledSeries'
 import type { LoadedSeriesProps } from './LoadedSeries'
 import { useSeries } from './useSeries'

@@ -1,8 +1,8 @@
 import { useMemo, type ReactElement, type ReactNode } from 'react'
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import { useCollectionQuery } from '@/features/collection/useCollection'
-import { Loaded } from '@/features/friends/Loaded'
 import type { MappedBrewery } from '@/shared/api/client'
+import { Loaded } from '@/shared/page/Loaded'
 import { findBreweries, type FoundBrewery } from './foundBreweries'
 import { useMappedBreweries } from './useMappedBreweries'
 

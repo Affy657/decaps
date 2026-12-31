@@ -1,9 +1,9 @@
 import { Download } from 'lucide-react'
 import { useState } from 'react'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { SettingsRow } from '@/shared/page/SettingsRow'
 import { useInstallationWay } from './installation'
 import { InstallSheet } from './InstallSheet'
-import { SettingsRow } from './SettingsRow'
 
 export function InstallApp() {
   const { installation } = useTexts()
