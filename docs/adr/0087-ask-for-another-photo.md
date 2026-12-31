@@ -1,4 +1,4 @@
-# 0086 A photo that cannot be cut out is taken again
+# 0087 A photo that cannot be cut out is taken again
 
 - Status: Accepted
 - Date: 2026-12-31

@@ -51,7 +51,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0043](0043-versions-without-asking-until-the-beta.md) | Until the beta opens, versions go online without asking | Accepted, until the beta opens |
 | [0044](0044-email-about-a-new-device.md) | An email about a new device, within a limit | Accepted |
 | [0045](0045-discover-a-beer-of-the-catalog.md) | The first member who adds a beer of the catalog discovers it | Accepted |
-| [0046](0046-ask-members-for-missing-photos.md) | Members send the photo that a beer of the catalog misses | Accepted, completed by 0086 |
+| [0046](0046-ask-members-for-missing-photos.md) | Members send the photo that a beer of the catalog misses | Accepted, completed by 0087 |
 | [0047](0047-member-data-in-a-spreadsheet.md) | Members download their data in a spreadsheet made on the phone | Accepted |
 | [0048](0048-second-check-for-the-admin.md) | The admin asks for a second check | Accepted |
 | [0049](0049-claude-fills-the-catalog-from-a-chat.md) | Claude fills the catalog from a chat, with a source and an undo | Accepted, completed by 0057 and 0065 |
@@ -91,7 +91,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0083](0083-joke-about-what-is-not-a-beer.md) | Joke about what is not a beer | Accepted |
 | [0084](0084-open-on-the-phones-stuck-on-ios-16.md) | Open on the phones stuck on iOS 16 | Accepted |
 | [0085](0085-the-test-cases-stay-off-the-site.md) | The test cases stay off the site online | Accepted |
-| [0086](0086-ask-for-another-photo.md) | A photo that cannot be cut out is taken again | Accepted |
+| [0087](0087-ask-for-another-photo.md) | A photo that cannot be cut out is taken again | Accepted |
 
 ## Format
 
