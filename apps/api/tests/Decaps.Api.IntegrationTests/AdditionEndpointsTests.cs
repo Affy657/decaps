@@ -444,6 +444,27 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
     }
 
     [Fact]
+    public async Task Suggests_every_beer_of_the_brand_that_is_named()
+    {
+        foreach (var variant in (string[])["Blonde", "Ambrée", "Brune", "Cerise", "Triple", "Hiver"])
+        {
+            await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: $"Grümpf {variant}"));
+        }
+
+        await InDatabaseAsync(context => context.Beers
+            .Where(beer => beer.Name.StartsWith("Grümpf"))
+            .ExecuteUpdateAsync(
+                change => change.SetProperty(beer => beer.Brand, "Grümpf"),
+                TestContext.Current.CancellationToken));
+
+        (await SearchAsync("grümpf", wholeBrand: true)).Should().HaveCount(6);
+        (await SearchAsync("grumpf blonde", wholeBrand: true)).Select(beer => beer.Name).Should().Equal(
+            "Grümpf Blonde", "Grümpf Ambrée", "Grümpf Brune", "Grümpf Cerise", "Grümpf Hiver", "Grümpf Triple");
+        (await SearchAsync("Grumpf Classique", wholeBrand: true)).Should().HaveCount(6);
+        (await SearchAsync("Grumpf Classique")).Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Suggests_no_beer_with_alcohol_for_one_without()
     {
         await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Pouet Blonde")
@@ -489,9 +510,9 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
         problem.GetProperty("code").GetString().Should().Be(code);
     }
 
-    private async Task<BeerSuggestionResponse[]> SearchAsync(string typed, bool? alcoholFree = null) =>
+    private async Task<BeerSuggestionResponse[]> SearchAsync(string typed, bool? alcoholFree = null, bool wholeBrand = false) =>
         (await _adrien.GetFromJsonAsync<BeerSuggestionResponse[]>(
-            new Uri($"/beers?search={Uri.EscapeDataString(typed)}{(alcoholFree is null ? "" : $"&alcoholFree={alcoholFree}")}", UriKind.Relative),
+            new Uri($"/beers?search={Uri.EscapeDataString(typed)}{(alcoholFree is null ? "" : $"&alcoholFree={alcoholFree}")}{(wholeBrand ? "&wholeBrand=true" : "")}", UriKind.Relative),
             ApiJson.Options,
             TestContext.Current.CancellationToken))!;
 

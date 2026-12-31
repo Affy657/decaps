@@ -1328,6 +1328,7 @@ export const en: PageTexts = {
         return reached === devices ? `${sent}.` : `${sent} out of ${devices}.`
       },
       prove: 'Enter a code',
+      severalApproved: 'Several additions approved',
     },
     cases: {
       strikes: {

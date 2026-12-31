@@ -40,7 +40,7 @@ export async function searchBeers(
   alcoholFree: boolean | null,
   code: Gtin,
 ): Promise<readonly BeerSuggestion[]> {
-  const query = queryOf(search, alcoholFree, code)
+  const query = { ...queryOf(search, alcoholFree, code), wholeBrand: true }
   return dataOf(await apiClient.GET('/beers', { params: { query } }))
 }
 

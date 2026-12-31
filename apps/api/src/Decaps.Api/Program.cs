@@ -62,6 +62,8 @@ builder.Services.LimitCalls();
 builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddUseCases();
+builder.Services.AddSingleton<ApprovalTeller>();
+builder.Services.AddHostedService(provider => provider.GetRequiredService<ApprovalTeller>());
 
 if (Assembly.GetEntryAssembly()?.GetName().Name != ContractGenerator)
 {

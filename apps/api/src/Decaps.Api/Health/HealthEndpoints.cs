@@ -1,3 +1,4 @@
+using Decaps.Api.Notifications;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
@@ -10,7 +11,11 @@ public static class HealthEndpoints
         routes.MapHealthChecks("/health", new HealthCheckOptions
         {
             Predicate = _ => false,
-            ResponseWriter = WriteAsync,
+            ResponseWriter = async (context, report) =>
+            {
+                await WriteAsync(context, report);
+                await context.RequestServices.GetRequiredService<ApprovalTeller>().TellCalmAsync();
+            },
         }).AllowAnonymous();
         routes.MapHealthChecks("/health/ready", new HealthCheckOptions { ResponseWriter = WriteAsync })
             .AllowAnonymous();

@@ -21,6 +21,7 @@ public static class BeerEndpoints
         string? search,
         bool? alcoholFree,
         string? code,
+        bool? wholeBrand,
         ClaimsPrincipal user,
         SearchBeers searchBeers,
         CancellationToken cancellationToken) =>
@@ -29,6 +30,7 @@ public static class BeerEndpoints
                 search,
                 alcoholFree,
                 Gtin.TryCreate(code, out var scanned) ? scanned : null,
+                wholeBrand ?? false,
                 cancellationToken))
             .Select(BeerSuggestionResponse.From));
 }

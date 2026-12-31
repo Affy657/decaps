@@ -205,9 +205,8 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
             approved: [added.Id.Value],
             duplicates: [new { beer = duplicate.BeerId!.Value.Value, kept = PostgresApiFixture.Blonde.Value }]));
 
-        phone.ShownBy(api.Push).Select(shown => shown.GetProperty("title").GetString()).Should().BeEquivalentTo(
-            "Canular Cerise est validée, merci pour ton ajout",
-            "La Factice Blonde est validée, merci pour ton ajout");
+        phone.ShownBy(api.Push).Should().ContainSingle()
+            .Which.GetProperty("title").GetString().Should().Be("2 de tes ajouts sont validés, merci");
     }
 
     [Fact]

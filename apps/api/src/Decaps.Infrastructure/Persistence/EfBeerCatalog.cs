@@ -13,7 +13,8 @@ public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
         is_same DESC,
         is_beginning DESC,
         holds_typed DESC,
-        CASE WHEN holds_typed THEN size ELSE -size END
+        is_held DESC,
+        CASE WHEN holds_typed THEN size WHEN is_held THEN -size END
         """;
 
     private static readonly string Matched =
@@ -24,8 +25,19 @@ public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
                 SELECT place, {{WithoutPunctuation(WithoutAccentsNorCase.Of("name"))}} AS words
                 FROM unnest({0}) WITH ORDINALITY AS names (name, place)) AS cleaned),
         named AS MATERIALIZED (
-            SELECT id, length(name) AS size, string_to_array(words, ' ') AS list, replace(words, ' ', '') AS joined
-            FROM (SELECT id, name, {{WithoutPunctuation("name_key")}} AS words FROM beers) AS cleaned),
+            SELECT
+                id,
+                length(name) AS size,
+                string_to_array(words, ' ') AS list,
+                replace(words, ' ', '') AS joined,
+                string_to_array(NULLIF(brand_words, ''), ' ') AS brand
+            FROM (
+                SELECT
+                    id,
+                    name,
+                    {{WithoutPunctuation("name_key")}} AS words,
+                    {{WithoutPunctuation(WithoutAccentsNorCase.Of("brand"))}} AS brand_words
+                FROM beers) AS cleaned),
         matched AS (
             SELECT
                 named.id,
@@ -34,7 +46,8 @@ public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
                 named.joined = typed.joined AS is_same,
                 strpos(named.joined, typed.joined) = 1 AS is_beginning,
                 (SELECT bool_and(strpos(named.joined, word) > 0) FROM unnest(typed.list) AS word) AS holds_typed,
-                named.list <@ typed.list AS is_held
+                named.list <@ typed.list AS is_held,
+                COALESCE(named.brand <@ typed.list, FALSE) AS is_of_named_brand
             FROM named
             CROSS JOIN typed)
         """;
@@ -42,10 +55,10 @@ public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
     private static readonly string Search =
         $$"""
         {{Matched}}
-        SELECT id AS "Value"
+        SELECT id, holds_typed OR is_held AS is_look_alike, is_of_named_brand
         FROM beers
         JOIN matched USING (id)
-        WHERE (holds_typed OR is_held) AND id <> ALL ({1})
+        WHERE (holds_typed OR is_held OR is_of_named_brand) AND id <> ALL ({1})
         ORDER BY {{BestFirst}}, beers.name
         LIMIT {2}
         """;
@@ -129,17 +142,22 @@ public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
     public async Task<IReadOnlySet<BeerId>> ReadHiddenFromAsync(MemberId reader, CancellationToken cancellationToken) =>
         await context.BeersHiddenFrom(reader).Select(beer => beer.Id).ToHashSetAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<Beer>> SearchAsync(
+    public async Task<IReadOnlyList<MatchedBeer>> SearchAsync(
         string words,
         IReadOnlyCollection<BeerId> except,
         int limit,
         CancellationToken cancellationToken)
     {
         var found = await context.Database
-            .SqlQueryRaw<Guid>(Search, new[] { words }, except.Select(beer => beer.Value).ToArray(), limit)
+            .SqlQueryRaw<Match>(Search, new[] { words }, except.Select(beer => beer.Value).ToArray(), limit)
             .ToListAsync(cancellationToken);
-        var known = await ReadAsync(found, cancellationToken);
-        return [.. found.Where(known.ContainsKey).Select(id => known[id])];
+        var known = await ReadAsync(found.Select(match => match.Id), cancellationToken);
+        return
+        [
+            .. found
+                .Where(match => known.ContainsKey(match.Id))
+                .Select(match => new MatchedBeer(known[match.Id], match.IsLookAlike, match.IsOfNamedBrand)),
+        ];
     }
 
     public async Task<ILookup<BeerId, Beer>> FindLookAlikesAsync(
@@ -169,6 +187,8 @@ public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
             .AsNoTracking()
             .ToDictionaryAsync(beer => beer.Id.Value, cancellationToken);
     }
+
+    private sealed record Match(Guid Id, bool IsLookAlike, bool IsOfNamedBrand);
 
     private sealed record LookAlike(long Place, Guid Id);
 }

@@ -399,7 +399,7 @@ export async function scanNewBeer(page: Page, address: string): Promise<void> {
   await page.getByRole('list', { name: 'Tes albums avancent' }).waitFor()
 }
 
-const suggestions = many(5, (place) => ({
+const suggestions = many(14, (place) => ({
   id: `suggestion-${place}`,
   name: nameAt(place),
   color: 'blonde',
@@ -610,7 +610,7 @@ export const EXTREME_SCREENS = [
   { address: '/app/profile', name: 'my formats', open: openThen(/formats$/) },
   { address: '/app/profile/favorites', name: 'a favorite', open: openThen(/^Favori 1/) },
   { address: '/app/scan', name: 'a new beer', open: scanNewBeer },
-  { address: '/app/scan', name: 'the entry of a new beer', open: openLookAlikes(5) },
+  { address: '/app/scan', name: 'the entry of a new beer', open: openLookAlikes(14) },
   {
     address: '/app/scan',
     name: 'a beer that looks like the new one',

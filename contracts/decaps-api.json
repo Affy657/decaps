@@ -32,6 +32,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "wholeBrand",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -11009,6 +11016,10 @@
         "properties": {
           "kind": {
             "$ref": "#/components/schemas/NotificationKind"
+          },
+          "isSeveral": {
+            "type": "boolean",
+            "default": false
           }
         }
       },

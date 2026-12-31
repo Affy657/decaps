@@ -47,6 +47,12 @@ public sealed record NotificationText(string Title, string Language, string Tag,
             $"Your photo of {name} is approved, thank you",
             $"beer-{beer.Value}",
             new Uri(app, $"/app/collection/{beer.Value}")),
+        Notification.SeveralApproved(_, var count) => Write(
+            language,
+            $"{count} de tes ajouts sont validés, merci",
+            $"{count} of your additions are approved, thank you",
+            "approvals",
+            new Uri(app, "/app/collection")),
         Notification.BeerReceived(var sender, var beer, var name) => Write(
             language,
             WithName($"{sender.Username.Value} t’envoie une bière", " : ", name),

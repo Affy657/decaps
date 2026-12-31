@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**Every beer of the brand shows under the name of a new beer**, instead of five at most, even when its variant is written another way.",
+  "news": {
+    "fr": "Écris la marque d’une nouvelle bière : toutes ses bières déjà au catalogue s’affichent, plus seulement cinq.",
+    "en": "Type the brand of a new beer: all its beers already in the catalog show up, not just five."
+  }
+}

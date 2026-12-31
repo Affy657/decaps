@@ -22,6 +22,33 @@ public sealed class SearchBeersTests
     }
 
     [Theory]
+    [InlineData("La Factice")]
+    [InlineData("La Factice Classique")]
+    public async Task Suggests_every_beer_of_the_brand_that_is_named(string typed)
+    {
+        foreach (var rank in Enumerable.Range(1, 9))
+        {
+            Add($"La Factice {rank}", 5, "La Factice");
+        }
+
+        (await SearchAsync(typed, wholeBrand: true)).Should().HaveCount(9);
+        (await SearchAsync(typed, alcoholFree: false, wholeBrand: true)).Should().HaveCount(9);
+    }
+
+    [Theory]
+    [InlineData("La Factice", 5)]
+    [InlineData("La Factice Classique", 0)]
+    public async Task Keeps_to_the_look_alikes_unless_the_whole_brand_is_wanted(string typed, int count)
+    {
+        foreach (var rank in Enumerable.Range(1, 9))
+        {
+            Add($"La Factice {rank}", 5, "La Factice");
+        }
+
+        (await SearchAsync(typed)).Should().HaveCount(count);
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("L")]
     [InlineData("  ")]
@@ -86,18 +113,29 @@ public sealed class SearchBeersTests
         (await SearchAsync("La Factice", code: code)).Select(suggested => suggested.Beer.Name).Should().Equal(names);
     }
 
-    private BeerId Add(string name, decimal? strength = null)
+    private BeerId Add(string name, decimal? strength = null, string? brand = null)
     {
-        var beer = new Beer { Id = new BeerId(Guid.CreateVersion7()), Name = name, AlcoholByVolume = strength };
+        var beer = new Beer
+        {
+            Id = new BeerId(Guid.CreateVersion7()),
+            Name = name,
+            Brand = brand,
+            AlcoholByVolume = strength,
+        };
         _catalog.Add(beer);
         return beer.Id;
     }
 
-    private Task<IReadOnlyList<SuggestedBeer>> SearchAsync(string? typed, bool? alcoholFree = null, Gtin? code = null) =>
+    private Task<IReadOnlyList<SuggestedBeer>> SearchAsync(
+        string? typed,
+        bool? alcoholFree = null,
+        Gtin? code = null,
+        bool wholeBrand = false) =>
         new SearchBeers(_catalog).ExecuteAsync(
             SampleMembers.Lucas.Id,
             typed,
             alcoholFree,
             code,
+            wholeBrand,
             TestContext.Current.CancellationToken);
 }

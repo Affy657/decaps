@@ -114,6 +114,7 @@ export type StrikeReason = components['schemas']['StrikeReason']
 export type Recap = components['schemas']['RecapResponse']
 export type NotificationKind = components['schemas']['NotificationKind']
 export type NotificationTrial = components['schemas']['NotificationTrialResponse']
+export type NotificationTrialBody = components['schemas']['NotificationTrialBody']
 
 const LONGEST_WAIT_MS = 20_000
 
