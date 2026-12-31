@@ -17,7 +17,7 @@ Adrien asked that a member who changes the facts of a beer can also suggest a be
 - **The last photo of a member wins.** When the catalog has none, they see the last one that they sent.
 - **The 5 XP are paid once for each beer and format**, so that sending again and again earns nothing. The next approved photos thank the member without XP.
 - **The same picture sent twice is kept once.** The app sends the photo, then the other changes. When the second part fails, trying again is harmless.
-- The admin sees the current photo beside the new one. In a chat, `open_photos_to_cut_out` lists the new photo and says that it replaces one, see [0095](0095-cut-out-the-photos-from-anywhere.md).
+- The admin sees the current photo beside the new one. In a chat, `list_additions_to_check` and `open_photos_to_cut_out` list the new photo and say that it replaces one, see [0095](0095-cut-out-the-photos-from-anywhere.md).
 - The limits do not change: the photo counts in the additions of a day, and a member whose additions are blocked cannot send one.
 
 ## Alternatives ruled out
