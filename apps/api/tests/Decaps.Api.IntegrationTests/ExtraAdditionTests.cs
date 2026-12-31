@@ -9,6 +9,7 @@ using Decaps.Application.Additions;
 using Decaps.Application.Maintenance;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Collections;
 using Decaps.Domain.Extras;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
@@ -389,7 +390,7 @@ public sealed class ExtraAdditionTests(PostgresApiFixture api) : IClassFixture<P
             var member = await context.Members.SingleAsync(
                 candidate => candidate.Username == name,
                 TestContext.Current.CancellationToken);
-            foreach (var place in Enumerable.Range(0, AdditionLimit.Daily))
+            foreach (var place in Enumerable.Range(0, OpeningWeek.Raise(AdditionLimit.Daily, DateTimeOffset.UtcNow)))
             {
                 context.Add(Send(member.Id, place));
             }

@@ -23,7 +23,8 @@ public static class ScanLimits
         public TimeSpan RemainingAfter(List<DateTimeOffset> additions, DateTimeOffset now)
         {
             var recent = additions.FindAll(at => at > now - Period);
-            return recent.Count < Count ? TimeSpan.Zero : recent[^Count] + Period - now;
+            var most = OpeningWeek.Raise(Count, now);
+            return recent.Count < most ? TimeSpan.Zero : recent[^most] + Period - now;
         }
     }
 }
