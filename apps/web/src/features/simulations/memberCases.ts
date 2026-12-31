@@ -74,8 +74,6 @@ import {
   TASTED,
   UNCHECKED_BEERS,
   UNCHECKED_FEED,
-  WORLD,
-  worldAround,
 } from './sampleFriends'
 import { collectionUntilPhoto, collectionWith } from './sampleCollections'
 import {
@@ -83,6 +81,7 @@ import {
   MANY_NOTIFICATIONS,
   UNCHECKED_NOTIFICATIONS,
 } from './sampleNotifications'
+import { placesBy, STRANGERS, worldOf, worldWithMe } from './sampleWorld'
 import { PHOTO } from './sampleReviews'
 import { caseAt } from './simulatedCase'
 import { daysFromNow } from './daysFromNow'
@@ -364,11 +363,11 @@ export const friendsCases = {
     }),
     { kept: writtenNumbers({ 'friendsRank-beers': 12, 'friendsScore-beers': 1 }) },
   ),
-  firstInTheWorld: caseAt(PATHS.worldLeaderboard, ({ username }) => ({
-    'GET /me/leaderboard/world': answering(worldAround(username, 1)),
-  })),
-  outOfTheWorld: caseAt(PATHS.worldLeaderboard, { 'GET /me/leaderboard/world': answering(WORLD) }),
-  emptyWorld: caseAt(PATHS.worldLeaderboard, { 'GET /me/leaderboard/world': answering([]) }),
+  firstInTheWorld: caseAt(PATHS.worldLeaderboard, ({ username }) =>
+    worldOf(worldWithMe(username, 1)),
+  ),
+  outOfTheWorld: caseAt(PATHS.worldLeaderboard, worldOf(STRANGERS)),
+  emptyWorld: caseAt(PATHS.worldLeaderboard, worldOf([])),
   worldFailure: caseAt(PATHS.worldLeaderboard, { 'GET /me/leaderboard/world': BROKEN }),
   crowd: caseAt(PATHS.friends, ({ username }) => ({
     'GET /me/leaderboard': answering([...CROWD_OF_FRIENDS, myPile(username)]),
@@ -382,7 +381,7 @@ export const friendsCases = {
       isOffline: true,
       remembered: [
         fromLastNight(LEADERBOARD_KEY, PODIUM_FRIENDS),
-        fromLastNight(worldKey('beers'), WORLD),
+        fromLastNight(worldKey('beers'), placesBy(STRANGERS, 'beers')),
       ],
     },
   ),

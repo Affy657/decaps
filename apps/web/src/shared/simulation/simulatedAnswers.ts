@@ -5,6 +5,7 @@ import type { RunningSimulation } from './simulation'
 
 export type SimulatedAnswer<Body> =
   | { readonly kind: 'body' | 'lastBody'; readonly body: Body }
+  | { readonly kind: 'bodyAsked'; readonly bodyFor: (asked: URLSearchParams) => Body }
   | { readonly kind: 'refusal'; readonly status: number; readonly code: ApiErrorCode }
   | { readonly kind: 'done' }
   | { readonly kind: 'silent' }
@@ -89,9 +90,12 @@ const givenUp = (signal: AbortSignal) =>
     else signal.addEventListener('abort', giveUp, { once: true })
   })
 
-function toResponse(answer: SimulatedAnswer<unknown>, signal: AbortSignal) {
+function toResponse(answer: SimulatedAnswer<unknown>, url: string, signal: AbortSignal) {
   if (answer.kind === 'lastBody') onlineManager.setOnline(false)
   if (answer.kind === 'body' || answer.kind === 'lastBody') return Response.json(answer.body)
+  if (answer.kind === 'bodyAsked') {
+    return Response.json(answer.bodyFor(new URL(url).searchParams))
+  }
   if (answer.kind === 'refusal') {
     return Response.json({ code: answer.code }, { status: answer.status })
   }
@@ -108,8 +112,9 @@ export async function answerSimulated(
   const route = routeOf(request)
   const answer = plannedFor(running, route)
   if (request.method !== 'GET') running.writes.add(route)
-  if (running.simulation.isOffline === true) return toResponse({ kind: 'broken' }, signal)
-  if (answer !== null) return toResponse(answer, signal)
+  if (running.simulation.isOffline === true)
+    return toResponse({ kind: 'broken' }, request.url, signal)
+  if (answer !== null) return toResponse(answer, request.url, signal)
   if (request.method === 'GET') return globalThis.fetch(request, { signal })
   return new Response(null, { status: NO_CONTENT })
 }

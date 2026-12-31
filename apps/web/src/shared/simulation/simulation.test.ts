@@ -7,6 +7,7 @@ import { forget, keep, readKept } from '../storage'
 import { SAMPLE_PROFILE, stubApi } from '../test/answers'
 import {
   answering,
+  answeringAsked,
   answeringLast,
   BROKEN,
   currentSimulation,
@@ -42,6 +43,26 @@ describe('a simulation', () => {
     })
     const answer = await apiClient.GET('/codes/{gtin}', { params: { path: { gtin: '0200' } } })
     expect(answer.data).toEqual({ outcome: 'pack' })
+  })
+
+  it('answers what the address asks for', async () => {
+    startSimulation({
+      path: '/app',
+      answers: {
+        'GET /members': answeringAsked((asked) => [
+          {
+            username: asked.get('username') ?? '',
+            badgeColor: 'blonde',
+            tier: null,
+            photo: null,
+            beerCount: 0,
+            followed: false,
+          },
+        ]),
+      },
+    })
+    const { data } = await apiClient.GET('/members', { params: { query: { username: 'Inès' } } })
+    expect(data?.map(({ username }) => username)).toEqual(['Inès'])
   })
 
   it('refuses with the code of the server', async () => {
