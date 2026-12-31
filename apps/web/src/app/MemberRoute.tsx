@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
+import { isInstallationOfferDue } from '@/features/account/installationOffer'
 import { keepAskedPage } from '@/features/account/inviter'
 import { isPasskeyOfferDue } from '@/features/account/passkeyOffer'
 import { readPendingCode } from '@/features/account/pendingCode'
 import { useKeepNotifications } from '@/features/account/useNotifications'
+import type * as signInPages from '@/features/account/signInPages'
 import { isSigningUp } from '@/features/account/signUp'
 import { StrikeWarning } from '@/features/strikes/StrikeWarning'
 import { SuspendedPage } from '@/features/strikes/SuspendedPage'
@@ -15,13 +17,19 @@ import { FirstOpening } from './FirstOpening'
 import { ProfileGate } from './ProfileGate'
 import { RecapWhenNew } from './RecapWhenNew'
 
-const PasskeyOfferSheet = lazy<ComponentType>(async () => {
-  try {
-    return { default: (await import('@/features/account/signInPages')).PasskeyOfferSheet }
-  } catch {
-    return { default: () => null }
-  }
-})
+type SignInPages = typeof signInPages
+
+const offerFrom = (pick: (pages: SignInPages) => ComponentType) =>
+  lazy(async () => {
+    try {
+      return { default: pick(await import('@/features/account/signInPages')) }
+    } catch {
+      return { default: () => null }
+    }
+  })
+
+const InstallationOffer = offerFrom((pages) => pages.InstallationOffer)
+const PasskeyOfferSheet = offerFrom((pages) => pages.PasskeyOfferSheet)
 
 function whereTheyStopped(): string {
   if (readPendingCode() !== null) return PATHS.code
@@ -41,17 +49,24 @@ function SuspendedPages({ deletionAt }: { readonly deletionAt: string }) {
   return pathname === PATHS.feedback ? <Outlet /> : <SuspendedPage deletionAt={deletionAt} />
 }
 
-function PasskeyOfferOnce() {
-  const isDue = useMemo(() => isPasskeyOfferDue(), [])
+function OneOffer() {
+  const { pathname } = useLocation()
+  const isInstallationDue = useMemo(() => isInstallationOfferDue(), [])
+  const isPasskeyDue = useMemo(() => isPasskeyOfferDue(), [])
   const isFree = useHasReadEveryStrike()
-  return (
-    isDue &&
-    isFree && (
+  if (!isFree) return null
+  if (isInstallationDue) {
+    return pathname === PATHS.collection ? (
       <Suspense>
-        <PasskeyOfferSheet />
+        <InstallationOffer />
       </Suspense>
-    )
-  )
+    ) : null
+  }
+  return isPasskeyDue ? (
+    <Suspense>
+      <PasskeyOfferSheet />
+    </Suspense>
+  ) : null
 }
 
 function MemberPages() {
@@ -67,7 +82,7 @@ function MemberPages() {
     <>
       <Outlet />
       <StrikeWarning />
-      <PasskeyOfferOnce />
+      <OneOffer />
       <RecapWhenNew />
     </>
   )

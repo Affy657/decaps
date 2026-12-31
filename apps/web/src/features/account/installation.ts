@@ -33,7 +33,7 @@ function subscribe(listener: () => void) {
   }
 }
 
-const isInstalled = () => matchMedia(APP_WINDOW).matches
+export const isInstalled = () => matchMedia(APP_WINDOW).matches
 
 export function useInstallationWay(): InstallationWay | null {
   const current = useSyncExternalStore(subscribe, () => offer)

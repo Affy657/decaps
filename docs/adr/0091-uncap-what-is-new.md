@@ -13,7 +13,7 @@ The admin approves a beer, a photo or a fact when its author is away. The approv
 2. **What is new is what the bell has not shown yet**, see [0072](0072-notifications-in-the-app.md). Uncapping marks it as seen, so it plays once, on one device, and the bell, the red dot and the number on the icon go out with it. Closing the window before the cap jumps marks nothing: it comes back at the next opening.
 3. **The server sums it up**, with `GET /me/recap`: the new notifications, the XP of each one, and the level before and after. The rules of the XP stay in one place. The app only asks for it when the count of the bell is not zero.
 4. **An approved change keeps its number of facts** with its notification, in `earned_facts`, because each fact gives XP and nothing else remembers it.
-5. **It opens on the collection, the series, the friends and the profile only.** It never interrupts a scan, an entry or a page opened from a link. A strike is read first, and the offer of a passkey takes the whole visit.
+5. **It opens on the collection, the series, the friends and the profile only.** It never interrupts a scan, an entry or a page opened from a link. A strike is read first. One window opens at a time: the offer of the installation or of a passkey, each shown once, takes the whole visit, and the cap waits for the next one, see [0090](0090-one-window-offers-to-install-the-app.md).
 
 ## Alternatives ruled out
 

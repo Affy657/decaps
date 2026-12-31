@@ -65,7 +65,7 @@ const LEADING_TO_BEER: Places = {
 }
 const ADD = /^Ajouter (la bière|le format)$/
 const BEER_PAGE = /\/app\/collection\/[^/]+$/
-const OPENS_A_SHEET = /^Passkey proposée/
+const OPENS_A_SHEET = /^(?:Passkey|Installation) proposée/
 const NEARLY_EMPTY = /presque vide/i
 const WITHOUT_PHOTO: Places = {
   'Bière trouvée': ['Nouvelle bière, fiche presque vide', 'Nouvelle bière, sans photo'],

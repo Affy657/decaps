@@ -1,0 +1,53 @@
+.scene {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  height: var(--drawn-phone-scene-height);
+  overflow: hidden;
+}
+
+.phone {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-content: start;
+  gap: var(--space-3);
+  width: var(--drawn-phone-width);
+  height: 87%;
+  padding: var(--space-8) var(--space-4) 0;
+  border: var(--space-2) solid var(--color-darkest);
+  border-bottom: 0;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--color-foam);
+}
+
+.phone::before {
+  position: absolute;
+  top: var(--space-2-5);
+  left: 50%;
+  width: calc(var(--space-10) + var(--space-3));
+  height: var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-darkest);
+  content: '';
+  transform: translateX(-50%);
+}
+
+.icon,
+.ours {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+}
+
+.icon {
+  background: var(--color-line);
+}
+
+.ours {
+  position: relative;
+  box-shadow:
+    0 0 0 var(--badge-outline) var(--color-outline),
+    0 var(--shadow-drop) 0 var(--badge-outline) var(--color-shadow);
+  transform: rotate(-6deg) scale(1.42);
+}

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { test as base, type BrowserContext } from '@playwright/test'
+import { test as base, type BrowserContext, type Page } from '@playwright/test'
 
 const VISITS = 'test-results/visits'
 
@@ -17,7 +17,23 @@ export function forgetVisits(): void {
 export const readVisits = (): Visit[] =>
   readdirSync(VISITS).map((file) => JSON.parse(readFileSync(`${VISITS}/${file}`, 'utf8')))
 
+const uncapWhatIsNew = (page: Page) =>
+  page.addLocatorHandler(
+    page.getByRole('button', { name: /Touche pour décapsuler$/ }),
+    async (cap) => {
+      await cap.click()
+      await page
+        .getByRole('dialog')
+        .getByRole('button', { name: /^(Je prends|Trop bien)/ })
+        .click()
+    },
+  )
+
 export const test = base.extend({
+  page: async ({ page }, play) => {
+    await uncapWhatIsNew(page)
+    await play(page)
+  },
   context: async ({ context }, play) => {
     const addresses = new Set<string>()
     context.on('request', (request) => {

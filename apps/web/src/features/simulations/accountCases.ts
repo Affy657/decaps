@@ -9,6 +9,8 @@ import { TEN_PASSKEYS } from './samplePasskeys'
 import { ONLY_SESSION, TEN_SESSIONS, THREE_SESSIONS } from './sampleSessions'
 import { caseAt } from './simulatedCase'
 
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) Version/26.1 Safari/604.1'
+const ANDROID = 'Mozilla/5.0 (Linux; Android 16; Pixel 10) Chrome/150.0.0.0 Mobile Safari/537.36'
 const BAD_REQUEST = 400
 const SUSPENSION_DAYS = 30
 const STRIKE_DAYS = 180
@@ -55,6 +57,10 @@ export const strikeCases = {
 
 const passkeyHere = { kept: { passkey: SIMULATED_PASSKEY } }
 const passkeyOffered = { kept: { 'passkey-offer': 'due' } }
+const installationOfferedOn = (userAgent: string) => ({
+  kept: { 'installation-offer': 'due' },
+  userAgent,
+})
 const passkeyNotCreated = { 'POST /me/passkeys': refusing(BAD_REQUEST, 'passkeyRefused') }
 
 export const accountCases = {
@@ -63,6 +69,8 @@ export const accountCases = {
     { 'GET /me/collection': answering(EMPTY_COLLECTION) },
     { kept: { 'welcome-tour': 'due' } },
   ),
+  installationOnIphone: caseAt(PATHS.collection, {}, installationOfferedOn(IPHONE)),
+  installationOnAndroid: caseAt(PATHS.collection, {}, installationOfferedOn(ANDROID)),
   passkeyOffer: caseAt(PATHS.collection, {}, passkeyOffered),
   passkeyOfferFailed: caseAt(PATHS.collection, passkeyNotCreated, passkeyOffered),
   noPasskey: caseAt(PATHS.devices, {

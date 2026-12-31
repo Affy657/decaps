@@ -580,12 +580,16 @@ export const turnWelcomeTourTo =
     }
   }
 
-export async function openPasskeyOffer(page: Page, address: string) {
-  await giveFingerprintReader(page)
-  await keepOnPhone(page, 'passkey-offer', 'due')
+export async function openWithoutStrike(page: Page, address: string) {
   await answerMember(page)
   await page.route(STRIKES_REQUEST, (route) => route.fulfill({ json: [] }))
   await page.goto(address)
+}
+
+export async function openPasskeyOffer(page: Page, address: string) {
+  await giveFingerprintReader(page)
+  await keepOnPhone(page, 'passkey-offer', 'due')
+  await openWithoutStrike(page, address)
   await expect(page.getByRole('dialog', { name: 'Te connecter sans code ?' })).toBeVisible()
 }
 

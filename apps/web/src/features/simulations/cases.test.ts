@@ -50,6 +50,8 @@ describe('the simulated cases', () => {
       'friendsOnly',
       'longestNames',
       'welcomeTour',
+      'installationOnIphone',
+      'installationOnAndroid',
       'passkeyOffer',
       'passkeyOfferFailed',
     ],

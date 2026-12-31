@@ -22,6 +22,7 @@ import { isProfile } from './copiedProfile'
 import { leaveNotifications } from './deviceNotifications'
 import { forgetAnyKnownPasskey } from './knownPasskey'
 import { forgetPhoneOfLastMember } from './lastMember'
+import { expectInstallationOffer } from './installationOffer'
 import { expectPasskeyOffer } from './passkeyOffer'
 import { forgetSignUp } from './signUp'
 import { squarePhoto } from './squarePhoto'
@@ -61,6 +62,7 @@ export function useCreateProfile() {
     onSuccess: (profile) => {
       forgetSignUp()
       expectPasskeyOffer()
+      expectInstallationOffer()
       forgetLastMember(queryClient)
       expectWelcomeTour()
       showProfile(queryClient, profile)

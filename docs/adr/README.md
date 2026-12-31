@@ -95,6 +95,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0087](0087-ask-for-another-photo.md) | A photo that cannot be cut out is taken again | Accepted |
 | [0088](0088-a-page-leads-out-of-the-browsers-of-other-apps.md) | A page leads out of the browsers of other apps | Accepted |
 | [0089](0089-a-can-written-ahead-is-found-by-its-first-scan.md) | A can written ahead is found by its first scan | Accepted |
+| [0090](0090-one-window-offers-to-install-the-app.md) | One window offers to install the app | Accepted |
 | [0091](0091-uncap-what-is-new.md) | Uncap what is new when the app opens | Accepted |
 
 ## Format

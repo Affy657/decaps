@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { expectInstallationOffer } from '@/features/account/installationOffer'
 import { expectPasskeyOffer } from '@/features/account/passkeyOffer'
 import { recapWith } from '@/features/recap/testRecap'
 import { loadPageTexts } from '@/shared/i18n/pageTexts'
@@ -75,8 +76,11 @@ describe('the recap of what is new', () => {
     expect(asked()).not.toContain(RECAP)
   })
 
-  it('leaves its turn to the offer of a passkey', async () => {
-    expectPasskeyOffer()
+  it.each([
+    ['of a passkey', expectPasskeyOffer],
+    ['of the installation', expectInstallationOffer],
+  ])('leaves its turn to the offer %s', async (_, expectOffer) => {
+    expectOffer()
     const { asked } = open()
     await settled(asked)
     expect(asked()).not.toContain(RECAP)
