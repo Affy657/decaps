@@ -39,6 +39,13 @@ describe('ExtraReviewPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('shows the name that the member read, when we wrote the can ahead', async () => {
+    review(extraAdditionWith({ typedName: 'Turbo Mouette jaune' }))
+    expect(
+      await screen.findByText('Nom lu sur la canette : Turbo Mouette jaune'),
+    ).toBeInTheDocument()
+  })
+
   it('approves the can with its corrected name and format', async () => {
     const { changes, address } = review()
     await userEvent.clear(await nameField())

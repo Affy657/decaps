@@ -9721,6 +9721,7 @@
           "id",
           "gtin",
           "extra",
+          "typedName",
           "member",
           "addedAt",
           "photo"
@@ -9736,6 +9737,12 @@
           },
           "extra": {
             "$ref": "#/components/schemas/ExtraResponse"
+          },
+          "typedName": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "member": {
             "type": [

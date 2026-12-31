@@ -1,6 +1,7 @@
 using System.Globalization;
 using Decaps.Application.Beers;
 using Decaps.Application.Collections;
+using Decaps.Application.Extras;
 using Decaps.Application.Photos;
 using Decaps.Application.Reviews;
 using Decaps.Domain.Additions;
@@ -13,6 +14,7 @@ namespace Decaps.Application.Additions;
 
 public sealed class AddUnknownBeer(
     RecordScan recordScan,
+    AddUnknownExtra addUnknownExtra,
     IBeerCatalog catalog,
     IAdditionStore additions,
     ICorrections corrections,
@@ -23,9 +25,14 @@ public sealed class AddUnknownBeer(
     {
         var scan = new ScanRequest(request.Member, request.Scan, request.Code, request.Format);
         var known = await recordScan.ExecuteAsync(scan, cancellationToken);
-        if (known is not ScanResult.UnknownCode { WrittenAhead: var writtenAhead })
+        if (known is not ScanResult.UnknownCode { WrittenAhead: var writtenAhead } unknown)
         {
             return new AdditionResult.Scanned(known);
+        }
+
+        if (unknown.IsExtra)
+        {
+            return await AddExtraAsync(request, cancellationToken);
         }
 
         if (await additions.IsBlockedAsync(request.Member, cancellationToken))
@@ -62,6 +69,35 @@ public sealed class AddUnknownBeer(
             (_, BeerChoice.Named named) => OfNewBeer(submission, named),
             _ => OfNewCode(submission, ((BeerChoice.Known)request.Beer).Beer),
         };
+    }
+
+    private async Task<AdditionResult> AddExtraAsync(AdditionRequest request, CancellationToken cancellationToken)
+    {
+        if (await ReadExtraNameAsync(request, cancellationToken) is not { } name)
+        {
+            return new AdditionResult.UnknownBeer();
+        }
+
+        var label = new ExtraLabel(name, request.Format);
+        var sent = new UnknownExtra(request.Member, request.Code, label, request.Photo);
+        return await addUnknownExtra.ExecuteAsync(sent, cancellationToken) switch
+        {
+            ExtraAdditionResult.Added added => new AdditionResult.Scanned(new ScanResult.NotABeer(added.Extra)),
+            ExtraAdditionResult.Blocked => new AdditionResult.Blocked(),
+            ExtraAdditionResult.TooManyAdditions => new AdditionResult.TooManyAdditions(),
+            var refused => throw new InvalidOperationException($"The code of a can cannot be the one of a beer: {refused}"),
+        };
+    }
+
+    private async Task<BeerName?> ReadExtraNameAsync(AdditionRequest request, CancellationToken cancellationToken)
+    {
+        if (request.Beer is BeerChoice.Named named)
+        {
+            return named.Name;
+        }
+
+        var chosen = await FindChosenAsync(request, cancellationToken);
+        return BeerName.TryCreate(chosen?.Name, out var name) ? name : null;
     }
 
     private async Task<Beer?> FindChosenAsync(AdditionRequest request, CancellationToken cancellationToken) =>

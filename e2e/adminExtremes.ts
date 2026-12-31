@@ -94,6 +94,7 @@ const ANSWERS = {
         catalogPhoto: null,
         ownPhoto: null,
       },
+      typedName: LONG_NAME,
       member: usernameAt(place),
       addedAt: DAY,
       photo: '/api/admin/additions/extreme/photo',

@@ -43,12 +43,14 @@ public sealed class ReadCode(
 
     private async Task<ScanResult> ReadOutsideBeersAsync(MemberId member, Gtin code, CancellationToken cancellationToken)
     {
-        if (await extras.FindByCodeAsync(member, code, cancellationToken) is { } extra)
+        var extra = await extras.FindByCodeAsync(member, code, cancellationToken);
+        if (extra is { IsToFind: false })
         {
             return new ScanResult.NotABeer(extra);
         }
 
-        return await AskWithinLimitAsync(member, writtenAhead: null, cancellationToken);
+        var answer = await AskWithinLimitAsync(member, writtenAhead: null, cancellationToken);
+        return answer is ScanResult.UnknownCode unknown ? unknown with { IsExtra = extra is not null } : answer;
     }
 
     private async Task<ScanResult> AskWithinLimitAsync(

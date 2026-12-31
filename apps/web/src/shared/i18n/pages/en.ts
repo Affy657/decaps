@@ -570,6 +570,7 @@ export const en: PageTexts = {
         .filter(Boolean)
         .join(', '),
     typedName: (name: string) => `Name read on the beer: ${name}`,
+    typedCanName: (name: string) => `Name read on the can: ${name}`,
     origin: (origin: string) => `Brewery or country: ${origin}`,
     lookAlikes: 'Already in the catalog?',
     mergeWithBeer: (beer: string) => `Merge with ${beer}`,

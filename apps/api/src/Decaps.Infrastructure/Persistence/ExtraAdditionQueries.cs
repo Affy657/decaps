@@ -10,6 +10,12 @@ internal static class ExtraAdditionQueries
     public static IQueryable<ExtraAddition> ExtraPhotosOf(this DecapsDbContext context, MemberId member) =>
         context.ExtraAdditions.Where(addition => addition.MemberId == member && addition.Photo != null);
 
+    public static IQueryable<Extra> ExtrasToFind(this DecapsDbContext context) =>
+        context.Extras
+            .Where(known => known.IsWrittenAhead && known.Photo == null)
+            .Where(known => !context.CollectedExtras.Any(collected => collected.ExtraId == known.Id))
+            .Where(known => !context.ExtraAdditions.Any(addition => addition.ExtraId == known.Id));
+
     public static IQueryable<CollectedExtra> ExtrasShownTo(
         this DecapsDbContext context,
         MemberId reader,
