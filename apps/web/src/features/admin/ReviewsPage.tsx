@@ -111,7 +111,7 @@ export function ReviewsPage() {
     countReviews(reviews.data) === 0 &&
     reviews.data.suspendedMembers.length === 0 &&
     gaps.data !== undefined &&
-    gaps.data.beerCount + gaps.data.breweryCount === 0
+    gaps.data.beerCount + gaps.data.breweryCount + gaps.data.toFindCount === 0
   return (
     <Screen title={admin.title} onBack={goBack}>
       {isUpToDate ? (

@@ -124,7 +124,7 @@ Both live in `shared/feedback`. The settings turn off each one on its own, on th
 |---|---|---|
 | The cap shakes, pops, then falls back | "pschitt", then a clink | three small ones, a strong one, then a medium one |
 | A new format, or the rating of a beer already there | clink when the cap lands | medium |
-| A level gained, an album completed | "pschitt" | two, the second stronger |
+| A level gained, an album completed, the cap of what is new | "pschitt" | two, the second stronger |
 | A bubble that bursts | none | one tiny |
 | The envelope that shakes | none | small |
 | A code read by the camera | none | one long |
@@ -219,6 +219,7 @@ Thirteen more were built without a drawing, from the blocks of the other screens
 | The sheet of a Hors-série | The can, its facts and its stars. "Retirer la canette" is a small button under them, since it is rarely used, and it still asks before removing |
 | The home | Google first, white with the outline of the main button, then the code by email as a small button, and the passkey behind them. A phone that knows a passkey puts it first, in the color of the main button. Chosen by Adrien on 2026-12-30 over two equal buttons side by side |
 | The welcome tour | Four pages between the new profile and the app: scan, albums, friends, levels. A picture made of real components on the beer, a title, one sentence and four dots on the foam. "Suivant", a swipe or the back button of the phone turn the page, and "Passer" is always there. The page that waited opens at the end, then the offer of a passkey. Only a new member sees it. Chosen by Adrien on 2026-12-30 over bubbles on the real screens and a card of first steps |
+| What is new, under a cap | Over the page where the app opens, when the bell has something new. "Ça a bougé !" and a large cap that wobbles, with the number of new things. A tap squeezes it, it flies off in a burst of caps, and the foam rises with the XP that counts up, then the level that fills. Three approvals and two friends at most, the rest in one line. "Je prends !" closes it. Chosen by Adrien on 2026-12-31 over the XP on the whole screen and a receipt |
 | "Pas la bonne ?" | Opened after a scan. Asks which beer it is, with the names of the catalog. A known beer takes its place in the collection at once |
 | "Nouvelle bière" | Opened by the scan of a beer that is not in the collection. Takes the rating, the heart and the taste, and celebrates it with its XP. "Ajouter la bière" saves it all and opens its page. The ratings of the friends come below. When nobody picked the format of the code, "Quel format ?" is asked above the stars |
 | "Nouveau format" | The same, for a beer that the member has in another format, shown behind. "Déjà en canette 50 cl", under its facts, says which one, and the rating already given can change. The same button adds the format |
@@ -231,6 +232,8 @@ Thirteen more were built without a drawing, from the blocks of the other screens
 | A brewery | Opened from the bottom of a beer page. How many of its beers are yours, with a bar and the total of our catalog, then those beers as in the collection. On the foam: the place, the year and the story |
 
 The admin is the only part laid out for a computer too, asked by Adrien on 2026-12-28. From 1024 px, a menu on the left names each kind of work with its count, the lists use the width, and a page keeps the photo beside the form. A phone keeps one column, without the menu.
+
+**"Bières à trouver" closes the board of the admin**: the beers that we wrote ahead and that nobody scanned yet, under the breweries to complete. Its count is on a white cap, and bare in the menu, because nothing there waits for the admin. Red stays for what does. Chosen by Adrien on 2026-12-31 among three drawings, over a button of the catalog and over two tabs in "Bières à compléter".
 
 "Mon profil" was drawn again on 2026-12-30. Adrien chose it among three drawings, because the figures come first. It replaces the one of 2026-12-25. The sign-up date closes the page, so that the top stays light.
 

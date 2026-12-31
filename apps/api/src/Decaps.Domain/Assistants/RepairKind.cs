@@ -6,4 +6,5 @@ public enum RepairKind
     CodeMoved,
     BeersMerged,
     AdditionApproved,
+    ExtraCorrected,
 }

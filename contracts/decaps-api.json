@@ -1345,6 +1345,36 @@
         }
       }
     },
+    "/me/recap": {
+      "get": {
+        "tags": [
+          "NotificationEndpoints"
+        ],
+        "operationId": "ReadRecap",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecapResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/notifications/seen": {
       "put": {
         "tags": [
@@ -8822,6 +8852,8 @@
         "required": [
           "beerCount",
           "beers",
+          "toFindCount",
+          "toFind",
           "breweryCount",
           "breweries"
         ],
@@ -8832,6 +8864,16 @@
             "format": "int32"
           },
           "beers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BeerToCompleteResponse"
+            }
+          },
+          "toFindCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "toFind": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BeerToCompleteResponse"
@@ -10900,7 +10942,8 @@
           "sender",
           "beer",
           "receivedAt",
-          "isNew"
+          "isNew",
+          "earnedExperience"
         ],
         "type": "object",
         "properties": {
@@ -10937,6 +10980,10 @@
           },
           "isNew": {
             "type": "boolean"
+          },
+          "earnedExperience": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -11889,6 +11936,33 @@
           }
         }
       },
+      "RecapResponse": {
+        "required": [
+          "notifications",
+          "earnedExperience",
+          "progressBefore",
+          "progress"
+        ],
+        "type": "object",
+        "properties": {
+          "notifications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationResponse"
+            }
+          },
+          "earnedExperience": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "progressBefore": {
+            "$ref": "#/components/schemas/ProgressResponse"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/ProgressResponse"
+          }
+        }
+      },
       "ReceivedBeerResponse": {
         "required": [
           "sentBy",
@@ -11982,7 +12056,8 @@
           "codeReplaced",
           "codeMoved",
           "beersMerged",
-          "additionApproved"
+          "additionApproved",
+          "extraCorrected"
         ]
       },
       "ReplacementBody": {

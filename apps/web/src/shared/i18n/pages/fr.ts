@@ -173,6 +173,15 @@ export const fr = {
     emptyTitle: 'Rien à signaler',
     emptyText: 'Quand un ami te suit, trinque avec toi ou t’envoie une bière, ça s’affiche ici.',
   },
+  recap: {
+    title: 'Ça a bougé\u00a0!',
+    waiting: (count: number): string => (count > 1 ? 'nouvelles' : 'nouvelle'),
+    open: 'Touche pour décapsuler',
+    others: (count: number) => `et ${countOf(count, 'autre', 'autres')}`,
+    friends: 'On parle de toi\u00a0!',
+    take: 'Je prends\u00a0!',
+    great: 'Trop bien',
+  },
   breweries: {
     found: 'Trouvées',
     toFind: 'À trouver',
@@ -277,6 +286,8 @@ export const fr = {
     additionApproved: (code: string) => `Validée avec le code ${code}`,
     additionRenamed: (code: string, typed: string) =>
       `Validée avec le code ${code}. Avant : ${typed}`,
+    extraRenamed: (before: string) => `Canette corrigée. Avant : ${before}`,
+    extraResized: 'Canette corrigée : le format',
     beersMerged: (duplicate: string, codes: readonly string[]) =>
       [`Fusionnée avec ${duplicate}`, ...Array.from(codes, (code) => `code ${code}`)].join(', '),
     written: 'Ce que Claude a écrit',
@@ -337,6 +348,7 @@ export const fr = {
       feedback: 'Retours des membres',
       incompleteBeers: 'Bières à compléter',
       incompleteBreweries: 'Brasseries à compléter',
+      beersToFind: 'Bières à trouver',
     },
     navigation: 'Admin',
     everything: 'Tout voir',
@@ -1135,7 +1147,7 @@ export const fr = {
           },
           {
             name: 'Les notifications que tu reçois',
-            text: 'De qui, à quel sujet, quand, et si tu l’as vue, pour te les montrer dans l’appli même si ton téléphone ne les affiche pas. C’est effacé au bout de 30 jours, ou avec ton compte, celui du membre ou la bière concernée.',
+            text: 'De qui, à quel sujet, quand, combien d’infos ont été validées, et si tu l’as vue, pour te les montrer dans l’appli même si ton téléphone ne les affiche pas. C’est effacé au bout de 30 jours, ou avec ton compte, celui du membre ou la bière concernée.',
           },
           {
             name: 'Les bières que tu envoies',
@@ -1313,6 +1325,7 @@ export const fr = {
       collection: 'Collection',
       activity: 'Actualité',
       friends: 'Amis',
+      recap: 'Ce qui a changé',
       receivedNotifications: 'Notifications reçues',
       profile: 'Profil',
       strikes: 'Blâmes',
@@ -1519,6 +1532,13 @@ export const fr = {
         nothingInCommon: 'Rien en commun',
         fewCommonRatings: 'Peu de notes en commun',
         commonBeersFailure: 'Bières en commun en panne',
+      },
+      recap: {
+        approvals: 'Trois validations',
+        levelGained: 'Passage de niveau et capsule',
+        longAbsence: 'Longue absence',
+        friendsOnly: 'Seulement des amis',
+        longestNames: 'Noms et nombres les plus longs',
       },
       receivedNotifications: {
         someNew: 'Trois nouvelles sur la cloche',

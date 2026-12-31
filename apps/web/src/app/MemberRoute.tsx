@@ -15,6 +15,8 @@ import { PATHS } from '@/shared/paths'
 import { isWelcomeTourDue } from '@/shared/welcomeTour'
 import { FirstOpening } from './FirstOpening'
 import { ProfileGate } from './ProfileGate'
+import { RecapWhenNew } from './RecapWhenNew'
+import { useOpeningWindow } from './useOpeningWindow'
 
 type SignInPages = typeof signInPages
 
@@ -70,6 +72,7 @@ function OneOffer() {
 
 function MemberPages() {
   useKeepNotifications()
+  const openingWindow = useOpeningWindow()
   const [tour, setTour] = useState<'none' | 'open' | 'over'>(() =>
     isWelcomeTourDue() ? 'open' : 'none',
   )
@@ -81,7 +84,8 @@ function MemberPages() {
     <>
       <Outlet />
       <StrikeWarning />
-      <OneOffer />
+      {openingWindow === 'offer' && <OneOffer />}
+      {openingWindow === 'recap' && <RecapWhenNew />}
     </>
   )
 }

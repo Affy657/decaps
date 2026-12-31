@@ -56,7 +56,7 @@ public sealed class EfApprovals(DecapsDbContext context, TimeProvider time) : IA
             from request in WaitingSince(context.ChangeRequests, since)
             join beer in context.Beers on request.BeerId equals (BeerId?)beer.Id
             orderby request.RequestedAt, request.Id
-            select new { request.Id, request.MemberId, Beer = beer.Id, beer.Name })
+            select new { request.Id, request.MemberId, request.EarnedFacts, Beer = beer.Id, beer.Name })
             .ToListAsync(cancellationToken);
         var taken = new List<(MemberId, Notification)>();
         foreach (var approved in waiting)
@@ -64,7 +64,9 @@ public sealed class EfApprovals(DecapsDbContext context, TimeProvider time) : IA
             if (approved.MemberId is { } member
                 && await MarkAsync(context.ChangeRequests.Where(request => request.Id == approved.Id), cancellationToken))
             {
-                taken.Add((member, new Notification.ChangeApproved(approved.Beer, approved.Name)));
+                taken.Add((
+                    member,
+                    new Notification.ChangeApproved(approved.Beer, approved.Name, approved.EarnedFacts ?? 0)));
             }
         }
 

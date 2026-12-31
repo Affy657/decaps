@@ -729,6 +729,7 @@ export const fr = {
     suggestions: 'Déjà au catalogue',
     knownBeer: 'Déjà au catalogue',
     onLabel: 'Si c’est écrit dessus',
+    optional: 'Facultatif',
     variant: 'Version',
     variantExample: 'Blonde, IPA',
     variantWanted: 'Écris laquelle c’est, comme Blonde ou IPA.',

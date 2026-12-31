@@ -15,6 +15,7 @@ import {
   NotebookPen,
   PencilLine,
   Scale,
+  Search,
   ShieldCheck,
   Zap,
   type LucideIcon,
@@ -30,6 +31,7 @@ import {
   gapQueues,
   REVIEW_QUEUES,
   reviewQueues,
+  waitsForMembers,
   type GapQueue,
   type ReviewQueue,
 } from './queues'
@@ -47,6 +49,7 @@ const ICONS = {
   feedback: MessageSquareText,
   incompleteBeers: ClipboardPen,
   incompleteBreweries: NotebookPen,
+  beersToFind: Search,
 } as const satisfies Record<ReviewQueue | GapQueue, LucideIcon>
 
 function useQueueCounts(): ReadonlyMap<ReviewQueue | GapQueue, number> {
@@ -63,11 +66,13 @@ type DestinationProps = {
   readonly to: string
   readonly icon: LucideIcon
   readonly count?: number | undefined
+  readonly quiet?: boolean
   readonly end?: boolean
   readonly children: string
 }
 
-function Destination({ to, icon: Icon, count, end = false, children }: DestinationProps) {
+function Destination(props: DestinationProps) {
+  const { to, icon: Icon, count, quiet = false, end = false, children } = props
   const { countOnly } = useAdminTexts()
   return (
     <li>
@@ -79,7 +84,7 @@ function Destination({ to, icon: Icon, count, end = false, children }: Destinati
         <Icon aria-hidden="true" />
         <span className={styles.name}>{children}</span>
         {count !== undefined && (
-          <span className={clsx(styles.count, count > 0 && styles.waiting)}>
+          <span className={clsx(styles.count, count > 0 && !quiet && styles.waiting)}>
             {countOnly(count)}
           </span>
         )}
@@ -119,7 +124,13 @@ export function AdminNavigation() {
           {admin.everything}
         </Destination>
         {[...REVIEW_QUEUES, ...GAP_QUEUES].map((id) => (
-          <Destination key={id} to={queuePath(id)} icon={ICONS[id]} count={counts.get(id)}>
+          <Destination
+            key={id}
+            to={queuePath(id)}
+            icon={ICONS[id]}
+            count={counts.get(id)}
+            quiet={waitsForMembers(id)}
+          >
             {admin.queues[id]}
           </Destination>
         ))}

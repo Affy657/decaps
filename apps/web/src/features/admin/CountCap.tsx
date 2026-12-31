@@ -3,11 +3,16 @@ import styles from './CountCap.module.css'
 
 const HIGHEST_SHOWN = 99
 
-export function CountCap({ count }: { readonly count: number }) {
+type CountCapProps = {
+  readonly count: number
+  readonly quiet?: boolean
+}
+
+export function CountCap({ count, quiet = false }: CountCapProps) {
   if (count === 0) return null
   return (
     <span className={styles.count}>
-      <Cap tone="red">{count > HIGHEST_SHOWN ? `${HIGHEST_SHOWN}+` : count}</Cap>
+      <Cap tone={quiet ? 'open' : 'red'}>{count > HIGHEST_SHOWN ? `${HIGHEST_SHOWN}+` : count}</Cap>
     </span>
   )
 }

@@ -13,12 +13,14 @@ type Case = {
 
 type Places = Readonly<Record<string, readonly string[]>>
 
+const RECAPS = 'Ce qui a changé'
 const PLACES = [
   'Bière trouvée',
   'Code inconnu',
   'Canette',
   'Limites et pannes',
   'Collection',
+  RECAPS,
   'Actualité',
   'Amis',
   'Profil',
@@ -29,6 +31,7 @@ const PLACES = [
   'Appli',
   'Admin',
 ]
+const CAP = /Touche pour décapsuler/
 const CRASH = 'L’appli plante'
 const NEVER_OPENS = 'Ouverture lente'
 const LOADING = 'Chargement'
@@ -146,12 +149,13 @@ async function checkFit(page: Page, name: string, width: number | undefined) {
   await page.screenshot({ path: pictureOf(name) })
 }
 
-async function checkCase(page: Page, { name, width }: Case) {
+async function checkCase(page: Page, { place, name, width }: Case) {
   const previousVisit = await visitOf(page)
   await sheetOf(page).getByRole('button', { name, exact: true }).click()
   await expect(sheetOf(page)).toBeHidden()
   await expect.poll(() => visitOf(page), name).not.toBe(previousVisit)
   await waitForCase(page, name)
+  if (place === RECAPS) await expect(page.getByRole('button', { name: CAP })).toBeVisible()
   await expect(crashOf(page), name).toHaveCount(name === CRASH ? 1 : 0)
   await checkFit(page, name, width)
 }
@@ -215,6 +219,18 @@ async function checkPoorPhoto(page: Page, { name, width }: Case) {
   await checkFit(page, `${name}, once taken`, width)
 }
 
+async function checkRecap(page: Page, { name, width }: Case) {
+  const cap = page.getByRole('button', { name: CAP })
+  if (!(await cap.isVisible())) return
+  await cap.click()
+  const take = page.getByRole('dialog').getByRole('button', { name: /^(Je prends|Trop bien)/ })
+  await expect(take).toBeInViewport({ ratio: 1 })
+  await expect.poll(() => isStill(page), name).toBe(true)
+  await checkFit(page, `${name}, once open`, width)
+  await take.click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+}
+
 async function leaveCase(page: Page, name: string) {
   if (name === CRASH) await page.goto(START)
   const close = page.getByRole('dialog').getByRole('button', { name: 'Fermer' })
@@ -243,6 +259,7 @@ for (const place of PLACES) {
         await checkPageOfBeer(page, simulated)
         await checkPhoto(page, simulated)
         await checkPoorPhoto(page, simulated)
+        await checkRecap(page, simulated)
         await leaveCase(page, name)
         await openCases(page, place)
       })

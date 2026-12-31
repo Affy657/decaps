@@ -23,3 +23,16 @@ describe('ProgressBar', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 })
+
+describe('the fill of ProgressBar', () => {
+  it.each([
+    [undefined, 0.5, '-100%'],
+    [0.25, 0.5, '-50%'],
+    [0, 0, '-100%'],
+  ])('starts at %s to reach %s', (from, ratio, startsAt) => {
+    const { container } = render(
+      <ProgressBar ratio={ratio} ariaLabel="Level 10" {...(from !== undefined && { from })} />,
+    )
+    expect(container.querySelector('[style]')).toHaveStyle({ '--starts-at': startsAt })
+  })
+})

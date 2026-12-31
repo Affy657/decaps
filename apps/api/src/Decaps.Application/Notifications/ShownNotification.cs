@@ -11,6 +11,7 @@ public sealed record ShownNotification(
     ShownMember? Sender,
     NotifiedBeer? Beer,
     DateTimeOffset ReceivedAt,
-    bool IsNew);
+    bool IsNew,
+    int EarnedExperience);
 
 public sealed record NotifiedBeer(SeenBeer Beer, bool IsToFind, BeerFormat? Format);

@@ -170,6 +170,15 @@ export const en: PageTexts = {
     emptyText:
       'When a friend follows you, raises a glass with you or sends you a beer, it shows here.',
   },
+  recap: {
+    title: 'Look what’s new!',
+    waiting: () => 'new',
+    open: 'Tap to pop it open',
+    others: (count: number) => `and ${count} more`,
+    friends: 'They’re talking about you!',
+    take: 'I’ll take it!',
+    great: 'Nice',
+  },
   breweries: {
     found: 'Found',
     toFind: 'Still to find',
@@ -271,6 +280,8 @@ export const en: PageTexts = {
     codeMoved: (code, from) => `Code ${code}, moved from ${from}`,
     additionApproved: (code) => `Approved with the code ${code}`,
     additionRenamed: (code, typed) => `Approved with the code ${code}. Before: ${typed}`,
+    extraRenamed: (before) => `Can corrected. Before: ${before}`,
+    extraResized: 'Can corrected: the format',
     beersMerged: (duplicate, codes) =>
       [`Merged with ${duplicate}`, ...Array.from(codes, (code) => `code ${code}`)].join(', '),
     written: 'What Claude wrote',
@@ -331,6 +342,7 @@ export const en: PageTexts = {
       feedback: 'Feedback from members',
       incompleteBeers: 'Beers to complete',
       incompleteBreweries: 'Breweries to complete',
+      beersToFind: 'Beers to find',
     },
     navigation: 'Admin',
     everything: 'See everything',
@@ -1119,7 +1131,7 @@ export const en: PageTexts = {
           },
           {
             name: 'The notifications you receive',
-            text: 'From whom, about what, when, and whether you saw it, to show them in the app even if your phone does not. Erased after 30 days, or with your account, the one of the member or the beer.',
+            text: 'From whom, about what, when, how many facts were approved, and whether you saw it, to show them in the app even if your phone does not. Erased after 30 days, or with your account, the one of the member or the beer.',
           },
           {
             name: 'The beers you send',
@@ -1297,6 +1309,7 @@ export const en: PageTexts = {
       collection: 'Collection',
       activity: 'Activity',
       friends: 'Friends',
+      recap: 'What is new',
       receivedNotifications: 'Received notifications',
       profile: 'Profile',
       strikes: 'Strikes',
@@ -1502,6 +1515,13 @@ export const en: PageTexts = {
         nothingInCommon: 'Nothing in common',
         fewCommonRatings: 'Few ratings in common',
         commonBeersFailure: 'Beers in common failing',
+      },
+      recap: {
+        approvals: 'Three approvals',
+        levelGained: 'New level and cap',
+        longAbsence: 'Long absence',
+        friendsOnly: 'Friends only',
+        longestNames: 'Longest names and numbers',
       },
       receivedNotifications: {
         someNew: 'Three new ones on the bell',

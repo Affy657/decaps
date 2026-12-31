@@ -734,6 +734,7 @@ export const en: Texts = {
     suggestions: 'Already in the catalog',
     knownBeer: 'Already in the catalog',
     onLabel: 'If the label says it',
+    optional: 'Optional',
     variant: 'Variant',
     variantExample: 'Blonde, IPA',
     variantWanted: 'Write which one it is, such as Blonde or IPA.',

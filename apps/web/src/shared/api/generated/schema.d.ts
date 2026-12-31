@@ -420,6 +420,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/recap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadRecap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/notifications/seen": {
         parameters: {
             query?: never;
@@ -2082,6 +2098,9 @@ export interface components {
             beerCount: number;
             beers: components["schemas"]["BeerToCompleteResponse"][];
             /** Format: int32 */
+            toFindCount: number;
+            toFind: components["schemas"]["BeerToCompleteResponse"][];
+            /** Format: int32 */
             breweryCount: number;
             breweries: components["schemas"]["BreweryToCompleteResponse"][];
         };
@@ -2506,6 +2525,8 @@ export interface components {
             /** Format: date-time */
             receivedAt: string;
             isNew: boolean;
+            /** Format: int32 */
+            earnedExperience: number;
         };
         NotificationSenderResponse: {
             username: string;
@@ -2725,6 +2746,13 @@ export interface components {
             /** Format: double */
             rating: number;
         };
+        RecapResponse: {
+            notifications: components["schemas"]["NotificationResponse"][];
+            /** Format: int32 */
+            earnedExperience: number;
+            progressBefore: components["schemas"]["ProgressResponse"];
+            progress: components["schemas"]["ProgressResponse"];
+        };
         ReceivedBeerResponse: {
             sentBy: components["schemas"]["SentByResponse"];
             beer: components["schemas"]["SentBeerResponse"];
@@ -2744,7 +2772,7 @@ export interface components {
             strike: null | components["schemas"]["StrikeReason"];
         };
         /** @enum {unknown} */
-        RepairKind: "codeReplaced" | "codeMoved" | "beersMerged" | "additionApproved";
+        RepairKind: "codeReplaced" | "codeMoved" | "beersMerged" | "additionApproved" | "extraCorrected";
         ReplacementBody: {
             gtin: string;
         };
@@ -4303,6 +4331,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NewNotificationsResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadRecap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecapResponse"];
                 };
             };
             /** @description Unauthorized */

@@ -175,9 +175,40 @@ public sealed class ReadCatalogGapsTests : ICatalogGaps
     }
 
     [Fact]
+    public async Task Sets_apart_the_beers_that_wait_for_their_first_scan()
+    {
+        var known = Complete("Toc Pils") with { HasStory = false };
+        _beers.AddRange(
+        [
+            known with { Beer = known.Beer with { Name = "Sornette" }, IsToFind = true },
+            known,
+            known with { Beer = known.Beer with { Name = "Bobards" }, IsToFind = true },
+        ]);
+
+        var gaps = await ReadAsync();
+
+        gaps.Beers.Select(found => found.Beer.Name).Should().Equal("Toc Pils");
+        gaps.ToFind.Select(found => found.Beer.Name).Should().Equal("Bobards", "Sornette");
+        (gaps.BeerCount, gaps.ToFindCount).Should().Be((1, 2));
+    }
+
+    [Fact]
+    public async Task Still_offers_the_beers_to_find_to_whoever_fills_the_blanks()
+    {
+        _beers.Add(Complete("Toc Pils") with { HasStory = false, IsToFind = true });
+
+        var gaps = await new ReadCatalogGaps(this).FindFillableAsync(
+            ListPage.First,
+            TestContext.Current.CancellationToken);
+
+        gaps.Beers.Should().ContainSingle();
+    }
+
+    [Fact]
     public async Task Counts_everything_but_lists_a_hundred_at_most()
     {
         FillTwoPages();
+        _beers.AddRange(Enumerable.Repeat(Complete("Sornette") with { HasStory = false, IsToFind = true }, 110));
 
         var gaps = await ReadAsync();
 
@@ -185,6 +216,8 @@ public sealed class ReadCatalogGapsTests : ICatalogGaps
         gaps.BeerCount.Should().Be(120);
         gaps.Breweries.Should().HaveCount(100);
         gaps.BreweryCount.Should().Be(101);
+        gaps.ToFind.Should().HaveCount(100);
+        gaps.ToFindCount.Should().Be(110);
     }
 
     [Theory]
@@ -239,6 +272,7 @@ public sealed class ReadCatalogGapsTests : ICatalogGaps
             MemberCount: 0,
             AddedAt: null,
             IsToCheck: false,
+            IsToFind: false,
             HasUnknownFormat: false,
             HasBrewery: true,
             HasStory: true);

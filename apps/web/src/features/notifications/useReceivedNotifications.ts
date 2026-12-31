@@ -7,6 +7,7 @@ import { keptOnPhone } from '@/shared/api/keptAnswers'
 const NOTIFICATIONS_KEY = ['notifications']
 export const NEW_NOTIFICATIONS_KEY = [...NOTIFICATIONS_KEY, 'new']
 export const RECEIVED_NOTIFICATIONS_KEY = [...NOTIFICATIONS_KEY, 'received']
+export const RECAP_KEY = [...NOTIFICATIONS_KEY, 'recap']
 
 async function countNewNotifications(): Promise<number> {
   return dataOf(await apiClient.GET('/me/notifications/new')).count
@@ -20,14 +21,16 @@ async function seeNotifications(until: string): Promise<void> {
   checkAnswer(await apiClient.PUT('/me/notifications/seen', { body: { until } }))
 }
 
-export function useNewNotifications(): number {
-  const { data = 0 } = useQuery({
+const useCount = () =>
+  useQuery({
     queryKey: NEW_NOTIFICATIONS_KEY,
     queryFn: countNewNotifications,
     refetchOnWindowFocus: 'always',
   })
-  return data
-}
+
+export const useNewNotifications = (): number => useCount().data ?? 0
+
+export const useIsNewCounted = (): boolean => useCount().isFetched
 
 export function useReceivedNotifications() {
   return useQuery({
@@ -57,7 +60,7 @@ export function useNewSinceOpened(
   )
 }
 
-export function useSeeing(notifications: readonly ReceivedNotification[]): void {
+export function useSeeUntil(): (until: string) => void {
   const queryClient = useQueryClient()
   const { mutate } = useMutation({
     mutationFn: seeNotifications,
@@ -75,8 +78,13 @@ export function useSeeing(notifications: readonly ReceivedNotification[]): void 
       void queryClient.invalidateQueries({ queryKey: NEW_NOTIFICATIONS_KEY })
     },
   })
+  return mutate
+}
+
+export function useSeeing(notifications: readonly ReceivedNotification[]): void {
+  const see = useSeeUntil()
   const latest = notifications.find(({ isNew }) => isNew)?.receivedAt
   useEffect(() => {
-    if (latest !== undefined) mutate(latest)
-  }, [latest, mutate])
+    if (latest !== undefined) see(latest)
+  }, [latest, see])
 }

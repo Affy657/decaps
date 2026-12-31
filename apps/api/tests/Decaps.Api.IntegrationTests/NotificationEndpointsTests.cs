@@ -195,6 +195,49 @@ public sealed class NotificationEndpointsTests(PostgresApiFixture api) : IClassF
 
     private static Notification.AdditionApproved Approved() => new(PostgresApiFixture.Blonde, "La Factice Blonde");
 
+    [Fact]
+    public async Task Sums_up_what_is_new_with_the_experience_it_gave()
+    {
+        await ReceiveAsync(Approved(), Now.AddHours(-3));
+        await SeeAsync(_friends.PhoneOfAdrien, Now.AddHours(-2));
+        await ReceiveAsync(new Notification.ChangeApproved(PostgresApiFixture.Blonde, "La Factice Blonde", EarnedFacts: 3), Now.AddHours(-1));
+        await ReceiveAsync(await FollowedByLucasAsync(), Now);
+
+        var recap = await ReadRecapAsync();
+
+        recap.Notifications.Select(received => (received.Kind, received.EarnedExperience)).Should().Equal(
+            (NotificationKind.NewFollower, 0),
+            (NotificationKind.ChangeApproved, 15));
+        recap.EarnedExperience.Should().Be(15);
+    }
+
+    [Fact]
+    public async Task Tells_the_level_before_and_after_what_is_new()
+    {
+        await api.CollectAsync(Adrien, [PostgresApiFixture.Blonde]);
+        await ReceiveAsync(Approved(), Now);
+
+        var recap = await ReadRecapAsync();
+
+        recap.Progress.Experience.Should().BeGreaterThan(5);
+        recap.ProgressBefore.Experience.Should().Be(recap.Progress.Experience - 5);
+    }
+
+    [Fact]
+    public async Task Has_nothing_to_sum_up_once_all_is_seen()
+    {
+        await ReceiveAsync(Approved(), Now.AddMinutes(-1));
+        await SeeAsync(_friends.PhoneOfAdrien, Now);
+
+        var recap = await ReadRecapAsync();
+
+        recap.Notifications.Should().BeEmpty();
+        recap.ProgressBefore.Should().Be(recap.Progress);
+    }
+
+    private Task<RecapResponse> ReadRecapAsync() =>
+        _friends.PhoneOfAdrien.ReadAsync<RecapResponse>("/me/recap");
+
     private async Task<Notification> FollowedByLucasAsync() =>
         new Notification.NewFollower(await SenderAsync(Lucas));
 

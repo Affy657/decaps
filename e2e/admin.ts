@@ -190,6 +190,13 @@ const EVERY_GAP = [
   'brewery',
   'story',
 ]
+const beerToFind = (id: string) => ({
+  ...TO_COMPLETE,
+  id,
+  name: 'Bobard Ambrée',
+  color: 'amber',
+  memberCount: 0,
+})
 const GAPS = {
   beerCount: 1240,
   beers: [
@@ -207,6 +214,8 @@ const GAPS = {
     { ...TO_COMPLETE, id: 'three' },
     { ...TO_COMPLETE, id: 'four' },
   ],
+  toFindCount: 563,
+  toFind: ['five', 'six', 'seven', 'eight', 'nine', 'ten'].map((id) => beerToFind(id)),
   breweryCount: 2,
   breweries: BREWERIES.map(({ id, name, country, city }, index) => ({
     id,
@@ -279,7 +288,7 @@ const REPAIR = {
 const ASSISTANT = {
   address: 'https://decaps.example/api/mcp',
   access: { approvedAt: NOW, expiresAt: '2027-01-23T12:00:00Z', lastUsedAt: NOW },
-  repairCount: 5,
+  repairCount: 6,
   repairs: [
     REPAIR,
     {
@@ -298,6 +307,7 @@ const ASSISTANT = {
       before: BEER.name,
     },
     { ...REPAIR, id: 'renamed', kind: 'additionApproved', codes: ['02000000000060'] },
+    { ...REPAIR, id: 'corrected', kind: 'extraCorrected', beerId: null, codes: ['02000000000077'] },
   ],
   factCount: 3,
   facts: [
@@ -383,6 +393,7 @@ export const ADMIN_SCREENS = [
   '/app/admin/reviews',
   '/app/admin/queues/incompleteBeers',
   '/app/admin/queues/incompleteBreweries',
+  '/app/admin/queues/beersToFind',
   '/app/admin/reviews/new-beer',
   '/app/admin/reviews/new-code',
   '/app/admin/reviews/photo',

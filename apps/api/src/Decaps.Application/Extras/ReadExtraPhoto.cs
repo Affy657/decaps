@@ -15,7 +15,11 @@ public sealed class ReadExtraPhoto(IExtraAdditions additions, IExtraReview revie
             : null;
 
     public async Task<Photo?> OfAdditionAsync(ExtraAdditionId addition, CancellationToken cancellationToken) =>
-        await review.FindPhotoAsync(addition, cancellationToken) is { } name
-            ? await photos.ReadAsync(name, cancellationToken)
-            : null;
+        await ReadAsync(await review.FindPhotoAsync(addition, cancellationToken), cancellationToken);
+
+    public async Task<Photo?> OfAdditionToCheckAsync(ExtraAdditionId addition, CancellationToken cancellationToken) =>
+        await ReadAsync((await review.FindToCheckAsync(addition, cancellationToken))?.Addition.Photo, cancellationToken);
+
+    private async Task<Photo?> ReadAsync(PhotoName? name, CancellationToken cancellationToken) =>
+        name is { } known ? await photos.ReadAsync(known, cancellationToken) : null;
 }

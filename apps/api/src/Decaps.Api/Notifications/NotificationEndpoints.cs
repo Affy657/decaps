@@ -19,6 +19,9 @@ public static class NotificationEndpoints
         routes.MapGet("/me/notifications/new", CountNewAsync)
             .WithName("CountNewNotifications")
             .ProducesApiProblem(StatusCodes.Status401Unauthorized);
+        routes.MapGet("/me/recap", ReadRecapAsync)
+            .WithName("ReadRecap")
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized);
         routes.MapPut("/me/notifications/seen", SeeAsync)
             .WithName("SeeNotifications")
             .ProducesApiProblem(StatusCodes.Status400BadRequest)
@@ -48,6 +51,12 @@ public static class NotificationEndpoints
         CancellationToken cancellationToken) =>
         TypedResults.Ok(new NewNotificationsResponse(
             await received.CountNewAsync(user.GetMemberId(), cancellationToken)));
+
+    private static async Task<Ok<RecapResponse>> ReadRecapAsync(
+        ClaimsPrincipal user,
+        ReadRecap readRecap,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(RecapResponse.From(await readRecap.ExecuteAsync(user.GetMemberId(), cancellationToken)));
 
     private static async Task<NoContent> SeeAsync(
         SeenNotificationsBody body,

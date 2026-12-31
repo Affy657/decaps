@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { keepOnPhone, openWithoutStrike } from './account'
+import { keepOnPhone, openWithNothingNew } from './account'
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) Version/26.1 Safari/604.1'
 const ANDROID = 'Mozilla/5.0 (Linux; Android 16; Pixel 10) Chrome/150.0.0.0 Mobile Safari/537.36'
@@ -9,7 +9,7 @@ async function openOfferOn(userAgent: string, page: Page, address: string) {
     Object.defineProperty(navigator, 'userAgent', { get: () => browser })
   }, userAgent)
   await keepOnPhone(page, 'installation-offer', 'due')
-  await openWithoutStrike(page, address)
+  await openWithNothingNew(page, address)
   await expect(page.getByRole('dialog', { name: 'Garde Décaps’ sous la main' })).toBeVisible()
 }
 

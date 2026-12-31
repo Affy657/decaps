@@ -31,6 +31,7 @@ const SENT_BEERS_REQUEST = /\/api\/me\/sent-beers$/
 const NOTIFICATIONS_REQUEST = /\/api\/me\/notifications$/
 const NEW_NOTIFICATIONS_REQUEST = /\/api\/me\/notifications\/new$/
 const MUTED_NOTIFICATIONS_REQUEST = /\/api\/me\/notifications\/muted$/
+const RECAP_REQUEST = /\/api\/me\/recap$/
 const RECIPIENTS_REQUEST = /\/api\/me\/collection\/[^/]+\/recipients$/
 const PUBLIC_BEER_REQUEST = /\/api\/beers\/[^/]+\/public$/
 const OPENING_REQUEST = /\/api\/(me|me\/strikes|me\/notifications\/new|health\/ready)$/
@@ -329,7 +330,15 @@ const NOTIFICATIONS = NOTIFICATION_KINDS.map((kind, place) => ({
   beer: kind === 'newFollower' ? null : SENT_BEER,
   receivedAt: `2026-12-${23 - place * 2}T12:00:00Z`,
   isNew: place < 3,
+  earnedExperience: kind.endsWith('Approved') ? 5 : 0,
 }))
+
+const NOTHING_NEW = {
+  notifications: [],
+  earnedExperience: 0,
+  progressBefore: SAMPLE_COLLECTION.progress,
+  progress: SAMPLE_COLLECTION.progress,
+}
 
 const PUBLIC_BEER = {
   name: CATALOG_BEER.name,
@@ -515,6 +524,7 @@ export async function answerMember(page: Page): Promise<void> {
       : route.fulfill({ json: { kinds: ['cheerReceived'] } }),
   )
   await page.route(NEW_NOTIFICATIONS_REQUEST, (route) => route.fulfill({ json: { count: 3 } }))
+  await page.route(RECAP_REQUEST, (route) => route.fulfill({ json: NOTHING_NEW }))
   await page.route(RECIPIENTS_REQUEST, (route) =>
     route.request().method() === 'POST'
       ? route.fulfill({ status: 204 })
@@ -570,16 +580,17 @@ export const turnWelcomeTourTo =
     }
   }
 
-export async function openWithoutStrike(page: Page, address: string) {
+export async function openWithNothingNew(page: Page, address: string) {
   await answerMember(page)
   await page.route(STRIKES_REQUEST, (route) => route.fulfill({ json: [] }))
+  await page.route(NEW_NOTIFICATIONS_REQUEST, (route) => route.fulfill({ json: { count: 0 } }))
   await page.goto(address)
 }
 
 export async function openPasskeyOffer(page: Page, address: string) {
   await giveFingerprintReader(page)
   await keepOnPhone(page, 'passkey-offer', 'due')
-  await openWithoutStrike(page, address)
+  await openWithNothingNew(page, address)
   await expect(page.getByRole('dialog', { name: 'Te connecter sans code ?' })).toBeVisible()
 }
 

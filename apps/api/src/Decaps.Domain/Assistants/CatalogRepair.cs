@@ -1,4 +1,5 @@
 using Decaps.Domain.Beers;
+using Decaps.Domain.Extras;
 
 namespace Decaps.Domain.Assistants;
 
@@ -44,17 +45,29 @@ public sealed class CatalogRepair
     public static CatalogRepair Approve(Beer typed, Beer right, Gtin code, DateTimeOffset at) =>
         Of(RepairKind.AdditionApproved, new NamedBeer(right.Id, right.Name), [code], typed.Name, at);
 
+    public static CatalogRepair ApproveExtra(Extra typed, Extra right, Gtin code, DateTimeOffset at) =>
+        Of(RepairKind.AdditionApproved, null, right.Name.Value, [code], typed.Name.Value, at);
+
     private static CatalogRepair Of(
         RepairKind kind,
         NamedBeer beer,
+        IReadOnlyList<Gtin> codes,
+        string before,
+        DateTimeOffset at) =>
+        Of(kind, beer.Id, beer.Name, codes, before, at);
+
+    private static CatalogRepair Of(
+        RepairKind kind,
+        BeerId? beer,
+        string name,
         IReadOnlyList<Gtin> codes,
         string before,
         DateTimeOffset at) => new()
         {
             Id = new RepairId(Guid.CreateVersion7(at)),
             Kind = kind,
-            BeerId = beer.Id,
-            BeerName = beer.Name,
+            BeerId = beer,
+            BeerName = name,
             Codes = codes,
             Before = before,
             RepairedAt = at,

@@ -27,6 +27,7 @@ import { BEER_PHOTO_SCREENS } from './beerPhoto'
 import { EMBEDDED_SCREENS } from './embeddedBrowser'
 import { INSTALLATION_SCREENS } from './installation'
 import { MISSING_INFO_SCREENS } from './missingInfo'
+import { RECAP_SCREENS } from './recap'
 import {
   advanceSeries,
   limitReached,
@@ -290,6 +291,7 @@ export const SCREENS = [
   { address: '/app/scan', name: 'the beers suggested under a name', open: suggestBeers },
   { address: '/app/scan', name: 'the entry of a beer of the catalog', open: chooseSuggestion },
   { address: '/app/scan', name: 'a beer that looks like the new one', open: openLookAlike },
+  ...RECAP_SCREENS,
   { address: '/app/collection', name: 'a strike', open: openWithStrike },
   { address: '/app/collection', name: 'a suspended account', open: openSuspended },
   { address: '/app/collection', name: 'no answer', open: openWithoutServer },

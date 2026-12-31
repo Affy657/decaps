@@ -32,6 +32,7 @@ export function LabelFields({
       <div className={styles.pair}>
         <Field
           label={identify.variant}
+          aside={identify.optional}
           hint={isVariantWanted && isBlank(label.variant) ? identify.variantWanted : undefined}
         >
           {(control) => (
@@ -50,7 +51,11 @@ export function LabelFields({
             />
           )}
         </Field>
-        <Field label={identify.strength} error={isRefused ? identify.invalidStrength : undefined}>
+        <Field
+          label={identify.strength}
+          aside={identify.optional}
+          error={isRefused ? identify.invalidStrength : undefined}
+        >
           {(control) => (
             <input
               {...control}
@@ -66,7 +71,7 @@ export function LabelFields({
           )}
         </Field>
       </div>
-      <Field label={identify.origin}>
+      <Field label={identify.origin} aside={identify.optional}>
         {(control) => (
           <input
             {...control}
