@@ -50,7 +50,7 @@ public sealed class EfPhotosToCutOut(DecapsDbContext context) : IPhotosToCutOut
             new PhotographedEntry.OfBeer(photo.Id),
             photo.Name,
             photo.Format,
-            photo.Addition.Photo!.Value,
+            photo.Addition.Photo.GetValueOrDefault(),
             photo.Addition.Gtin,
             photo.Addition.AddedAt,
             photo.Addition.Status == ReviewStatus.ToCheck,
@@ -76,7 +76,7 @@ public sealed class EfPhotosToCutOut(DecapsDbContext context) : IPhotosToCutOut
             new PhotographedEntry.OfExtra(photo.Extra.Id),
             photo.Extra.Name.Value,
             photo.Extra.Format,
-            photo.Addition.Photo!.Value,
+            photo.Addition.Photo.GetValueOrDefault(),
             photo.Addition.Gtin,
             photo.Addition.AddedAt));
 }

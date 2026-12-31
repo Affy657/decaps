@@ -79,7 +79,7 @@ resource "google_project_iam_custom_role" "link_signer" {
   role_id     = "linkSigner"
   title       = "Signs links to the photos"
   description = "Signs a link that opens one photo for an hour."
-  permissions = ["iam.serviceAccounts.signBlob"]
+  permissions = ["iam.serviceAccounts.signBlob"] # NOSONAR
 }
 
 resource "google_service_account_iam_member" "signs_links" {

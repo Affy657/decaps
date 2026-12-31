@@ -82,6 +82,7 @@ internal static class UseCases
             .AddScoped<CorrectExtra>()
             .AddScoped<OpenCutOuts>()
             .AddScoped<PublishCutOut>()
+            .AddScoped<ShowCutOut>()
             .AddScoped<AskForAnotherPhoto>()
             .AddScoped<ReplaceCatalogPhoto>()
             .AddScoped<ReplaceExtraPhoto>()
