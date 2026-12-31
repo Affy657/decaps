@@ -1,6 +1,6 @@
 import { posix } from 'node:path'
 
-const FEATURE_EDGES = {
+export const FEATURE_EDGES = {
   account: ['beers'],
   admin: ['account', 'beers', 'breweries', 'extras', 'identify'],
   beers: [],
@@ -109,7 +109,7 @@ export function findImportViolations(path, source) {
     .filter((problem) => problem !== null)
 }
 
-export function findUnusedEdges(sources, edges = FEATURE_EDGES) {
+export function findUnusedEdges(sources, edges) {
   const followed = new Set(
     sources.flatMap(({ path, source }) =>
       [...source.matchAll(IMPORT_TARGET)].map(([, target]) => {

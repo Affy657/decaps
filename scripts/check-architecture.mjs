@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import {
+  FEATURE_EDGES,
   findComments,
   findCssViolations,
   findImportViolations,
@@ -56,7 +57,7 @@ for (const path of walk(join(WEB_ROOT, 'src'))) {
 }
 
 for (const { path, message } of findUnknownTokens(styledSources)) report(path, message)
-for (const message of findUnusedEdges(webCodeAndTests)) {
+for (const message of findUnusedEdges(webCodeAndTests, FEATURE_EDGES)) {
   report('scripts/architecture-rules.mjs', message)
 }
 for (const name of findMissingSpecimens(webCode)) {
