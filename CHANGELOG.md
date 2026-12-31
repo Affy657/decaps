@@ -2,6 +2,12 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.55.5] - 2026-12-31
+
+### Changed
+
+- **A clearer picture for the albums on the profile**: a wooden crate, empty at first, that holds its bottles once an album is complete.
+
 ## [0.55.4] - 2026-12-31
 
 ### Removed
