@@ -1,3 +1,7 @@
+.named {
+  scroll-margin-top: calc(var(--space-3) + var(--safe-top));
+}
+
 .known {
   padding-top: var(--space-2);
 }

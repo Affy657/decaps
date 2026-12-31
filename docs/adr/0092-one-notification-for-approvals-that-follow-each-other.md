@@ -1,4 +1,4 @@
-# 0091 One notification for approvals that follow each other
+# 0092 One notification for approvals that follow each other
 
 - Status: Accepted, replaces for the approvals the sending within the request of [0024](0024-notifications-by-web-push.md)
 - Date: 2026-12-31

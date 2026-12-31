@@ -1,6 +1,6 @@
 # 0043 Until the beta opens, versions go online without asking
 
-- Status: Accepted, until the beta opens
+- Status: Replaced by [0091](0091-versions-without-asking-during-the-beta.md)
 - Date: 2026-12-28
 
 ## Context
