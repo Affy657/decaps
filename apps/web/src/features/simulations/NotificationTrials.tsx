@@ -32,8 +32,18 @@ export function NotificationTrials({ texts, names, onProve }: NotificationTrials
       </div>
       <fieldset className={styles.cases} disabled={isPending}>
         {[...FRIEND_KINDS, ...ADDITION_KINDS].map((kind) => (
-          <SettingsRow key={kind} icon={Bell} label={names[kind]} onClick={() => mutate(kind)} />
+          <SettingsRow
+            key={kind}
+            icon={Bell}
+            label={names[kind]}
+            onClick={() => mutate({ kind, isSeveral: false })}
+          />
         ))}
+        <SettingsRow
+          icon={Bell}
+          label={texts.severalApproved}
+          onClick={() => mutate({ kind: 'additionApproved', isSeveral: true })}
+        />
       </fieldset>
     </div>
   )

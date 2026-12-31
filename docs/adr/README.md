@@ -97,6 +97,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0089](0089-a-can-written-ahead-is-found-by-its-first-scan.md) | A can written ahead is found by its first scan | Accepted |
 | [0090](0090-one-window-offers-to-install-the-app.md) | One window offers to install the app | Accepted |
 | [0091](0091-versions-without-asking-during-the-beta.md) | During the beta, versions go online without asking | Accepted, for the whole beta |
+| [0092](0092-one-notification-for-approvals-that-follow-each-other.md) | One notification for approvals that follow each other | Accepted |
 
 ## Format
 

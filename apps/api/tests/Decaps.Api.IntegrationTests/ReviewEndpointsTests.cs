@@ -5,6 +5,7 @@ using AwesomeAssertions;
 using Decaps.Api.Additions;
 using Decaps.Api.Beers;
 using Decaps.Api.Collections;
+using Decaps.Api.Notifications;
 using Decaps.Api.Photos;
 using Decaps.Api.Reviews;
 using Decaps.Application.Additions;
@@ -204,11 +205,41 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
         await DecideAsync(addition, "approval");
         await DecideAsync(addition, "approval");
 
+        await api.WaitForCalmAsync();
         var shown = _phone.ShownBy(api.Push).Should().ContainSingle().Subject;
         shown.GetProperty("title").GetString().Should().Be("Canular Cerise est validée, merci pour ton ajout");
         shown.GetProperty("tag").GetString().Should().Be($"beer-{addition.Beer.Id}");
         shown.GetProperty("navigate").GetString()
             .Should().Be($"http://localhost:5183/app/collection/{addition.Beer.Id}");
+    }
+
+    [Fact]
+    public async Task Tells_once_the_member_whose_beers_are_checked_one_after_the_other()
+    {
+        await _phone.RegisterAsync(_lucas);
+        var (cherry, moon) = (await AddAsync(name: "Canular Cerise"), await AddAsync(name: "Postiche Lune"));
+
+        await DecideAsync(cherry, "approval");
+        await DecideAsync(moon, "approval");
+        await api.WatchHealthAsync();
+        _phone.ShownBy(api.Push).Should().BeEmpty();
+
+        await api.WaitForCalmAsync();
+        await api.WaitForCalmAsync();
+        _phone.ShownBy(api.Push).Should().ContainSingle()
+            .Which.GetProperty("title").GetString().Should().Be("2 de tes ajouts sont validés, merci");
+    }
+
+    [Fact]
+    public async Task Tells_the_waiting_approvals_before_the_server_stops()
+    {
+        await _phone.RegisterAsync(_lucas);
+        await DecideAsync(await AddAsync(name: "Canular Cerise"), "approval");
+
+        using var scope = api.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<ApprovalTeller>().StopAsync(TestContext.Current.CancellationToken);
+
+        _phone.ShownBy(api.Push).Should().ContainSingle();
     }
 
     [Fact]
@@ -219,6 +250,7 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
 
         await MergeAsync(PostgresApiFixture.Blonde.Value, addition.Beer.Id);
 
+        await api.WaitForCalmAsync();
         _phone.ShownBy(api.Push).Should().ContainSingle()
             .Which.GetProperty("title").GetString().Should().StartWith("La Factice Blonde est validée");
     }
@@ -240,6 +272,7 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
 
         await DecideAsync(approved, "approval");
 
+        await api.WaitForCalmAsync();
         _phone.ShownBy(api.Push).Should().BeEmpty();
     }
 

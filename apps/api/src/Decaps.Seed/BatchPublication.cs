@@ -18,7 +18,8 @@ public sealed class BatchPublication(
     IBreweries breweries,
     IAdditionReview review,
     IPhotoStore photos,
-    AnnounceApprovals announceApprovals)
+    AnnounceApprovals announceApprovals,
+    TellApprovals tellApprovals)
 {
     private const string PublicationFile = "publication.json";
 
@@ -56,6 +57,7 @@ public sealed class BatchPublication(
                 await transaction.CommitAsync(cancellationToken);
             });
             await announceApprovals.ExecuteAsync(cancellationToken);
+            await tellApprovals.TellAllAsync(cancellationToken);
         }
         finally
         {
