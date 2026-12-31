@@ -22,7 +22,7 @@ public sealed class CollectionStatisticsTests
         statistics.BeerCount.Should().Be(4);
         statistics.FormatCount.Should().Be(6);
         statistics.Colors.Should().Equal(new ColorCount(BeerColor.Blonde, 2), new ColorCount(BeerColor.Brown, 2));
-        statistics.Progress.Experience.Should().Be(40 + 10 + 20 + 10 + 10 + 20);
+        statistics.Progress.Experience.Should().Be(40 + 10 + 10 + 5 + 10 + 5);
     }
 
     [Fact]
@@ -37,7 +37,7 @@ public sealed class CollectionStatisticsTests
             CatalogHelp.None);
 
         statistics.Colors.Should().Equal(new ColorCount(BeerColor.Brown, 1), new ColorCount(null, 2));
-        statistics.Progress.Experience.Should().Be(30 + 10);
+        statistics.Progress.Experience.Should().Be(30 + 5);
     }
 
     [Fact]

@@ -2,16 +2,21 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using AwesomeAssertions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Collections;
 
 namespace Decaps.Api.IntegrationTests;
 
 public sealed class ScanLimitEndpointsTests(PostgresApiFixture api) : IClassFixture<PostgresApiFixture>
 {
+    private static readonly DateTimeOffset Now = DateTimeOffset.UtcNow;
+    private static readonly int MostAtOnce = Enumerable.Range(1, 100)
+        .First(count => ScanLimits.WaitAfter(Enumerable.Repeat(Now, count), Now) > TimeSpan.Zero);
+
     [Fact]
     public async Task Leaves_a_new_beer_out_once_the_limit_is_reached()
     {
         using var member = await api.CreateMemberClientAsync(name: "Camille");
-        await CollectAsync("Camille", 15);
+        await CollectAsync("Camille", MostAtOnce);
 
         var known = await ScanAsync(member, PostgresApiFixture.CanCode);
         var unknown = await ScanAsync(member, "02000000009902");
@@ -22,14 +27,14 @@ public sealed class ScanLimitEndpointsTests(PostgresApiFixture api) : IClassFixt
         known.GetProperty("scannedBeer").GetProperty("format").GetString().Should().Be("can50");
         unknown.GetProperty("outcome").GetString().Should().Be("limitReached");
         unknown.GetProperty("scannedBeer").ValueKind.Should().Be(JsonValueKind.Null);
-        (await CountAsync(member)).Should().Be(15);
+        (await CountAsync(member)).Should().Be(MostAtOnce);
     }
 
     [Fact]
     public async Task Still_shows_a_known_beer_once_the_limit_is_reached()
     {
         using var member = await api.CreateMemberClientAsync(name: "Manon");
-        await CollectAsync("Manon", 15);
+        await CollectAsync("Manon", MostAtOnce);
 
         var known = await LookUpAsync(member, PostgresApiFixture.CanCode);
         var unknown = await LookUpAsync(member, "02000000009902");
@@ -42,7 +47,7 @@ public sealed class ScanLimitEndpointsTests(PostgresApiFixture api) : IClassFixt
     public async Task Still_counts_the_beers_that_the_member_removed()
     {
         using var member = await api.CreateMemberClientAsync(name: "Lucas");
-        var beers = await CollectAsync("Lucas", 15);
+        var beers = await CollectAsync("Lucas", MostAtOnce);
 
         using var removed = await member.DeleteAsync(
             new Uri($"/me/collection/{beers[0].Value}", UriKind.Relative),
@@ -56,7 +61,7 @@ public sealed class ScanLimitEndpointsTests(PostgresApiFixture api) : IClassFixt
     public async Task Takes_only_the_beers_that_are_left_when_scans_arrive_together()
     {
         using var member = await api.CreateMemberClientAsync(name: "Adrien");
-        await CollectAsync("Adrien", 13);
+        await CollectAsync("Adrien", MostAtOnce - 2);
         var codes = new List<Gtin>();
         for (var rank = 0; rank < 6; rank++)
         {
@@ -68,7 +73,7 @@ public sealed class ScanLimitEndpointsTests(PostgresApiFixture api) : IClassFixt
         var outcomes = answers.Select(answer => answer.GetProperty("outcome").GetString()).ToList();
         outcomes.Count(outcome => outcome == "newBeer").Should().Be(2);
         outcomes.Count(outcome => outcome == "limitReached").Should().Be(4);
-        (await CountAsync(member)).Should().Be(15);
+        (await CountAsync(member)).Should().Be(MostAtOnce);
     }
 
     private static async Task<JsonElement> LookUpAsync(HttpClient member, string code) =>

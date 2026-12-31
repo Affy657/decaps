@@ -139,7 +139,7 @@ const errors: Record<ApiErrorCode, string> = {
   invalidBeerName: 'Écris le nom de la bière, de 2 à 80 caractères.',
   unknownBeer: 'Cette bière n’est plus au catalogue. Écris son nom.',
   tooManyAdditions:
-    'Tu as fait 30 ajouts en un jour, le catalogue n’arrive plus à te suivre. Réessaie dans quelques heures.',
+    'Tu as fait tous tes ajouts du jour, le catalogue n’arrive plus à te suivre. Réessaie dans quelques heures.',
   tooManyCorrections:
     'Tu as proposé 50 changements en un jour, l’admin a de la lecture. Réessaie dans quelques heures.',
   unknownMember: 'Ce membre n’existe pas, ou il a supprimé son compte.',
@@ -855,7 +855,7 @@ export const fr = {
   limitReached: {
     title: 'Tout doux !',
     name: 'Limite d’ajouts',
-    rule: 'Tu peux ajouter 5 nouvelles bières en 10 minutes, 8 en une heure, 15 en 4 heures et 30 en 24 heures. Celles que tu as déjà ne comptent pas.',
+    rule: 'Tu peux ajouter 5 nouvelles bières en 10 minutes, 8 en une heure, 15 en 4 heures et 30 en 24 heures. Jusqu’au 7 janvier, tu as droit au double. Celles que tu as déjà ne comptent pas.',
     nextAddition: (seconds: number) =>
       `Tu scannes plus vite que ton ombre. Tu pourras l’ajouter dans ${waitIn(seconds)}.`,
   },

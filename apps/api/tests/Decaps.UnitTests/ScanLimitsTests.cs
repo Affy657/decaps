@@ -5,7 +5,8 @@ namespace Decaps.UnitTests;
 
 public sealed class ScanLimitsTests
 {
-    private static readonly DateTimeOffset Now = new(2026, 12, 31, 22, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset Now = new(2027, 1, 15, 22, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset OpeningNight = new(2026, 12, 31, 22, 0, 0, TimeSpan.Zero);
 
     [Fact]
     public void Leaves_the_first_ten_beers_of_a_member_free()
@@ -28,6 +29,19 @@ public sealed class ScanLimitsTests
         ScanLimits.WaitAfter(AfterTheFreeOnes(count - 1, oldest), Now).Should().BeLessThan(TimeSpan.FromSeconds(1));
         ScanLimits.WaitAfter(AfterTheFreeOnes(count, oldest), Now).Should().Be(TimeSpan.FromSeconds(1));
         ScanLimits.WaitAfter(AfterTheFreeOnes(count, Now - period), Now).Should().Be(TimeSpan.Zero);
+    }
+
+    [Theory]
+    [InlineData(10, 10)]
+    [InlineData(16, 60)]
+    [InlineData(30, 240)]
+    [InlineData(60, 1440)]
+    public void Doubles_each_limit_during_the_opening_week(int count, int minutes)
+    {
+        var oldest = OpeningNight - TimeSpan.FromMinutes(minutes) + TimeSpan.FromSeconds(1);
+
+        ScanLimits.WaitAfter(AfterTheFreeOnes(count - 1, oldest), OpeningNight).Should().BeLessThan(TimeSpan.FromSeconds(1));
+        ScanLimits.WaitAfter(AfterTheFreeOnes(count, oldest), OpeningNight).Should().Be(TimeSpan.FromSeconds(1));
     }
 
     [Fact]

@@ -482,7 +482,7 @@ export const profileCases = {
         profileSeries: 0,
         profileExtras: 1,
         level: COLLECTION.progress.level - 1,
-        experience: COLLECTION.progress.experience - 25,
+        experience: COLLECTION.progress.experience - 70,
       }),
     },
   ),

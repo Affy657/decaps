@@ -10,6 +10,7 @@ using Decaps.Api.Photos;
 using Decaps.Application.Additions;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Collections;
 using Decaps.Domain.Reviews;
 using Decaps.Infrastructure.Persistence;
 using Decaps.Tests;
@@ -338,10 +339,10 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
     }
 
     [Fact]
-    public async Task Stops_after_thirty_additions_in_a_day()
+    public async Task Stops_after_the_additions_of_a_day()
     {
         await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Canular Cerise"));
-        await FillTheDayAsync(AdditionLimit.Daily - 1);
+        await FillTheDayAsync(leaving: 1);
 
         using var response = await SendAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), "Canular Cerise"));
 
@@ -352,7 +353,7 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
     public async Task Waits_for_the_other_addition_of_the_member_before_counting()
     {
         await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Canular Cerise"));
-        await FillTheDayAsync(AdditionLimit.Daily - 2);
+        await FillTheDayAsync(leaving: 2);
         var photos = api.Photos.Photos.Count;
 
         using var response = await SendDuringAnotherAdditionAsync(
@@ -378,7 +379,7 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
     {
         await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), "Canular Cerise"));
         var before = await InDatabaseAsync(context => context.ProfilePhotos.CountAsync(TestContext.Current.CancellationToken));
-        await FillTheDayAsync(AdditionLimit.Daily - 2);
+        await FillTheDayAsync(leaving: 2);
 
         using var response = await SendDuringAnotherAdditionAsync(
             SampleForms.Addition(Guid.CreateVersion7(), NextCode(), "Canular Cerise"));
@@ -463,9 +464,10 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
         new Submission(addition.MemberId!.Value, addition.Gtin, addition.Format, addition.Photo!.Value, addition.AddedAt),
         PostgresApiFixture.Blonde);
 
-    private Task<int> FillTheDayAsync(int count) =>
+    private Task<int> FillTheDayAsync(int leaving) =>
         InDatabaseAsync(async context =>
         {
+            var count = OpeningWeek.Raise(AdditionLimit.Daily, DateTimeOffset.UtcNow) - leaving;
             var latest = await LatestAsync(context);
             context.Additions.AddRange(Enumerable.Range(0, count).Select(_ => AnotherOf(latest)));
             return await context.SaveChangesAsync(TestContext.Current.CancellationToken);

@@ -32,8 +32,8 @@ public sealed class RecordScanTests
         collected.Format.Should().Be(BeerFormat.Can33);
         collected.Beer.AddedAt.Should().Be(Now);
         collected.NewTraits.Should().Be(new BeerTraits(BeerColor.Blonde, null, "La Factice"));
-        collected.EarnedExperience.Should().Be(25);
-        collected.Collection.Progress.Experience.Should().Be(25);
+        collected.EarnedExperience.Should().Be(20);
+        collected.Collection.Progress.Experience.Should().Be(20);
     }
 
     [Fact]
@@ -46,8 +46,8 @@ public sealed class RecordScanTests
         _collections.IsNeverSeen = false;
         var again = (ScanResult.Collected)await ScanAsync(CanCode, scan: scan);
 
-        (discovered.IsDiscovery, discovered.EarnedExperience).Should().Be((true, 45));
-        (again.IsDiscovery, again.EarnedExperience).Should().Be((true, 45));
+        (discovered.IsDiscovery, discovered.EarnedExperience).Should().Be((true, 25));
+        (again.IsDiscovery, again.EarnedExperience).Should().Be((true, 25));
     }
 
     [Fact]
@@ -92,7 +92,7 @@ public sealed class RecordScanTests
         collected.Beer.Formats.Select(format => format.Format).Should().Equal(BeerFormat.Can33, BeerFormat.Bottle33);
         collected.Collection.Beers.Should().ContainSingle();
         collected.EarnedExperience.Should().Be(5);
-        collected.Collection.Progress.Experience.Should().Be(30);
+        collected.Collection.Progress.Experience.Should().Be(25);
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public sealed class RecordScanTests
 
         collected.Outcome.Should().Be(ScanOutcome.AlreadyOwned);
         collected.EarnedExperience.Should().Be(0);
-        collected.Collection.Progress.Experience.Should().Be(25);
+        collected.Collection.Progress.Experience.Should().Be(20);
     }
 
     [Fact]

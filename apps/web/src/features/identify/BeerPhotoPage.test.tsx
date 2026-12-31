@@ -112,7 +112,7 @@ describe('BeerPhotoPage', () => {
     answerWith(refusal(429, 'tooManyAdditions'))
     await take()
     await press('Envoyer')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Tu as fait 30 ajouts en un jour')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Tu as fait tous tes ajouts du jour')
     answerWith(noContent)
     await press('Envoyer')
     expect(await screen.findByRole('heading', { name: 'Merci pour la photo !' })).toBeVisible()

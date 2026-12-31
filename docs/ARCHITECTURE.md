@@ -73,7 +73,7 @@ flowchart LR
 - **A barcode** designates a beer and a format, or a pack.
 - **The known formats of a beer** are those of its barcodes that do not wait for the admin, with those of the member who looks, see [0067](adr/0067-formats-still-to-find.md).
 - **A collection** counts different beers. A new format does not add a beer.
-- **The level** comes from XP, with the [scale of the plan](PLAN.md#xp-and-levels). Going from level N to the next costs 10 × (N + 1) XP. The scale lives in a single place in the code. Changing it recomputes everyone's level, so we avoid lowering a value after opening.
+- **The level** comes from XP, with the [scale of the plan](PLAN.md#xp-and-levels). Level 1 costs 10 XP, and each level 15 more than the previous one. The scale lives in a single place in the code. Changing it recomputes everyone's level, so we avoid lowering a value after opening.
 - **A pack** counts for nothing.
 - **Scanning again** a beer that is already there earns nothing.
 
@@ -248,7 +248,7 @@ A beer looks like the typed name when it holds every typed word, or when its who
 
 `publish` applies the whole batch in a single transaction: a wrong line publishes nothing. It replaces an entry by the one of the batch, so a correction made in the app since `fetch`, or a format that a member picked for a code, is lost. A photo of a batch that failed may stay in the storage, where nothing refers to it.
 
-**Limit**: 30 additions per member over the last 24 hours, whatever became of them. The admin can block the additions of a member, who still scans the beers of the catalog and picks the format of a code that has none, but no longer corrects a format, suggests a change nor disputes a code. A member sends 50 suggested changes and disputed codes at most over the last 24 hours, counted apart from the additions, and a new value for a change that waits is not counted again. A second strike blocks them the same way for 30 days, and a third suspends the account, see [0032](adr/0032-strikes.md).
+**Limit**: 30 additions per member over the last 24 hours, whatever became of them, and 60 during the opening week, see [0029](adr/0029-limit-new-beers.md#the-opening-week). The admin can block the additions of a member, who still scans the beers of the catalog and picks the format of a code that has none, but no longer corrects a format, suggests a change nor disputes a code. A member sends 50 suggested changes and disputed codes at most over the last 24 hours, counted apart from the additions, and a new value for a change that waits is not counted again. A second strike blocks them the same way for 30 days, and a third suspends the account, see [0032](adr/0032-strikes.md).
 
 ---
 

@@ -10,6 +10,7 @@ using Decaps.Application.Beers;
 using Decaps.Application.Maintenance;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
 using Decaps.Domain.Reviews;
@@ -291,7 +292,7 @@ public sealed class MissingPhotoTests(PostgresApiFixture api) : IClassFixture<Po
                 .Where(candidate => candidate.Username == adrien)
                 .Select(candidate => candidate.Id)
                 .SingleAsync(Cancelled);
-            var additions = Enumerable.Range(0, AdditionLimit.Daily).Select(_ => Addition.OfNewCode(
+            var additions = Enumerable.Range(0, OpeningWeek.Raise(AdditionLimit.Daily, DateTimeOffset.UtcNow)).Select(_ => Addition.OfNewCode(
                 new Submission(member, SampleCodes.Next(), BeerFormat.Can33, PhotoName.Generate(), DateTimeOffset.UtcNow),
                 PostgresApiFixture.Blonde)).ToList();
             additions.ForEach(addition => addition.Approve(DateTimeOffset.UtcNow));

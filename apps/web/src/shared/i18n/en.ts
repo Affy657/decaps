@@ -145,7 +145,7 @@ const errors: Record<ApiErrorCode, string> = {
   invalidBeerName: 'Write the name of the beer, from 2 to 80 characters.',
   unknownBeer: 'This beer is no longer in the catalog. Write its name.',
   tooManyAdditions:
-    'You made 30 additions within a day, the catalog can’t keep up with you. Try again in a few hours.',
+    'You made all your additions for the day, the catalog can’t keep up with you. Try again in a few hours.',
   tooManyCorrections:
     'You suggested 50 changes within a day, the admin has some reading to do. Try again in a few hours.',
   unknownMember: 'This member doesn’t exist, or has deleted their account.',
@@ -858,7 +858,7 @@ export const en: Texts = {
   limitReached: {
     title: 'Easy there!',
     name: 'Limit of additions',
-    rule: 'You can add 5 new beers in 10 minutes, 8 in an hour, 15 in 4 hours and 30 in 24 hours. The ones you already have don’t count.',
+    rule: 'You can add 5 new beers in 10 minutes, 8 in an hour, 15 in 4 hours and 30 in 24 hours. Through January 7, you get twice as many. The ones you already have don’t count.',
     nextAddition: (seconds) =>
       `You scan faster than your shadow. You can add it in ${waitIn(seconds)}.`,
   },

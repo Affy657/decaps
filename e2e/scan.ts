@@ -11,13 +11,20 @@ export const gained = {
   discovered: false,
   format: 'can50',
   isFormatPicked: false,
-  earnedExperience: 35,
+  earnedExperience: 25,
   newTraits: { color: 'blonde', style: 'abbey', brand: 'La Factice' },
   experienceGains: SAMPLE_COLLECTION.experienceGains,
   gainedTier: null,
   sentBy: [SENT_BY],
 }
 export const progress = SAMPLE_COLLECTION.progress
+export const nextLevel = {
+  experience: progress.experience + gained.earnedExperience,
+  level: progress.level + 1,
+  levelProgress: 0.05,
+  remainingExperience: 95,
+  tier: 'silver',
+}
 
 export const notOwned = {
   outcome: 'notOwned',
