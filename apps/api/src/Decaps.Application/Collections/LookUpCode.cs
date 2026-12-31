@@ -10,7 +10,7 @@ namespace Decaps.Application.Collections;
 public sealed class LookUpCode(
     ReadCode readCode,
     ICollectionStore collections,
-    IFriendStore friends,
+    IFriendBeers friendBeers,
     ISentBeerStore sentBeers,
     IUsage usage,
     TimeProvider time)
@@ -35,7 +35,7 @@ public sealed class LookUpCode(
         var collection = await collections.ReadAsync(member, cancellationToken);
         if (collection.Beers.FirstOrDefault(owned => owned.Beer.Id == beer) is not { } owned)
         {
-            return await friends.ReadBeerAsync(member, beer, cancellationToken) is { } known
+            return await friendBeers.ReadBeerAsync(member, beer, cancellationToken) is { } known
                 ? new ScanResult.NotOwned(
                     known with { IsHidden = false },
                     code.Format,

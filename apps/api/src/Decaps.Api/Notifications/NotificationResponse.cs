@@ -1,5 +1,6 @@
 using Decaps.Api.Members;
 using Decaps.Api.Photos;
+using Decaps.Application.Members;
 using Decaps.Application.Notifications;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
@@ -27,7 +28,7 @@ public sealed record NotificationResponse(
 
 public sealed record NotificationSenderResponse(string Username, BadgeColor BadgeColor, Tier? Tier, string? Photo)
 {
-    public static NotificationSenderResponse From(NotifyingMember sender) =>
+    public static NotificationSenderResponse From(ShownMember sender) =>
         new(sender.Username.Value, sender.BadgeColor, sender.Tier, ProfilePhotoEndpoints.AddressOf(sender.Photo));
 }
 

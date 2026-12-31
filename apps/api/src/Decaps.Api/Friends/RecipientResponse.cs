@@ -14,10 +14,10 @@ public sealed record RecipientResponse(
     bool IsSent)
 {
     public static RecipientResponse From(Recipient recipient) => new(
-        recipient.Username.Value,
-        recipient.BadgeColor,
-        recipient.Tier,
-        ProfilePhotoEndpoints.AddressOf(recipient.Photo),
+        recipient.Member.Username.Value,
+        recipient.Member.BadgeColor,
+        recipient.Member.Tier,
+        ProfilePhotoEndpoints.AddressOf(recipient.Member.Photo),
         recipient.HasBeer,
         recipient.IsSent);
 }

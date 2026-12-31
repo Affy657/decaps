@@ -15,10 +15,10 @@ public sealed record FriendWithBeerResponse(
     decimal? Rating)
 {
     public static FriendWithBeerResponse From(FriendWithBeer friend) => new(
-        friend.Username.Value,
-        friend.BadgeColor,
-        friend.Tier,
-        ProfilePhotoEndpoints.AddressOf(friend.Photo),
+        friend.Member.Username.Value,
+        friend.Member.BadgeColor,
+        friend.Member.Tier,
+        ProfilePhotoEndpoints.AddressOf(friend.Member.Photo),
         friend.Formats,
         friend.Rating?.Stars);
 }

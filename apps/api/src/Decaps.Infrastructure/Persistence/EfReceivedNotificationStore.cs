@@ -1,9 +1,9 @@
 using Decaps.Application.Beers;
+using Decaps.Application.Members;
 using Decaps.Application.Notifications;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
 using Decaps.Domain.Notifications;
-using Decaps.Domain.Photos;
 using Decaps.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
@@ -41,7 +41,6 @@ public sealed class EfReceivedNotificationStore(DecapsDbContext context) : IRece
                 received.ReceivedAt,
                 IsNew = EF.Property<DateTimeOffset?>(received, ReceivedNotificationConfiguration.SeenAt) == null,
                 Sender = sender,
-                Photo = sender == null || sender.Photo == null ? null : (PhotoName?)sender.Photo.Name,
                 Beer = beer,
                 IsToFind = beer != null && context.BeersToFind().Any(toFind => toFind.Id == beer.Id),
                 IsHidden = beer != null && context.BeersHiddenFrom(recipient).Any(hidden => hidden.Id == beer.Id),
@@ -66,7 +65,7 @@ public sealed class EfReceivedNotificationStore(DecapsDbContext context) : IRece
             received.Id,
             received.Kind,
             received.Sender is { } sender
-                ? new NotifyingMember(sender.Username, sender.BadgeColor, tiers[sender.Id], received.Photo)
+                ? ShownMember.Of(sender, tiers[sender.Id])
                 : null,
             received.Beer is { } beer
                 ? new NotifiedBeer(SeenBeer.Of(beer, received.IsHidden), received.IsToFind, received.Format)

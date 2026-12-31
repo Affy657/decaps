@@ -20,6 +20,19 @@ internal static class MemberNames
     public static IQueryable<Member> ShownMembersFor(this DecapsDbContext context, MemberId reader) =>
         context.ShownMembers().WhereShownTo(reader, context);
 
+    public static Task<MemberId?> FindShownAsync(
+        this DecapsDbContext context,
+        MemberId reader,
+        Username username,
+        CancellationToken cancellationToken) =>
+        context.MembersNamedFor(reader, username)
+            .Select(member => (MemberId?)member.Id)
+            .SingleOrDefaultAsync(cancellationToken);
+
+    public static IQueryable<Member> FollowedBy(this DecapsDbContext context, MemberId follower) =>
+        context.ShownMembersFor(follower).Where(member =>
+            context.Follows.Any(follow => follow.FollowerId == follower && follow.FollowedId == member.Id));
+
     public static IQueryable<Member> WhereShownTo(
         this IQueryable<Member> members,
         MemberId reader,

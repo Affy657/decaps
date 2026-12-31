@@ -4,14 +4,14 @@ using Decaps.Domain.Members;
 
 namespace Decaps.Application.Friends;
 
-public sealed class ReadMemberBeers(IFriendStore friends, ICollectionStore collections, IBeerCatalog catalog)
+public sealed class ReadMemberBeers(IFollowStore follows, ICollectionStore collections, IBeerCatalog catalog)
 {
     public async Task<IReadOnlyList<MemberBeer>?> ExecuteAsync(
         MemberId reader,
         Username username,
         CancellationToken cancellationToken)
     {
-        if (await friends.FindAsync(reader, username, cancellationToken) is not { } member)
+        if (await follows.FindAsync(reader, username, cancellationToken) is not { } member)
         {
             return null;
         }

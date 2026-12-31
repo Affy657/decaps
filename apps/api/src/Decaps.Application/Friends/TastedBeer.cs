@@ -1,16 +1,12 @@
 using Decaps.Application.Beers;
+using Decaps.Application.Members;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
-using Decaps.Domain.Members;
-using Decaps.Domain.Photos;
 
 namespace Decaps.Application.Friends;
 
 public sealed record TastedBeer(
-    Username Username,
-    BadgeColor BadgeColor,
-    Tier? Tier,
-    PhotoName? Photo,
+    ShownMember Member,
     SeenBeer Beer,
     BeerFormat Format,
     Rating? Rating,

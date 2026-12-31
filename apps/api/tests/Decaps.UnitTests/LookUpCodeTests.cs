@@ -25,7 +25,7 @@ public sealed class LookUpCodeTests
     private readonly InMemoryClaims _claims = new();
     private readonly InMemoryCollectionStore _collections = new(SampleBeers.Blonde);
     private readonly InMemoryExtras _extras = new();
-    private readonly InMemoryFriendStore _friends = new() { Beers = [Blonde] };
+    private readonly InMemoryFriendBeers _friendBeers = new() { Beers = [Blonde] };
     private readonly InMemoryAccounts _accounts = new() { Members = { Adrien } };
     private readonly KnownAdmins _admins = new();
     private readonly InMemoryUsage _usage = new();
@@ -62,7 +62,7 @@ public sealed class LookUpCodeTests
     [Fact]
     public async Task Shows_the_whole_beer_even_when_it_is_hidden_elsewhere()
     {
-        _friends.Beers = [Blonde with { IsHidden = true }];
+        _friendBeers.Beers = [Blonde with { IsHidden = true }];
 
         var shown = (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.NotOwned>().Subject;
 
@@ -112,7 +112,7 @@ public sealed class LookUpCodeTests
             SentBeer.Send(SampleMembers.Lucas.Id, Adrien.Id, SampleBeers.Blonde.Id, SentWord.Loved, Now.AddDays(-1)));
 
         (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.NotOwned>()
-            .Which.SentBy.Should().ContainSingle().Which.Username.Should().Be(SampleMembers.Lucas.Username);
+            .Which.SentBy.Should().ContainSingle().Which.Member.Username.Should().Be(SampleMembers.Lucas.Username);
 
         _sentBeers.Sent.Should().OnlyContain(sent => sent.TastedAt == null);
     }
@@ -167,7 +167,7 @@ public sealed class LookUpCodeTests
     {
         var claimed = Among(SampleBeers.Blonde with { Id = new BeerId(Guid.CreateVersion7()) });
         _claims.Claimed = claimed.Beer;
-        _friends.Beers = [Blonde, claimed];
+        _friendBeers.Beers = [Blonde, claimed];
 
         (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.NotOwned>().Which.Beer.Should().Be(claimed);
     }
@@ -175,7 +175,7 @@ public sealed class LookUpCodeTests
     [Fact]
     public async Task Does_not_know_a_code_whose_beer_just_left_the_catalog()
     {
-        _friends.Beers = [];
+        _friendBeers.Beers = [];
 
         (await LookUpAsync(CanCode)).Should().Be(new ScanResult.UnknownCode(IsFirstAddition: true));
     }
@@ -265,7 +265,7 @@ public sealed class LookUpCodeTests
     private Task<ScanResult> LookUpAsync(Gtin code)
     {
         var limit = new NewBeerLimit(_collections, _accounts, _admins, new FixedTime(Now));
-        return new LookUpCode(new ReadCode(_catalog, _claims, _catalog, _extras, limit), _collections, _friends, _sentBeers, _usage, new FixedTime(Now))
+        return new LookUpCode(new ReadCode(_catalog, _claims, _catalog, _extras, limit), _collections, _friendBeers, _sentBeers, _usage, new FixedTime(Now))
             .ExecuteAsync(Adrien.Id, code, TestContext.Current.CancellationToken);
     }
 

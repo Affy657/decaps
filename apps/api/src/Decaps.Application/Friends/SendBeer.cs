@@ -30,7 +30,7 @@ public sealed class SendBeer(
         }
 
         var names = recipients.ToHashSet(StringComparer.Ordinal);
-        var chosen = toSend.Recipients.Where(recipient => names.Contains(recipient.Username.Value)).ToList();
+        var chosen = toSend.Recipients.Where(recipient => names.Contains(recipient.Member.Username.Value)).ToList();
         if (chosen.Count != names.Count || chosen.Exists(recipient => recipient is { HasBeer: true, IsSent: false }))
         {
             return SendResult.RecipientUnavailable;
