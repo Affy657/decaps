@@ -113,6 +113,25 @@ public sealed class AssistantCutOutTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Tells_a_better_photo_from_a_first_one_in_the_queue()
+    {
+        var unseen = await api.AddBeerAsync();
+        var first = await SendAsync(submission => Addition.OfPhoto(submission, unseen));
+        await api.PhotographAsync(_beer);
+        var better = await SendAsync(submission => Addition.OfPhoto(submission, _beer));
+        var code = await SendAsync(submission => Addition.OfNewCode(submission, _beer));
+
+        var queue = Read<JsonElement>(await CallAsync(_claude, "list_additions_to_check")).EnumerateArray()
+            .ToDictionary(
+                entry => entry.GetProperty("id").GetGuid(),
+                entry => entry.GetProperty("replacesPhoto").GetBoolean());
+
+        queue[better.Id.Value].Should().BeTrue();
+        queue[first.Id.Value].Should().BeFalse();
+        queue[code.Id.Value].Should().BeFalse();
+    }
+
+    [Fact]
     public async Task Puts_aside_a_better_photo_that_cannot_be_cut_out_and_keeps_the_current_one()
     {
         var shown = await SendAsync(
