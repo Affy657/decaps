@@ -91,7 +91,9 @@ public sealed class EfExpiredData(DecapsDbContext context) : IExpiredData
         CancellationToken cancellationToken)
     {
         var photos = await context.Additions
-            .Where(addition => (addition.Status == ReviewStatus.Rejected || addition.BeerId == null) && addition.Photo != null)
+            .Where(addition => addition.Photo != null
+                && (addition.BeerId == null
+                    || (addition.Status == ReviewStatus.Rejected && !addition.IsPhotoToRetake)))
             .Select(addition => addition.Photo)
             .Concat(context.ExtraAdditions
                 .Where(addition => addition.ExtraId == null && addition.Photo != null)

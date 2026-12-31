@@ -1442,6 +1442,7 @@ export const en: PageTexts = {
         mapFailure: 'Map broken',
         photoMissing: 'Beer without a photo',
         formatPhotoMissing: 'Format without a photo',
+        photoToRetake: 'Photo to take again',
         factsMissing: 'Page almost empty',
         factNotSent: 'Page almost empty, failed sending',
         suggestChange: 'Change to suggest',

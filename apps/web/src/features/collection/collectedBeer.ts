@@ -1,4 +1,4 @@
-import { photoOf } from '@/features/beers/beerPhotos'
+import { ownPhotoOf, photoOf } from '@/features/beers/beerPhotos'
 import type {
   ExperienceGains,
   FirstTimes,
@@ -78,6 +78,10 @@ export function toCollectedBeer(beer: CollectedAnswer): CollectedBeer {
     formats: [firstFormat, ...otherFormats],
     favoriteFormat,
   }
+}
+
+export function isPhotoToRetake(beer: CollectedBeer, format: BeerFormat): boolean {
+  return beer.missingPhotos.includes(format) && ownPhotoOf(beer, format) !== undefined
 }
 
 export function favoriteFormatOf({ formats, favoriteFormat }: CollectedBeer): BeerFormat {

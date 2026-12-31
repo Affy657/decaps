@@ -286,6 +286,13 @@ export const collectionCases = {
     }),
     'GET /beers/{beer}': answering(catalogBeerOf(PHOTOGRAPHED_IN_ONE_FORMAT)),
   }),
+  photoToRetake: caseAt(beerPath(NEVER_PHOTOGRAPHED.id), {
+    'GET /me/collection': collectionUntilPhoto({
+      ...NEVER_PHOTOGRAPHED,
+      ownPhotos: [{ format: 'bottle33', address: PHOTO }],
+    }),
+    'GET /beers/{beer}': answering(catalogBeerOf(NEVER_PHOTOGRAPHED)),
+  }),
   factsMissing: missingFacts({}),
   factNotSent: missingFacts({ 'POST /beers/{beer}/change-requests': [BROKEN, DONE] }),
   suggestChange: caseAt(beerChangePath(FACTICE.id)),

@@ -2,6 +2,12 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.56.0] - 2026-12-31
+
+### Added
+
+- **Take a poor photo again**: when your photo of a beer cannot be cut out, a label on it says so and opens the camera. Until the new one arrives, the others see the beer without a photo.
+
 ## [0.55.6] - 2026-12-31
 
 ### Changed

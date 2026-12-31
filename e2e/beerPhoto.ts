@@ -6,7 +6,7 @@ import { attachCode, CODE, progress } from './scan'
 
 const BEER = '/app/collection/never-photographed'
 const PHOTO = `${BEER}/formats/can50/photo`
-const CAN_PICTURE = '/src/features/beers/sample-photos/houblon-fictif-rouge-can50.webp'
+export const CAN_PICTURE = '/src/features/beers/sample-photos/houblon-fictif-rouge-can50.webp'
 const PARTY_LIGHT = 'rgb(60, 30, 170)'
 
 const [SAMPLE, ...OTHERS] = SAMPLE_COLLECTION.beers
@@ -17,6 +17,10 @@ const WITHOUT_PHOTO = {
   missingPhotos: ['can50'],
 }
 const [CAN] = SAMPLE.formats
+const WITH_A_PHOTO_TO_RETAKE = {
+  ...WITHOUT_PHOTO,
+  ownPhotos: [{ format: 'can50', address: CAN_PICTURE }],
+}
 const WITH_ITS_CAN_PHOTOGRAPHED = {
   ...WITHOUT_PHOTO,
   formats: [CAN, { ...CAN, format: 'bottle33' }],
@@ -53,6 +57,12 @@ export async function takePoorPhoto(page: Page) {
   await page.getByRole('heading', { name: 'Ambiance boîte de nuit' }).waitFor()
 }
 
+async function openWhyToRetake(page: Page, address: string) {
+  await openBeer(page, address, { beer: WITH_A_PHOTO_TO_RETAKE })
+  await page.getByRole('button', { name: 'À reprendre' }).click()
+  await page.getByRole('dialog', { name: 'Ta photo est à reprendre' }).waitFor()
+}
+
 async function sendPhoto(page: Page) {
   await page.getByRole('button', { name: 'Envoyer' }).click()
   await page.getByRole('heading', { name: 'Merci pour la photo !' }).waitFor()
@@ -64,6 +74,13 @@ export const BEER_PHOTO_SCREENS = [
     name: 'a beer without a photo',
     open: (page: Page, address: string) => openBeer(page, address),
   },
+  {
+    address: BEER,
+    name: 'a beer whose photo is to take again',
+    open: (page: Page, address: string) =>
+      openBeer(page, address, { beer: WITH_A_PHOTO_TO_RETAKE }),
+  },
+  { address: BEER, name: 'why its photo is to take again', open: openWhyToRetake },
   {
     address: `${BEER}?format=bottle33`,
     name: 'a beer with one format without a photo',

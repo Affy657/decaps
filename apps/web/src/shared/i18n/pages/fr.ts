@@ -1457,6 +1457,7 @@ export const fr = {
         mapFailure: 'Carte en panne',
         photoMissing: 'Bière sans photo',
         formatPhotoMissing: 'Format sans photo',
+        photoToRetake: 'Photo à reprendre',
         factsMissing: 'Fiche presque vide',
         factNotSent: 'Fiche presque vide, envoi raté',
         suggestChange: 'Changement à proposer',

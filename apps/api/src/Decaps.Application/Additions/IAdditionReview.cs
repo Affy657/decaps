@@ -20,4 +20,6 @@ public interface IAdditionReview
     Task<CatalogChange> ApproveAsync(AdditionId addition, DateTimeOffset at, CancellationToken cancellationToken);
 
     Task<CatalogChange> RejectAsync(AdditionId addition, CancellationToken cancellationToken);
+
+    Task<CatalogChange> AskForOtherPhotosAsync(BeerId beer, BeerFormat format, CancellationToken cancellationToken);
 }

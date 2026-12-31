@@ -48,6 +48,7 @@ type BeerStageProps = {
   readonly backTo?: string
   readonly info?: Explanation | undefined
   readonly formatsGuide?: ReactNode
+  readonly onPhoto?: ReactNode
   readonly children?: ReactNode
 }
 
@@ -59,6 +60,7 @@ export function BeerStage({
   backTo = PATHS.collection,
   info,
   formatsGuide,
+  onPhoto,
   children,
 }: BeerStageProps) {
   const texts = useTexts()
@@ -85,6 +87,7 @@ export function BeerStage({
             <div className={styles.picture}>
               <div key={shown.format} className={styles.standing}>
                 <BeerPicture beer={beer} format={shown.format} />
+                {onPhoto}
               </div>
             </div>
           </OpenedBeer>

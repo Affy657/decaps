@@ -1065,6 +1065,12 @@ export const fr = {
       'Un membre vient d’ajouter cette bière, et on n’a pas encore vérifié sa fiche. Tu verras son nom quand ce sera fait, ou dès que tu l’auras dans ta collection.',
     missing: 'Cette bière n’est plus au catalogue',
   },
+  photoToRetake: {
+    label: 'À reprendre',
+    title: 'Ta photo est à reprendre',
+    why: 'Nos ciseaux n’ont rien pu en tirer. En attendant la nouvelle, il n’y a que toi qui vois celle-ci.',
+    takeAgain: 'Reprendre la photo',
+  },
   series: {
     title: 'Albums',
     noun: (count: number): string => (count > 1 ? 'albums' : 'album'),

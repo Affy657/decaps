@@ -32,7 +32,7 @@ public sealed class SendBeerPhoto(
             return PhotoResult.Blocked;
         }
 
-        if (await additions.FindPhotoAsync(member, beer, format, cancellationToken) is not null)
+        if (await additions.HasPhotoToKeepAsync(member, beer, format, cancellationToken))
         {
             return PhotoResult.Sent;
         }

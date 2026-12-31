@@ -52,7 +52,7 @@ public sealed record OwnedBeer(
 
     public IReadOnlyList<BeerFormat> FindMissingPhotos() =>
         CanSendPhoto
-            ? [.. FindWithoutCatalogPhoto().Where(owned => owned.SentPhoto is null).Select(owned => owned.Format)]
+            ? [.. FindWithoutCatalogPhoto().Where(owned => owned.SentPhoto is null or { IsToRetake: true }).Select(owned => owned.Format)]
             : [];
 
     private IEnumerable<OwnedFormat> FindWithoutCatalogPhoto() =>
