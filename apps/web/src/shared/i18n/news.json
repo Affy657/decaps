@@ -1,6 +1,26 @@
 {
   "versions": [
     {
+      "version": "0.57.1",
+      "date": "2026-12-31",
+      "added": [],
+      "changed": [
+        {
+          "fr": "Plusieurs de tes ajouts validés d’affilée ? Ton téléphone ne sonne plus qu’une fois.",
+          "en": "Several of your additions approved in a row? Your phone now rings only once."
+        },
+        {
+          "fr": "Quand tu écris le nom d’une bière, il remonte en haut de l’écran : celles déjà au catalogue ne se cachent plus derrière le clavier.",
+          "en": "When you type the name of a beer, it moves up to the top of the screen: the ones already in the catalog no longer hide behind the keyboard."
+        },
+        {
+          "fr": "Écris la marque d’une nouvelle bière : toutes ses bières déjà au catalogue s’affichent, plus seulement cinq.",
+          "en": "Type the brand of a new beer: all its beers already in the catalog show up, not just five."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.57.0",
       "date": "2026-12-31",
       "added": [
