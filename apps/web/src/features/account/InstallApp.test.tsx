@@ -79,6 +79,7 @@ describe('InstallApp', () => {
     expect(screen.getAllByRole('listitem').map((step) => step.textContent)).toEqual([
       '1Touche Partager. Si tu ne le vois pas, touche d’abord les trois points.',
       '2Choisis « Sur l’écran d’accueil »',
+      '3Ouvre l’appli depuis son icône et reconnecte-⁠toi',
     ])
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.click(screen.getByRole('button', { name: 'Compris' }))

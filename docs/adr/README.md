@@ -89,6 +89,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0081](0081-leaderboards-by-statistic.md) | Leaderboards by statistic | Accepted |
 | [0082](0082-the-celebration-comes-with-the-scan.md) | The celebration comes with the scan | Accepted |
 | [0083](0083-joke-about-what-is-not-a-beer.md) | Joke about what is not a beer | Accepted |
+| [0084](0084-open-on-the-phones-stuck-on-ios-16.md) | Open on the phones stuck on iOS 16 | Accepted |
 
 ## Format
 

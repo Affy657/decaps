@@ -29,6 +29,7 @@ function Countdown({ at, beerId, isRetrying, onRetry, onScanAgain }: NextAdditio
       <OutcomeActions
         beerId={beerId}
         isAdded={false}
+        isSending={isRetrying}
         main={
           <Button fullWidth loading={isRetrying} onClick={onRetry}>
             {common.retry}

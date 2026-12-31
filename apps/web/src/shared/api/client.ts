@@ -1,4 +1,5 @@
 import createClient from 'openapi-fetch'
+import { eitherSignal } from './eitherSignal'
 import { TooLongError } from './errors'
 import { noteChange } from './freshness'
 import type { components, paths } from './generated/schema'
@@ -120,8 +121,7 @@ export const fetchWithin =
   async (request: Request): Promise<Response> => {
     const patience = AbortSignal.timeout(longestWaitMs)
     try {
-      const signal = AbortSignal.any([request.signal, patience])
-      const response = await send(request, signal)
+      const response = await send(request, eitherSignal(request.signal, patience))
       await response.clone().arrayBuffer()
       return response
     } catch (error) {

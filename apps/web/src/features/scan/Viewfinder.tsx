@@ -39,7 +39,7 @@ export function Viewfinder({ aiming, light, onToggleLight, onType }: ViewfinderP
   const isLit = light === 'on'
   const canLight = aiming && light !== 'absent'
   return (
-    <div ref={cameraAtTop} className={styles.viewfinder}>
+    <div ref={cameraAtTop} className={styles.viewfinder} data-own-scheme>
       <div className={styles.instructions} aria-live="polite">
         <StickerTitle>{needsHelp ? texts.scan.closer : texts.scan.aim}</StickerTitle>
         {needsHelp && <p className={styles.hint}>{texts.scan.closerHint}</p>}

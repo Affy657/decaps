@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page, type Response } from '@playwright/test'
-import { openAsMember, openAsVisitor } from './account'
+import { keepOnPhone, openAsMember, openAsVisitor } from './account'
 import { collectConsoleErrors } from './console'
 
 type ManifestIcon = { src: string; sizes: string; purpose?: string }
@@ -277,6 +277,28 @@ test('the bar of the phone below the app continues the bottom bar', async ({ pag
   expect(color).toBe('rgb(255, 255, 255)')
 })
 
+test('the brown bottom bar is brown once built, not only in development', async ({ page }) => {
+  await keepOnPhone(page, 'bottom-bar', 'brown')
+  await openAsMember(page, '/app/profile')
+  await expect(page.getByRole('navigation', { name: 'Navigation' })).toHaveCSS(
+    'background-color',
+    'rgb(58, 26, 12)',
+  )
+})
+
+test('the app opens on an iPhone that stayed on iOS 16.4', async ({ page }) => {
+  await page.addInitScript(() => {
+    Reflect.deleteProperty(AbortSignal, 'any')
+    const supports = CSS.supports.bind(CSS)
+    CSS.supports = (property: string, value?: string) => {
+      if (`${property} ${value}`.includes('light-dark')) return false
+      return value === undefined ? supports(property) : supports(property, value)
+    }
+  })
+  await openAsMember(page, '/app/collection')
+  await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()
+})
+
 test('only the icons that a phone crops fill their square', async ({ page }) => {
   const { icons } = await openManifest(page)
   const cornerOpacity = (source: string) =>
@@ -310,7 +332,7 @@ for (const { locale, title, retry } of [
       await openAsVisitor(page, '/app')
       await expect(page).toHaveURL(/\/old-phone\.html/)
       await expect(page.getByRole('heading')).toHaveText(title)
-      await expect(page.getByText(/iOS 17\.5.*Chrome 123/).filter({ visible: true })).toBeVisible()
+      await expect(page.getByText(/iOS 16\.4.*Chrome 111/).filter({ visible: true })).toBeVisible()
       await page.evaluate(() => sessionStorage.setItem('updated', 'yes'))
       await page.getByRole('link', { name: retry }).click()
       await expect(page.getByRole('heading', { name: "Décaps'" })).toBeVisible()

@@ -127,7 +127,7 @@ const errors: Record<ApiErrorCode, string> = {
   invalidEmail: 'Check your email address.',
   tooManyCodes: 'Give the last code a chance. Wait a little before asking for another one.',
   noMoreCodesForNow:
-    'Our mail carrier is done for the day, no more codes by email until tomorrow. You can continue with Google.',
+    'Our mail carrier is done for the day, no more codes by email until tomorrow. You can continue with Google, in your browser.',
   emailNotSent: 'The email missed its train. Try again in a moment.',
   wrongCode: 'Nope, that’s not the right code',
   expiredCode: 'This code has gone stale. Ask for a fresh one.',
@@ -268,7 +268,7 @@ export const en: Texts = {
     usePasskey: 'Use my passkey',
     havePasskey: 'I already have a passkey',
     betaTitle: 'Private beta',
-    betaText: 'To sign up, open your invitation link.',
+    betaText: 'To sign up, open your invitation link. Already have an account? Sign in.',
     problems: {
       refused: 'The Google sign-in didn’t work. Try again, or get a code by email.',
       notInvited: 'To sign up, open your invitation link first.',
@@ -304,7 +304,7 @@ export const en: Texts = {
     codeTextIfMember: (email) =>
       `If an account exists for ${email}, you will receive a code. It is valid for 10 minutes.`,
     codeTextMembersOnly: (email) =>
-      `If an account exists for ${email}, you will receive a code. To sign up, continue with Google, or try again tomorrow.`,
+      `If an account exists for ${email}, you will receive a code. To sign up, continue with Google in your browser, or try again tomorrow.`,
     noAccount: 'No account yet? First open the invitation link you received.',
     code: '6-digit code',
     openSession: 'Sign in',
@@ -637,6 +637,7 @@ export const en: Texts = {
     steps: [
       'Tap Share. If you don’t see it, tap the three dots first.',
       'Choose “Add to Home Screen”',
+      'Open the app from its icon and sign in again',
     ],
     install: 'Install',
     later: 'Later',

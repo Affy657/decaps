@@ -88,7 +88,11 @@ const ADMIN_LANDINGS = [
   { what: 'the access', address: '/app/admin/assistant', shape: '[class*="_access_"]' },
 ]
 
+const DAY_OF_THE_SAMPLES = '2026-12-28T12:00:00Z'
+
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
+
+test.beforeEach(({ page }) => page.clock.setFixedTime(DAY_OF_THE_SAMPLES))
 
 async function firstFrame(page: Page) {
   const box = await page.locator('main').locator(FRAME).first().boundingBox()

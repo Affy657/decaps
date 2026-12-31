@@ -38,6 +38,12 @@ button.place {
   height: var(--space-4);
 }
 
+@media (max-height: 26rem) {
+  .places {
+    display: none;
+  }
+}
+
 @keyframes arrive {
   from {
     scale: 0;

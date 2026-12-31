@@ -20,6 +20,12 @@ import { WrongFormat } from './WrongFormat'
 
 type Panel = { readonly correction: Correction; readonly addition: AdditionToSend }
 
+function additionToDispute(answer: BeerAnswer, addition: AdditionToSend): AdditionToSend | null {
+  if (answer.outcome === 'notOwned') return addition
+  const isFormatChosen = answer.outcome === 'otherFormatOwned' && answer.format === null
+  return isFormatChosen ? { ...addition, opinion: null } : null
+}
+
 type BesideProps = {
   readonly panel: Panel
   readonly gtin: Gtin
@@ -35,8 +41,7 @@ function Beside({ panel, gtin, answer, onBack, onScanAgain }: BesideProps) {
   if (panel.correction === 'wrongFormat' && isOwned(answer)) {
     return <WrongFormat {...back} beerName={beer.name} format={answer.format} />
   }
-  const toAdd = answer.outcome === 'notOwned' ? panel.addition : null
-  return <WrongBeer {...back} beer={beer} toAdd={toAdd} />
+  return <WrongBeer {...back} beer={beer} toAdd={additionToDispute(answer, panel.addition)} />
 }
 
 function moodOf(isSending: boolean, isRefused: boolean) {

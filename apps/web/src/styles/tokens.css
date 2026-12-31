@@ -82,102 +82,6 @@
   --frame-brown: #80482a;
   --frame-black: #4a2c1c;
 
-  --color-beer-start: light-dark(var(--p-yellow-400), var(--p-stout-700));
-  --color-beer-end: light-dark(var(--p-yellow-600), var(--p-stout-900));
-  --gradient-beer: linear-gradient(var(--color-beer-start), var(--color-beer-end));
-  --gradient-amber: linear-gradient(
-    light-dark(var(--p-amber-300), var(--p-stout-700)),
-    light-dark(var(--p-amber-600), var(--p-stout-900))
-  );
-  --gradient-halo: radial-gradient(
-    circle at 50% 36%,
-    var(--color-beer-start),
-    var(--color-beer-end) 75%
-  );
-  --color-on-beer: light-dark(var(--p-ink), var(--p-cream));
-  --color-ray: light-dark(var(--p-yellow-300), var(--p-stout-500));
-  --color-track: light-dark(var(--p-amber-700), var(--p-ink-600));
-  --color-progress: var(--color-foam);
-
-  --color-land: light-dark(
-    color-mix(in srgb, var(--p-foam-50) 60%, var(--p-yellow-400)),
-    var(--p-stout-400)
-  );
-  --color-coast: light-dark(var(--p-amber-900), var(--p-stout-900));
-
-  --color-foam: light-dark(var(--p-foam-50), var(--p-foam-300));
-  --color-bubble: light-dark(rgb(255 247 227 / 55%), rgb(235 207 156 / 20%));
-  --color-bubble-shine: light-dark(var(--p-white), rgb(235 207 156 / 40%));
-  --color-foam-middle: color-mix(in srgb, var(--color-foam) 52%, var(--color-foam-shade));
-  --color-foam-shade: light-dark(var(--p-foam-200), var(--p-foam-400));
-  --color-foam-bead: color-mix(in srgb, var(--p-white) 55%, transparent);
-  --color-foam-shine: var(--p-white);
-  --color-foam-shadow: light-dark(var(--p-amber-900), var(--p-stout-1000));
-
-  --color-surface: var(--color-foam);
-  --color-surface-raised: light-dark(var(--p-white), var(--p-cream));
-  --color-pill: var(--color-surface-raised);
-  --color-chip: light-dark(var(--p-white), var(--p-stout-800));
-  --color-on-chip: light-dark(var(--p-ink), var(--p-cream));
-  --color-text: var(--p-ink);
-  --color-text-muted: var(--p-ink-600);
-  --color-line: light-dark(var(--p-foam-200), var(--p-foam-400));
-  --color-outline: var(--p-white);
-  --color-ring: light-dark(var(--p-ink), var(--p-cream));
-  --color-scrim: rgb(0 0 0 / 50%);
-
-  --color-accent: light-dark(var(--p-bottle), var(--p-yellow-500));
-  --color-on-accent: light-dark(var(--p-yellow-500), var(--p-ink));
-  --color-dark-notice: var(--p-ink);
-  --color-darkest: var(--p-ink);
-  --color-highlight: var(--p-yellow-500);
-  --color-own-row: var(--p-yellow-250);
-  --color-untouched: light-dark(var(--p-foam-50), var(--p-ink-600));
-  --color-on-untouched: light-dark(var(--p-ink), var(--p-cream));
-  --color-bar: light-dark(var(--p-white), var(--p-stout-800));
-  --color-separator: light-dark(rgb(120 52 0 / 30%), rgb(255 233 194 / 24%));
-  --color-veil: light-dark(rgb(255 247 227 / 30%), rgb(235 207 156 / 15%));
-  --color-veil-strong: light-dark(rgb(255 247 227 / 92%), rgb(235 207 156 / 38%));
-  --color-veil-icon: light-dark(var(--p-amber-900), var(--p-amber-700));
-  --color-ghost: light-dark(var(--p-yellow-250), var(--p-ink-600));
-  --color-ghost-line: light-dark(var(--p-yellow-300), var(--p-stout-400));
-  --color-ghost-words: light-dark(rgb(120 52 0 / 26%), rgb(255 233 194 / 26%));
-  --color-sheen: light-dark(rgb(255 255 255 / 55%), rgb(255 233 194 / 30%));
-  --color-glass: light-dark(var(--p-yellow-200), var(--p-stout-400));
-  --color-pour: light-dark(var(--p-amber-500), var(--p-stout-900));
-  --color-bottled: light-dark(var(--p-amber-900), var(--p-stout-900));
-  --color-loading: light-dark(var(--p-amber-700), var(--p-stout-300));
-  --color-on-dark-badge: var(--p-white);
-  --color-cap: var(--p-bottle);
-  --color-on-cap: var(--p-yellow-500);
-  --color-brown-glass: var(--p-bottle);
-  --color-cardboard: var(--p-cream);
-  --color-cardboard-shade: var(--p-foam-200);
-  --color-coaster: var(--p-white);
-  --color-blank-coaster: light-dark(var(--p-foam-50), var(--p-foam-400));
-  --color-metal: var(--p-metal);
-  --color-format: var(--p-amber-400);
-  --color-star: var(--p-yellow-500);
-  --color-heart: var(--p-red-500);
-  --color-alert: var(--p-red-500);
-  --color-on-alert: var(--p-white);
-  --color-danger: var(--p-red-700);
-  --color-test: var(--p-blue-600);
-  --color-on-test: var(--p-white);
-  --color-google-button: var(--p-white);
-  --color-google-blue: var(--p-google-blue);
-  --color-google-green: var(--p-google-green);
-  --color-google-yellow: var(--p-google-yellow);
-  --color-google-red: var(--p-google-red);
-  --color-side-line: rgb(46 18 7 / 28%);
-  --color-danger-on-beer: light-dark(var(--p-red-800), var(--p-red-300));
-  --color-shadow-solid: light-dark(rgb(120 52 0), rgb(8 2 0));
-  --color-shadow: light-dark(rgb(120 52 0 / 38%), rgb(8 2 0 / 38%));
-
-  --color-camera: var(--p-ink);
-  --color-camera-veil: rgb(30 10 2 / 66%);
-  --color-camera-text: var(--p-white);
-
   --phone-rem: min(1rem, max(16px, 4.2vw));
 
   --font-family: 'Rubik Variable', system-ui, sans-serif;
@@ -252,11 +156,6 @@
   --press-depth: calc(0.1875 * var(--phone-rem));
   --shadow-drop: calc(0.1875 * var(--phone-rem));
   --shadow-drop-lg: calc(0.375 * var(--phone-rem));
-  --shadow-hard: 0 var(--shadow-drop) 0 var(--color-shadow);
-  --shadow-hard-lg: 0 var(--shadow-drop-lg) 0 var(--color-shadow);
-  --shadow-spilled: calc(-0.375 * var(--phone-rem)) 0 0 var(--color-shadow);
-  --shadow-beer: calc(-0.3125 * var(--phone-rem)) calc(0.5 * var(--phone-rem)) 0 var(--color-shadow);
-  --shadow-focus: 0 0 0 calc(0.1875 * var(--phone-rem)) var(--color-ring);
 
   --duration-fast: 120ms;
   --duration-toggle: 260ms;
@@ -487,6 +386,7 @@
   --envelope-brand: calc(var(--envelope-width) * 0.06);
   --tour-picture-width: min(78vw, calc(18.75 * var(--phone-rem)));
   --tour-picture-height: min(42dvh, calc(19 * var(--phone-rem)));
+  --tour-half-picture: calc(10.75 * var(--phone-rem));
   --tour-foam-height: min(50dvh, calc(21 * var(--phone-rem)));
   --tour-dot-size: calc(0.5625 * var(--phone-rem));
   --home-stage-min-height: calc(20 * var(--phone-rem));
@@ -513,6 +413,8 @@
   --admin-picture-width: clamp(10rem, 14vw, 14rem);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
 
   --layer-background: -1;
   --layer-content: 1;
@@ -520,6 +422,111 @@
   --layer-test: 2;
   --layer-bar: 3;
   --layer-overflow: 4;
+}
+
+:root,
+[data-own-scheme] {
+  --color-beer-start: light-dark(var(--p-yellow-400), var(--p-stout-700));
+  --color-beer-end: light-dark(var(--p-yellow-600), var(--p-stout-900));
+  --gradient-beer: linear-gradient(var(--color-beer-start), var(--color-beer-end));
+  --gradient-amber: linear-gradient(
+    light-dark(var(--p-amber-300), var(--p-stout-700)),
+    light-dark(var(--p-amber-600), var(--p-stout-900))
+  );
+  --gradient-halo: radial-gradient(
+    circle at 50% 36%,
+    var(--color-beer-start),
+    var(--color-beer-end) 75%
+  );
+  --color-on-beer: light-dark(var(--p-ink), var(--p-cream));
+  --color-ray: light-dark(var(--p-yellow-300), var(--p-stout-500));
+  --color-track: light-dark(var(--p-amber-700), var(--p-ink-600));
+  --color-progress: var(--color-foam);
+
+  --color-land: light-dark(
+    color-mix(in srgb, var(--p-foam-50) 60%, var(--p-yellow-400)),
+    var(--p-stout-400)
+  );
+  --color-coast: light-dark(var(--p-amber-900), var(--p-stout-900));
+
+  --color-foam: light-dark(var(--p-foam-50), var(--p-foam-300));
+  --color-bubble: light-dark(rgb(255 247 227 / 55%), rgb(235 207 156 / 20%));
+  --color-bubble-shine: light-dark(var(--p-white), rgb(235 207 156 / 40%));
+  --color-foam-middle: color-mix(in srgb, var(--color-foam) 52%, var(--color-foam-shade));
+  --color-foam-shade: light-dark(var(--p-foam-200), var(--p-foam-400));
+  --color-foam-bead: color-mix(in srgb, var(--p-white) 55%, transparent);
+  --color-foam-shine: var(--p-white);
+  --color-foam-shadow: light-dark(var(--p-amber-900), var(--p-stout-1000));
+
+  --color-surface: var(--color-foam);
+  --color-surface-raised: light-dark(var(--p-white), var(--p-cream));
+  --color-pill: var(--color-surface-raised);
+  --color-chip: light-dark(var(--p-white), var(--p-stout-800));
+  --color-on-chip: light-dark(var(--p-ink), var(--p-cream));
+  --color-text: var(--p-ink);
+  --color-text-muted: var(--p-ink-600);
+  --color-line: light-dark(var(--p-foam-200), var(--p-foam-400));
+  --color-outline: var(--p-white);
+  --color-ring: light-dark(var(--p-ink), var(--p-cream));
+  --color-scrim: rgb(0 0 0 / 50%);
+
+  --color-accent: light-dark(var(--p-bottle), var(--p-yellow-500));
+  --color-on-accent: light-dark(var(--p-yellow-500), var(--p-ink));
+  --color-dark-notice: var(--p-ink);
+  --color-darkest: var(--p-ink);
+  --color-highlight: var(--p-yellow-500);
+  --color-own-row: var(--p-yellow-250);
+  --color-untouched: light-dark(var(--p-foam-50), var(--p-ink-600));
+  --color-on-untouched: light-dark(var(--p-ink), var(--p-cream));
+  --color-bar: light-dark(var(--p-white), var(--p-stout-800));
+  --color-separator: light-dark(rgb(120 52 0 / 30%), rgb(255 233 194 / 24%));
+  --color-veil: light-dark(rgb(255 247 227 / 30%), rgb(235 207 156 / 15%));
+  --color-veil-strong: light-dark(rgb(255 247 227 / 92%), rgb(235 207 156 / 38%));
+  --color-veil-icon: light-dark(var(--p-amber-900), var(--p-amber-700));
+  --color-ghost: light-dark(var(--p-yellow-250), var(--p-ink-600));
+  --color-ghost-line: light-dark(var(--p-yellow-300), var(--p-stout-400));
+  --color-ghost-words: light-dark(rgb(120 52 0 / 26%), rgb(255 233 194 / 26%));
+  --color-sheen: light-dark(rgb(255 255 255 / 55%), rgb(255 233 194 / 30%));
+  --color-glass: light-dark(var(--p-yellow-200), var(--p-stout-400));
+  --color-pour: light-dark(var(--p-amber-500), var(--p-stout-900));
+  --color-bottled: light-dark(var(--p-amber-900), var(--p-stout-900));
+  --color-loading: light-dark(var(--p-amber-700), var(--p-stout-300));
+  --color-on-dark-badge: var(--p-white);
+  --color-cap: var(--p-bottle);
+  --color-on-cap: var(--p-yellow-500);
+  --color-brown-glass: var(--p-bottle);
+  --color-cardboard: var(--p-cream);
+  --color-cardboard-shade: var(--p-foam-200);
+  --color-coaster: var(--p-white);
+  --color-blank-coaster: light-dark(var(--p-foam-50), var(--p-foam-400));
+  --color-metal: var(--p-metal);
+  --color-format: var(--p-amber-400);
+  --color-star: var(--p-yellow-500);
+  --color-heart: var(--p-red-500);
+  --color-alert: var(--p-red-500);
+  --color-on-alert: var(--p-white);
+  --color-danger: var(--p-red-700);
+  --color-test: var(--p-blue-600);
+  --color-on-test: var(--p-white);
+  --color-google-button: var(--p-white);
+  --color-google-blue: var(--p-google-blue);
+  --color-google-green: var(--p-google-green);
+  --color-google-yellow: var(--p-google-yellow);
+  --color-google-red: var(--p-google-red);
+  --color-side-line: rgb(46 18 7 / 28%);
+  --color-danger-on-beer: light-dark(var(--p-red-800), var(--p-red-300));
+  --color-shadow-solid: light-dark(rgb(120 52 0), rgb(8 2 0));
+  --color-shadow: light-dark(rgb(120 52 0 / 38%), rgb(8 2 0 / 38%));
+
+  --color-camera: var(--p-ink);
+  --color-camera-veil: rgb(30 10 2 / 66%);
+  --color-camera-text: var(--p-white);
+
+  --shadow-hard: 0 var(--shadow-drop) 0 var(--color-shadow);
+  --shadow-hard-lg: 0 var(--shadow-drop-lg) 0 var(--color-shadow);
+  --shadow-spilled: calc(-0.375 * var(--phone-rem)) 0 0 var(--color-shadow);
+  --shadow-beer: calc(-0.3125 * var(--phone-rem)) calc(0.5 * var(--phone-rem)) 0 var(--color-shadow);
+  --shadow-focus: 0 0 0 calc(0.1875 * var(--phone-rem)) var(--color-ring);
 }
 
 [data-surface='light'] {

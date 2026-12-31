@@ -122,7 +122,8 @@ function pathOf(ring) {
     .slice(1, -1)
     .map(([x, y], place) => [x - ring[place][0], y - ring[place][1]])
     .filter(([right, down]) => right !== 0 || down !== 0)
-  return `M${ring[0].join(' ')}l${steps.flat().join(' ').replaceAll(' -', '-')}z`
+  const lines = steps.length === 0 ? '' : `l${steps.flat().join(' ').replaceAll(' -', '-')}`
+  return `M${ring[0].join(' ')}${lines}z`
 }
 
 function drawCountry({ properties, geometry }) {

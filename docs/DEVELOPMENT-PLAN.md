@@ -11,13 +11,14 @@
 | Code foundation (repository, quality, tests, one route, one scan screen) | Done on 2026-11-06 |
 | Scanning on Android | Validated |
 | Scanning on iPhone | Never tried on a real one. Its engine reads 20 codes out of 24 on photos |
-| Catalog | Ours is to be created from zero, in parallel with the code. The tests use invented beers |
-| Going online (stage 3) | Online at [decaps.web.app](https://decaps.web.app), with numbered deployments, a nightly backup restored for real, and error tracking |
-| Accounts (stage 3) | Sign-in with Google or with an email code, on invitation |
+| Catalog | Ours, started from zero. Real beers and breweries are online, entered from public sources, see [0038](adr/0038-entries-from-public-sources.md), and members add the rest. The tests use invented beers |
+| Going online (stage 3) | Online at [decaps.web.app](https://decaps.web.app), with numbered deployments, a backup restored for real twice a day, and error tracking |
+| Accounts (stage 3) | Sign-in with Google, an email code or a passkey, on invitation |
 | Scan, collection, unknown beer (stage 4) | Built. Trials 4 and 5 are to be done |
 | Back office (stage 5) | Built. Trial 6 is to be done |
 | Friends, leaderboard, activity (stage 6) | Built. Trial 7 is to be done |
 | Beta (stage 7) | Settings, installation, account deletion, Privacy and Legal notice are built. The full pass and the rehearsal are to be done |
+| What came on top of the stages | Online: albums, breweries and their map, cans that are not beers, notifications, tools, leaderboard of the world. Each one is in the [changelog](../CHANGELOG.md) |
 
 ## How we move forward
 
