@@ -27,6 +27,22 @@ public sealed record AddedExtra(
         toCheck.Addition.AddedAt);
 }
 
+public sealed record ListedExtra(
+    Guid Id,
+    string Name,
+    BeerFormat Format,
+    [property: Description("Its barcodes, on 14 digits. The zeros in front may not be printed")]
+    IReadOnlyList<string> Codes,
+    [property: Description("True while nobody has checked what a member sent")] bool ToCheck)
+{
+    public static ListedExtra From(KnownExtra known) => new(
+        known.Extra.Id.Value,
+        known.Extra.Name.Value,
+        known.Extra.Format,
+        [.. known.Codes.Select(code => code.Value)],
+        known.IsToCheck);
+}
+
 public sealed record CorrectedExtra(
     [property: Description("The whole name, such as Red Bull Summer Edition")] string? Name = null,
     [property: Description("Can or bottle, with its size")] BeerFormat? Format = null)
