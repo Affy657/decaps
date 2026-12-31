@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { test } from './journey'
+import { test, uncapWhatIsNew } from './journey'
 import { recordScan, signUp } from './member'
 
 const BARCODE = '2000000000053'
@@ -14,6 +14,7 @@ test('a member sends a beer to a friend, who wishes for it, finds it, and the an
 
   const home = await browser.newContext()
   const friendPage = await home.newPage()
+  await uncapWhatIsNew(friendPage)
   const friend = await signUp(friendPage, 'Lucas')
   const following = await friendPage.request.put(`/api/me/following/${sender}`)
   expect(following.ok()).toBe(true)

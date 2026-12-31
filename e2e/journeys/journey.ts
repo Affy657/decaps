@@ -17,7 +17,7 @@ export function forgetVisits(): void {
 export const readVisits = (): Visit[] =>
   readdirSync(VISITS).map((file) => JSON.parse(readFileSync(`${VISITS}/${file}`, 'utf8')))
 
-const uncapWhatIsNew = (page: Page) =>
+export const uncapWhatIsNew = (page: Page) =>
   page.addLocatorHandler(
     page.getByRole('button', { name: /Touche pour décapsuler$/ }),
     async (cap) => {
