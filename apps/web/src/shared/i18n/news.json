@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "0.56.0",
+      "date": "2026-12-31",
+      "added": [
+        {
+          "fr": "Ta photo d’une bière est ratée ? Une étiquette te le dit sur sa page, et tu peux la reprendre.",
+          "en": "Your photo of a beer didn’t work out? A label on its page tells you, and you can take it again."
+        }
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
       "version": "0.55.6",
       "date": "2026-12-31",
       "added": [],
