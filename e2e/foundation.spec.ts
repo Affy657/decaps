@@ -225,6 +225,8 @@ test('a sheet opens, closes on the scrim and gives the focus back', async ({ pag
   await expect(page.getByRole('dialog', { name: "C'est laquelle ?" })).toBeVisible()
   await expect(page.getByRole('heading', { name: "C'est laquelle ?" })).toBeFocused()
   await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden')
+  const panel = page.locator('dialog:modal > [data-surface]')
+  await expect.poll(() => panel.evaluate((moved) => moved.getAnimations().length)).toBe(0)
   await page.mouse.click(20, 20)
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(opener).toBeFocused()

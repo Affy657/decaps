@@ -206,6 +206,7 @@ test('the figures of a member stay in their column', async ({ page }) => {
     route.fulfill({
       json: {
         ...PROFILE,
+        username: 'Lucas',
         tier: null,
         favorites: [],
         followed: true,
