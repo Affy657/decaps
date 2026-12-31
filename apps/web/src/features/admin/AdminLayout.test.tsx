@@ -57,7 +57,11 @@ describe('AdminLayout', () => {
       'GET /admin/reviews': () =>
         Response.json(reviewsWith({ additions: [additionWith()], claims: [claimWith()] })),
       'GET /admin/catalog-gaps': () =>
-        Response.json({ ...gapsWith({ beers: [beerToCompleteWith()] }), beerCount: 1240 }),
+        Response.json({
+          ...gapsWith({ beers: [beerToCompleteWith()] }),
+          beerCount: 1240,
+          toFindCount: 563,
+        }),
     })
     const { container } = openLayout('/app/admin/reviews')
     const work = within(await screen.findByRole('list', { name: 'À faire' }))
@@ -74,6 +78,7 @@ describe('AdminLayout', () => {
         'Retours des membres0',
         'Bières à compléter1\u202f240',
         'Brasseries à compléter0',
+        'Bières à trouver563',
       ]),
     )
     expect(await axe(container)).toHaveNoViolations()

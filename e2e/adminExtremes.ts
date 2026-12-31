@@ -143,6 +143,15 @@ const ANSWERS = {
       isBlank: place % 3 === 0,
       gaps: EVERY_BEER_GAP,
     })),
+    toFindCount: 12_345,
+    toFind: many(FULL_QUEUE, (place) => ({
+      ...entryAt(place),
+      memberCount: 0,
+      addedAt: null,
+      toCheck: false,
+      isBlank: place % 3 === 0,
+      gaps: EVERY_BEER_GAP,
+    })),
     breweryCount: 12_345,
     breweries: many(FULL_QUEUE, (place) => ({
       id: `brewery-${place}`,
@@ -258,6 +267,7 @@ export const EXTREME_ADMIN_SCREENS = [
   '/app/admin/queues/changes',
   '/app/admin/queues/incompleteBeers',
   '/app/admin/queues/incompleteBreweries',
+  '/app/admin/queues/beersToFind',
   '/app/admin/reviews/addition-0',
   '/app/admin/reviews/addition-1',
   '/app/admin/extras/can-0',

@@ -179,10 +179,17 @@ export function breweryToCompleteWith(facts: Partial<BreweryToComplete> = {}): B
 }
 
 export function gapsWith(
-  facts: Partial<Pick<CatalogGaps, 'beers' | 'breweries'>> = {},
+  facts: Partial<Pick<CatalogGaps, 'beers' | 'toFind' | 'breweries'>> = {},
 ): CatalogGaps {
-  const { beers = [], breweries = [] } = facts
-  return { beers, beerCount: beers.length, breweries, breweryCount: breweries.length }
+  const { beers = [], toFind = [], breweries = [] } = facts
+  return {
+    beers,
+    beerCount: beers.length,
+    toFind,
+    toFindCount: toFind.length,
+    breweries,
+    breweryCount: breweries.length,
+  }
 }
 
 export function entryWith(facts: Partial<CatalogEntry> = {}): CatalogEntry {

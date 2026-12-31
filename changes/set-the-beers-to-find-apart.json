@@ -1,0 +1,4 @@
+{
+  "kind": "changed",
+  "changelog": "**In the admin, the beers that we entered ourselves and that nobody scanned yet have their own list**, \"Bières à trouver\", so that \"Bières à compléter\" only holds the ones that members have."
+}

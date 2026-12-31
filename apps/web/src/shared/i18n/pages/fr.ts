@@ -337,6 +337,7 @@ export const fr = {
       feedback: 'Retours des membres',
       incompleteBeers: 'Bières à compléter',
       incompleteBreweries: 'Brasseries à compléter',
+      beersToFind: 'Bières à trouver',
     },
     navigation: 'Admin',
     everything: 'Tout voir',

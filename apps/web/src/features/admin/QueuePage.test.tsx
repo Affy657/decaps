@@ -51,7 +51,16 @@ describe('QueuePage', () => {
     expect(await screen.findByText('Les 1 premières sur 1 240')).toBeInTheDocument()
   })
 
-  it.each(['incompleteBreweries', 'claims', 'unknown'])(
+  it('lists the beers to find', async () => {
+    const gaps = { ...gapsWith({ toFind: [beerToCompleteWith()] }), toFindCount: 563 }
+    stubApi({ 'GET /admin/catalog-gaps': () => Response.json(gaps) })
+    openAdmin('/app/admin/queues/beersToFind')
+    const beers = within(await screen.findByRole('list', { name: 'Bières à trouver' }))
+    expect(beers.getByRole('link')).toHaveAttribute('href', '/app/admin/beers/toc-pils')
+    expect(screen.getByText('Les 1 premières sur 563')).toBeInTheDocument()
+  })
+
+  it.each(['incompleteBreweries', 'beersToFind', 'claims', 'unknown'])(
     'leads back to the board when nothing waits in %s',
     async (queue) => {
       stubApi({

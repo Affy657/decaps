@@ -207,6 +207,14 @@ const GAPS = {
     { ...TO_COMPLETE, id: 'three' },
     { ...TO_COMPLETE, id: 'four' },
   ],
+  toFindCount: 563,
+  toFind: ['five', 'six', 'seven', 'eight', 'nine', 'ten'].map((id) => ({
+    ...TO_COMPLETE,
+    id,
+    name: 'Bobard Ambrée',
+    color: 'amber',
+    memberCount: 0,
+  })),
   breweryCount: 2,
   breweries: BREWERIES.map(({ id, name, country, city }, index) => ({
     id,
@@ -383,6 +391,7 @@ export const ADMIN_SCREENS = [
   '/app/admin/reviews',
   '/app/admin/queues/incompleteBeers',
   '/app/admin/queues/incompleteBreweries',
+  '/app/admin/queues/beersToFind',
   '/app/admin/reviews/new-beer',
   '/app/admin/reviews/new-code',
   '/app/admin/reviews/photo',

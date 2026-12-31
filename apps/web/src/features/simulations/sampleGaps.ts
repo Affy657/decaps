@@ -17,6 +17,8 @@ const BEER: BeerToComplete = {
 export const NOTHING_TO_COMPLETE: CatalogGaps = {
   beerCount: 0,
   beers: [],
+  toFindCount: 0,
+  toFind: [],
   breweryCount: 0,
   breweries: [],
 }
@@ -44,6 +46,15 @@ export const GAPS: CatalogGaps = {
     { ...BEER, id: 'faux-semblant', name: 'Faux Semblant', color: 'amber', gaps: ['format'] },
     { ...BEER, id: 'toc-pils', name: 'Toc Pils', color: 'blonde', gaps: ['brewery'] },
   ],
+  toFindCount: 563,
+  toFind: [
+    'Bobard Ambrée',
+    'Bobard Triple',
+    LONG_NAME,
+    'Fariboles',
+    'Simili Brune',
+    'Sornette',
+  ].map((name, place) => ({ ...BEER, id: `to-find-${place}`, name, memberCount: 0 })),
   breweryCount: 2,
   breweries: [
     {
