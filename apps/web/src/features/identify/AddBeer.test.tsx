@@ -580,6 +580,42 @@ describe('AddBeer', () => {
     expect(screen.queryByRole('button', { name: SUGGESTED })).not.toBeInTheDocument()
   })
 
+  it('brings the name to the top of the screen once, when the first beers are suggested', async () => {
+    vi.mocked(searchBeers).mockResolvedValue([SUGGESTION])
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView')
+    await reachEntry()
+    await typeName('canu')
+    const suggested = await screen.findByRole('button', { name: SUGGESTED })
+    await typeName('l')
+    expect(scrolled).toHaveBeenCalledOnce()
+    expect(scrolled).toHaveBeenCalledWith({ block: 'start', behavior: 'smooth' })
+    expect(scrolled.mock.contexts[0]).toContainElement(screen.getByLabelText('Nom de la bière'))
+    expect(scrolled.mock.contexts[0]).toContainElement(suggested)
+  })
+
+  it('brings the name to the top at once for a member who wants less motion', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    vi.mocked(searchBeers).mockResolvedValue([SUGGESTION])
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView')
+    await reachEntry()
+    await typeName('canu')
+    await screen.findByRole('button', { name: SUGGESTED })
+    expect(scrolled).toHaveBeenCalledWith({ block: 'start', behavior: 'auto' })
+  })
+
+  it('leaves the page where it is when the beers come back without typing', async () => {
+    vi.mocked(searchBeers).mockResolvedValue([SUGGESTION])
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView')
+    await reachEntry()
+    await typeName('canu')
+    await screen.findByRole('button', { name: SUGGESTED })
+    scrolled.mockClear()
+    await press('Reprendre la photo')
+    await press('Prendre la photo')
+    await screen.findByRole('button', { name: SUGGESTED })
+    expect(scrolled).not.toHaveBeenCalled()
+  })
+
   it('suggests with a question mark a beer that nobody found yet', async () => {
     const toFind = { ...SUGGESTION, color: null, alcoholByVolume: null, isToFind: true }
     vi.mocked(searchBeers).mockResolvedValue([toFind])
