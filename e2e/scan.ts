@@ -11,7 +11,7 @@ export const gained = {
   discovered: false,
   format: 'can50',
   isFormatPicked: false,
-  earnedExperience: 35,
+  earnedExperience: 25,
   newTraits: { color: 'blonde', style: 'abbey', brand: 'La Factice' },
   experienceGains: SAMPLE_COLLECTION.experienceGains,
   gainedTier: null,
