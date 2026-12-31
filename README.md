@@ -44,14 +44,20 @@ Décaps' also works in French and in English, in light and in dark. It installs 
 ## How it is built
 
 ```mermaid
-flowchart LR
+---
+config:
+  layout: dagre
+---
+flowchart TB
   phone["Phone<br>React PWA"] --> hosting["Firebase Hosting"]
-  hosting -- "/api" --> api["API<br>ASP.NET Core on Cloud Run"]
+  hosting -- "/api" --> api["API<br>ASP.NET Core<br>on Cloud Run"]
+  phone -. errors .-> sentry["Sentry"]
+  api -. errors .-> sentry
   api --> database[("Postgres<br>on Neon")]
   api --> photos["Photos<br>Cloud Storage"]
   api --> emails["Emails<br>Resend"]
-  phone -. errors .-> sentry["Sentry"]
-  api -. errors .-> sentry
+  emails ~~~ space["<br>"]
+  style space fill:none,stroke:none
 ```
 
 | Part | Technologies |
