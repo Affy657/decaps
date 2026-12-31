@@ -223,7 +223,7 @@ async function checkRecap(page: Page, { name, width }: Case) {
   const cap = page.getByRole('button', { name: CAP })
   if (!(await cap.isVisible())) return
   await cap.click()
-  const take = page.getByRole('dialog').getByRole('button')
+  const take = page.getByRole('dialog').getByRole('button', { name: /^(Je prends|Trop bien)/ })
   await expect(take).toBeInViewport({ ratio: 1 })
   await expect.poll(() => isStill(page), name).toBe(true)
   await checkFit(page, `${name}, once open`, width)
