@@ -2,6 +2,16 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.61.0] - 2026-12-31
+
+### Added
+
+- **A better photo of a beer**: the page that suggests a change also takes a photo, even when the beer already has one. The current photo stays until the new one is checked and ready.
+
+### Changed
+
+- **The home says when the invitation is missing**: without one, it first asks whether you have an invitation or an account. The link that a friend sent can be pasted, and a Google account that is not known yet leads there too.
+
 ## [0.60.0] - 2026-12-31
 
 ### Added

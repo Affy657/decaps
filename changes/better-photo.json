@@ -1,8 +1,0 @@
-{
-  "kind": "added",
-  "changelog": "**A better photo of a beer**: the page that suggests a change also takes a photo, even when the beer already has one. The current photo stays until the new one is checked and ready.",
-  "news": {
-    "fr": "Propose une meilleure photo d’une bière, depuis « Proposer un changement ».",
-    "en": "Suggest a better photo of a beer, from “Suggest a change”."
-  }
-}
