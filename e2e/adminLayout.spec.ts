@@ -27,20 +27,19 @@ for (const viewport of COMPUTERS) {
   test.describe(`on a computer ${viewport.width} wide`, () => {
     test.use({ viewport, isMobile: false, hasTouch: false, deviceScaleFactor: 1 })
 
-    test('every admin screen fits, next to the menu', async ({ page }) => {
-      test.slow()
-      await startSigningIn(page)
-      for (const address of SCREENS) {
-        await test.step(address, async () => {
-          await openAsAdmin(page, address)
-          await expect(menuOf(page)).toBeVisible()
-          await page.waitForLoadState('networkidle')
-          expect(await widthOf(page)).toBe(viewport.width)
-          expect(await findCutTexts(page)).toEqual([])
-        })
-      }
-      expect(await menuOf(page).evaluate((menu) => menu.scrollWidth <= menu.clientWidth)).toBe(true)
-    })
+    for (const address of SCREENS) {
+      test(`${address} fits, next to the menu`, async ({ page }) => {
+        await startSigningIn(page)
+        await openAsAdmin(page, address)
+        await expect(menuOf(page)).toBeVisible()
+        await page.waitForLoadState('networkidle')
+        expect(await widthOf(page)).toBe(viewport.width)
+        expect(await findCutTexts(page)).toEqual([])
+        expect(await menuOf(page).evaluate((menu) => menu.scrollWidth <= menu.clientWidth)).toBe(
+          true,
+        )
+      })
+    }
 
     for (const { name, open } of SECOND_CHECK_SCREENS) {
       test(`${name} fits, without the menu`, async ({ page }) => {
