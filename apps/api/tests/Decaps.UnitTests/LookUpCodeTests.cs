@@ -232,6 +232,15 @@ public sealed class LookUpCodeTests
     }
 
     [Fact]
+    public async Task Asks_for_a_can_written_ahead_as_if_the_catalog_did_not_know_it()
+    {
+        _extras.IsGullToFind = true;
+
+        (await LookUpAsync(InMemoryExtras.GullCode)).Should().Be(
+            new ScanResult.UnknownCode(IsFirstAddition: true, IsExtra: true));
+    }
+
+    [Fact]
     public async Task Says_since_when_the_member_has_a_can_that_is_not_a_beer()
     {
         var collected = CollectedExtra.Add(Adrien.Id, InMemoryExtras.Gull.Id, default, Now.AddDays(-3));

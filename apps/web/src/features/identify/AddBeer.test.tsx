@@ -22,6 +22,7 @@ vi.mock('./shrinkPhoto')
 vi.mock('./useBeerCamera')
 
 const GTIN = toGtin('2000000000909', 'ean_13')
+const RED_BULL = '09002490100070' as Gtin
 const SCAN_ID = '019b4f00-0000-7000-8000-000000000001'
 const ANSWER: AdditionAnswer = { outcome: 'pack' }
 const GULL = ownedExtra('Turbo Mouette')
@@ -89,7 +90,10 @@ async function reachEntry(member?: { readonly isFirstAddition: boolean }) {
 }
 
 const choose = (name: string) => userEvent.click(screen.getByRole('radio', { name }))
-const chooseBottle = () => choose('33 cl')
+const chooseBottle = async () => {
+  await choose('Bouteille')
+  await choose('33 cl')
+}
 
 async function sendEntry(name: string, member?: { readonly isFirstAddition: boolean }) {
   const page = await reachEntry(member)
@@ -335,7 +339,7 @@ describe('AddBeer', () => {
   })
 
   it('guesses an energy drink from the code of its maker', async () => {
-    renderPage({ isFirstAddition: false, gtin: '09002490100070' as Gtin })
+    renderPage({ isFirstAddition: false, gtin: RED_BULL })
     await press('Prendre la photo')
     expect(await screen.findByRole('button', { name: ENERGY_DRINK })).toHaveAttribute(
       'aria-pressed',
@@ -344,6 +348,26 @@ describe('AddBeer', () => {
     await press('Bière')
     expect(screen.getByLabelText('Nom de la bière')).toBeInTheDocument()
   })
+
+  it('says that a Red Bull is a slim can of 25 cl, and nothing of a beer', async () => {
+    renderPage({ isFirstAddition: false, gtin: RED_BULL })
+    await press('Prendre la photo')
+    expect(await screen.findByRole('radio', { name: '25 cl' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Fine' })).toBeChecked()
+    await press('Bière')
+    expect(screen.getByRole('radio', { name: 'Canette' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: '25 cl' })).not.toBeChecked()
+  })
+
+  it.each(['Canette', 'Bouteille'])(
+    'starts the format with the shape of the photo, %s',
+    async (shape) => {
+      renderPage()
+      await press(shape)
+      await press('Prendre la photo')
+      expect(await screen.findByRole('radio', { name: shape })).toBeChecked()
+    },
+  )
 
   it('keeps the name when the member changes what they add', async () => {
     vi.mocked(searchBeers).mockResolvedValue([SUGGESTION])
@@ -594,6 +618,7 @@ describe('AddBeer', () => {
   it('goes back one step with the back button of the phone, and keeps the entry', async () => {
     const { router } = await reachEntry()
     await typeName('Canular')
+    await choose('Bouteille')
     await press('Voir les 28 autres volumes')
     await choose('3 L')
     await act(() => router.navigate(-1))

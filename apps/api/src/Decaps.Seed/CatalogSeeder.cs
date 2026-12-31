@@ -35,7 +35,10 @@ public static class CatalogSeeder
             .Select(beer => beer with { IsWrittenAhead = target == CatalogTarget.Production })
             .ToList();
         var codes = codeLines.Select(CatalogMapper.ToBeerCode).ToList();
-        var extras = extraLines.Select(CatalogMapper.ToExtra).ToList();
+        var extras = extraLines
+            .Select(CatalogMapper.ToExtra)
+            .Select(extra => extra with { IsWrittenAhead = target == CatalogTarget.Production })
+            .ToList();
         var extraCodes = extraLines.SelectMany(CatalogMapper.ToExtraCodes).ToList();
         RequireOneMeaning([.. codes.Select(code => code.Gtin), .. extraCodes.Select(code => code.Gtin)]);
         await RequireFreeCodesAsync(context, codes, extraCodes, cancellationToken);

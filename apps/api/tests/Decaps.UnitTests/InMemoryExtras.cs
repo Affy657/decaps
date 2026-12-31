@@ -24,6 +24,10 @@ internal sealed class InMemoryExtras : IExtraStore, IExtraAdditions
 
     public List<(ExtraAddition Addition, Extra Extra)> Added { get; } = [];
 
+    public bool IsGullToFind { get; set; }
+
+    public List<ExtraAddition> Found { get; } = [];
+
     public AdditionOutcome Outcome { get; set; } = AdditionOutcome.Added;
 
     public Task<ScannedExtra?> FindByCodeAsync(MemberId member, Gtin code, CancellationToken cancellationToken)
@@ -33,7 +37,23 @@ internal sealed class InMemoryExtras : IExtraStore, IExtraAdditions
             ? null
             : new ScannedExtra(
                 extra,
-                Collected.Find(collected => collected.MemberId == member && collected.ExtraId == extra.Id)));
+                Collected.Find(collected => collected.MemberId == member && collected.ExtraId == extra.Id),
+                IsToFind: extra == Gull && IsGullToFind));
+    }
+
+    public Task<AdditionOutcome> AddFoundAsync(
+        ExtraAddition found,
+        BeerFormat format,
+        AdditionLimit limit,
+        CancellationToken cancellationToken)
+    {
+        IsGullToFind = Outcome == AdditionOutcome.TooMany;
+        if (Outcome == AdditionOutcome.Added)
+        {
+            Found.Add(found);
+        }
+
+        return Task.FromResult(Outcome);
     }
 
     public Task<AdditionOutcome> AddUnlessTooManyAsync(
