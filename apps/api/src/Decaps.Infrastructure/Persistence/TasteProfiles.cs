@@ -10,9 +10,8 @@ internal static class TasteProfiles
         this DecapsDbContext context,
         BeerId beer,
         CancellationToken cancellationToken) =>
-        TasteProfile.Of(await context.CollectedBeers
-            .AsNoTracking()
-            .Where(collected => collected.BeerId == beer && collected.Formats.Any(format => format.RemovedAt == null))
+        TasteProfile.Of(await context.OwnedBeers()
+            .Where(collected => collected.BeerId == beer)
             .Select(collected => collected.Taste)
             .ToListAsync(cancellationToken));
 }

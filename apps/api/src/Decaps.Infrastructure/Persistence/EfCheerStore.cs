@@ -16,8 +16,7 @@ public sealed class EfCheerStore(DecapsDbContext context) : ICheerStore
         CancellationToken cancellationToken) =>
         context.MembersNamedFor(reader, owner)
             .Join(
-                context.CollectedBeers.Where(collected =>
-                    collected.BeerId == beer && collected.Formats.Any(format => format.RemovedAt == null)),
+                context.OwnedBeers().Where(collected => collected.BeerId == beer),
                 member => member.Id,
                 collected => collected.MemberId,
                 (_, collected) => collected)

@@ -11,16 +11,14 @@ internal static class MemberRemoval
         Func<Member, bool> isLeaving,
         DateTimeOffset now,
         CancellationToken cancellationToken) =>
-        context.Database.CreateExecutionStrategy().ExecuteAsync(
+        context.InTransactionAsync(
             async cancelled =>
             {
-                context.ChangeTracker.Clear();
-                await using var transaction = await context.Database.BeginTransactionAsync(cancelled);
                 await context.LockAsync(id, cancelled);
                 var member = await context.Members.SingleOrDefaultAsync(candidate => candidate.Id == id, cancelled);
                 if (member is null || !isLeaving(member))
                 {
-                    return;
+                    return false;
                 }
 
                 if (member.IsSuspended)
@@ -36,7 +34,7 @@ internal static class MemberRemoval
                     .Where(signUp => signUp.EmailHash == member.EmailHash)
                     .ExecuteDeleteAsync(cancelled);
                 await context.Members.Where(candidate => candidate.Id == id).ExecuteDeleteAsync(cancelled);
-                await transaction.CommitAsync(cancelled);
+                return true;
             },
             cancellationToken);
 }

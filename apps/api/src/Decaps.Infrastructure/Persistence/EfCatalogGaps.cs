@@ -10,8 +10,7 @@ public sealed class EfCatalogGaps(DecapsDbContext context) : ICatalogGaps
         await context.Beers.AsNoTracking()
             .Select(beer => new BeerToComplete(
                 beer,
-                context.CollectedBeers.Count(collected =>
-                    collected.BeerId == beer.Id && collected.Formats.Any(format => format.RemovedAt == null)),
+                context.OwnedBeers().Count(collected => collected.BeerId == beer.Id),
                 context.Additions
                     .Where(addition => addition.BeerId == beer.Id && addition.Name != null)
                     .Min(addition => (DateTimeOffset?)addition.AddedAt),
