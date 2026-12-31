@@ -37,7 +37,7 @@ describe('the link of a profile', () => {
     expect(await screen.findByRole('heading', { name: 'Lucas t’invite' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '41 bières, et toi ?' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Recevoir un code par email' })).toBeInTheDocument()
-    expect(screen.queryByText(/ouvre ton lien d’invitation/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/le lien d’invitation/)).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -59,7 +59,7 @@ describe('the link of a profile', () => {
     expect(await screen.findByRole('heading', { name: 'Lucas t’invite' })).toBeInTheDocument()
     expect(screen.queryByText(/et toi/)).not.toBeInTheDocument()
     expect(screen.getByText(/demande aussi le lien d’invitation à Lucas/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Continuer avec Google' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'J’ai une invitation' })).toBeInTheDocument()
   })
 
   it('keeps the invitation that comes with the link', async () => {
@@ -98,7 +98,7 @@ describe('the link of a profile', () => {
 
   it('still lets people in when the server does not say who invites', async () => {
     stubLink(refusal(400, 'unexpected'))
-    openAt('/lucas')
+    openAt('/lucas?account=yes')
     expect(await screen.findByRole('heading', { name: "Décaps'" })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Continuer avec Google' })).toBeInTheDocument()
   })

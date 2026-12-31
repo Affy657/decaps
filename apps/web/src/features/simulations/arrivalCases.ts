@@ -1,5 +1,5 @@
 import { SIMULATED_PASSKEY } from '@/features/account/knownPasskey'
-import type { GoogleProblem } from '@/features/account/googleSignIn'
+import { REFUSED_BY_GOOGLE_PATH, type GoogleProblem } from '@/features/account/googleSignIn'
 import type { Profile } from '@/shared/api/client'
 import type { ApiErrorCode } from '@/shared/api/errors'
 import { beerLinkPath, PATHS, profileLinkPath } from '@/shared/paths'
@@ -26,6 +26,7 @@ const NOBODY = refusing(401, 'unexpected')
 
 const nobody: Kept = {
   invitation: null,
+  passkey: null,
   inviter: null,
   'pending-code': null,
   'sign-up': null,
@@ -73,7 +74,6 @@ const refusedByGoogle = (problem: GoogleProblem) => arrivingAt(`${PATHS.home}?pr
 
 const googleCases = {
   refused: refusedByGoogle('refused'),
-  notInvited: refusedByGoogle('notInvited'),
   addressExcluded: refusedByGoogle('addressExcluded'),
   unmanagedAddress: refusedByGoogle('unmanagedAddress'),
 } satisfies Record<GoogleProblem, SimulatedCase>
@@ -112,7 +112,7 @@ export const arrivalCases = {
   passkeyRefused: refusedPasskey('passkeyRefused'),
   unknownPasskey: refusedPasskey('unknownPasskey'),
   googleRefused: googleCases.refused,
-  googleNotInvited: googleCases.notInvited,
+  googleNotInvited: arrivingAt(REFUSED_BY_GOOGLE_PATH, {}, nobody),
   googleAddressExcluded: googleCases.addressExcluded,
   googleUnmanagedAddress: googleCases.unmanagedAddress,
   profileLink: arrivingAt(profileLinkPath(LUCAS.username), {}, nobody),

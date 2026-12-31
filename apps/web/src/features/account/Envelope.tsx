@@ -7,10 +7,10 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './Envelope.module.css'
 
 type EnvelopeProps = {
-  readonly expired?: boolean
+  readonly refused?: boolean
 }
 
-export function Envelope({ expired = false }: EnvelopeProps) {
+export function Envelope({ refused = false }: EnvelopeProps) {
   const { common } = useTexts()
   const [shakes, setShakes] = useState(0)
   const shake = () => {
@@ -30,8 +30,8 @@ export function Envelope({ expired = false }: EnvelopeProps) {
         <path className={styles.flap} d="M10 12L118 104q15 12 30 0L256 12" />
       </svg>
       <span className={styles.seal}>
-        <Cap tone={expired ? 'red' : 'brown'}>
-          {expired ? (
+        <Cap tone={refused ? 'red' : 'brown'}>
+          {refused ? (
             <X className={styles.cross} />
           ) : (
             <span className={styles.brand}>{common.appName}</span>

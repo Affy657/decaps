@@ -16,7 +16,7 @@ import { removeVibrator, stubVibrator } from '@/shared/test/vibrator'
 import { withApp } from '@/shared/test/withApp'
 import { routes } from './routes'
 
-const NO_ACCOUNT = /^Pas encore de compte/
+const NO_ACCOUNT = 'Je n’ai pas de compte'
 const EMAIL = 'prenom@exemple.fr'
 const SCREEN_KEY = 'screen-key'
 const NOW = new Date('2026-12-24T20:00:00Z')
@@ -99,11 +99,11 @@ describe('the home', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('says that the beta is private to anyone else, and lets a member in', async () => {
+  it('says that the beta is private to anyone else', async () => {
     stubApi({ 'GET /me': visitor })
     openAt('/')
     expect(await screen.findByRole('heading', { name: 'Bêta privée' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Recevoir un code par email' })).toBeInTheDocument()
+    expect(screen.getByText('Pour t’inscrire, il te faut une invitation.')).toBeInTheDocument()
   })
 
   it('takes an empty invitation for no invitation', async () => {
@@ -208,7 +208,7 @@ describe('Google', () => {
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent)
     chooseEmbeddedBrowser()
     stubApi({ 'GET /me': visitor })
-    openAt('/')
+    openAt('/?account=yes')
     expect(await screen.findByRole('link', { name: 'Recevoir un code par email' })).toBeVisible()
     expect(screen.queryByRole('link', { name: 'Continuer avec Google' })).not.toBeInTheDocument()
   })
@@ -231,7 +231,7 @@ describe('Google', () => {
   it('sends the hash of the key it keeps, the same when the home opens twice', async () => {
     localStorage.setItem(KEY, 'key')
     stubVisitor({})
-    openAt('/')
+    openAt('/?account=yes')
     const link = await screen.findByRole('link', { name: 'Continuer avec Google' })
     expect(link).toHaveAttribute('href', `/api/auth/google?screen=${HASHED}`)
     expect(localStorage.getItem(KEY)).toBe('key')
@@ -281,11 +281,6 @@ describe('Google', () => {
       '?problem=unmanagedAddress',
       refusal(400, 'expiredCode'),
       'On ne peut pas utiliser l’adresse de ce compte Google. Demande plutôt un code par email.',
-    ],
-    [
-      '?code=of-a-stranger',
-      refusal(403, 'notInvited'),
-      'Pour t’inscrire, ouvre d’abord ton lien d’invitation.',
     ],
     ['?code=expired', refusal(400, 'expiredCode'), FAILURE],
     ['?code=lost', serverDown, FAILURE],
@@ -372,16 +367,22 @@ describe('the address', () => {
     expect(await screen.findByText(/On a envoyé un code à prenom@exemple.fr/)).toBeInTheDocument()
   })
 
-  it('tells a phone without an invitation that a first account needs one', async () => {
+  it('leads someone without an account or an invitation to the page that asks for it', async () => {
     stubVisitor({ 'POST /auth/codes': accepted })
     const { container } = openAt('/app/sign-in')
     await user.type(await screen.findByLabelText('Email'), EMAIL)
-    expect(screen.getByText(NO_ACCOUNT)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: NO_ACCOUNT })).toHaveAttribute(
+      'href',
+      '/app/sign-in/invitation',
+    )
     await user.click(button('Recevoir le code'))
     expect(
       await screen.findByText(/^Si un compte existe pour prenom@exemple.fr/),
     ).toBeInTheDocument()
-    expect(screen.getByText(NO_ACCOUNT)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: NO_ACCOUNT })).toHaveAttribute(
+      'href',
+      '/app/sign-in/invitation',
+    )
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -443,11 +444,11 @@ describe('the address', () => {
     expect(address()).toBe('/app/sign-in')
   })
 
-  it('goes back home', async () => {
+  it('goes back to the ways to sign in', async () => {
     stubApi({ 'GET /me': visitor })
     const { address } = openAt('/app/sign-in')
     await user.click(await screen.findByRole('button', { name: 'Retour' }))
-    await waitFor(() => expect(address()).toBe('/'))
+    await waitFor(() => expect(address()).toBe('/?account=yes'))
   })
 })
 

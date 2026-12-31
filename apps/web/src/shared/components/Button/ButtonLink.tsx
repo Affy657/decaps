@@ -6,6 +6,7 @@ import styles from './Button.module.css'
 type ButtonLinkProps = {
   readonly to: string
   readonly variant?: 'primary' | 'secondary' | 'ghost'
+  readonly fullWidth?: boolean
   readonly replace?: boolean
   readonly reloadDocument?: boolean
   readonly inNewTab?: boolean
@@ -17,6 +18,7 @@ type ButtonLinkProps = {
 export function ButtonLink({
   to,
   variant = 'primary',
+  fullWidth = variant !== 'ghost',
   replace = false,
   reloadDocument = false,
   inNewTab = false,
@@ -33,7 +35,7 @@ export function ButtonLink({
       rel={inNewTab ? 'noreferrer' : undefined}
       aria-label={ariaLabel}
       onClick={onClick}
-      className={clsx(styles.button, styles[variant], variant !== 'ghost' && styles.fullWidth)}
+      className={clsx(styles.button, styles[variant], fullWidth && styles.fullWidth)}
     >
       {children}
     </Link>

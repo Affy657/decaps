@@ -94,7 +94,7 @@ describe('the page that leads out of the browser of an app', () => {
   it.each(['/', '/Lucas'])('never shows in a real browser, at %s', async (path) => {
     openedWith(SAFARI)
     openAt(path)
-    await screen.findByRole('link', { name: 'Recevoir un code par email' })
+    await screen.findByRole('link', { name: 'J’ai déjà un compte' })
     expect(screen.queryByText('Par ici la sortie !')).toBeNull()
   })
 
@@ -115,7 +115,7 @@ describe('the page that leads out of the browser of an app', () => {
     expect(await screen.findByRole('heading', { name: 'Lucas t’invite' })).toHaveFocus()
     first.unmount()
     openAt('/')
-    await screen.findByRole('link', { name: 'Recevoir un code par email' })
+    await screen.findByRole('link', { name: 'J’ai déjà un compte' })
     expect(screen.queryByText('Par ici la sortie !')).toBeNull()
   })
 

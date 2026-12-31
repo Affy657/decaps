@@ -6,7 +6,7 @@ import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { Problem } from '@/shared/page/Problem'
 import styles from './form.module.css'
-import { InvitationReminder } from './InvitationReminder'
+import { NoAccountLink } from './NoAccountLink'
 import { useSecondsUntil } from '@/shared/useSecondsUntil'
 
 const CODE_LENGTH = 6
@@ -88,7 +88,7 @@ export function CodeForm({
           {texts.signIn.changeEmail}
         </Button>
       </div>
-      <InvitationReminder />
+      <NoAccountLink />
     </form>
   )
 }
