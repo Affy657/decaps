@@ -1200,7 +1200,11 @@ describe('ScanPage', () => {
     await userEvent.click(
       await screen.findByRole('button', { name: 'En savoir plus : Limite d’ajouts' }),
     )
-    expect(screen.getByText(/5 nouvelles bières en 10 minutes/)).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        /5 nouvelles bières en 10 minutes.*Jusqu’au 7 janvier, tu as droit au double/,
+      ),
+    ).toBeInTheDocument()
   })
 
   it('refuses an unknown code over the limit before its photo', async () => {

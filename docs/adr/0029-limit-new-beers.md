@@ -21,6 +21,14 @@ A collection takes **5 new beers in 10 minutes, 8 in 1 hour, 15 in 4 hours and 3
 
 The rule is written once, in `ScanLimits`, and reads the dates that the collection already keeps. The API gives a duration, not a date, because the clock of a phone can be wrong. The scans of one member are counted one after the other, under a lock on the member, so that many scans at once do not pass.
 
+### The opening week
+
+Adrien asked on 2026-12-31 to double the limits for a week, so that the first members of the beta can enter many beers. From December 31, 2026 to January 7, 2027 included, in Paris time, a collection takes 10 new beers in 10 minutes, 16 in 1 hour, 30 in 4 hours and 60 in 24 hours. The first 10 stay free.
+
+The 30 additions to the catalog a day double too. Otherwise a member whose beers are not in the catalog yet would stop at half of the 60.
+
+`OpeningWeek` holds the two dates, and the ordinary limits come back alone, without a version.
+
 ## Alternatives ruled out
 
 - **Three beers, then two, then one, every ten minutes**: it stops a table of friends in its second round, and without a limit for the day someone patient still records 147 beers in 24 hours.
@@ -29,7 +37,8 @@ The rule is written once, in `ScanLimits`, and reads the dates that the collecti
 
 ## Consequences
 
-- A new member can still record 15 beers at once: the 10 free ones, then 5.
+- A new member can still record 15 beers at once: the 10 free ones, then 5. During the opening week, it is 20.
+- `OpeningWeek` and its sentence behind the "i" go away once the week is over.
 - Emptying a collection gives the free beers back the next day. The four limits still hold after them.
-- The "i" of the screen repeats the four numbers, in French and in English. They change together.
+- The "i" of the screen repeats the four numbers, in French and in English, and says until when they double. They change together.
 - An installed app older than this decision shows its error page instead of the refusal, until it updates.
