@@ -125,7 +125,7 @@ const SUGGESTED_TO_FIND = {
 export const answerSuggestions = (page: Page, beers: readonly object[]) =>
   page.route(/\/api\/beers\?/, (route) => route.fulfill({ json: beers }))
 
-export async function addUnknownBeer(page: Page, answer: object = unknownCode) {
+async function photographFront(page: Page, answer: object) {
   await scan(page, answer)
   await answerSuggestions(page, [])
   await page.route(/\/api\/codes$/, (route) =>
@@ -149,12 +149,26 @@ export async function addUnknownBeer(page: Page, answer: object = unknownCode) {
   const shutter = page.getByRole('button', { name: 'Prendre la photo' })
   await expect(shutter).not.toHaveAttribute('aria-busy', 'true')
   await shutter.click()
+  await expect(page.getByRole('heading', { name: 'Et le dos ?' })).toBeVisible()
+}
+
+export const turnBeerAround = (page: Page) => photographFront(page, unknownCode)
+
+export async function addUnknownBeer(page: Page, answer: object = unknownCode) {
+  await photographFront(page, answer)
+  await page.getByRole('button', { name: 'Passer' }).click()
 }
 
 export async function describeBeer(page: Page) {
   await page.getByLabel('Nom de la bière').fill('Bobard Ambré')
   await page.getByRole('radio', { name: 'Canette' }).check()
   await page.getByRole('radio', { name: '33 cl' }).check()
+}
+
+export async function openEntryWithBothSides(page: Page) {
+  await turnBeerAround(page)
+  await page.getByRole('button', { name: 'Prendre la photo' }).click()
+  await expect(page.getByRole('img', { name: 'Ta photo du dos' })).toBeVisible()
 }
 
 export async function openEntry(page: Page) {

@@ -29,6 +29,7 @@ public sealed record AdditionToCheckResponse(
     string? Member,
     DateTimeOffset AddedAt,
     string Photo,
+    string? BackPhoto,
     IReadOnlyList<ReviewedBeerResponse> LookAlikes,
     SimilarCodeResponse? SimilarCode)
 {
@@ -49,11 +50,15 @@ public sealed record AdditionToCheckResponse(
             toCheck.Member?.Username.Value,
             addition.AddedAt,
             PhotoOf(addition.Id),
+            addition.BackPhoto is null ? null : BackPhotoOf(addition.Id),
             [.. examined.LookAlikes.Select(ReviewedBeerResponse.From)],
             examined.SimilarCode is null ? null : SimilarCodeResponse.From(examined.SimilarCode));
     }
 
     internal static string PhotoOf(AdditionId addition) => $"{ApiAddress.Base}/admin/additions/{addition.Value}/photo";
+
+    private static string BackPhotoOf(AdditionId addition) =>
+        $"{ApiAddress.Base}/admin/additions/{addition.Value}/back-photo";
 }
 
 public sealed record ClaimToCheckResponse(

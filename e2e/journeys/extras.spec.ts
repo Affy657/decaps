@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 import { showToCamera } from '../camera'
 import { test } from './journey'
-import { ADMIN_STATE, newBarcode, newName, photographUnknownCode, signUp } from './member'
+import { ADMIN_STATE, newBarcode, newName, photographUnknownCode, press, signUp } from './member'
 
 test('a member adds an energy drink, and the admin corrects its name', async ({
   page,
@@ -12,6 +12,7 @@ test('a member adds an energy drink, and the admin corrects its name', async ({
   await showToCamera(page, newBarcode())
   await signUp(page, 'Canette')
   await photographUnknownCode(page)
+  await press(page, 'Passer')
   await page.getByRole('button', { name: 'Boisson énergisante' }).click()
   await page.getByLabel('Nom de la canette').fill(can)
   await page.getByRole('radio', { name: '25 cl' }).check()

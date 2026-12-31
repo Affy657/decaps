@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { useRef, useState, type Ref } from 'react'
 import { BeerForm } from '@/features/beers/BeerForm'
 import { FormatField } from '@/features/beers/FormatField'
@@ -29,6 +30,7 @@ import type { AimedContainer } from './photoProblem'
 type CheckEntryProps = {
   readonly gtin: Gtin
   readonly photoAddress: string
+  readonly backPhotoAddress: string | undefined
   readonly container: AimedContainer
   readonly draft: Draft
   readonly variantRef: Ref<HTMLInputElement>
@@ -36,7 +38,7 @@ type CheckEntryProps = {
   readonly sending: boolean
   readonly error: Error | null
   readonly onChange: (draft: Draft) => void
-  readonly onRetakePhoto: () => void
+  readonly onRetakePhotos: () => void
   readonly onSend: () => void
 }
 
@@ -76,6 +78,7 @@ function problemOfEntry(error: Error | null, words: Words, texts: Texts) {
 export function CheckEntry({
   gtin,
   photoAddress,
+  backPhotoAddress,
   container,
   draft,
   variantRef,
@@ -83,7 +86,7 @@ export function CheckEntry({
   sending,
   error,
   onChange,
-  onRetakePhoto,
+  onRetakePhotos,
   onSend,
 }: CheckEntryProps) {
   const texts = useTexts()
@@ -91,6 +94,7 @@ export function CheckEntry({
   const formatRef = useRef<HTMLFieldSetElement>(null)
   const [isChecked, setIsChecked] = useState(false)
   const isBeer = draft.kind === 'beer'
+  const hasBack = backPhotoAddress !== undefined
   const words = WORDS[draft.kind](texts)
   const problem = problemOfEntry(error, words, texts)
   const isNameMissing = isChecked && !isBeerName(draft.name)
@@ -104,11 +108,18 @@ export function CheckEntry({
   return (
     <BeerForm
       title={identify.checkTitle}
-      backLabel={identify.retakePhoto}
+      backLabel={hasBack ? identify.retakePhotos : identify.retakePhoto}
       sendLabel={words.add}
       picture={
-        <div role="img" aria-label={identify.photo}>
-          <CrimpedFrame photo={photoAddress} />
+        <div className={clsx(styles.photos, hasBack && styles.bothSides)}>
+          <div role="img" aria-label={identify.photo}>
+            <CrimpedFrame photo={photoAddress} />
+          </div>
+          {hasBack && (
+            <div role="img" aria-label={identify.backPhoto}>
+              <CrimpedFrame photo={backPhotoAddress} />
+            </div>
+          )}
         </div>
       }
       intro={
@@ -121,7 +132,7 @@ export function CheckEntry({
       }
       problem={problem.general}
       sending={sending}
-      onBack={onRetakePhoto}
+      onBack={onRetakePhotos}
       onSend={send}
     >
       <KindField

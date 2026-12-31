@@ -411,7 +411,9 @@ export const en: PageTexts = {
     incompleteBrewery:
       'Give at least a name and a country. The year has four digits, like 1897, and the place two numbers, like 50.15, 5.74. For the story, fill in both languages or leave both empty.',
     enlargePhoto: 'Enlarge the photo',
+    enlargeBackPhoto: 'Enlarge the photo of the back',
     sentPhoto: 'Photo sent',
+    sentBackPhoto: 'Photo of the back',
     seeProfile: 'See their profile',
     addPhoto: (format) => `Add the photo: ${format}`,
     changePhoto: (format) => `Change the photo: ${format}`,
@@ -1139,7 +1141,7 @@ export const en: PageTexts = {
           },
           {
             name: 'The beers and the cans you add to the catalog',
-            text: 'Their name, your photo and what you read on the label. The photo and the brewery or country help to prepare the entry, and other members do not see them. All of it stays, without your name, after the account is deleted.',
+            text: 'Their name, your photo and what you read on the label. The photo and the brewery or country help to prepare the entry, and other members do not see them. The photo of the back, if you take one, is erased the night after the check. The rest stays, without your name, after the account is deleted.',
           },
           {
             name: 'The mistakes you report on a beer',

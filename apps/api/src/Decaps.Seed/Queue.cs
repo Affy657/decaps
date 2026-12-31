@@ -16,7 +16,8 @@ internal sealed record QueuedAddition(
     string? TypedName,
     string? Origin,
     BeerFormat Format,
-    string? Photo);
+    string? Photo,
+    string? BackPhoto);
 
 internal sealed record QueuedBeer(
     Guid Id,

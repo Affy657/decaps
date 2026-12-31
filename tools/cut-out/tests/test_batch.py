@@ -202,6 +202,17 @@ def test_reads_the_photos_that_adrien_adds_next_to_a_queue(batch):
     assert [(beer.id, beer.name) for beer in read_beers(folder)] == [("canular", "Canular"), (None, "factice")]
 
 
+def test_leaves_the_back_of_a_beer_out(batch):
+    folder, add, write_queue, _ = batch
+    add("front.png", shapes.can())
+    add("front-back.png", shapes.can())
+    write_queue([{**sent("canular", "front.png"), "backPhoto": "front-back.png"}], [a_beer("canular", "Canular")])
+
+    [beer] = read_beers(folder)
+
+    assert [photo.name for photo in beer.photos] == ["front.png"]
+
+
 def test_says_that_it_cannot_read_a_photo_of_an_iphone(batch):
     folder, _, _, reader = batch
     (folder / "canular.heic").write_bytes(b"heic")

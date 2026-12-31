@@ -1,0 +1,13 @@
+.skip {
+  min-height: var(--button-height);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--color-highlight);
+  color: var(--color-camera);
+  font-weight: var(--font-weight-heavy);
+  cursor: pointer;
+}
+
+.skip:focus-visible {
+  box-shadow: var(--shadow-focus);
+}

@@ -193,6 +193,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
             .Single(entry => entry.GetProperty("beer").GetProperty("id").GetGuid() == added.Value);
         toCheck.GetProperty("id").GetGuid().Should().Be(addition.Id.Value);
         toCheck.GetProperty("hasPhoto").GetBoolean().Should().BeTrue();
+        toCheck.GetProperty("hasBackPhoto").GetBoolean().Should().BeFalse();
         toCheck.GetProperty("kind").GetString().Should().Be("newBeer");
         toCheck.GetProperty("code").GetString().Should().Be(addition.Gtin.Value);
         toCheck.GetProperty("format").GetString().Should().Be("can50");
@@ -217,6 +218,26 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
         var photo = shown.Content.Should().ContainSingle().Which.Should().BeOfType<ImageContentBlock>().Subject;
         photo.MimeType.Should().Be("image/jpeg");
         photo.DecodedData.ToArray().Should().Equal(SamplePhotos.Jpeg(1200, 1600));
+    }
+
+    [Fact]
+    public async Task Shows_the_back_of_the_can_after_its_front()
+    {
+        var back = SamplePhotos.LossyWebp(900, 1600);
+        var added = await api.AddBeerAsync();
+        var addition = await api.AddNewBeerToCheckAsync(added, backPhoto: back);
+        await using var claude = await ConnectAsync(api);
+
+        var shown = await claude.CallToolAsync(
+            "show_addition_photo",
+            new Dictionary<string, object?> { ["additionId"] = addition.Id.Value },
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        shown.Content.Cast<ImageContentBlock>().Select(photo => photo.MimeType).Should().Equal("image/jpeg", "image/webp");
+        ((ImageContentBlock)shown.Content[1]).DecodedData.ToArray().Should().Equal(back);
+        Read<JsonElement>(await CallAsync(claude, "list_additions_to_check")).EnumerateArray()
+            .Single(entry => entry.GetProperty("beer").GetProperty("id").GetGuid() == added.Value)
+            .GetProperty("hasBackPhoto").GetBoolean().Should().BeTrue();
     }
 
     [Fact]

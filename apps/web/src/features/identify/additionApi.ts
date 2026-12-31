@@ -15,6 +15,7 @@ export type Addition = {
   readonly scanId: string
   readonly gtin: Gtin
   readonly photo: Blob
+  readonly backPhoto: Blob | null
   readonly format: BeerFormat
   readonly beer: { readonly beerId: string } | { readonly name: string }
   readonly variant: string | null

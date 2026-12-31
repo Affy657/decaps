@@ -375,6 +375,35 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
     }
 
     [Fact]
+    public async Task Keeps_the_photo_of_the_back_without_its_place_nor_what_the_night_erases()
+    {
+        await AddAsync(SampleForms.Addition(
+            Guid.CreateVersion7(),
+            NextCode(),
+            "Canular Cerise",
+            backPhoto: SamplePhotos.JpegWithPlace(900, 1600)));
+
+        var photo = (await InDatabaseAsync(LatestAsync)).BackPhoto!.Value;
+        api.Photos.Photos[photo].Content.ToArray().Should().Equal(SamplePhotos.Jpeg(900, 1600));
+        (await InDatabaseAsync(context => context.ProfilePhotos.AnyAsync(
+            waiting => waiting.Name == photo,
+            TestContext.Current.CancellationToken))).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Refuses_a_photo_of_the_back_that_is_not_a_photo()
+    {
+        using var response = await SendAsync(SampleForms.Addition(
+            Guid.CreateVersion7(),
+            NextCode(),
+            "Canular Cerise",
+            backPhoto: [1, 2, 3]));
+
+        await ShouldRefuseAsync(response, HttpStatusCode.BadRequest, "invalidPhoto");
+        (await ReadCollectionAsync()).Beers.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Leaves_the_photo_of_a_refused_addition_to_the_night()
     {
         await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), "Canular Cerise"));

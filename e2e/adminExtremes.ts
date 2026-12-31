@@ -78,6 +78,7 @@ const ANSWERS = {
       member: usernameAt(place),
       addedAt: DAY,
       photo: '/api/admin/additions/extreme/photo',
+      backPhoto: '/api/admin/additions/extreme/back-photo',
       typedName: LONG_NAME,
       origin: LONG_NAME,
       lookAlikes: many(MOST_LOOK_ALIKES, entryAt),

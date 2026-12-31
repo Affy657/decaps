@@ -11,7 +11,8 @@ internal static class SampleForms
         string? name = null,
         Guid? beerId = null,
         string format = "bottle33",
-        byte[]? photo = null)
+        byte[]? photo = null,
+        byte[]? backPhoto = null)
     {
         var form = new Dictionary<string, object>(StringComparer.Ordinal)
         {
@@ -28,6 +29,11 @@ internal static class SampleForms
         if (beerId is { } beer)
         {
             form["beerId"] = beer.ToString();
+        }
+
+        if (backPhoto is not null)
+        {
+            form["backPhoto"] = backPhoto;
         }
 
         return form;

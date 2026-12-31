@@ -26,6 +26,8 @@ public sealed class Addition : Contribution
 
     public PhotoName? Photo { get; private init; }
 
+    public PhotoName? BackPhoto { get; private init; }
+
     public DateTimeOffset AddedAt { get; private init; }
 
     public bool IsPhoto { get; private init; }
@@ -108,6 +110,7 @@ public sealed class Addition : Contribution
             IsPhoto = isPhoto,
             Format = submission.Format,
             Photo = submission.Photo,
+            BackPhoto = submission.BackPhoto,
             AddedAt = submission.At,
         };
 }

@@ -41,13 +41,6 @@ public sealed class QueueDownload(
         CancellationToken cancellationToken)
     {
         var addition = toCheck.Addition;
-        var photo = addition.Photo is { } name ? await photos.ReadAsync(name, cancellationToken) : null;
-        var file = photo is null ? null : $"{addition.Id.Value}{ExtensionOf(photo)}";
-        if (photo is not null && file is not null)
-        {
-            await File.WriteAllBytesAsync(Path.Combine(folder, file), photo.Content, cancellationToken);
-        }
-
         return new QueuedAddition(
             addition.Id.Value,
             addition.Kind,
@@ -56,7 +49,24 @@ public sealed class QueueDownload(
             addition.Name?.Value ?? addition.TypedName?.Value,
             addition.Origin?.Value,
             toCheck.Code?.Format ?? addition.Format,
-            file);
+            await DownloadAsync(addition.Photo, folder, $"{addition.Id.Value}", cancellationToken),
+            await DownloadAsync(addition.BackPhoto, folder, $"{addition.Id.Value}-back", cancellationToken));
+    }
+
+    private async Task<string?> DownloadAsync(
+        PhotoName? name,
+        string folder,
+        string title,
+        CancellationToken cancellationToken)
+    {
+        if (name is not { } known || await photos.ReadAsync(known, cancellationToken) is not { } photo)
+        {
+            return null;
+        }
+
+        var file = $"{title}{ExtensionOf(photo)}";
+        await File.WriteAllBytesAsync(Path.Combine(folder, file), photo.Content, cancellationToken);
+        return file;
     }
 
     private async Task<IReadOnlyList<QueuedBeer>> ReadBeersAsync(CancellationToken cancellationToken)

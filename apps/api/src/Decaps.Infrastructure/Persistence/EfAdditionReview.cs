@@ -37,6 +37,12 @@ public sealed class EfAdditionReview(DecapsDbContext context, TimeProvider time)
             .Select(candidate => candidate.Photo)
             .SingleOrDefaultAsync(cancellationToken);
 
+    public Task<PhotoName?> FindBackPhotoAsync(AdditionId addition, CancellationToken cancellationToken) =>
+        context.Additions
+            .Where(candidate => candidate.Id == addition)
+            .Select(candidate => candidate.BackPhoto)
+            .SingleOrDefaultAsync(cancellationToken);
+
     public Task<Addition?> FindToCheckAsync(AdditionId addition, CancellationToken cancellationToken) =>
         context.Additions
             .AsNoTracking()

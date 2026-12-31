@@ -12,7 +12,7 @@ namespace Decaps.Api.Assistants;
 public sealed class RepairTools(RepairCatalog repair)
 {
     private const string ProveFirst =
-        "Read each beer first, and never call it without a proof of both the beer and its barcode: the photo proves only the beer.";
+        "Read each beer first, and never call it without a proof of both the beer and its barcode: a photo of the front proves only the beer.";
 
     [McpServerTool(Name = "replace_code", Title = "Replace a misread barcode", Destructive = true, Idempotent = false, OpenWorld = false)]
     [Description($"Puts the right barcode in the place of a misread one, on the same beer. The last six digits of a misread one are usually right, so the right one ends the same. Never take it from Open Food Facts nor from a copy of it. {ProveFirst}")]

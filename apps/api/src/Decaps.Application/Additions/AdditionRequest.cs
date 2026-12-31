@@ -11,4 +11,5 @@ public sealed record AdditionRequest(
     Gtin Code,
     BeerFormat Format,
     BeerChoice Beer,
-    Photo Photo);
+    Photo Photo,
+    Photo? BackPhoto = null);

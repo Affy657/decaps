@@ -3,7 +3,10 @@ import { EXTRAS_KEY } from '@/features/extras/useExtras'
 import type { AdditionAnswer } from '@/shared/api/client'
 import { addBeer, addExtra, type Addition, type UnknownExtra } from './additionApi'
 
-const add = (sent: Addition | UnknownExtra) => ('beer' in sent ? addBeer(sent) : addExtra(sent))
+type Sent = (Omit<Addition, 'backPhoto'> | UnknownExtra) & Pick<Addition, 'backPhoto'>
+
+const add = ({ backPhoto, ...sent }: Sent) =>
+  'beer' in sent ? addBeer({ ...sent, backPhoto }) : addExtra(sent)
 
 export function useAddBeer(onSaved: (answer: AdditionAnswer) => void) {
   const queryClient = useQueryClient()

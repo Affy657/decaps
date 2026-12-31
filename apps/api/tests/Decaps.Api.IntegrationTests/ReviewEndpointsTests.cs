@@ -409,6 +409,30 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Shows_the_photo_of_the_back_until_the_night_that_follows_the_check()
+    {
+        var back = SamplePhotos.LossyWebp(900, 1600);
+        var addition = await AddAsync(name: "Canular Cerise", backPhoto: back);
+        var (front, stored) = await FindAsync(addition) is { Photo: { } known, BackPhoto: { } behind } ? (known, behind) : default;
+
+        var before = await ReadPhotoAsync(addition.BackPhoto!);
+        await EraseExpiredAsync();
+        api.Photos.Photos.Should().ContainKeys(front, stored);
+        await DecideAsync(addition, "approval");
+        await EraseExpiredAsync();
+        var after = await ReadPhotoAsync(addition.BackPhoto!);
+
+        before.Should().Equal(back);
+        after.Should().BeNull();
+        api.Photos.Photos.Should().ContainKey(front).And.NotContainKey(stored);
+        (await FindAsync(addition))!.BackPhoto.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Has_no_address_for_the_back_when_the_member_skipped_it() =>
+        (await AddAsync(name: "Canular Cerise")).BackPhoto.Should().BeNull();
+
+    [Fact]
     public async Task Erases_the_photo_of_a_rejected_addition_at_night()
     {
         var addition = await AddAsync(name: "Canular Cerise");
@@ -416,10 +440,7 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
         await DecideAsync(addition, "rejection");
         api.Photos.Photos.Should().ContainKey(photo);
 
-        using (var scope = api.CreateScope())
-        {
-            await scope.ServiceProvider.GetRequiredService<EraseExpired>().ExecuteAsync(TestContext.Current.CancellationToken);
-        }
+        await EraseExpiredAsync();
 
         api.Photos.Photos.Should().NotContainKey(photo);
         (await FindAsync(addition))!.Photo.Should().BeNull();
@@ -439,10 +460,7 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
             new Uri($"/admin/beers/{addition.Beer.Id}", UriKind.Relative),
             TestContext.Current.CancellationToken);
 
-        using (var scope = api.CreateScope())
-        {
-            await scope.ServiceProvider.GetRequiredService<EraseExpired>().ExecuteAsync(TestContext.Current.CancellationToken);
-        }
+        await EraseExpiredAsync();
 
         api.Photos.Photos.Should().NotContainKey(photo);
     }
@@ -475,11 +493,13 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
         string? name = null,
         BeerId? beer = null,
         string? gtin = null,
-        string strength = "")
+        string strength = "",
+        byte[]? backPhoto = null)
     {
         var code = gtin ?? SampleCodes.Next().Value;
         using var content = SampleForms.ContentOf(
-            SampleForms.Addition(Guid.CreateVersion7(), code, name, beer?.Value).With(("alcoholByVolume", strength)));
+            SampleForms.Addition(Guid.CreateVersion7(), code, name, beer?.Value, backPhoto: backPhoto)
+                .With(("alcoholByVolume", strength)));
         using var response = await _lucas.PostAsync(
             new Uri("/codes", UriKind.Relative),
             content,
@@ -495,6 +515,20 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
             new { scanId = Guid.CreateVersion7(), gtin, format = (string?)null },
             TestContext.Current.CancellationToken);
         response.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    private async Task EraseExpiredAsync()
+    {
+        using var scope = api.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<EraseExpired>().ExecuteAsync(TestContext.Current.CancellationToken);
+    }
+
+    private async Task<byte[]?> ReadPhotoAsync(string address)
+    {
+        using var answer = await _admin.GetAsync(new Uri(address, UriKind.Relative), TestContext.Current.CancellationToken);
+        return answer.StatusCode == HttpStatusCode.NotFound
+            ? null
+            : await answer.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken);
     }
 
     private async Task<HttpStatusCode> DecideAsync(AdditionToCheckResponse addition, string decision)

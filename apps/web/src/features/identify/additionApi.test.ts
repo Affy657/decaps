@@ -17,6 +17,7 @@ const ADDITION: Omit<Addition, 'beer'> = {
   scanId: '019b4f00-0000-7000-8000-000000000001',
   gtin: CODE,
   photo: PHOTO,
+  backPhoto: null,
   format: 'bottle33',
   variant: null,
   alcoholByVolume: null,

@@ -25,6 +25,10 @@ public static class ReviewEndpoints
             .ProducesApiProblem(StatusCodes.Status401Unauthorized)
             .ProducesApiProblem(StatusCodes.Status404NotFound);
         admin.MapGet("/additions/{addition}/photo", ReadPhotoAsync).WithName("ReadAdditionPhoto").ProducesPhoto().ProducesApiProblem(StatusCodes.Status401Unauthorized);
+        admin.MapGet("/additions/{addition}/back-photo", ReadBackPhotoAsync)
+            .WithName("ReadAdditionBackPhoto")
+            .ProducesPhoto()
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized);
         admin.MapPut("/additions/{addition}/approval", ApproveAsync)
             .WithName("ApproveAddition")
             .ProducesApiProblem(StatusCodes.Status409Conflict)
@@ -80,6 +84,13 @@ public static class ReviewEndpoints
         HttpContext context,
         CancellationToken cancellationToken) =>
         context.Show(await readAdditionPhoto.ExecuteAsync(new AdditionId(addition), cancellationToken));
+
+    private static async Task<Results<FileContentHttpResult, ProblemHttpResult>> ReadBackPhotoAsync(
+        Guid addition,
+        ReadAdditionPhoto readAdditionPhoto,
+        HttpContext context,
+        CancellationToken cancellationToken) =>
+        context.Show(await readAdditionPhoto.ExecuteOfBackAsync(new AdditionId(addition), cancellationToken));
 
     private static async Task<Results<NoContent, ProblemHttpResult>> ApproveAsync(
         Guid addition,

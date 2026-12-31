@@ -22,6 +22,7 @@ const ADDITION = {
   member: 'Lucas',
   addedAt: NOW,
   photo: '/api/admin/additions/new-beer/photo',
+  backPhoto: '/api/admin/additions/new-beer/back-photo',
   typedName: null,
   origin: 'Brasserie du Canular, Lille',
   lookAlikes: [

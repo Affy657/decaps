@@ -41,6 +41,9 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
         (await File.ReadAllBytesAsync(
             Path.Combine(_folder.FullName, queued.GetProperty("photo").GetString()!),
             TestContext.Current.CancellationToken)).Should().Equal(SamplePhotos.Jpeg(1200, 1600));
+        (await File.ReadAllBytesAsync(
+            Path.Combine(_folder.FullName, queued.GetProperty("backPhoto").GetString()!),
+            TestContext.Current.CancellationToken)).Should().Equal(SamplePhotos.LossyWebp(900, 1600));
         Find(queue, "beers", photographed.Value).GetProperty("photographedFormats").EnumerateArray().Select(format => format.GetString())
             .Should().Equal("can50");
         var known = Find(queue, "beers", PostgresApiFixture.Blonde.Value);
@@ -480,7 +483,8 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
         SampleCodes.Next(),
         BeerFormat.Can50,
         api.Photos.Add(SamplePhotos.Jpeg(1200, 1600)),
-        TimeProvider.System.GetUtcNow());
+        TimeProvider.System.GetUtcNow(),
+        api.Photos.Add(SamplePhotos.LossyWebp(900, 1600)));
 
     private Task<int> SaveAsync(params object[] entities) => api.InDatabaseAsync(context =>
     {

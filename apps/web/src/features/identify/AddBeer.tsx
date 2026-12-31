@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useProfile } from '@/features/account/useProfile'
 import { AbuseWarning } from '@/features/beers/AbuseWarning'
+import { isEnergyDrinkCode } from '@/features/extras/energyDrinkCodes'
 import type { AdditionAnswer, BeerSuggestion } from '@/shared/api/client'
 import type { Gtin } from '@/shared/domain/gtin'
 import { ApiError } from '@/shared/api/errors'
@@ -11,11 +12,10 @@ import { AdditionsBlocked } from './AdditionsBlocked'
 import { CheckEntry } from './CheckEntry'
 import { contentOf, draftFor, fullNameOf, isBlank, readAlcoholFree, type Draft } from './draft'
 import { LookAlikes } from './LookAlikes'
-import { PhotoReview } from './PhotoReview'
-import { TakePhoto } from './TakePhoto'
+import { TakePhotos } from './TakePhotos'
 import { useAddBeer } from './useAddBeer'
+import { useBeerPhotos } from './useBeerPhotos'
 import { useLookAlikes } from './useLookAlikes'
-import { useTakenPhoto } from './useTakenPhoto'
 
 const isBlocked = (error: Error | null) =>
   error instanceof ApiError && error.code === 'additionsBlocked'
@@ -38,11 +38,11 @@ type AddBeerProps = {
 }
 
 function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }: AddBeerProps) {
-  const { container, aimAt, photo, keepShot, acceptPhoto, dropPhoto } = useTakenPhoto()
   const [draft, setDraft] = useState(() => draftFor(gtin))
   const [warning, setWarning] = useState<WarningStep>(isFirstAddition ? 'toWarn' : 'confirmed')
   const { identify, extras } = useTexts()
   const isBeer = draft.kind === 'beer'
+  const photos = useBeerPhotos(!isEnergyDrinkCode(gtin))
   const adding = useAddBeer(onSaved)
   const lookAlikes = useLookAlikes(gtin)
   const variantRef = useRef<HTMLInputElement>(null)
@@ -56,26 +56,14 @@ function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }:
   }
 
   if (isBlocked(adding.error)) return <AdditionsBlocked onScanAgain={onCancel} />
-  if (photo === null) {
-    return (
-      <>
-        <BackStep onBack={onCancel} />
-        <TakePhoto
-          title={identify.photoTitle}
-          container={container}
-          onAim={aimAt}
-          onShot={keepShot}
-          onCancel={onCancel}
-        />
-      </>
-    )
-  }
+  if (photos.taken === null) return <TakePhotos photos={photos} onCancel={onCancel} />
+  const { front, back } = photos.taken
   const send = (entry: Draft) => {
     const content = contentOf(entry, identify.alcoholFree)
     if (content === null) return
     setWarning('confirmed')
     adding.mutate(
-      { gtin, scanId, photo: photo.file, ...content },
+      { gtin, scanId, photo: front.file, backPhoto: back?.file ?? null, ...content },
       {
         onSuccess: (answer) =>
           onAdded(answer, entry.knownBeer === null && !isEnteredByAnother(answer)),
@@ -107,40 +95,27 @@ function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }:
   const closeWarning = () => {
     if (warning === 'warning') setWarning('toWarn')
   }
-  const retakePhoto = () => {
+  const retakePhotos = () => {
     if (isBusy) return
     closeWarning()
     lookAlikes.close()
-    dropPhoto()
-  }
-  if (photo.problem !== null) {
-    return (
-      <>
-        <BackStep onBack={retakePhoto} />
-        <PhotoReview
-          photoAddress={photo.address}
-          problem={photo.problem}
-          keepLabel={identify.keepPhoto}
-          onKeep={acceptPhoto}
-          onRetake={retakePhoto}
-        />
-      </>
-    )
+    photos.retake()
   }
   return (
     <>
-      <BackStep onBack={retakePhoto} />
+      <BackStep onBack={retakePhotos} />
       <CheckEntry
         gtin={gtin}
-        photoAddress={photo.address}
-        container={container}
+        photoAddress={front.address}
+        backPhotoAddress={isBeer ? back?.address : undefined}
+        container={photos.front.container}
         draft={draft}
         variantRef={variantRef}
         isVariantWanted={isVariantWanted}
         sending={isBusy}
         error={adding.error}
         onChange={change}
-        onRetakePhoto={retakePhoto}
+        onRetakePhotos={retakePhotos}
         onSend={check}
       />
       <LookAlikes

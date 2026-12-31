@@ -39,14 +39,14 @@ public sealed class ReadingTools(IFilledEntries entries)
         CancellationToken cancellationToken) =>
         [.. (await examine.ExecuteAsync(AdditionLimit, cancellationToken)).Select(AddedEntry.From)];
 
-    [McpServerTool(Name = "show_addition_photo", Title = "Show the photo of an addition", ReadOnly = true, OpenWorld = false)]
-    [Description("Shows the photo that a member sent with an addition, to read the name, the strength and the format on the can.")]
-    public static async Task<ImageContentBlock> ShowAdditionPhotoAsync(
+    [McpServerTool(Name = "show_addition_photo", Title = "Show the photos of an addition", ReadOnly = true, OpenWorld = false)]
+    [Description("Shows the photo that a member sent with an addition, to read the name, the strength and the format on the can. When the member also took the back, it comes second: read there the digits of the barcode, the strength, the ingredients and who brews it.")]
+    public static async Task<IEnumerable<ImageContentBlock>> ShowAdditionPhotoAsync(
         ReadAdditionPhoto read,
         [Description("The id of the addition, from list_additions_to_check")] Guid additionId,
         CancellationToken cancellationToken) =>
-        await read.ExecuteToCheckAsync(new AdditionId(additionId), cancellationToken) is { } photo
-            ? ImageContentBlock.FromBytes(photo.Content, photo.MediaType)
+        await read.ExecuteToCheckAsync(new AdditionId(additionId), cancellationToken) is { Count: > 0 } photos
+            ? photos.Select(photo => ImageContentBlock.FromBytes(photo.Content, photo.MediaType))
             : throw new McpException("Nothing that waits for a check has this id and a photo.");
 
     [McpServerTool(Name = "search_beers", Title = "Search the beers", ReadOnly = true, OpenWorld = false)]
