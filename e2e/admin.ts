@@ -51,6 +51,7 @@ const CAN_TO_CHECK = {
   id: 'can',
   gtin: '02000000000909',
   extra: EXTRAS[1]?.extra,
+  typedName: null,
   member: 'Lucas',
   addedAt: NOW,
   photo: '/api/admin/extra-additions/can/photo',

@@ -65,6 +65,44 @@ public sealed class AddUnknownExtraTests
     }
 
     [Fact]
+    public async Task Files_the_photo_under_the_can_that_we_wrote_ahead()
+    {
+        _extras.IsGullToFind = true;
+
+        var added = (await AddAsync(InMemoryExtras.GullCode)).Should().BeOfType<ExtraAdditionResult.Added>().Which.Extra;
+
+        added.Extra.Should().Be(InMemoryExtras.Gull);
+        _extras.Added.Should().BeEmpty();
+        var found = _extras.Found.Should().ContainSingle().Subject;
+        (found.ExtraId, found.Name).Should().Be((InMemoryExtras.Gull.Id, NameOf("Turbo Mouette Citron")));
+        _photos.Photos.Should().ContainKey(found.Photo!.Value);
+        _extras.Collected.Should().ContainSingle().Which.ExtraId.Should().Be(InMemoryExtras.Gull.Id);
+    }
+
+    [Fact]
+    public async Task Collects_a_can_written_ahead_that_someone_else_found_at_the_same_time()
+    {
+        _extras.IsGullToFind = true;
+        _extras.Outcome = AdditionOutcome.CodeTaken;
+
+        (await AddAsync(InMemoryExtras.GullCode)).Should().BeOfType<ExtraAdditionResult.Added>();
+
+        _photos.Photos.Should().BeEmpty();
+        _extras.Collected.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Refuses_a_blocked_member_who_finds_a_can_written_ahead()
+    {
+        _extras.IsGullToFind = true;
+        _catalog.Blocked = Adrien;
+
+        (await AddAsync(InMemoryExtras.GullCode)).Should().Be(new ExtraAdditionResult.Blocked());
+
+        NothingIsKept();
+    }
+
+    [Fact]
     public async Task Leaves_the_opinion_of_a_can_already_on_the_shelf()
     {
         var kept = CollectedExtra.Add(Adrien, InMemoryExtras.Gull.Id, new ExtraOpinion(Rating: null, IsLiked: true), Now);
@@ -133,6 +171,7 @@ public sealed class AddUnknownExtraTests
     private void NothingIsKept()
     {
         _extras.Added.Should().BeEmpty();
+        _extras.Found.Should().BeEmpty();
         _extras.Collected.Should().BeEmpty();
         _photos.Photos.Should().BeEmpty();
     }
