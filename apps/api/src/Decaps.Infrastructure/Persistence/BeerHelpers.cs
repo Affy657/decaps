@@ -25,6 +25,7 @@ internal static class BeerHelpers
         var photos = await context.Additions
             .Where(addition => addition.BeerId == beer.Id
                 && addition.IsPhoto
+                && !addition.IsPhotoToRetake
                 && addition.Status == ReviewStatus.Approved)
             .WithFormat(context)
             .Join(

@@ -9,7 +9,7 @@ import type { BeerFormat } from '@/shared/domain/format'
 import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { beerPhotoPath } from '@/shared/paths'
-import type { AwaitedField, CollectedBeer } from './collectedBeer'
+import { isPhotoToRetake, type AwaitedField, type CollectedBeer } from './collectedBeer'
 import { FactQuestion } from './FactQuestion'
 import styles from './MissingInfo.module.css'
 
@@ -37,7 +37,9 @@ function missingOf(
     alone: alone[field],
     field,
   }))
-  const photo = beer.missingPhotos.find((format) => format === shownFormat)
+  const photo = beer.missingPhotos.find(
+    (format) => format === shownFormat && !isPhotoToRetake(beer, format),
+  )
   return photo === undefined ? facts : [...facts, missingPhotoOf(beer, photo, texts)]
 }
 

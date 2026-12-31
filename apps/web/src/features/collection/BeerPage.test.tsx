@@ -200,6 +200,40 @@ describe('BeerPage', () => {
     )
   })
 
+  it('tells the member that their photo is to take again, on its format only', async () => {
+    stubApi({
+      ...ANSWERS,
+      'GET /me/collection': () =>
+        Response.json(
+          collectionOf(
+            ownedBeer({
+              name: 'Bobard Ambré',
+              formats: formats(['can50', 50, '14'], ['bottle33', 33, '16']),
+              ownPhotos: [
+                { format: 'can50', address: '/can50' },
+                { format: 'bottle33', address: '/bottle33' },
+              ],
+              missingPhotos: ['can50'],
+            }),
+          ),
+        ),
+    })
+    const { container } = open('/app/collection/postiche')
+    await userEvent.click(await screen.findByRole('button', { name: 'À reprendre' }))
+    const sheet = screen.getByRole('dialog', { name: 'Ta photo est à reprendre' })
+    expect(within(sheet).getByText(/il n’y a que toi qui vois celle-ci/)).toBeInTheDocument()
+    expect(within(sheet).getByRole('link', { name: 'Reprendre la photo' })).toHaveAttribute(
+      'href',
+      '/app/collection/postiche/formats/can50/photo',
+    )
+    expect(container.querySelector('image')).toHaveAttribute('href', '/can50')
+    expect(screen.queryByText(/Il manque/)).not.toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Fermer' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Bouteille 33 cl' }))
+    expect(screen.queryByRole('button', { name: 'À reprendre' })).not.toBeInTheDocument()
+  })
+
   it('shows the format of its address, which follows the chosen one', async () => {
     const { router } = open('/app/collection/la-factice-ambree?format=bottle25')
     const chosen = { pressed: true, name: /cl$/ }

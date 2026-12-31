@@ -97,6 +97,62 @@ public sealed class AdditionTests
         addition.Status.Should().Be(ReviewStatus.ToCheck);
     }
 
+    [Fact]
+    public void Settles_a_photo_that_has_to_be_taken_again()
+    {
+        var addition = Addition.OfPhoto(Submitted(), Kept);
+
+        addition.AskForAnotherPhoto(Today).Should().BeTrue();
+
+        addition.IsPhotoToRetake.Should().BeTrue();
+        addition.Status.Should().Be(ReviewStatus.Rejected);
+    }
+
+    [Fact]
+    public void Leaves_a_new_beer_to_check_when_only_its_photo_has_to_be_taken_again()
+    {
+        var addition = NewBeer();
+
+        addition.AskForAnotherPhoto(Today).Should().BeTrue();
+
+        addition.IsPhotoToRetake.Should().BeTrue();
+        addition.Status.Should().Be(ReviewStatus.ToCheck);
+    }
+
+    [Fact]
+    public void Stays_approved_when_its_photo_has_to_be_taken_again()
+    {
+        var addition = Addition.OfPhoto(Submitted(), Kept);
+        addition.Approve(Yesterday);
+
+        addition.AskForAnotherPhoto(Today).Should().BeTrue();
+
+        addition.IsPhotoToRetake.Should().BeTrue();
+        addition.Status.Should().Be(ReviewStatus.Approved);
+    }
+
+    [Fact]
+    public void Never_brings_back_a_rejected_photo()
+    {
+        var addition = Addition.OfPhoto(Submitted(), Kept);
+        addition.Reject(Yesterday);
+
+        addition.AskForAnotherPhoto(Today).Should().BeFalse();
+
+        addition.IsPhotoToRetake.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Drops_the_photo_to_take_again_once_rejected()
+    {
+        var addition = Addition.OfPhoto(Submitted(), Kept);
+        addition.AskForAnotherPhoto(Yesterday);
+
+        addition.Reject(Today).Should().BeTrue();
+
+        addition.IsPhotoToRetake.Should().BeFalse();
+    }
+
     private static Addition NewBeer()
     {
         BeerName.TryCreate("Canular Cerise", out var name);

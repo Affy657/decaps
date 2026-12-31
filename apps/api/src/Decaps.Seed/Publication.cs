@@ -12,7 +12,8 @@ internal sealed record Publication(
     IReadOnlyList<PreparedLogo> Logos,
     IReadOnlyList<Duplicate> Duplicates,
     IReadOnlyList<Guid> Approved,
-    IReadOnlyList<Guid> Rejected);
+    IReadOnlyList<Guid> Rejected,
+    IReadOnlyList<PoorPhoto> Retakes);
 
 internal sealed record DescribedBrewery(
     Guid Id,
@@ -42,6 +43,8 @@ internal sealed record CompletedCode(
     bool Pack = false);
 
 internal sealed record PreparedPhoto(Guid Beer, BeerFormat Format, string Small, string Large);
+
+internal sealed record PoorPhoto(Guid Beer, BeerFormat Format);
 
 internal sealed record PreparedLogo(Guid Brewery, string File);
 

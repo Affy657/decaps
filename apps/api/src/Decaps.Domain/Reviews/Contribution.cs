@@ -12,7 +12,7 @@ public abstract class Contribution
 
     public bool Approve(DateTimeOffset at) => Decide(ReviewStatus.Approved, at);
 
-    public bool Reject(DateTimeOffset at) => Decide(ReviewStatus.Rejected, at);
+    public virtual bool Reject(DateTimeOffset at) => Decide(ReviewStatus.Rejected, at);
 
     private bool Decide(ReviewStatus decision, DateTimeOffset at)
     {

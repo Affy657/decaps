@@ -94,6 +94,23 @@ public sealed class EfAdditionReview(DecapsDbContext context, TimeProvider time)
             },
             cancellationToken);
 
+    public Task<CatalogChange> AskForOtherPhotosAsync(
+        BeerId beer,
+        BeerFormat format,
+        CancellationToken cancellationToken) =>
+        context.SaveAsync(
+            async () =>
+            {
+                var poor = await context.SentPhotos()
+                    .Where(sent => sent.Addition.BeerId == beer && sent.Format == format)
+                    .Select(sent => sent.Addition)
+                    .ToListAsync(cancellationToken);
+                var now = time.GetUtcNow();
+                poor.ForEach(addition => addition.AskForAnotherPhoto(now));
+                return poor.Count == 0 ? CatalogChange.NotFound : CatalogChange.Done;
+            },
+            cancellationToken);
+
     private Task TakeBackAsync(
         Addition rejected,
         BeerId beer,

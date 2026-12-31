@@ -8,7 +8,8 @@ internal static class SentPhotoQuery
 {
     public static IQueryable<SentAddition> SentPhotos(this DecapsDbContext context) =>
         context.Additions
-            .Where(addition => addition.Photo != null && addition.Status != ReviewStatus.Rejected)
+            .Where(addition => addition.Photo != null
+                && (addition.Status != ReviewStatus.Rejected || addition.IsPhotoToRetake))
             .WithFormat(context);
 
     public static IQueryable<SentAddition> WithFormat(this IQueryable<Addition> additions, DecapsDbContext context) =>

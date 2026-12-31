@@ -28,7 +28,9 @@ public sealed class EfContributors(DecapsDbContext context, TimeProvider time) :
         return new MemberAdditions(
             found,
             await additions.CountAsync(cancellationToken) + await extras.CountAsync(cancellationToken),
-            await additions.CountAsync(addition => addition.Status == ReviewStatus.Rejected, cancellationToken)
+            await additions.CountAsync(
+                    addition => addition.Status == ReviewStatus.Rejected && !addition.IsPhotoToRetake,
+                    cancellationToken)
                 + await extras.CountAsync(addition => addition.Status == ReviewStatus.Rejected, cancellationToken),
             await ReadAsync(
                 additions.OrderByDescending(addition => addition.AddedAt).Take(limit),

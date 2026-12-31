@@ -76,9 +76,9 @@ public sealed class EfCollectionStore(DecapsDbContext context, TimeProvider time
         var sent = (await context.SentPhotos()
             .Where(photo => withoutPhoto.Contains(photo.Addition.BeerId))
             .OrderByDescending(photo => photo.Addition.AddedAt)
-            .Select(photo => new { photo.Addition.BeerId, photo.Addition.MemberId, photo.Addition.Photo, photo.Format })
+            .Select(photo => new { photo.Addition.BeerId, photo.Addition.MemberId, photo.Addition.Photo, photo.Addition.IsPhotoToRetake, photo.Format })
             .ToListAsync(cancellationToken))
-            .ToLookup(photo => photo.BeerId, photo => (photo.Format, photo.MemberId == member ? photo.Photo : null));
+            .ToLookup(photo => photo.BeerId, photo => (photo.Format, photo.MemberId == member ? photo.Photo : null, photo.IsPhotoToRetake));
 
         var incomplete = beers.Where(owned => owned.beer.MissingFields.Any()).Select(owned => (BeerId?)owned.beer.Id).ToList();
         var sentFields = (await context.ChangeRequests
@@ -114,10 +114,12 @@ public sealed class EfCollectionStore(DecapsDbContext context, TimeProvider time
             .ToLookup(known => known.BeerId, known => known.Format.GetValueOrDefault());
 
     private static Dictionary<BeerFormat, SentPhoto> SentPhotosOf(
-        IEnumerable<(BeerFormat Format, PhotoName? Own)> newestFirst) =>
-        newestFirst.GroupBy(sent => sent.Format, sent => sent.Own).ToDictionary(
+        IEnumerable<(BeerFormat Format, PhotoName? Own, bool IsToRetake)> newestFirst) =>
+        newestFirst.GroupBy(sent => sent.Format).ToDictionary(
             sent => sent.Key,
-            sent => new SentPhoto(sent.FirstOrDefault(own => own is not null)));
+            sent => new SentPhoto(
+                sent.Select(photo => photo.Own).FirstOrDefault(own => own is not null),
+                sent.All(photo => photo.IsToRetake)));
 
     private async Task<bool> TrySaveAsync(
         CollectedBeer collected,
