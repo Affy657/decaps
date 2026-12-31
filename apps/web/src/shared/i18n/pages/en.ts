@@ -1326,6 +1326,8 @@ export const en: PageTexts = {
       },
       account: {
         welcomeTour: 'Tour of the app',
+        installationOnIphone: 'Installation offered, on iPhone',
+        installationOnAndroid: 'Installation offered, on Android',
         passkeyOffer: 'Offered passkey',
         passkeyOfferFailed: 'Offered passkey, creation down',
         noPasskey: 'No passkey',

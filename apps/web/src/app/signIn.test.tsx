@@ -249,7 +249,7 @@ describe('Google', () => {
       route: 'POST /auth/google/sessions',
       body: { code: 'received', screenKey: 'key', invitation: 'secret' },
     })
-    expect(Object.keys(localStorage)).toEqual(['invitation', 'passkey-offer'])
+    expect(Object.keys(localStorage)).toEqual(['invitation', 'passkey-offer', 'installation-offer'])
   })
 
   it('keeps nothing of the last member of the phone', async () => {
@@ -474,7 +474,7 @@ describe('the code', () => {
         body: { email: EMAIL, code: '123456', screenKey: SCREEN_KEY },
       },
     ])
-    expect(Object.keys(localStorage)).toEqual(['passkey-offer'])
+    expect(Object.keys(localStorage)).toEqual(['passkey-offer', 'installation-offer'])
   })
 
   it('leads someone new to their profile', async () => {

@@ -227,7 +227,8 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 **Arrival and account**
 - Home, sign-in with Google or an email code, 18+ checkbox, profile creation.
 - Settings, sign-out, account deletion.
-- Installation on the home screen.
+- Installation on the home screen, which a window offers after the first sign-in, see [decision 0089](adr/0089-one-window-offers-to-install-the-app.md).
+- A page that leads out of the browsers of Instagram, Messenger and the like, see [decision 0088](adr/0088-a-page-leads-out-of-the-browsers-of-other-apps.md).
 
 **Scanning**
 - Continuous scanning, flashlight, code typed by hand.
