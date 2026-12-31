@@ -29,7 +29,7 @@ public sealed record NotificationText(string Title, string Language, string Tag,
             $"{name} is approved, thanks for adding it",
             $"beer-{beer.Value}",
             new Uri(app, $"/app/collection/{beer.Value}")),
-        Notification.PhotoApproved(var beer, var name, IsInCatalog: true) => Write(
+        Notification.PhotoApproved(var beer, var name, IsInCatalog: true, _) => Write(
             language,
             $"Ta photo de {name} est dans le catalogue, merci",
             $"Your photo of {name} is in the catalog, thank you",
@@ -41,7 +41,7 @@ public sealed record NotificationText(string Title, string Language, string Tag,
             $"Your info on {name} is approved, thank you",
             $"beer-{beer.Value}",
             new Uri(app, $"/app/collection/{beer.Value}")),
-        Notification.PhotoApproved(var beer, var name, _) => Write(
+        Notification.PhotoApproved(var beer, var name, _, _) => Write(
             language,
             $"Ta photo de {name} est validée, merci",
             $"Your photo of {name} is approved, thank you",

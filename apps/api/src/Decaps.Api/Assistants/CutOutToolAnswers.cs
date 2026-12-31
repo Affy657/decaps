@@ -21,8 +21,10 @@ public sealed record WaitingPhoto(
     [property: Description("The barcode that the member scanned, on 14 digits")]
     string Code,
     [property: Description("True when publishing the photo also approves this barcode: prove it first, as for approve_addition")]
-    bool HasCodeToProve)
+    bool HasCodeToProve,
+    [property: Description("True when the catalog already shows a photo of this format, that a member finds poor: publish this one only when it is clearly better")]
+    bool ReplacesPhoto)
 {
     public static WaitingPhoto From(PhotoToCutOut photo) =>
-        new(photo.AdditionId, photo.Name, photo.Format, photo.Code.Value, photo.HasCodeToProve);
+        new(photo.AdditionId, photo.Name, photo.Format, photo.Code.Value, photo.HasCodeToProve, photo.ReplacesPhoto);
 }

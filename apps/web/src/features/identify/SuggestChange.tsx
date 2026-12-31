@@ -1,15 +1,8 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { AbuseWarning } from '@/features/beers/AbuseWarning'
 import { BeerForm } from '@/features/beers/BeerForm'
 import { BeerFrame } from '@/features/beers/BeerFrame'
-import { problemText } from '@/shared/api/problem'
-import { Button } from '@/shared/components/Button/Button'
-import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
-import { focusOnMount } from '@/shared/focusOnMount'
-import type { Texts } from '@/shared/i18n/texts'
-import { useTexts } from '@/shared/i18n/useTexts'
-import { PATHS } from '@/shared/paths'
-import { useGoBack } from '@/shared/useGoBack'
 import {
   CHANGEABLE_FIELDS,
   changeIn,
@@ -17,13 +10,26 @@ import {
   toggled,
   written,
   type ChangeDraft,
-} from './beerChange'
-import { ChipGroup } from './ChipGroup'
-import type { CollectedBeer } from './collectedBeer'
+} from '@/features/collection/beerChange'
+import { ChipGroup } from '@/features/collection/ChipGroup'
+import type { CollectedBeer } from '@/features/collection/collectedBeer'
+import { problemText } from '@/shared/api/problem'
+import { Button } from '@/shared/components/Button/Button'
+import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
+import { focusOnMount } from '@/shared/focusOnMount'
+import type { Texts } from '@/shared/i18n/texts'
+import { useTexts } from '@/shared/i18n/useTexts'
+import { beerInFormatPath, FORMAT_KEY } from '@/shared/paths'
+import { useGoBack } from '@/shared/useGoBack'
+import { BetterPhoto } from './BetterPhoto'
+import { BetterPhotoCamera } from './BetterPhotoCamera'
 import { RightValue } from './RightValue'
 import styles from './SuggestChange.module.css'
+import { useBetterPhoto } from './useBetterPhoto'
+import { useSendChange } from './useSendChange'
 import { useShownProblem } from './useShownProblem'
-import { useSuggestChange } from './useSuggestChange'
+
+const CHOICES = ['photo', ...CHANGEABLE_FIELDS] as const
 
 function problemOf(draft: ChangeDraft, beer: CollectedBeer, { suggestChange }: Texts) {
   const change = changeIn(draft)
@@ -31,16 +37,24 @@ function problemOf(draft: ChangeDraft, beer: CollectedBeer, { suggestChange }: T
   return isAlreadyWritten(change, beer) ? suggestChange.same : undefined
 }
 
+function useChangedFormat({ formats }: CollectedBeer) {
+  const [address] = useSearchParams()
+  const asked = address.get(FORMAT_KEY)
+  return (formats.find(({ format }) => format === asked) ?? formats[0]).format
+}
+
 export function SuggestChange({ beer }: { readonly beer: CollectedBeer }) {
   const texts = useTexts()
   const { suggestChange } = texts
-  const goBack = useGoBack(`${PATHS.collection}/${beer.id}`)
+  const format = useChangedFormat(beer)
+  const goBack = useGoBack(beerInFormatPath(beer.id, format))
   const [drafts, setDrafts] = useState<readonly ChangeDraft[]>([])
   const [checked, setChecked] = useState<readonly ChangeDraft[] | null>(null)
   const [isWarned, setIsWarned] = useState(false)
   const answers = useShownProblem(checked)
-  const suggestion = useSuggestChange(beer.id)
-  const frame = <BeerFrame beer={beer} format={beer.formats[0].format} />
+  const suggestion = useSendChange(beer.id, format)
+  const better = useBetterPhoto(format)
+  const frame = <BeerFrame beer={beer} format={format} />
 
   if (suggestion.isSuccess) {
     return (
@@ -57,20 +71,35 @@ export function SuggestChange({ beer }: { readonly beer: CollectedBeer }) {
     )
   }
 
+  if (better.step !== 'settled') {
+    return <BetterPhotoCamera beer={beer} format={format} better={better} />
+  }
+
+  const { photo } = better
+  const isEmpty = drafts.length === 0 && photo === null
   const change = (latest: readonly ChangeDraft[]) => {
     if (suggestion.isPending) return
     setDrafts(latest)
     suggestion.reset()
   }
+  const changePhoto = (step: () => void) => {
+    if (suggestion.isPending) return
+    suggestion.reset()
+    step()
+  }
+  const pressPhoto = () => changePhoto(photo === null ? better.aim : better.dropPhoto)
   const check = () => {
     if (suggestion.isPending) return
     setChecked(drafts)
     const isReady = drafts.every((draft) => problemOf(draft, beer, texts) === undefined)
-    setIsWarned(isReady && drafts.length > 0)
+    setIsWarned(isReady && !isEmpty)
   }
   const send = () => {
     setIsWarned(false)
-    suggestion.mutate(drafts.map(changeIn).filter((right) => right !== null))
+    suggestion.mutate({
+      photo: photo?.file,
+      corrections: drafts.map(changeIn).filter((right) => right !== null),
+    })
   }
   return (
     <>
@@ -88,15 +117,20 @@ export function SuggestChange({ beer }: { readonly beer: CollectedBeer }) {
       >
         <div ref={answers} className={styles.answers}>
           <ChipGroup
-            title={suggestChange.wrong}
-            problem={
-              drafts.length === 0 && checked !== null ? suggestChange.nothingChosen : undefined
+            title={suggestChange.what}
+            problem={isEmpty && checked !== null ? suggestChange.nothingChosen : undefined}
+            options={CHOICES}
+            nameOf={(choice) => suggestChange.fields[choice]}
+            isSelected={(choice) =>
+              choice === 'photo' ? photo !== null : drafts.some(({ field }) => field === choice)
             }
-            options={CHANGEABLE_FIELDS}
-            nameOf={(field) => suggestChange.fields[field]}
-            isSelected={(field) => drafts.some((draft) => draft.field === field)}
-            onPress={(field) => change(toggled(drafts, field, beer))}
+            onPress={(choice) =>
+              choice === 'photo' ? pressPhoto() : change(toggled(drafts, choice, beer))
+            }
           />
+          {photo !== null && (
+            <BetterPhoto address={photo.address} onRetake={() => changePhoto(better.aim)} />
+          )}
           {drafts.map((draft) => (
             <RightValue
               key={draft.field}

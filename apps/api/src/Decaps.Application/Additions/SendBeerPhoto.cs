@@ -32,7 +32,7 @@ public sealed class SendBeerPhoto(
             return PhotoResult.Blocked;
         }
 
-        if (await additions.HasPhotoToKeepAsync(member, beer, format, cancellationToken))
+        if (await IsSentTwiceAsync(member, beer, format, photo, cancellationToken))
         {
             return PhotoResult.Sent;
         }
@@ -45,6 +45,16 @@ public sealed class SendBeerPhoto(
 
         return await SaveToTheEndAsync(member, beer, photographed, photo, limit);
     }
+
+    private async Task<bool> IsSentTwiceAsync(
+        MemberId member,
+        BeerId beer,
+        BeerFormat format,
+        Photo photo,
+        CancellationToken cancellationToken) =>
+        await additions.FindPhotoToKeepAsync(member, beer, format, cancellationToken) is { } last
+        && await photos.ReadAsync(last, cancellationToken) is { } kept
+        && kept.Content.Span.SequenceEqual(photo.Content.Span);
 
     private async Task<PhotoResult> SaveToTheEndAsync(
         MemberId member,

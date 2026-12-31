@@ -24,7 +24,7 @@ public interface IAdditionStore
 
     Task<AdditionOutcome> AddFoundAsync(Addition found, AdditionLimit limit, CancellationToken cancellationToken);
 
-    Task<bool> HasPhotoToKeepAsync(MemberId member, BeerId beer, BeerFormat format, CancellationToken cancellationToken);
+    Task<PhotoName?> FindPhotoToKeepAsync(MemberId member, BeerId beer, BeerFormat format, CancellationToken cancellationToken);
 
     Task<PhotoName?> FindPhotoAsync(MemberId member, BeerId beer, BeerFormat format, CancellationToken cancellationToken);
 }

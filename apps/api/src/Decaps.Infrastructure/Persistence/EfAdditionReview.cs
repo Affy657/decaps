@@ -103,6 +103,9 @@ public sealed class EfAdditionReview(DecapsDbContext context, TimeProvider time)
             {
                 var poor = await context.SentPhotos()
                     .Where(sent => sent.Addition.BeerId == beer && sent.Format == format)
+                    .Where(sent => sent.Addition.Status == ReviewStatus.ToCheck
+                        || !context.Beers.Any(shown =>
+                            shown.Id == beer && shown.Photos.Any(photo => photo.Format == format)))
                     .Select(sent => sent.Addition)
                     .ToListAsync(cancellationToken);
                 var now = time.GetUtcNow();

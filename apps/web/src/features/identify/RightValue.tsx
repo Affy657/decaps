@@ -1,8 +1,8 @@
+import { writtenOn, type ChangeableField, type ChangeDraft } from '@/features/collection/beerChange'
+import type { CollectedBeer } from '@/features/collection/collectedBeer'
+import { FactField } from '@/features/collection/FactField'
 import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { writtenOn, type ChangeableField, type ChangeDraft } from './beerChange'
-import type { CollectedBeer } from './collectedBeer'
-import { FactField } from './FactField'
 
 function factOn(beer: CollectedBeer, field: ChangeableField, { beer: words }: Texts) {
   if (field === 'color' && beer.color !== null) return words.colors[beer.color]

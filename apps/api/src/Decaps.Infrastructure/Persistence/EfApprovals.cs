@@ -26,7 +26,23 @@ public sealed class EfApprovals(DecapsDbContext context, TimeProvider time) : IA
             from sent in WaitingSince(context.Additions, since).WithFormat(context)
             join beer in context.Beers on sent.Addition.BeerId equals (BeerId?)beer.Id
             orderby sent.Addition.AddedAt, sent.Addition.Id
-            select new { sent.Addition.Id, sent.Addition.MemberId, sent.Addition.IsPhoto, sent.Format, Beer = beer })
+            select new
+            {
+                sent.Addition.Id,
+                sent.Addition.MemberId,
+                sent.Addition.IsPhoto,
+                sent.Format,
+                Beer = beer,
+                IsRewarded = !context.Additions.Any(earlier =>
+                    earlier.IsPhoto
+                    && earlier.Status == ReviewStatus.Approved
+                    && earlier.MemberId == sent.Addition.MemberId
+                    && earlier.Gtin == sent.Addition.Gtin
+                    && (earlier.TypedName != null) == (sent.Addition.TypedName != null)
+                    && (earlier.DecidedAt < sent.Addition.DecidedAt
+                        || (earlier.DecidedAt == sent.Addition.DecidedAt
+                            && earlier.AddedAt < sent.Addition.AddedAt))),
+            })
             .ToListAsync(cancellationToken);
         var taken = new List<(MemberId, Notification)>();
         foreach (var approved in waiting)
@@ -40,7 +56,8 @@ public sealed class EfApprovals(DecapsDbContext context, TimeProvider time) : IA
                         ? new Notification.PhotoApproved(
                             approved.Beer.Id,
                             approved.Beer.Name,
-                            approved.Beer.PhotoOf(approved.Format) is not null)
+                            approved.Beer.PhotoOf(approved.Format) is not null,
+                            approved.IsRewarded)
                         : new Notification.AdditionApproved(approved.Beer.Id, approved.Beer.Name)));
             }
         }

@@ -4,6 +4,7 @@ using System.Text.Json;
 using AwesomeAssertions;
 using Decaps.Api.Additions;
 using Decaps.Api.Collections;
+using Decaps.Api.Notifications;
 using Decaps.Api.Reviews;
 using Decaps.Application.Additions;
 using Decaps.Application.Beers;
@@ -271,6 +272,49 @@ public sealed class MissingPhotoTests(PostgresApiFixture api) : IClassFixture<Po
     }
 
     [Fact]
+    public async Task Takes_a_better_photo_of_a_beer_that_has_one_and_shows_the_same_until_ours_is_ready()
+    {
+        await api.PhotographAsync(_beer, BeerFormat.Bottle33);
+        var before = await ReadBeerAsync(_adrien);
+
+        (await SendAsync(_adrien)).Should().Be(HttpStatusCode.NoContent);
+
+        (await ReadWaitingAsync()).Kind.Should().Be(AdditionKind.Photo);
+        (await ReadBeerAsync(_adrien)).Should().BeEquivalentTo(before);
+    }
+
+    [Fact]
+    public async Task Shows_its_author_the_better_photo_that_they_sent_last()
+    {
+        await SendAsync(_adrien);
+        var first = (await ReadBeerAsync(_adrien)).OwnPhotos.Single().Address;
+
+        (await SendBetterAsync(_adrien)).Should().Be(HttpStatusCode.NoContent);
+
+        (await CountPhotosAsync()).Should().Be(2);
+        (await ReadBeerAsync(_adrien)).OwnPhotos.Should().ContainSingle().Which.Address.Should().NotBe(first);
+    }
+
+    [Fact]
+    public async Task Gives_the_experience_of_a_photo_once_for_each_format()
+    {
+        using var phone = new FakeDevice();
+        await phone.RegisterAsync(_adrien);
+        var before = await ReadExperienceAsync();
+        await SendAsync(_adrien);
+        await DecideAsync("approval");
+        await SendBetterAsync(_adrien);
+
+        await DecideAsync("approval");
+
+        (await ReadExperienceAsync()).Should().Be(before + CatalogHelp.PhotoExperience);
+        await api.WaitForCalmAsync();
+        (await _adrien.ReadAsync<NotificationResponse[]>("/me/notifications"))
+            .Select(received => received.EarnedExperience)
+            .Should().Equal(0, CatalogHelp.PhotoExperience);
+    }
+
+    [Fact]
     public async Task Keeps_the_photo_to_check_when_its_code_is_detached()
     {
         await SendAsync(_adrien);
@@ -363,6 +407,12 @@ public sealed class MissingPhotoTests(PostgresApiFixture api) : IClassFixture<Po
     private async Task<HttpStatusCode> SendAsync(HttpClient member)
     {
         using var response = await PutAsync(member, SamplePhotos.Jpeg(1200, 1600));
+        return response.StatusCode;
+    }
+
+    private async Task<HttpStatusCode> SendBetterAsync(HttpClient member)
+    {
+        using var response = await PutAsync(member, SamplePhotos.Jpeg(1200, 1500));
         return response.StatusCode;
     }
 

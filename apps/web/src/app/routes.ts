@@ -226,7 +226,7 @@ const memberRoutes: RouteObject[] = [
     path: beerChangePath(':beerId'),
     ...named(({ suggestChange }) => suggestChange.title),
     lazy: async () => ({
-      Component: (await import('@/features/collection/SuggestChangePage')).SuggestChangePage,
+      Component: (await import('@/features/identify/SuggestChangePage')).SuggestChangePage,
     }),
   },
   {

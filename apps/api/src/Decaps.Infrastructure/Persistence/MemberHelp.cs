@@ -32,7 +32,11 @@ internal static class MemberHelp
                         collected.MemberId == member.Id && collected.IsDiscovery),
                     additions.Count(addition =>
                         addition.MemberId == member.Id && addition.Name == null && !addition.IsPhoto),
-                    additions.Count(addition => addition.MemberId == member.Id && addition.IsPhoto),
+                    additions
+                        .Where(addition => addition.MemberId == member.Id && addition.IsPhoto)
+                        .Select(addition => new { addition.Gtin, FoundTheBeer = addition.TypedName != null })
+                        .Distinct()
+                        .Count(),
                     context.CodeClaims.Count(claim =>
                         claim.MemberId == member.Id && claim.Status == ReviewStatus.Approved)
                     + context.ChangeRequests
