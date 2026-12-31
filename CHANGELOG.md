@@ -2,6 +2,14 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.57.1] - 2026-12-31
+
+### Changed
+
+- **A single notification for several approvals**: when beers, photos or facts that you sent are approved one after the other, your phone rings once, about ten minutes after the last one.
+- **The beers already in the catalog show above the keyboard**: the name goes up to the top of the screen as soon as they appear.
+- **Every beer of the brand shows under the name of a new beer**, instead of five at most, even when its variant is written another way.
+
 ## [0.57.0] - 2026-12-31
 
 ### Added

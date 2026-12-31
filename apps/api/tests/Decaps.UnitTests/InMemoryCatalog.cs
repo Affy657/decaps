@@ -69,15 +69,20 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
     public Task<IReadOnlySet<BeerId>> ReadHiddenFromAsync(MemberId reader, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlySet<BeerId>>(Hidden);
 
-    public Task<IReadOnlyList<Beer>> SearchAsync(
+    public Task<IReadOnlyList<MatchedBeer>> SearchAsync(
         string words,
         IReadOnlyCollection<BeerId> except,
         int limit,
         CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyList<Beer>>(
+        Task.FromResult<IReadOnlyList<MatchedBeer>>(
         [
             .. _beers
-                .Where(beer => beer.Name.Contains(words, StringComparison.Ordinal) && !except.Contains(beer.Id))
+                .Where(beer => !except.Contains(beer.Id))
+                .Select(beer => new MatchedBeer(
+                    beer,
+                    beer.Name.Contains(words, StringComparison.Ordinal),
+                    beer.Brand is { } brand && words.Contains(brand, StringComparison.Ordinal)))
+                .Where(match => match.IsLookAlike || match.IsOfNamedBrand)
                 .Take(limit),
         ]);
 

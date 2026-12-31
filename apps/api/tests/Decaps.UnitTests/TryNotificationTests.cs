@@ -46,6 +46,8 @@ public sealed class TryNotificationTests
         { NotificationKind.ChangeApproved, new Notification.ChangeApproved(Blonde.Id, Blonde.Name) },
     };
 
+    private static Notification Several => new Notification.SeveralApproved(NotificationKind.AdditionApproved, Count: 8);
+
     [Theory]
     [MemberData(nameof(Kinds), DisableDiscoveryEnumeration = true)]
     public async Task Sends_the_real_notification_to_the_phone_that_asks(NotificationKind kind, Notification expected)
@@ -61,7 +63,17 @@ public sealed class TryNotificationTests
 
     [Fact]
     public void Tries_every_kind_of_notification() =>
-        Kinds.Select(row => row.Data.Item2.GetType()).Should().BeEquivalentTo(typeof(Notification).GetNestedTypes());
+        Kinds.Select(row => row.Data.Item2.GetType()).Append(Several.GetType()).Should().BeEquivalentTo(typeof(Notification).GetNestedTypes());
+
+    [Fact]
+    public async Task Sends_the_notification_of_several_approvals()
+    {
+        _devices.Add(Adrien, Phone);
+
+        await TryAsync(NotificationKind.AdditionApproved, isSeveral: true);
+
+        _devices.Pushed.Should().Equal(new Pushed(Phone, Several, MemberLanguage.French));
+    }
 
     [Fact]
     public async Task Leaves_time_to_lock_the_phone()
@@ -121,7 +133,7 @@ public sealed class TryNotificationTests
             .Which.Notification.Should().Be(new Notification.AdditionApproved(amber.Id, amber.Name));
     }
 
-    private Task<NotificationTrial> TryAsync(NotificationKind kind) =>
+    private Task<NotificationTrial> TryAsync(NotificationKind kind, bool isSeveral = false) =>
         new TryNotification(
             _devices,
             _accounts,
@@ -129,5 +141,5 @@ public sealed class TryNotificationTests
             _catalog,
             _muted,
             new NotifyMember(_devices, _accounts, _muted, _received, _devices, _time),
-            _time).ExecuteAsync(Adrien.Id, kind);
+            _time).ExecuteAsync(Adrien.Id, kind, isSeveral);
 }

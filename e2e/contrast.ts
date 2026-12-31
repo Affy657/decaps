@@ -227,13 +227,21 @@ function worstContrast(painted: PaintedText): number {
 }
 
 async function photograph(page: Page, textColor: string): Promise<string> {
-  const picture = await page.screenshot({
-    fullPage: true,
-    scale: 'css',
-    animations: 'disabled',
-    style: paintTextIn(textColor),
+  const paint = await page.addStyleTag({ content: paintTextIn(textColor) })
+  await waitForPaint(page)
+  const picture = await page.screenshot({ fullPage: true, scale: 'css', animations: 'disabled' })
+  await paint.evaluate((style) => {
+    if (style instanceof Element) style.remove()
   })
   return picture.toString('base64')
+}
+
+async function waitForPaint(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    for (let frame = 0; frame < 2; frame += 1) {
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+    }
+  })
 }
 
 export async function backgroundOf(element: Locator): Promise<Color> {

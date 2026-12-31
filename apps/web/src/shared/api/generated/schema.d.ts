@@ -2515,6 +2515,8 @@ export interface components {
         };
         NotificationTrialBody: {
             kind: components["schemas"]["NotificationKind"];
+            /** @default false */
+            isSeveral: boolean;
         };
         NotificationTrialResponse: {
             /** Format: int32 */
@@ -3169,6 +3171,7 @@ export interface operations {
                 search?: string;
                 alcoholFree?: boolean;
                 code?: string;
+                wholeBrand?: boolean;
             };
             header?: never;
             path?: never;

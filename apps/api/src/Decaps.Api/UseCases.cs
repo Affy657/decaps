@@ -88,6 +88,7 @@ internal static class UseCases
             .AddScoped<ShowProfilePhoto>()
             .AddScoped<StartGoogleSignIn>()
             .AddScoped<StartPasskeySignIn>()
+            .AddScoped<TellApprovals>()
             .AddScoped<TryNotification>()
             .AddScoped<UndoFact>()
             .AddScoped<WelcomeMember>()

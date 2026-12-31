@@ -48,7 +48,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0040](0040-signed-in-devices.md) | A member sees and closes their sessions | Accepted |
 | [0041](0041-blood-alcohol-estimate.md) | The blood alcohol estimate stays on the phone and never clears anyone to drive | Accepted |
 | [0042](0042-google-watches-the-backup-and-the-database.md) | Google Cloud watches the backup and the hours of the database | Accepted |
-| [0043](0043-versions-without-asking-until-the-beta.md) | Until the beta opens, versions go online without asking | Accepted, until the beta opens |
+| [0043](0043-versions-without-asking-until-the-beta.md) | Until the beta opens, versions go online without asking | Replaced by 0091 |
 | [0044](0044-email-about-a-new-device.md) | An email about a new device, within a limit | Accepted |
 | [0045](0045-discover-a-beer-of-the-catalog.md) | The first member who adds a beer of the catalog discovers it | Accepted, its XP changed by 0086 |
 | [0046](0046-ask-members-for-missing-photos.md) | Members send the photo that a beer of the catalog misses | Accepted, completed by 0087 |
@@ -96,6 +96,8 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0088](0088-a-page-leads-out-of-the-browsers-of-other-apps.md) | A page leads out of the browsers of other apps | Accepted |
 | [0089](0089-a-can-written-ahead-is-found-by-its-first-scan.md) | A can written ahead is found by its first scan | Accepted |
 | [0090](0090-one-window-offers-to-install-the-app.md) | One window offers to install the app | Accepted |
+| [0091](0091-versions-without-asking-during-the-beta.md) | During the beta, versions go online without asking | Accepted, for the whole beta |
+| [0092](0092-one-notification-for-approvals-that-follow-each-other.md) | One notification for approvals that follow each other | Accepted |
 
 ## Format
 

@@ -414,6 +414,7 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
         await ApproveAsync(change, BeerField.AlcoholByVolume);
         await ApproveAsync(change, BeerField.AlcoholByVolume);
 
+        await api.WaitForCalmAsync();
         var shown = phone.ShownBy(api.Push).Should().ContainSingle().Subject;
         shown.GetProperty("title").GetString()
             .Should().Be("Ton info sur Postiche Lune est validée, merci");

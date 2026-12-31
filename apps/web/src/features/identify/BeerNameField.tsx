@@ -30,7 +30,7 @@ export function BeerNameField({
 }: BeerNameFieldProps) {
   const { identify } = useTexts()
   return (
-    <div>
+    <div className={styles.named}>
       <Field
         label={identify.name}
         hint={beer.knownBeer === null ? undefined : knownHint}

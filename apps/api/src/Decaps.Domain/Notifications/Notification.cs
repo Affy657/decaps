@@ -32,6 +32,9 @@ public abstract record Notification
     public sealed record ChangeApproved(BeerId Beer, string Name)
         : Notification(NotificationKind.ChangeApproved, from: null, Beer);
 
+    public sealed record SeveralApproved(NotificationKind First, int Count)
+        : Notification(First, from: null, about: null);
+
     public sealed record BeerReceived(NotificationSender Sender, BeerId Beer, string? CheckedName)
         : Notification(NotificationKind.BeerReceived, Sender, Beer);
 

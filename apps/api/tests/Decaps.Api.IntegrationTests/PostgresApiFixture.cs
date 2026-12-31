@@ -61,6 +61,8 @@ public sealed class PostgresApiFixture(PostgresServer server) : IAsyncLifetime
 
     public FakePushService Push { get; } = new();
 
+    public AheadTime ApprovalTime { get; } = new();
+
     public WrittenLogs Logs { get; } = new();
 
     internal InMemoryPhotoStore Photos { get; } = new();
@@ -472,6 +474,19 @@ public sealed class PostgresApiFixture(PostgresServer server) : IAsyncLifetime
             .SingleAsync(TestContext.Current.CancellationToken);
     }
 
+    public async Task WaitForCalmAsync()
+    {
+        ApprovalTime.Pass(ApprovalsToTell.Calm);
+        await WatchHealthAsync();
+    }
+
+    public async Task WatchHealthAsync()
+    {
+        using var client = CreateClient();
+        using var watched = await client.GetAsync(new Uri("/health", UriKind.Relative), TestContext.Current.CancellationToken);
+        watched.EnsureSuccessStatusCode();
+    }
+
     public IServiceScope CreateScope() => Factory.Services.CreateScope();
 
     public async Task<TResult> InDatabaseAsync<TResult>(Func<DecapsDbContext, Task<TResult>> act)
@@ -532,6 +547,7 @@ public sealed class PostgresApiFixture(PostgresServer server) : IAsyncLifetime
                     services.AddSingleton<ISignInAlertSender>(Alerts);
                     services.AddSingleton<IPhotoStore>(Photos);
                     services.AddSingleton<IWebPage, SampleWebPage>();
+                    services.AddSingleton(new ApprovalsToTell(ApprovalTime));
                     services.AddHttpClient<IGoogleAccounts, GoogleAccounts>()
                         .ConfigurePrimaryHttpMessageHandler(() => Google);
                     services.AddHttpClient<IPushSender, WebPushSender>()
