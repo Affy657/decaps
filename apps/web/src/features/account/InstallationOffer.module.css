@@ -1,0 +1,78 @@
+.window {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: calc(var(--space-5) + var(--safe-top)) var(--space-5)
+    calc(var(--space-5) + var(--safe-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+}
+
+.window::backdrop {
+  background: transparent;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  background: var(--color-scrim);
+  cursor: pointer;
+  animation: darken var(--duration-sheet) var(--ease-standard) backwards;
+}
+
+.panel {
+  position: relative;
+  width: 100%;
+  max-width: var(--pop-up-max-width);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-hard-lg);
+  overflow: hidden;
+  animation: land var(--duration-sheet) var(--ease-land) backwards;
+}
+
+.close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+}
+
+.words {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  text-align: center;
+}
+
+.title {
+  font: var(--font-heading-sm);
+  text-wrap: balance;
+}
+
+.promise {
+  padding-bottom: var(--space-1);
+  font-weight: var(--font-weight-bold);
+  text-wrap: balance;
+}
+
+@keyframes darken {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}

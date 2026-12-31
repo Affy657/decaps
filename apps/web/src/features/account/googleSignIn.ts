@@ -7,6 +7,7 @@ import { openGoogleSession } from './accountApi'
 import { readInvitation } from './invitation'
 import { arrivalPath } from './inviter'
 import { forgetPhoneOfLastMember } from './lastMember'
+import { expectInstallationOffer } from './installationOffer'
 import { expectPasskeyOffer } from './passkeyOffer'
 import { forgetPendingCode } from './pendingCode'
 import { hashScreenKey, readOrCreateScreenKey } from './screenKey'
@@ -41,6 +42,7 @@ async function openSessionWith(code: string, screenKey: string) {
     forgetSignUp()
     forgetPhoneOfLastMember()
     expectPasskeyOffer()
+    expectInstallationOffer()
     return replace(arrivalPath())
   } catch (error) {
     return backHome(toGoogleProblem(error instanceof ApiError ? error.code : null))

@@ -1344,6 +1344,8 @@ export const fr = {
       },
       account: {
         welcomeTour: 'Tour de l’appli',
+        installationOnIphone: 'Installation proposée, sur iPhone',
+        installationOnAndroid: 'Installation proposée, sur Android',
         passkeyOffer: 'Passkey proposée',
         passkeyOfferFailed: 'Passkey proposée, création en panne',
         noPasskey: 'Aucune passkey',
