@@ -1,7 +1,7 @@
 import { ShieldCheck } from 'lucide-react'
-import { SettingsLink } from '@/features/account/SettingsRow'
 import { useProfile } from '@/features/account/useProfile'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { SettingsLink } from '@/shared/page/SettingsRow'
 import { PATHS } from '@/shared/paths'
 import { CountCap } from './CountCap'
 import { isProofMissing } from './recentProof'

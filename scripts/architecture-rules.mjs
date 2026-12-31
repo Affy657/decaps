@@ -1,16 +1,16 @@
 import { posix } from 'node:path'
 
-const FEATURE_EDGES = {
+export const FEATURE_EDGES = {
   account: ['beers'],
-  admin: ['account', 'beers', 'breweries', 'extras', 'friends', 'identify'],
+  admin: ['account', 'beers', 'breweries', 'extras', 'identify'],
   beers: [],
-  breweries: ['beers', 'collection', 'friends'],
+  breweries: ['beers', 'collection'],
   collection: ['beers', 'outage'],
   extras: ['beers', 'collection', 'outage'],
-  feedback: ['account', 'friends', 'profile'],
+  feedback: ['profile'],
   game: ['collection'],
   friends: ['account', 'beers', 'collection', 'extras', 'notifications', 'profile'],
-  map: ['beers', 'breweries', 'collection', 'friends'],
+  map: ['beers', 'breweries', 'collection'],
   notifications: ['beers'],
   outage: ['beers'],
   profile: ['account', 'beers', 'collection', 'extras', 'notifications', 'outage'],
@@ -30,8 +30,7 @@ const FEATURE_EDGES = {
     'notifications',
     'series',
   ],
-  styles: ['collection', 'friends'],
-  tools: ['account', 'beers', 'collection', 'friends'],
+  tools: ['beers', 'collection'],
   welcome: ['beers', 'collection', 'scan', 'series'],
 }
 
@@ -108,6 +107,22 @@ export function findImportViolations(path, source) {
   return [...source.matchAll(IMPORT_TARGET)]
     .map(([, target]) => importProblem(path, from, target))
     .filter((problem) => problem !== null)
+}
+
+export function findUnusedEdges(sources, edges) {
+  const followed = new Set(
+    sources.flatMap(({ path, source }) =>
+      [...source.matchAll(IMPORT_TARGET)].map(([, target]) => {
+        const to = layerOf(resolveTarget(path, target) ?? '')
+        return `${layerOf(path)?.feature} ${to?.feature}`
+      }),
+    ),
+  )
+  return Object.entries(edges).flatMap(([feature, targets]) =>
+    targets
+      .filter((target) => !followed.has(`${feature} ${target}`))
+      .map((target) => `${feature} no longer imports ${target}`),
+  )
 }
 
 function sharedComponentsUsedIn(area, sources) {

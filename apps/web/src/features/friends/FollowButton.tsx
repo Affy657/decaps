@@ -1,10 +1,10 @@
 import { UserCheck } from 'lucide-react'
-import { Problem } from '@/features/account/Problem'
 import type { MemberSummary } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { Problem } from '@/shared/page/Problem'
 import styles from './FollowButton.module.css'
 import { useToggleFollow } from './useFriends'
 

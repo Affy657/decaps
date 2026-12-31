@@ -1,9 +1,9 @@
 import type { UseMutationResult } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
-import { Problem } from '@/features/account/Problem'
 import { Button } from '@/shared/components/Button/Button'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { Problem } from '@/shared/page/Problem'
 import styles from './ConfirmedAction.module.css'
 
 type ConfirmedActionProps = {

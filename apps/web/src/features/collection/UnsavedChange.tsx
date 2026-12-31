@@ -3,9 +3,9 @@ import { WifiOff } from 'lucide-react'
 import { findNetwork } from '@/shared/api/findNetwork'
 import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
+import styles from '@/shared/page/Notice.module.css'
 import type { Change } from './collectionChanges'
 import { formatInSentence } from './formatName'
-import styles from './Notice.module.css'
 import { useUnsavedChange } from './useUnsavedChange'
 
 function sentenceOf(change: Change, texts: Texts): string {

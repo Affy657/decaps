@@ -8,7 +8,28 @@ import {
   findMissingSpecimens,
   findUndocumentedComponents,
   findUnknownTokens,
+  findUnusedEdges,
 } from './architecture-rules.mjs'
+
+describe('findUnusedEdges', () => {
+  const edges = { beers: [], scan: ['beers'] }
+
+  it('accepts an edge that one file follows', () => {
+    const sources = [
+      { path: 'src/features/scan/a.ts', source: "import { x } from '@/features/beers/x'" },
+    ]
+    assert.deepEqual(findUnusedEdges(sources, edges), [])
+  })
+
+  it('refuses an edge that no file follows', () => {
+    const sources = [
+      { path: 'src/features/scan/a.ts', source: "import { x } from '@/shared/x'" },
+      { path: 'src/features/beers/a.ts', source: "import { x } from '@/features/beers/x'" },
+      { path: 'src/app/a.ts', source: "import { x } from '@/features/beers/x'" },
+    ]
+    assert.deepEqual(findUnusedEdges(sources, edges), ['scan no longer imports beers'])
+  })
+})
 
 describe('findComments', () => {
   it('finds line and block comments with their line', () => {

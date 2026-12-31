@@ -1,8 +1,8 @@
 import { Bell } from 'lucide-react'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { SettingsLink } from '@/shared/page/SettingsRow'
 import { PATHS } from '@/shared/paths'
 import { ADDITION_KINDS, FRIEND_KINDS } from './notificationKinds'
-import { SettingsLink } from './SettingsRow'
 import { useMutedNotifications } from './useMutedNotifications'
 import { useNotifications } from './useNotifications'
 

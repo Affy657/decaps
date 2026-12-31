@@ -1,12 +1,12 @@
 import { Camera, Image, Trash2, type LucideIcon } from 'lucide-react'
 import { useState, type ChangeEvent } from 'react'
-import { Problem } from '@/features/account/Problem'
 import { useRemovePhoto, useReplacePhoto } from '@/features/account/useProfile'
 import { Card } from '@/shared/components/Card/Card'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { Problem } from '@/shared/page/Problem'
 import styles from './PhotoSetting.module.css'
 
 type PictureInputProps = {

@@ -1,10 +1,10 @@
 import { Bell } from 'lucide-react'
 import { ADDITION_KINDS, FRIEND_KINDS } from '@/features/account/notificationKinds'
-import { Problem } from '@/features/account/Problem'
-import { SettingsRow } from '@/features/account/SettingsRow'
 import { isProofMissing } from '@/features/admin/recentProof'
 import { Button } from '@/shared/components/Button/Button'
 import type { PageTexts } from '@/shared/i18n/pageTexts'
+import { Problem } from '@/shared/page/Problem'
+import { SettingsRow } from '@/shared/page/SettingsRow'
 import styles from './SimulationSheet.module.css'
 import { useNotificationTrial } from './useNotificationTrial'
 

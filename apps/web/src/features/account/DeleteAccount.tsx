@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Button } from '@/shared/components/Button/Button'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { Problem } from '@/shared/page/Problem'
 import styles from './DeleteAccount.module.css'
-import { Problem } from './Problem'
 import { useDeleteAccount, useProfile } from './useProfile'
 
 export function DeleteAccount() {

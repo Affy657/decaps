@@ -4,9 +4,9 @@ import { Button } from '@/shared/components/Button/Button'
 import { Field } from '@/shared/components/Field/Field'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { Problem } from '@/shared/page/Problem'
 import styles from './form.module.css'
 import { InvitationReminder } from './InvitationReminder'
-import { Problem } from './Problem'
 import { useSecondsUntil } from '@/shared/useSecondsUntil'
 
 const CODE_LENGTH = 6
