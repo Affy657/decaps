@@ -112,7 +112,7 @@ export function fullNameOf(draft: Draft, alcoholFree: string): string {
 
 const readOn = (typed: string) => (isBlank(typed) ? null : keptBeerName(typed))
 
-type Sent = 'gtin' | 'scanId' | 'photo'
+type Sent = 'gtin' | 'scanId' | 'photo' | 'backPhoto'
 type Content = Omit<Addition, Sent> | Omit<UnknownExtra, Sent>
 
 export function contentOf(draft: Draft, alcoholFree: string): Content | null {

@@ -183,6 +183,7 @@ Being on the admin list is not enough: the admin of this table passed the second
 |---|---|---|---|---|---|
 | `GET /admin/reviews` | 401 | 404 | 403 | 404 | yes |
 | `GET /admin/additions/{addition}/photo` | 401 | 404 | 403 | 404 | yes |
+| `GET /admin/additions/{addition}/back-photo` | 401 | 404 | 403 | 404 | yes |
 | `PUT /admin/additions/{addition}/approval` | 401 | 404 | 403 | 404 | yes |
 | `PUT /admin/additions/{addition}/rejection` | 401 | 404 | 403 | 404 | yes |
 | `GET /admin/extra-additions/{extraAddition}/photo` | 401 | 404 | 403 | 404 | yes |

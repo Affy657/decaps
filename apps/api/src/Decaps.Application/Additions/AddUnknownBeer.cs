@@ -112,19 +112,34 @@ public sealed class AddUnknownBeer(
         AdditionLimit limit,
         DateTimeOffset now)
     {
-        var photo = PhotoName.Generate();
-        await additions.AnnouncePhotoAsync(photo, now, CancellationToken.None);
-        await photos.SaveAsync(photo, request.Photo, CancellationToken.None);
-        var sent = entryOf(new Submission(request.Member, request.Code, request.Format, photo, now));
+        var photo = await StoreAsync(request.Photo, now);
+        PhotoName? backPhoto = request.BackPhoto is null ? null : await StoreAsync(request.BackPhoto, now);
+        var sent = entryOf(new Submission(request.Member, request.Code, request.Format, photo, now, backPhoto));
         var outcome = sent.Code is null
             ? await additions.AddFoundAsync(sent.Addition, limit, CancellationToken.None)
             : await additions.AddUnlessTooManyAsync(sent.Addition, sent.Code, sent.NewBeer, limit, CancellationToken.None);
         if (outcome != AdditionOutcome.Added)
         {
-            await photos.EraseAsync(photo, CancellationToken.None);
+            await EraseAsync(photo, backPhoto);
         }
 
         return outcome;
+    }
+
+    private async Task<PhotoName> StoreAsync(Photo photo, DateTimeOffset now)
+    {
+        var name = PhotoName.Generate();
+        await additions.AnnouncePhotoAsync(name, now, CancellationToken.None);
+        await photos.SaveAsync(name, photo, CancellationToken.None);
+        return name;
+    }
+
+    private async Task EraseAsync(params IEnumerable<PhotoName?> names)
+    {
+        foreach (var name in names.OfType<PhotoName>())
+        {
+            await photos.EraseAsync(name, CancellationToken.None);
+        }
     }
 
     private async Task SuggestStrengthAsync(AdditionRequest request, Beer writtenAhead)

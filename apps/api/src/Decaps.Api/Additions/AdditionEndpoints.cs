@@ -21,7 +21,7 @@ public static class AdditionEndpoints
         routes.MapPost("/codes", AddAsync)
             .WithName("AddUnknownBeer")
             .Accepts<AdditionForm>(MediaTypeNames.Multipart.FormData)
-            .WithMetadata(new RequestSizeLimitAttribute(SentPhotos.MaximumWeight))
+            .WithMetadata(new RequestSizeLimitAttribute(SentPhotos.MaximumWeightOfBothSides))
             .ProducesApiProblem(StatusCodes.Status400BadRequest)
             .ProducesApiProblem(StatusCodes.Status401Unauthorized)
             .ProducesApiProblem(StatusCodes.Status403Forbidden)
@@ -69,12 +69,12 @@ public static class AdditionEndpoints
             return Refuse(ErrorCode.InvalidBeerName);
         }
 
-        if (await form.Photo.ReadPhotoAsync(cancellationToken) is not { } photo)
+        if (await ReadPhotosAsync(form, cancellationToken) is not var (photo, backPhoto))
         {
             return Refuse(ErrorCode.InvalidPhoto);
         }
 
-        var request = new AdditionRequest(user.GetMemberId(), new ScanId(form.ScanId), code, form.Format, beer, photo);
+        var request = new AdditionRequest(user.GetMemberId(), new ScanId(form.ScanId), code, form.Format, beer, photo, backPhoto);
         return await addUnknownBeer.ExecuteAsync(request, cancellationToken) switch
         {
             AdditionResult.Scanned scanned => TypedResults.Ok(ScanResponse.From(scanned.Scan)),
@@ -128,6 +128,15 @@ public static class AdditionEndpoints
             PhotoResult.TooMany => ApiProblems.Problem(StatusCodes.Status429TooManyRequests, ErrorCode.TooManyAdditions),
             var sent => ApiAnswers.DoneOrNotFound(sent == PhotoResult.Sent),
         };
+    }
+
+    private static async Task<(Photo Photo, Photo? BackPhoto)?> ReadPhotosAsync(
+        AdditionForm form,
+        CancellationToken cancellationToken)
+    {
+        var photo = await form.Photo.ReadPhotoAsync(cancellationToken);
+        var backPhoto = form.BackPhoto is null ? null : await form.BackPhoto.ReadPhotoAsync(cancellationToken);
+        return photo is null || (form.BackPhoto is not null && backPhoto is null) ? null : (photo, backPhoto);
     }
 
     private static ProblemHttpResult Refuse(ErrorCode code) => ApiProblems.Problem(StatusCodes.Status400BadRequest, code);

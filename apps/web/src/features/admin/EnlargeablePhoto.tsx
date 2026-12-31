@@ -9,18 +9,23 @@ import { useAdminTexts } from './useAdminTexts'
 type EnlargeablePhotoProps = {
   readonly photo: string
   readonly name: string
+  readonly side?: 'front' | 'back'
 }
 
-export function EnlargeablePhoto({ photo, name }: EnlargeablePhotoProps) {
+export function EnlargeablePhoto({ photo, name, side = 'front' }: EnlargeablePhotoProps) {
   const { common } = useTexts()
   const admin = useAdminTexts()
+  const { enlarge, sent } =
+    side === 'front'
+      ? { enlarge: admin.enlargePhoto, sent: admin.sentPhoto }
+      : { enlarge: admin.enlargeBackPhoto, sent: admin.sentBackPhoto }
   const [open, setOpen] = useState(false)
   return (
     <>
       <button
         type="button"
         className={styles.small}
-        aria-label={admin.enlargePhoto}
+        aria-label={enlarge}
         onClick={() => setOpen(true)}
       >
         <AdditionPhoto photo={photo} />
@@ -29,7 +34,7 @@ export function EnlargeablePhoto({ photo, name }: EnlargeablePhotoProps) {
         </span>
       </button>
       <Sheet open={open} title={name} closeLabel={common.close} onClose={() => setOpen(false)}>
-        <img className={styles.large} src={photo} alt={admin.sentPhoto} />
+        <img className={styles.large} src={photo} alt={sent} />
       </Sheet>
     </>
   )

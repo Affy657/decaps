@@ -35,6 +35,7 @@ import {
   chooseSuggestion,
   openCanEntry,
   openEntry,
+  openEntryWithBothSides,
   openLookAlike,
   openNotOwned,
   openOtherFormatOwned,
@@ -45,6 +46,7 @@ import {
   sendCan,
   sendFirstBeer,
   suggestBeers,
+  turnBeerAround,
 } from './scan'
 import { SECOND_CHECK_SCREENS } from './secondCheck'
 
@@ -288,6 +290,12 @@ export const SCREENS = [
     address: '/app/scan',
     name: 'the warning before a first beer leaves',
     open: sendFirstBeer,
+  },
+  { address: '/app/scan', name: 'taking the back of a new beer', open: turnBeerAround },
+  {
+    address: '/app/scan',
+    name: 'the entry of a new beer with both sides',
+    open: openEntryWithBothSides,
   },
   { address: '/app/scan', name: 'the entry of a new beer', open: openEntry },
   { address: '/app/scan', name: 'the beers suggested under a name', open: suggestBeers },

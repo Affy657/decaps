@@ -23,8 +23,10 @@ public static class AssistantTools
         A can that is not a beer, such as an energy drink, has its own list: list_extras_to_check, show_extra_photo and approve_extra. list_extras gives them all, and correct_extra corrects one already checked.
         approve_addition, approve_extra, correct_extra, replace_code, move_code and merge_beers change what the members have or see. The opposite change does not always undo them, and nothing undoes a merge.
         Decide these six alone, without asking in the chat, as soon as you have the proof of both the beer, or the can, and its barcode. Two close names prove nothing.
-        The photo of an addition proves which beer or which can it is, never its barcode: the same member sent both.
-        A barcode is proven by the page of a shop or of a brewery about this very can, by a known one that ends the same, or by the known ones of the same brand that start the same.
+        The photo of the front of an addition proves which beer or which can it is, never its barcode: the same member sent both.
+        The photo of the back also proves the barcode, only when its printed digits can be read there, are the ones of the addition, and the same photo names this very beer.
+        For the beer of a supermarket, the address on the back is often the one of the shop: a brewery is only the one that the can says brewed it.
+        Otherwise, a barcode is proven by the page of a shop or of a brewery about this very can, by a known one that ends the same, or by the known ones of the same brand that start the same.
         Look on the web for what you miss. When the proof is not there, change nothing and say what is missing. Then tell the person what you changed, and why.
         Settle an addition in this order: merge it if the catalog already has this beer, replace a misread barcode, then approve what is left.
         When a misread code and the right one are on two entries of the same beer, merge them first, then replace the code.

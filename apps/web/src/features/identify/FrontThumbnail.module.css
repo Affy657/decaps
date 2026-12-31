@@ -1,0 +1,25 @@
+.thumbnail {
+  position: relative;
+  display: grid;
+}
+
+.photo {
+  height: var(--shot-thumbnail-height);
+  aspect-ratio: 3 / 4;
+  border: var(--outline-width) solid var(--color-camera-text);
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.check {
+  position: absolute;
+  right: calc(-1 * var(--space-2));
+  bottom: calc(-1 * var(--space-2));
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+  padding: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-highlight);
+  color: var(--color-camera);
+  stroke-width: 4;
+}

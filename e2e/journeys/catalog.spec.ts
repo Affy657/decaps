@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 import { showToCamera } from '../camera'
-import { test } from './journey'
+import { test, uncapWhatIsNew } from './journey'
 import {
   ADMIN_STATE,
   MEMBER_STATE,
@@ -22,6 +22,8 @@ test('a member adds a beer that the catalog does not know, and the next scan fin
   await showToCamera(page, barcode)
   await signUp(page, 'Ajout')
   await photographUnknownCode(page)
+  await press(page, 'Prendre la photo')
+  await expect(page.getByRole('img', { name: 'Ta photo du dos' })).toBeVisible()
   await page.getByLabel('Nom de la bière').fill(beer)
   await page.getByLabel('Version').fill('Ambrée')
   await page.getByLabel('Degré').fill('5,5')
@@ -98,6 +100,7 @@ test('the admin merges a new beer with the one that the queue points out', async
   await expect(admin.getByRole('heading', { name: `Canular ${name}` })).toBeVisible()
   const home = await browser.newContext({ storageState: MEMBER_STATE })
   const member = await home.newPage()
+  await uncapWhatIsNew(member)
   await addBeer(member.request, name)
 
   await admin.goto('/app/admin/queues/newBeers')

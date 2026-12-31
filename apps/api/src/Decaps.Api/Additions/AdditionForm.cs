@@ -12,7 +12,8 @@ public sealed record AdditionForm(
     Guid? BeerId = null,
     string? Variant = null,
     string? AlcoholByVolume = null,
-    string? Origin = null)
+    string? Origin = null,
+    IFormFile? BackPhoto = null)
 {
     public static async ValueTask<AdditionForm?> BindAsync(HttpContext context) =>
         await context.ReadPhotoFormAsync() is { } form
@@ -28,7 +29,8 @@ public sealed record AdditionForm(
                 IdOf(form["beerId"]),
                 form["variant"],
                 form["alcoholByVolume"],
-                form["origin"])
+                form["origin"],
+                form.Files["backPhoto"])
             : null;
 
     private static Guid? IdOf(string? value)

@@ -9,7 +9,9 @@
 .picture {
   --frame-width: var(--facts-picture-width, var(--member-badge-size));
 
+  display: grid;
   flex: none;
+  gap: var(--space-3);
 }
 
 .words {

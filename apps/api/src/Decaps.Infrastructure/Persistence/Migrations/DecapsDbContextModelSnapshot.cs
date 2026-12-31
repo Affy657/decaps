@@ -37,6 +37,11 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("announced_at");
 
+                    b.Property<string>("BackPhoto")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("back_photo");
+
                     b.Property<Guid?>("BeerId")
                         .HasColumnType("uuid")
                         .HasColumnName("beer_id");

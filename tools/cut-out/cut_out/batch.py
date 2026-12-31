@@ -73,13 +73,14 @@ def beer_and_format_of(addition: dict) -> tuple[str, str]:
     return addition["beer"], addition["format"]
 
 
-def read_queue(folder: Path) -> list[BeerToPhotograph]:
+def read_queue(folder: Path) -> dict:
     queue = folder / "queue.json"
-    if not queue.exists():
-        return []
-    content = json.loads(queue.read_text(encoding="utf-8"))
-    known = {beer["id"]: beer for beer in content["beers"]}
-    sent = sorted((addition for addition in content["additions"] if addition["photo"]), key=beer_and_format_of)
+    return json.loads(queue.read_text(encoding="utf-8")) if queue.exists() else {"additions": [], "beers": []}
+
+
+def beers_of(queue: dict, folder: Path) -> list[BeerToPhotograph]:
+    known = {beer["id"]: beer for beer in queue["beers"]}
+    sent = sorted((addition for addition in queue["additions"] if addition["photo"]), key=beer_and_format_of)
     return [
         BeerToPhotograph(
             beer,
@@ -93,9 +94,10 @@ def read_queue(folder: Path) -> list[BeerToPhotograph]:
 
 
 def read_beers(folder: Path) -> list[BeerToPhotograph]:
-    sent = read_queue(folder)
-    known = {photo for beer in sent for photo in beer.photos}
-    alone = [file for file in sorted(folder.iterdir()) if is_a_source(file) and file not in known]
+    queue = read_queue(folder)
+    sent = beers_of(queue, folder)
+    named = {addition.get(side) for addition in queue["additions"] for side in ("photo", "backPhoto")}
+    alone = [file for file in sorted(folder.iterdir()) if is_a_source(file) and file.name not in named]
     return sent + [BeerToPhotograph(None, file.stem, [file]) for file in alone]
 
 

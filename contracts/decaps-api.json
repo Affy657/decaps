@@ -6040,6 +6040,60 @@
         }
       }
     },
+    "/admin/additions/{addition}/back-photo": {
+      "get": {
+        "tags": [
+          "ReviewEndpoints"
+        ],
+        "operationId": "ReadAdditionBackPhoto",
+        "parameters": [
+          {
+            "name": "addition",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/additions/{addition}/approval": {
       "put": {
         "tags": [
@@ -7512,6 +7566,16 @@
               "null",
               "string"
             ]
+          },
+          "backPhoto": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IFormFile"
+              }
+            ]
           }
         }
       },
@@ -7533,6 +7597,7 @@
           "member",
           "addedAt",
           "photo",
+          "backPhoto",
           "lookAlikes",
           "similarCode"
         ],
@@ -7575,6 +7640,12 @@
           },
           "photo": {
             "type": "string"
+          },
+          "backPhoto": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "lookAlikes": {
             "type": "array",

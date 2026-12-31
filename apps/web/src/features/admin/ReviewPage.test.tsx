@@ -76,6 +76,21 @@ describe('ReviewPage', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
+  it('enlarges the photo of the back, to read the barcode', async () => {
+    const backPhoto = '/api/admin/additions/addition-1/back-photo'
+    const { container } = review(additionWith({ backPhoto }))
+    await clickButton('Agrandir la photo du dos')
+    const sheet = within(screen.getByRole('dialog', { name: 'Canular Cerise' }))
+    expect(sheet.getByRole('img', { name: 'Photo du dos' })).toHaveAttribute('src', backPhoto)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('shows one photo when the member skipped the back', async () => {
+    review()
+    expect(await screen.findByRole('button', { name: 'Agrandir la photo' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Agrandir la photo du dos' })).toBeNull()
+  })
+
   it('shows who added the beer, and its barcode', async () => {
     const { container } = review()
     expect(await screen.findByRole('heading', { name: 'Corriger la fiche' })).toBeInTheDocument()
