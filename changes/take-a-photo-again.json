@@ -1,8 +1,0 @@
-{
-  "kind": "added",
-  "changelog": "**Take a poor photo again**: when your photo of a beer cannot be cut out, a label on it says so and opens the camera. Until the new one arrives, the others see the beer without a photo.",
-  "news": {
-    "fr": "Ta photo d’une bière est ratée ? Une étiquette te le dit sur sa page, et tu peux la reprendre.",
-    "en": "Your photo of a beer didn’t work out? A label on its page tells you, and you can take it again."
-  }
-}
