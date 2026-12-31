@@ -32,7 +32,7 @@ Write it short. The tests, the mockup and the review follow it:
 2. the edge cases: empty, duplicate, limit, no access, offline, double tap, slow server, French and English, data that already exists. For each text, number and list, the longest it can be and what the screen does then, see "Limits" in `.claude/rules/design.md`;
 3. what it leaves out;
 4. the acceptance criteria, one per behavior, each testable alone;
-5. the test cases to add to the blue flask: every edge case above that Adrien could not reach alone on his phone, see [web.md](../../rules/web.md#test-cases).
+5. the test cases to add to the blue flask: every edge case above that is hard to reach by hand, see [web.md](../../rules/web.md#test-cases).
 
 If the plan and the code settle everything, share the brief and continue. If a product choice remains: **STOP.** Do not bring back an idea that `docs/PLAN.md` lists as refused.
 

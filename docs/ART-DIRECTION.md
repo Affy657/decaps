@@ -33,7 +33,7 @@ The screen is a glass of beer. The foam carries the title, the beer carries the 
 | Black beers | `#1A0A04` |
 | Approved, kept, one of the profile colors | `#1F7A55` |
 
-Never pink or blue as a background. Blue has one meaning: the flask of the admin, `#1F6FD6`, which is only there to test and leaves before version 1.0.0.
+Never pink or blue as a background. Blue has one meaning: the flask of the admin, `#1F6FD6`, which is only there to test and never shows on the site online.
 
 ### Dark theme
 

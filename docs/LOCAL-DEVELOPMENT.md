@@ -33,6 +33,10 @@ pnpm run dev:phone
 
 Open the `Network` address displayed, on the same Wi-Fi, and accept the local certificate.
 
+## Trying a rare screen
+
+Sign in as `admin@example.com`, the admin of the local app: the code of the email is in `pnpm aspire logs api`. A blue flask then shows on every screen, and opens the cases that are hard to reach by hand, such as a suspended account or a limit reached. Nothing is saved, and the site online does not have it, see [0085](adr/0085-the-test-cases-stay-off-the-site.md).
+
 ## Verifying
 
 `pnpm run verify:quick` plays the fast checks, and a `pre-push` hook runs it before every push. `pnpm run verify <group>` plays one group of the CI, and `pnpm run verify:local` plays them all.
