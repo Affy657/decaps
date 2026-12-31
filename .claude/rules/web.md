@@ -17,7 +17,7 @@ Three layers in `apps/web/src`, held by `pnpm run check:architecture`:
 | `features` | one feature of the product | `shared`, and the features listed in `FEATURE_EDGES` |
 | `shared` | components, domain, API client, texts | `shared` |
 
-A new dependency between features is declared in `FEATURE_EDGES`, in `scripts/architecture-rules.mjs`.
+A new dependency between features is declared in `FEATURE_EDGES`, in `scripts/architecture-rules.mjs`. An edge that no file follows any more is refused too, so that the list shows what a feature really leans on.
 
 ## Code
 

@@ -1,21 +1,11 @@
 import { skipToken, useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
 import type { BeerSuggestion } from '@/shared/api/client'
 import type { Gtin } from '@/shared/domain/gtin'
+import { useSettled } from '@/shared/useSettled'
 import { searchBeers } from './additionApi'
 
-const TYPING_PAUSE_MS = 250
 const SHORTEST_SEARCH = 2
 const NOTHING: readonly BeerSuggestion[] = []
-
-function useSettled(value: string): string {
-  const [settled, setSettled] = useState(value)
-  useEffect(() => {
-    const timer = window.setTimeout(() => setSettled(value), TYPING_PAUSE_MS)
-    return () => window.clearTimeout(timer)
-  }, [value])
-  return settled
-}
 
 export function useSuggestions(
   typed: string,

@@ -30,7 +30,6 @@ const FEATURE_EDGES = {
     'notifications',
     'series',
   ],
-  styles: ['collection', 'friends'],
   tools: ['account', 'beers', 'collection', 'friends'],
   welcome: ['beers', 'collection', 'scan', 'series'],
 }
@@ -108,6 +107,22 @@ export function findImportViolations(path, source) {
   return [...source.matchAll(IMPORT_TARGET)]
     .map(([, target]) => importProblem(path, from, target))
     .filter((problem) => problem !== null)
+}
+
+export function findUnusedEdges(sources, edges = FEATURE_EDGES) {
+  const followed = new Set(
+    sources.flatMap(({ path, source }) =>
+      [...source.matchAll(IMPORT_TARGET)].map(([, target]) => {
+        const to = layerOf(resolveTarget(path, target) ?? '')
+        return `${layerOf(path)?.feature} ${to?.feature}`
+      }),
+    ),
+  )
+  return Object.entries(edges).flatMap(([feature, targets]) =>
+    targets
+      .filter((target) => !followed.has(`${feature} ${target}`))
+      .map((target) => `${feature} no longer imports ${target}`),
+  )
 }
 
 function sharedComponentsUsedIn(area, sources) {
