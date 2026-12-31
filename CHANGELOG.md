@@ -2,6 +2,17 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.55.1] - 2026-12-31
+
+### Changed
+
+- **Open on older iPhones**: from iOS 16.4 instead of 17.5, so an iPhone 8 or an iPhone X can use the app. The welcome tour, the feedback form and the choice of the favorites also fit small and sideways screens.
+
+### Fixed
+
+- **A smoother arrival**: a code that left while the network dropped can still be typed, the home says where to go with an account, the iPhone steps say to sign in again in the installed app, and Google stays away from the browsers of Messenger and Instagram, where it refuses to open.
+- **Steadier additions**: the first times and the tier of a beer show right after it is added, a tap on "Scan" no longer drops a beer being sent, and a product that is not a beer keeps its joke when the limit is reached.
+
 ## [0.55.0] - 2026-12-30
 
 ### Added
