@@ -3,10 +3,10 @@ import { problemText } from '@/shared/api/problem'
 import { vibrate } from '@/shared/feedback/vibrations'
 import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { NotificationsBlocked } from './deviceNotifications'
-import { PasskeyFailure } from './passkeyFailure'
+import { NotificationsBlocked } from '@/features/account/deviceNotifications'
+import { PasskeyFailure } from '@/features/account/passkeyFailure'
 import styles from './Problem.module.css'
-import { UnreadablePhoto } from './squarePhoto'
+import { UnreadablePhoto } from '@/features/account/squarePhoto'
 
 function textOf(error: Error, texts: Texts): string | undefined {
   if (error instanceof UnreadablePhoto) return texts.errors.invalidPhoto

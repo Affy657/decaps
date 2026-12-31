@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { chooseFeedback, isFeedbackOn, type Feedback } from '@/shared/feedback/feedbackChoice'
 import { canVibrate } from '@/shared/feedback/vibrations'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { SettingsToggle } from './SettingsRow'
+import { SettingsToggle } from '@/shared/page/SettingsRow'
 
 const ICONS = { sounds: Volume2, vibrations: Vibrate }
 

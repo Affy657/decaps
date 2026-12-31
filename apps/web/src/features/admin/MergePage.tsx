@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router'
-import { Loaded } from '@/features/friends/Loaded'
-import { Screen } from '@/features/friends/Screen'
+import { Loaded } from '@/shared/page/Loaded'
+import { Screen } from '@/shared/page/Screen'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { chosenBeer, mergePath, mergeStartOf, type MergeStart } from './adminPaths'

@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Problem } from '@/features/account/Problem'
 import { ArrangedBeers } from '@/features/collection/ArrangedBeers'
 import type { CollectedBeer, Collection } from '@/features/collection/collectedBeer'
 import type { Favorite } from '@/features/collection/collectionCache'
@@ -7,6 +6,7 @@ import { Button } from '@/shared/components/Button/Button'
 import { FoamEdge } from '@/shared/components/Foam/FoamEdge'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { Problem } from '@/shared/page/Problem'
 import styles from './ChooseFavorites.module.css'
 import { ChosenFavorites, type ChosenFavorite } from './ChosenFavorites'
 import {

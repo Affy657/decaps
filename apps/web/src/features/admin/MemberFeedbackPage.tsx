@@ -1,7 +1,7 @@
 import { useParams } from 'react-router'
-import { Problem } from '@/features/account/Problem'
 import type { FeedbackToCheck } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
+import { Problem } from '@/shared/page/Problem'
 import { GhostReviewedMember } from './GhostReviewedMember'
 import { ReviewedMember } from './ReviewedMember'
 import { ReviewScreen, type ReviewedProps } from './ReviewScreen'

@@ -4,8 +4,8 @@ import { useNavigate } from 'react-router'
 import { NotificationBell } from '@/features/notifications/NotificationBell'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { Screen } from '@/shared/page/Screen'
 import { PATHS } from '@/shared/paths'
-import { Screen } from './Screen'
 import { ShareMyLink } from './ShareMyLink'
 
 export function FindFriendButton() {
