@@ -99,10 +99,11 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
             duplicates = new[] { new { beer = duplicate.BeerId!.Value.Value, kept = beer.Value } },
             approved = new[] { newCode.Id.Value, added.Id.Value },
             rejected = new[] { unwanted.Id.Value },
+            retakes = new[] { new { beer = beer.Value, format = "can50" } },
         });
 
         summary.Should().Be("1 breweries saved, 1 beers completed, 1 infos told, 1 photos published, 0 logos published, "
-            + "1 duplicates merged, 2 additions approved, 1 rejected");
+            + "1 duplicates merged, 2 additions approved, 1 rejected, 1 photos to take again");
         var stored = (await api.FindBeerAsync(beer))!;
         stored.Name.Should().Be("Canular Cerise");
         stored.Color.Should().Be(BeerColor.Red);
@@ -226,6 +227,7 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
             duplicates = Array.Empty<object>(),
             approved = new[] { added.Id.Value },
             rejected = new[] { missing },
+            retakes = Array.Empty<object>(),
         });
 
         await publish.Should().ThrowAsync<InvalidDataException>().WithMessage($"Nothing published, NotFound: {missing}");
@@ -360,6 +362,23 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
         await halfTold.Should().ThrowAsync<InvalidDataException>().WithMessage($"Invalid story: {beer}");
     }
 
+    [Fact]
+    public async Task Asks_for_another_photo_of_a_beer()
+    {
+        var added = await AddNewBeerAsync("Canular Cerise");
+        var beer = added.BeerId!.Value.Value;
+
+        await PublishAsync(Decisions(approved: [added.Id.Value], retakes: [new { beer, format = "can50" }]));
+        var unknown = () => PublishAsync(Decisions(retakes: [new { beer, format = "bottle75" }]));
+
+        (await api.InDatabaseAsync(context => context.Additions
+            .Where(addition => addition.Id == added.Id)
+            .Select(addition => new { addition.Status, addition.IsPhotoToRetake })
+            .SingleAsync(TestContext.Current.CancellationToken)))
+            .Should().Be(new { Status = ReviewStatus.Approved, IsPhotoToRetake = true });
+        await unknown.Should().ThrowAsync<InvalidDataException>().WithMessage($"Nothing published, NotFound: *{beer}*");
+    }
+
     private static object Described(Guid id, string name) => new
     {
         id,
@@ -378,7 +397,8 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
         object[]? logos = null,
         object[]? beers = null,
         object[]? codes = null,
-        object[]? photos = null) => new
+        object[]? photos = null,
+        object[]? retakes = null) => new
         {
             breweries = breweries ?? [],
             beers = beers ?? [],
@@ -389,6 +409,7 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
             duplicates = duplicates ?? [],
             approved = approved ?? [],
             rejected = Array.Empty<Guid>(),
+            retakes = retakes ?? [],
         };
 
     private static object Completed(BeerId beer) => new

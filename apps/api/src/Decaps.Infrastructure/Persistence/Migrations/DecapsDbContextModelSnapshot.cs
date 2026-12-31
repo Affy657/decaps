@@ -61,6 +61,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_photo");
 
+                    b.Property<bool>("IsPhotoToRetake")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_photo_to_retake");
+
                     b.Property<Guid?>("MemberId")
                         .HasColumnType("uuid")
                         .HasColumnName("member_id");

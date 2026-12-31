@@ -79,7 +79,7 @@ public sealed class SeedCommandTests(PostgresApiFixture database) : IClassFixtur
         var folder = Directory.CreateTempSubdirectory("decaps-batch-").FullName;
         await File.WriteAllTextAsync(
             Path.Combine(folder, "publication.json"),
-            """{"breweries":[],"beers":[],"infos":[],"codes":[],"photos":[],"logos":[],"duplicates":[],"approved":[],"rejected":[]}""",
+            """{"breweries":[],"beers":[],"infos":[],"codes":[],"photos":[],"logos":[],"duplicates":[],"approved":[],"rejected":[],"retakes":[]}""",
             TestContext.Current.CancellationToken);
 
         var fetched = await RunBatchAsync("fetch", folder);

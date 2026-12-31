@@ -120,7 +120,7 @@ Approved on 2026-12-23.
 - Before a suggested change leaves, before the first missing fact that a member sends, and before their first addition, the app says that sending nonsense can earn a strike, what the first three do, and that an honest mistake risks nothing.
 - A suspended account is hidden, and deleted after 30 days if the admin does not take the strike back. Its address cannot sign up again for a year.
 
-**Sending a missing photo**: a format of the collection that has no photo offers to take one. The member sees it at once, and we cut it out before the others do, see [decision 0046](adr/0046-ask-members-for-missing-photos.md). A rejected photo leaves the beer in the collection.
+**Sending a missing photo**: a format of the collection that has no photo offers to take one. The member sees it at once, and we cut it out before the others do. When it cannot be cut out, the app asks for another one, see [decision 0086](adr/0086-ask-for-another-photo.md) and [decision 0046](adr/0046-ask-members-for-missing-photos.md). A rejected photo leaves the beer in the collection.
 
 **Sending a missing fact**: the page of a beer of the collection lists what it misses among its strength, its color, its style and its photo, and each one opens the right field. Right after an addition, the same screen asks for one of them at most, and the member can leave it. See [decision 0058](adr/0058-ask-for-one-missing-fact.md).
 

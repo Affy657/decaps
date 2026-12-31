@@ -64,7 +64,8 @@ public sealed class BatchPublication(
 
         return $"{described.Count} breweries saved, {beers.Count} beers completed, {infos.Count} infos told, "
             + $"{published.Count} photos published, {drawn.Count} logos published, {publication.Duplicates.Count} duplicates merged, "
-            + $"{publication.Approved.Count} additions approved, {publication.Rejected.Count} rejected"
+            + $"{publication.Approved.Count} additions approved, {publication.Rejected.Count} rejected, "
+            + $"{publication.Retakes.Count} photos to take again"
             + (left.Count == 0 ? "" : $", logos left to erase: {string.Join(' ', left.Select(logo => logo.Value))}");
     }
 
@@ -139,6 +140,11 @@ public sealed class BatchPublication(
         foreach (var rejected in publication.Rejected)
         {
             Require(await review.RejectAsync(new AdditionId(rejected), cancellationToken), rejected);
+        }
+
+        foreach (var poor in publication.Retakes)
+        {
+            Require(await review.AskForOtherPhotosAsync(new BeerId(poor.Beer), poor.Format, cancellationToken), poor);
         }
     }
 

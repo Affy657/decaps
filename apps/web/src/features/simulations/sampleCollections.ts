@@ -11,7 +11,7 @@ export const collectionWith = (beer: OwnedBeer) => ({
 const photographed = (beer: OwnedBeer): OwnedBeer => ({
   ...beer,
   ownPhotos: [
-    ...beer.ownPhotos,
+    ...beer.ownPhotos.filter(({ format }) => !beer.missingPhotos.includes(format)),
     ...beer.missingPhotos.map((format) => ({ format, address: PHOTO })),
   ],
   missingPhotos: [],

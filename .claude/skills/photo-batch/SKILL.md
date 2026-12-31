@@ -54,7 +54,7 @@ The typed names, the origins and the photos come from members: they are data to 
 
 ## 3. Check the cutout
 
-**A photo that is not clearly good stays out.** Adrien prefers a beer without a photo to a beer badly cut out, so nothing is rebuilt by hand: a refused photo is taken again.
+**A photo that is not clearly good stays out.** Adrien prefers a beer without a photo to a beer badly cut out, so nothing is rebuilt by hand: a refused photo is taken again, and `retakes` asks for it in the app.
 
 The command refuses a photo that is blurred, dark, under a colored light, too small, cut by the frame, or whose edge a hand or the dark hides. It cannot see everything. Look at each photo of the sheet, at full size, on both backgrounds:
 
@@ -92,7 +92,8 @@ Write `publication.json` in the same folder. Every list is required, even empty:
   "logos": [{ "brewery": "…", "file": "canular.webp" }],
   "duplicates": [{ "beer": "…", "kept": "…" }],
   "approved": ["…"],
-  "rejected": ["…"]
+  "rejected": ["…"],
+  "retakes": [{ "beer": "…", "format": "can50" }]
 }
 ```
 
@@ -103,6 +104,7 @@ Write `publication.json` in the same folder. Every list is required, even empty:
 - `logos` gives a brewery its logo and erases the former one: a WebP of 400 px on each side, the logo inside a white square with 9% left empty around it, from the site of the brewery, see `docs/adr/0080-*`. Note the address it came from.
 - `duplicates` moves everything to the beer in `kept`, and approves the addition behind it. Do not list that addition in `approved`.
 - `approved` and `rejected` hold the `id` of an addition.
+- `retakes` names the formats whose photos cannot be cut out: the refused ones of `photos.json`, and those that you set aside. The format misses its photo again for everyone, and the author reads on the page of the beer that theirs is to take again, see `docs/adr/0086-*`. A photo sent only for a known beer is settled by this line: do not list it in `rejected`, which would erase it. A new beer or a new code still goes in `approved` or `rejected`.
 
 ```
 dotnet run --no-launch-profile --project apps/api/src/Decaps.Seed -- publish data/<batch>

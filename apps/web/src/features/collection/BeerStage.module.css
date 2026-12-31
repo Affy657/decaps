@@ -49,9 +49,11 @@
   --picture-max-width: 100%;
   --picture-tilt: -5deg;
 
+  position: relative;
   display: grid;
   justify-items: end;
   width: 100%;
+  container-type: inline-size;
   animation: stand-up var(--duration-pop) var(--ease-land) backwards;
 }
 

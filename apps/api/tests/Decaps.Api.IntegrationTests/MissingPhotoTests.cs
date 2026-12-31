@@ -6,6 +6,8 @@ using Decaps.Api.Additions;
 using Decaps.Api.Collections;
 using Decaps.Api.Reviews;
 using Decaps.Application.Additions;
+using Decaps.Application.Beers;
+using Decaps.Application.Maintenance;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
@@ -13,6 +15,7 @@ using Decaps.Domain.Photos;
 using Decaps.Domain.Reviews;
 using Decaps.Tests;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Decaps.Api.IntegrationTests;
 
@@ -174,6 +177,87 @@ public sealed class MissingPhotoTests(PostgresApiFixture api) : IClassFixture<Po
     }
 
     [Fact]
+    public async Task Asks_everyone_for_another_photo_and_leaves_the_poor_one_to_its_author()
+    {
+        await SendAsync(_adrien);
+
+        (await AskForOthersAsync()).Should().Be(CatalogChange.Done);
+
+        var mine = await ReadBeerAsync(_adrien);
+        mine.MissingPhotos.Should().Equal(BeerFormat.Bottle33);
+        mine.OwnPhotos.Should().ContainSingle();
+        (await ReadStatusAsync(mine.OwnPhotos[0].Address)).Should().Be(HttpStatusCode.OK);
+        var theirs = await ReadBeerAsync(_lucas);
+        theirs.MissingPhotos.Should().Equal(BeerFormat.Bottle33);
+        theirs.OwnPhotos.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Shows_the_photo_taken_again_and_asks_for_no_other()
+    {
+        await SendAsync(_adrien);
+        await AskForOthersAsync();
+        var poor = (await ReadBeerAsync(_adrien)).OwnPhotos[0].Address;
+
+        (await SendAsync(_adrien)).Should().Be(HttpStatusCode.NoContent);
+
+        var mine = await ReadBeerAsync(_adrien);
+        mine.MissingPhotos.Should().BeEmpty();
+        mine.OwnPhotos.Should().ContainSingle().Which.Address.Should().NotBe(poor);
+        (await ReadBeerAsync(_lucas)).MissingPhotos.Should().BeEmpty();
+        (await CountPhotosAsync()).Should().Be(2);
+    }
+
+    [Fact]
+    public async Task Asks_its_author_for_nothing_once_another_member_sent_a_better_one()
+    {
+        await SendAsync(_adrien);
+        await AskForOthersAsync();
+
+        await SendAsync(_lucas);
+
+        var mine = await ReadBeerAsync(_adrien);
+        mine.MissingPhotos.Should().BeEmpty();
+        mine.OwnPhotos.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Gives_no_experience_nor_counts_a_refusal_for_a_photo_to_take_again()
+    {
+        var before = await ReadExperienceAsync();
+        await SendAsync(_adrien);
+
+        await AskForOthersAsync();
+
+        (await ReadExperienceAsync()).Should().Be(before);
+        (await _admin.ReadAsync<MemberAdditionsResponse>($"/admin/members/{_adrienName}/additions"))
+            .RejectedCount.Should().Be(0);
+        (await _admin.ReadAsync<ReviewsResponse>("/admin/reviews")).Additions
+            .Should().NotContain(waiting => waiting.Beer.Id == _beer.Value);
+    }
+
+    [Fact]
+    public async Task Keeps_the_file_of_a_photo_to_take_again()
+    {
+        await SendAsync(_adrien);
+        await AskForOthersAsync();
+        var kept = await api.InDatabaseAsync(context => context.Additions
+            .Where(addition => addition.BeerId == _beer)
+            .Select(addition => addition.Photo)
+            .SingleAsync(Cancelled));
+
+        using var scope = api.CreateScope();
+        var unused = await scope.ServiceProvider.GetRequiredService<IExpiredData>()
+            .ReadUnusedPhotosAsync(DateTimeOffset.UtcNow, Cancelled);
+
+        unused.Should().NotContain(kept!.Value);
+    }
+
+    [Fact]
+    public async Task Finds_no_photo_to_take_again_when_nobody_sent_one() =>
+        (await AskForOthersAsync()).Should().Be(CatalogChange.NotFound);
+
+    [Fact]
     public async Task Keeps_a_single_photo_when_the_phone_sends_it_twice()
     {
         await SendAsync(_adrien);
@@ -253,6 +337,21 @@ public sealed class MissingPhotoTests(PostgresApiFixture api) : IClassFixture<Po
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         (await CodeOfAsync(response)).Should().Be("additionsBlocked");
+    }
+
+    private async Task<CatalogChange> AskForOthersAsync()
+    {
+        using var scope = api.CreateScope();
+        return await scope.ServiceProvider.GetRequiredService<IAdditionReview>()
+            .AskForOtherPhotosAsync(_beer, BeerFormat.Bottle33, Cancelled);
+    }
+
+    private async Task<HttpStatusCode> ReadStatusAsync(string address)
+    {
+        using var response = await _adrien.GetAsync(
+            new Uri(address["/api".Length..], UriKind.Relative),
+            Cancelled);
+        return response.StatusCode;
     }
 
     private Task<int> CountPhotosAsync() => api.InDatabaseAsync(context =>

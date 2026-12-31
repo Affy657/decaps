@@ -10,7 +10,7 @@ import {
   thenSearching,
   thenTouching,
 } from './account'
-import { takePhoto } from './beerPhoto'
+import { CAN_PICTURE, takePhoto } from './beerPhoto'
 import { showToCamera } from './camera'
 import { SAMPLE_COLLECTION } from './sampleCollection'
 import { addUnknownBeer, answerCode, answerSuggestions, CODE, notOwned } from './scan'
@@ -66,6 +66,7 @@ const memberAt = (place: number) => ({
 export const nameAt = (place: number) =>
   pick([LONG_NAME, 'Pipeau', ONE_WORD, 'Brasserie Imaginaire Triple'], place) ?? ''
 
+const PHOTO_TO_RETAKE = 4
 const EVERY_FORMAT = BEER_FORMATS.map((format) => ({
   format,
   volumeCentiliters: null,
@@ -76,7 +77,12 @@ const beers = many(BEERS, (place) => ({
   ...SAMPLE_COLLECTION.beers[place % SAMPLE_COLLECTION.beers.length],
   id: `beer-${place}`,
   name: nameAt(place),
-  missingPhotos: place === 0 ? EVERY_FORMAT.map(({ format }) => format) : [],
+  ownPhotos:
+    place === PHOTO_TO_RETAKE
+      ? EVERY_FORMAT.map(({ format }) => ({ format, address: CAN_PICTURE }))
+      : [],
+  missingPhotos:
+    place === 0 || place === PHOTO_TO_RETAKE ? EVERY_FORMAT.map(({ format }) => format) : [],
   awaitedFields: place === 0 ? ['style', 'color', 'alcoholByVolume'] : [],
   formats:
     place === 0 ? EVERY_FORMAT : EVERY_FORMAT.slice(place % 30, (place % 30) + 1 + (place % 4)),
@@ -479,6 +485,7 @@ export const EXTREME_SCREENS = [
     '/app/collection/beer-0',
     '/app/collection/beer-1',
     '/app/collection/beer-2',
+    `/app/collection/beer-${PHOTO_TO_RETAKE}`,
     '/app/collection/extreme',
     '/app/collection/mystery',
     '/app/breweries',

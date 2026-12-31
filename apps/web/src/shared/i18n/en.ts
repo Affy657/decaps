@@ -1067,6 +1067,12 @@ export const en: Texts = {
       'A member just added this beer, and we haven’t checked its page yet. You will see its name once that is done, or as soon as you have it in your collection.',
     missing: 'This beer is no longer in the catalog',
   },
+  photoToRetake: {
+    label: 'Take again',
+    title: 'Your photo needs another take',
+    why: 'We tried to cut it out, and our scissors gave up. Until the new one arrives, only you can see this one.',
+    takeAgain: 'Take the photo again',
+  },
   series: {
     title: 'Albums',
     noun: (count) => (count === 1 ? 'album' : 'albums'),

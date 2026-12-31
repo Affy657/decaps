@@ -16,6 +16,7 @@ import { MissingInfo } from './MissingInfo'
 import { Opinion } from './Opinion'
 import { OtherMembers } from './OtherMembers'
 import { OwnedBeerMenu } from './OwnedBeerMenu'
+import { PhotoToRetake } from './PhotoToRetake'
 import { SendBeer } from './SendBeer'
 import { collectedFormats, useFormatsOnStage } from './shownFormats'
 import { useBeer } from './useBeer'
@@ -74,6 +75,7 @@ export function BeerDetails({ beer, withFirstBeer }: BeerDetailsProps) {
           formatsTitle={texts.beerPage.yourFormats}
           formatsGuide={<FormatsGuide />}
           places={places}
+          onPhoto={<PhotoToRetake beer={beer} format={format} />}
         >
           <IconButton
             icon={Heart}

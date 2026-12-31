@@ -30,6 +30,8 @@ public sealed class Addition : Contribution
 
     public bool IsPhoto { get; private init; }
 
+    public bool IsPhotoToRetake { get; private set; }
+
     public AdditionKind Kind => (IsPhoto, Name) switch
     {
         (true, _) => AdditionKind.Photo,
@@ -52,6 +54,29 @@ public sealed class Addition : Contribution
         BeerText typedName,
         BeerText? origin = null) =>
         From(submission, beer, origin: origin, typedName: typedName, isPhoto: true);
+
+    public bool AskForAnotherPhoto(DateTimeOffset at)
+    {
+        if (Status == ReviewStatus.Rejected)
+        {
+            return IsPhotoToRetake;
+        }
+
+        if (!BringsCode)
+        {
+            base.Reject(at);
+        }
+
+        IsPhotoToRetake = true;
+        return true;
+    }
+
+    public override bool Reject(DateTimeOffset at)
+    {
+        var isRejected = base.Reject(at);
+        IsPhotoToRetake = IsPhotoToRetake && !isRejected;
+        return isRejected;
+    }
 
     public void FollowTo(BeerId kept, DateTimeOffset at)
     {
