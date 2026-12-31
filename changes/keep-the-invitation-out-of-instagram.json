@@ -1,8 +1,0 @@
-{
-  "kind": "fixed",
-  "changelog": "**An invitation opened in Instagram or Messenger is no longer lost** when the page is then opened in the browser of the phone.",
-  "news": {
-    "fr": "Une invitation ouverte dans Instagram ou Messenger te suit quand tu passes dans ton vrai navigateur.",
-    "en": "An invitation opened in Instagram or Messenger follows you when you switch to your real browser."
-  }
-}

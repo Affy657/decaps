@@ -1,6 +1,31 @@
 {
   "versions": [
     {
+      "version": "0.57.0",
+      "date": "2026-12-31",
+      "added": [
+        {
+          "fr": "Dans Instagram ou Messenger, un bouton t’ouvre l’appli dans ton vrai navigateur.",
+          "en": "Inside Instagram or Messenger, a button opens the app in your real browser."
+        },
+        {
+          "fr": "Installe Décaps’ sur ton écran d’accueil : une fenêtre te le propose et te montre comment faire.",
+          "en": "Install Décaps’ on your home screen: a window offers it and shows you how."
+        }
+      ],
+      "changed": [],
+      "fixed": [
+        {
+          "fr": "Le format part de ta photo : canette ou bouteille déjà choisie, et la Red Bull arrive en 25 cl.",
+          "en": "The format starts from your photo: can or bottle already chosen, and a Red Bull starts at 25 cl."
+        },
+        {
+          "fr": "Une invitation ouverte dans Instagram ou Messenger te suit quand tu passes dans ton vrai navigateur.",
+          "en": "An invitation opened in Instagram or Messenger follows you when you switch to your real browser."
+        }
+      ]
+    },
+    {
       "version": "0.56.0",
       "date": "2026-12-31",
       "added": [
