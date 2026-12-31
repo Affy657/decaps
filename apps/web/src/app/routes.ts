@@ -17,6 +17,7 @@ import {
   rightFormatPath,
   seriesPath,
 } from '@/shared/paths'
+import { loadWayOut } from './loadWayOut'
 import { AdminRoute } from './AdminRoute'
 import { BeerLinkRoute } from './BeerLinkRoute'
 import { MainLayout } from './MainLayout'
@@ -27,6 +28,7 @@ import { ProfileLinkRoute } from './ProfileLinkRoute'
 import { RootLayout } from './RootLayout'
 import type { NamedScreen } from './useScreenChange'
 import { VisitorRoute } from './VisitorRoute'
+import { WayOut } from './WayOut'
 
 const named = (title: NamedScreen['title']): { readonly handle: NamedScreen } => ({
   handle: { title },
@@ -37,11 +39,12 @@ const memberPages = () => import('@/features/friends/memberPages')
 const settingsPages = () => import('./pages/settingsPages')
 const seriesPages = () => import('@/features/series/seriesPages')
 
+const wayOut = { loader: loadWayOut, Component: WayOut }
+
 const visitorRoutes: RouteObject[] = [
   {
-    path: PATHS.home,
-    loader: receiveVisitor,
-    Component: HomePage,
+    ...wayOut,
+    children: [{ path: PATHS.home, loader: receiveVisitor, Component: HomePage }],
   },
   {
     path: PATHS.signIn,
@@ -561,12 +564,17 @@ const productionRoutes: RouteObject[] = [
     Component: ProfileLinkRoute,
     children: [
       {
-        path: '/:username',
-        ...named(({ friends }) => friends.memberTitle),
-        loader: receiveVisitor,
-        lazy: async () => ({
-          Component: (await import('@/features/account/ProfileLinkPage')).ProfileLinkPage,
-        }),
+        ...wayOut,
+        children: [
+          {
+            path: '/:username',
+            ...named(({ friends }) => friends.memberTitle),
+            loader: receiveVisitor,
+            lazy: async () => ({
+              Component: (await import('@/features/account/ProfileLinkPage')).ProfileLinkPage,
+            }),
+          },
+        ],
       },
     ],
   },

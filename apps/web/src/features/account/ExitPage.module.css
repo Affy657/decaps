@@ -1,0 +1,26 @@
+.page {
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+}
+
+.picture {
+  --cap-size: var(--member-badge-size);
+  --cap-font-size: var(--badge-initial-size);
+
+  transform: rotate(-6deg);
+}
+
+.app {
+  width: var(--member-badge-size);
+  height: var(--member-badge-size);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-hard);
+}
+
+.answer {
+  font-weight: var(--font-weight-bold);
+}
+
+.answer:empty {
+  display: none;
+}
