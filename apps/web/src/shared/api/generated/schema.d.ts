@@ -1524,6 +1524,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/additions/{addition}/back-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadAdditionBackPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/additions/{addition}/approval": {
         parameters: {
             query?: never;
@@ -1831,6 +1847,7 @@ export interface components {
             variant?: null | string;
             alcoholByVolume?: null | string;
             origin?: null | string;
+            backPhoto?: null | components["schemas"]["IFormFile"];
         };
         /** @enum {unknown} */
         AdditionKind: "newBeer" | "newCode" | "photo";
@@ -1846,6 +1863,7 @@ export interface components {
             /** Format: date-time */
             addedAt: string;
             photo: string;
+            backPhoto: null | string;
             lookAlikes: components["schemas"]["ReviewedBeerResponse"][];
             similarCode: null | components["schemas"]["SimilarCodeResponse"];
         };
@@ -8287,6 +8305,53 @@ export interface operations {
         };
     };
     ReadAdditionPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                addition: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadAdditionBackPhoto: {
         parameters: {
             query?: never;
             header?: never;

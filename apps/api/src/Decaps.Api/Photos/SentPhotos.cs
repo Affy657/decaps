@@ -5,7 +5,11 @@ namespace Decaps.Api.Photos;
 
 public static class SentPhotos
 {
-    public const int MaximumWeight = Photo.MaximumWeight + (64 * 1024);
+    public const int MaximumWeight = Photo.MaximumWeight + WeightOfFields;
+
+    public const int MaximumWeightOfBothSides = (2 * Photo.MaximumWeight) + WeightOfFields;
+
+    private const int WeightOfFields = 64 * 1024;
 
     private static readonly FormOptions KeptInMemory = new()
     {

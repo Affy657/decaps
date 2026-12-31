@@ -20,7 +20,7 @@ public sealed class EfExtraAdditions(DecapsDbContext context) : IExtraAdditions
                 addition.Gtin,
                 context.ExtraAdditions.Where(saved => saved.Id == addition.Id),
                 context.BeerCodes.Where(known => known.Gtin == addition.Gtin),
-                addition.Photo,
+                [addition.Photo],
                 [extra, new ExtraCode(addition.Gtin, extra.Id), addition]),
             limit,
             cancellationToken);
@@ -36,7 +36,7 @@ public sealed class EfExtraAdditions(DecapsDbContext context) : IExtraAdditions
                 context.ExtraAdditions.Where(saved => saved.Id == found.Id),
                 context.Extras.Where(extra => extra.Id == found.ExtraId
                     && !context.ExtrasToFind().Any(toFind => toFind.Id == extra.Id)),
-                found.Photo,
+                [found.Photo],
                 [found])
             {
                 Alongside = cancelled => context.Extras

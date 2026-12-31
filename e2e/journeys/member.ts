@@ -121,6 +121,7 @@ export async function photographUnknownCode(page: Page) {
   const shutter = page.getByRole('button', { name: 'Prendre la photo' })
   await expect(shutter).not.toHaveAttribute('aria-busy', 'true')
   await shutter.click()
+  await expect(page.getByRole('heading', { name: 'Et le dos ?' })).toBeVisible()
 }
 
 export async function openChange(page: Page, beer: string) {

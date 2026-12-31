@@ -9,7 +9,7 @@ internal sealed record SentAddition(
     Gtin? Code,
     IQueryable<object> Saved,
     IQueryable<object>? CodeTaken,
-    PhotoName? Photo,
+    IReadOnlyCollection<PhotoName?> Photos,
     IReadOnlyCollection<object> Rows)
 {
     public Func<CancellationToken, Task> Alongside { get; init; } = _ => Task.CompletedTask;
@@ -53,7 +53,7 @@ internal static class LimitedAdditions
                 }
 
                 await sent.Alongside(cancelled);
-                await context.ProfilePhotos.Where(announced => announced.Name == sent.Photo).ExecuteDeleteAsync(cancelled);
+                await context.ProfilePhotos.Where(announced => sent.Photos.Contains(announced.Name)).ExecuteDeleteAsync(cancelled);
                 return AdditionOutcome.Added;
             },
             outcome => outcome is AdditionOutcome.Added,

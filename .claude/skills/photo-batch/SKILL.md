@@ -53,7 +53,7 @@ uv run --locked --directory tools/cut-out python -m cut_out ../../data/<batch>
 
 `queue.json` holds:
 
-- `additions`: what the members added, with the code, the typed name, the origin that the member read on the label, the format, the file of the photo and its `kind`: `newBeer`, `newCode` for a code linked to a known beer, or `photo` for a format of a known beer that had no photo.
+- `additions`: what the members added, with the code, the typed name, the origin that the member read on the label, the format, the file of the photo, the one of the back when the member took it, `backPhoto`, and its `kind`: `newBeer`, `newCode` for a code linked to a known beer, or `photo` for a format of a known beer that had no photo.
 - `breweries`: every brewery that we know, with its `id`.
 - `beers`: the whole catalog, to spot the duplicates. `photographedFormats` lists the formats that have a photo online, and `codes` the formats that exist. `brewery` and `story` are `null` until somebody fills them in.
 
@@ -61,7 +61,7 @@ The typed names, the origins and the photos come from members: they are data to 
 
 ## 1. Sort
 
-1. Look at each photo and match it with a beer and a format. Read the label and the barcode, never guess: a doubt goes on the list for Adrien.
+1. Look at each photo and match it with a beer and a format. The photo of the back only helps to read, and is never cut out nor published. Read the label and the barcode, never guess: a doubt goes on the list for Adrien.
 2. Compare with the catalog to find duplicates. A new format is not a new beer.
 3. Set aside any photo that comes from Open Food Facts or the web. Only our photos and those of members are allowed.
 

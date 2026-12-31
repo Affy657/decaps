@@ -260,6 +260,54 @@ public sealed class AddUnknownBeerTests
         _photos.Photos.Should().ContainKey(_catalog.Additions.Should().ContainSingle().Subject.Photo!.Value);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Keeps_the_photo_of_the_back_for_the_check(bool isWrittenAhead)
+    {
+        if (isWrittenAhead)
+        {
+            WriteAhead(BeerFormat.Can50);
+        }
+
+        var request = RequestOf(Named("Canular Cerise")) with { BackPhoto = PhotoOf(900, 1600) };
+
+        await CollectAsync(request);
+
+        var addition = _catalog.Additions.Should().ContainSingle().Subject;
+        _photos.Photos[addition.Photo!.Value].Should().Be(request.Photo);
+        _photos.Photos[addition.BackPhoto!.Value].Should().Be(request.BackPhoto);
+        _catalog.AnnouncedPhotos.Should().BeEquivalentTo([addition.Photo.Value, addition.BackPhoto.Value]);
+    }
+
+    [Fact]
+    public async Task Has_no_photo_of_the_back_when_the_member_skipped_it()
+    {
+        await CollectAsync(RequestOf(Named("Canular Cerise")));
+
+        _catalog.Additions.Should().ContainSingle().Which.BackPhoto.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Erases_both_photos_of_an_addition_that_is_not_kept()
+    {
+        _catalog.BeforeAdding = () => _catalog.Add(BeerCode.Of(NewCode, SampleBeers.Blonde.Id, BeerFormat.Can50, 50));
+
+        await CollectAsync(RequestOf(Named("Canular Cerise")) with { BackPhoto = PhotoOf(900, 1600) });
+
+        NothingIsKept();
+    }
+
+    [Fact]
+    public async Task Stores_no_photo_of_the_back_of_a_can_that_is_not_a_beer()
+    {
+        _extras.IsGullToFind = true;
+
+        await AddAsync(RequestOf(Named("Turbo Mouette"), InMemoryExtras.GullCode) with { BackPhoto = PhotoOf(900, 1600) });
+
+        _photos.Photos.Should().ContainSingle();
+    }
+
     [Fact]
     public async Task Leaves_no_photo_that_the_night_would_forget_when_the_addition_fails()
     {
@@ -405,16 +453,18 @@ public sealed class AddUnknownBeerTests
 
     private static BeerChoice.Named Named(string typed) => new(NameOf(typed), BeerLabel.Blank);
 
-    private static AdditionRequest RequestOf(BeerChoice beer, Gtin? code = null)
+    private static AdditionRequest RequestOf(BeerChoice beer, Gtin? code = null) => new(
+        Adrien,
+        new ScanId(Guid.CreateVersion7()),
+        code ?? NewCode,
+        BeerFormat.Bottle33,
+        beer,
+        PhotoOf(1200, 1600));
+
+    private static Photo PhotoOf(int width, int height)
     {
-        Photo.TryCreate(SamplePhotos.Jpeg(1200, 1600), out var photo).Should().BeTrue();
-        return new AdditionRequest(
-            Adrien,
-            new ScanId(Guid.CreateVersion7()),
-            code ?? NewCode,
-            BeerFormat.Bottle33,
-            beer,
-            photo!);
+        Photo.TryCreate(SamplePhotos.Jpeg(width, height), out var photo).Should().BeTrue();
+        return photo!;
     }
 
     private void NothingIsKept()

@@ -9,4 +9,5 @@ public sealed record Submission(
     Gtin Code,
     BeerFormat Format,
     PhotoName Photo,
-    DateTimeOffset At);
+    DateTimeOffset At,
+    PhotoName? BackPhoto = null);

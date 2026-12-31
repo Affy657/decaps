@@ -68,13 +68,11 @@ async function takeSharper(
   return takeSharper(kept, take, left - 1)
 }
 
-export async function shootBeer(
+async function takeSharpest(
   video: HTMLVideoElement,
-  framing: Framing,
-  container: AimedContainer,
+  { beer }: Framing,
+  keep: (bitmap: ImageBitmap) => Promise<Blob>,
 ): Promise<Shot> {
-  const { beer } = framing
-  const light = lookAtLight(video, framing, container)
   const bitmaps: ImageBitmap[] = []
   const take = async () => {
     const bitmap = await createImageBitmap(video)
@@ -83,10 +81,34 @@ export async function shootBeer(
   }
   try {
     const { bitmap, sharpness } = await takeSharper(await take(), take, PICTURE_COUNT - 1)
-    const photo = await shrinkPhoto(bitmap)
-    const seen = light ?? (isBlurry(sharpness) ? 'blurry' : null)
-    return { photo, problem: simulatedProblem() ?? seen }
+    const photo = await keep(bitmap)
+    return { photo, problem: isBlurry(sharpness) ? 'blurry' : null }
   } finally {
     for (const bitmap of bitmaps) bitmap.close()
   }
+}
+
+export async function shootBeer(
+  video: HTMLVideoElement,
+  framing: Framing,
+  container: AimedContainer,
+): Promise<Shot> {
+  const light = lookAtLight(video, framing, container)
+  const { photo, problem } = await takeSharpest(video, framing, shrinkPhoto)
+  return { photo, problem: simulatedProblem() ?? light ?? problem }
+}
+
+async function cropPhoto(bitmap: ImageBitmap, { left, top, width, height }: Box): Promise<Blob> {
+  const area = await createImageBitmap(bitmap, left, top, width, height)
+  try {
+    return await shrinkPhoto(area)
+  } finally {
+    area.close()
+  }
+}
+
+export async function shootLabel(video: HTMLVideoElement, framing: Framing): Promise<Shot> {
+  const crop = (bitmap: ImageBitmap) => cropPhoto(bitmap, framing.around)
+  const { photo, problem } = await takeSharpest(video, framing, crop)
+  return { photo, problem: simulatedProblem() === 'blurry' ? 'blurry' : problem }
 }

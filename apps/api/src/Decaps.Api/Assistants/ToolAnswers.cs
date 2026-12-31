@@ -201,6 +201,8 @@ public sealed record AddedEntry(
     [property: Description("The brewery or the country, as it was read on the label")] string? Origin,
     BeerFormat? Format,
     [property: Description("True when show_addition_photo can show what the member photographed")] bool HasPhoto,
+    [property: Description("True when show_addition_photo also shows the back of the can, where the barcode, the strength and the brewery are printed")]
+    bool HasBackPhoto,
     DateTimeOffset AddedAt,
     [property: Description("Beers of the catalog with a close name: this one may be a duplicate")]
     IReadOnlyList<FoundBeer> LookAlikes,
@@ -219,6 +221,7 @@ public sealed record AddedEntry(
             addition.Origin?.Value,
             code?.Format ?? addition.Format,
             addition.Photo is not null,
+            addition.BackPhoto is not null,
             addition.AddedAt,
             [.. examined.LookAlikes.Select(FoundBeer.From)],
             examined.SimilarCode is null ? null : KnownCode.From(examined.SimilarCode));

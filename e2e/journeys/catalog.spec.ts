@@ -22,6 +22,8 @@ test('a member adds a beer that the catalog does not know, and the next scan fin
   await showToCamera(page, barcode)
   await signUp(page, 'Ajout')
   await photographUnknownCode(page)
+  await press(page, 'Prendre la photo')
+  await expect(page.getByRole('img', { name: 'Ta photo du dos' })).toBeVisible()
   await page.getByLabel('Nom de la bière').fill(beer)
   await page.getByLabel('Version').fill('Ambrée')
   await page.getByLabel('Degré').fill('5,5')

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { startSimulation, stopSimulation } from '@/shared/simulation/simulation'
-import { lookAtLight, shootBeer } from './beerShot'
+import { lookAtLight, shootBeer, shootLabel } from './beerShot'
 import { isBlurry, lightProblemOf, sharpnessOf } from './photoProblem'
 import { shrinkPhoto } from './shrinkPhoto'
 import { PHOTO } from './testPhoto'
@@ -14,6 +14,7 @@ const FRAMING = {
 }
 const video = document.createElement('video')
 const drawImage = vi.fn()
+const closeUp = { rank: 5, close: vi.fn() }
 const pictures = Array.from({ length: 5 }, (_, rank) => ({ rank, close: vi.fn() }))
 
 async function shoot() {
@@ -28,7 +29,7 @@ describe('a shot of a beer', () => {
     const waiting = [...pictures]
     vi.stubGlobal(
       'createImageBitmap',
-      vi.fn(() => Promise.resolve(waiting.shift())),
+      vi.fn(() => Promise.resolve(waiting.shift() ?? closeUp)),
     )
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
       drawImage,
@@ -58,6 +59,26 @@ describe('a shot of a beer', () => {
     expect(createImageBitmap).toHaveBeenCalledWith(video)
     expect(drawImage).toHaveBeenLastCalledWith(pictures[4], 300, 200, 400, 1000, 0, 0, 400, 1000)
     for (const { close } of pictures) expect(close).toHaveBeenCalled()
+  })
+
+  it('keeps only what is around the label, in full detail', async () => {
+    vi.mocked(lightProblemOf).mockReturnValue('tinted')
+    const shot = shootLabel(video, FRAMING)
+    await vi.runAllTimersAsync()
+    expect(await shot).toEqual({ photo: PHOTO, problem: null })
+    expect(createImageBitmap).toHaveBeenLastCalledWith(pictures[2], 50, 100, 900, 1200)
+    expect(shrinkPhoto).toHaveBeenCalledExactlyOnceWith(closeUp)
+    expect(closeUp.close).toHaveBeenCalled()
+  })
+
+  it.each([
+    ['blurry', 'blurry'],
+    ['dark', null],
+  ] as const)('plays the test case of a %s photo on a label', async (photoProblem, problem) => {
+    startSimulation({ path: '/app/scan', photoProblem })
+    const shot = shootLabel(video, FRAMING)
+    await vi.runAllTimersAsync()
+    expect((await shot).problem).toBe(problem)
   })
 
   it('lets go of every picture when the camera stops during the shot', async () => {

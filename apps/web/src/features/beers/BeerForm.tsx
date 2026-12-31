@@ -56,7 +56,7 @@ export function BeerForm({
       />
       <div className={styles.intro}>
         {picture}
-        <div>{intro}</div>
+        <div className={styles.words}>{intro}</div>
       </div>
       <div ref={foamAtTop} className={layoutStyles.foamToBottom} data-surface="light">
         <FoamEdge />

@@ -9,10 +9,17 @@
   fill-rule: evenodd;
 }
 
-.contour {
+.contour,
+.dashes {
   fill: none;
   stroke: var(--color-highlight);
   stroke-linejoin: round;
   stroke-width: var(--space-1-5);
   vector-effect: non-scaling-stroke;
+}
+
+.dashes {
+  stroke: var(--color-camera-text);
+  stroke-dasharray: 10 8;
+  stroke-width: var(--space-1);
 }

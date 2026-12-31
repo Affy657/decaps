@@ -95,6 +95,10 @@ public sealed class EfExpiredData(DecapsDbContext context) : IExpiredData
                 && (addition.BeerId == null
                     || (addition.Status == ReviewStatus.Rejected && !addition.IsPhotoToRetake)))
             .Select(addition => addition.Photo)
+            .Concat(context.Additions
+                .Where(addition => addition.BackPhoto != null
+                    && (addition.BeerId == null || addition.Status != ReviewStatus.ToCheck))
+                .Select(addition => addition.BackPhoto))
             .Concat(context.ExtraAdditions
                 .Where(addition => addition.ExtraId == null && addition.Photo != null)
                 .Select(addition => addition.Photo))
@@ -111,6 +115,9 @@ public sealed class EfExpiredData(DecapsDbContext context) : IExpiredData
         await context.Additions
             .Where(addition => addition.Photo == photo)
             .ExecuteUpdateAsync(change => change.SetProperty(addition => addition.Photo, (PhotoName?)null), cancellationToken);
+        await context.Additions
+            .Where(addition => addition.BackPhoto == photo)
+            .ExecuteUpdateAsync(change => change.SetProperty(addition => addition.BackPhoto, (PhotoName?)null), cancellationToken);
         await context.ExtraAdditions
             .Where(addition => addition.Photo == photo)
             .ExecuteUpdateAsync(change => change.SetProperty(addition => addition.Photo, (PhotoName?)null), cancellationToken);

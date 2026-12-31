@@ -11,9 +11,9 @@ import { withApp } from '@/shared/test/withApp'
 import { withRouter } from '@/shared/test/withRouter'
 import { AddBeer } from './AddBeer'
 import { addBeer, addExtra, findLookAlikes, searchBeers } from './additionApi'
-import { lookAtLight, shootBeer, type Shot } from './beerShot'
+import { lookAtLight, shootBeer, shootLabel, type Shot } from './beerShot'
 import { shrinkPhoto } from './shrinkPhoto'
-import { mockPhoto, PHOTO } from './testPhoto'
+import { BACK_PHOTO, mockPhoto, PHOTO } from './testPhoto'
 import { useBeerCamera } from './useBeerCamera'
 
 vi.mock('./additionApi')
@@ -82,9 +82,24 @@ const press = (name: string | RegExp) => userEvent.click(screen.getByRole('butto
 const type = (field: string, text: string) => userEvent.type(screen.getByLabelText(field), text)
 const typeName = (name: string) => type('Nom de la bière', name)
 
-async function reachEntry(member?: { readonly isFirstAddition: boolean }) {
+const atBack = () => screen.findByRole('heading', { name: 'Et le dos ?' })
+
+async function reachBack(member?: { readonly isFirstAddition: boolean }) {
   const page = renderPage(member)
   await press('Prendre la photo')
+  await atBack()
+  return page
+}
+
+async function takePhotoOfFront() {
+  await press('Prendre la photo')
+  await atBack()
+  await press('Passer')
+}
+
+async function reachEntry(member?: { readonly isFirstAddition: boolean }) {
+  const page = renderPage(member)
+  await takePhotoOfFront()
   await screen.findByRole('heading', { name: 'Vérifie la fiche' })
   return page
 }
@@ -150,9 +165,100 @@ describe('AddBeer', () => {
       gtin: GTIN,
       scanId: SCAN_ID,
       photo: PHOTO,
+      backPhoto: null,
       format: 'bottle33',
       beer: { name: 'Canular Cerise' },
       ...NOTHING_READ,
+    })
+  })
+
+  describe('when the member turns the beer around', () => {
+    it('sends the photo of the back with the one of the front', async () => {
+      await reachBack()
+      expect(await atBack()).toHaveFocus()
+      await press('Prendre la photo')
+      expect(await screen.findByRole('img', { name: 'Ta photo du dos' })).toBeInTheDocument()
+      expect(screen.getByRole('img', { name: 'Ta photo' })).toBeInTheDocument()
+      await typeName('Canular Cerise')
+      await chooseBottle()
+      await press('Ajouter au catalogue')
+      await vi.waitFor(() => expect(onAdded).toHaveBeenCalled())
+      expect(sent()).toMatchObject({ photo: PHOTO, backPhoto: BACK_PHOTO })
+    })
+
+    it('says what to look for, and that it can be skipped', async () => {
+      const { container } = await reachBack()
+      const tips = screen.getAllByRole('listitem').map(({ textContent }) => textContent)
+      expect(tips).toEqual(['Code-barres', 'Degré', 'Brasserie'])
+      expect(screen.getByRole('status')).toHaveTextContent('Approche-toi des petites lignes')
+      expect(screen.getByRole('button', { name: 'Passer' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Bouteille' })).not.toBeInTheDocument()
+      expect(await axe(container)).toHaveNoViolations()
+    })
+
+    it('keeps filming between the two photos', async () => {
+      const { container } = renderPage()
+      const video = container.querySelector('video')
+      await press('Prendre la photo')
+      await atBack()
+      expect(container.querySelector('video')).toBe(video)
+    })
+
+    it('does not mind the light, which changes nothing to a text', async () => {
+      await reachBack()
+      vi.mocked(lookAtLight).mockClear()
+      vi.useFakeTimers()
+      try {
+        await act(() => vi.advanceTimersByTimeAsync(2100))
+        expect(lookAtLight).not.toHaveBeenCalled()
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('asks about a blurry one, which nobody can read', async () => {
+      vi.mocked(shootLabel).mockResolvedValueOnce({ photo: BACK_PHOTO, problem: 'blurry' })
+      await reachBack()
+      await press('Prendre la photo')
+      await screen.findByRole('heading', { name: 'Ça a bougé !' })
+      await press('Reprendre la photo')
+      expect(await atBack()).toBeInTheDocument()
+      expect(shootBeer).toHaveBeenCalledOnce()
+    })
+
+    it('goes back to the front with the back button of the phone', async () => {
+      const { router } = await reachBack()
+      await act(() => router.navigate(-1))
+      expect(await screen.findByRole('heading', { name: 'Nouveau code' })).toBeInTheDocument()
+      expect(onCancel).not.toHaveBeenCalled()
+    })
+
+    it('takes both photos again, and forgets the first ones', async () => {
+      await reachBack()
+      await press('Prendre la photo')
+      await press('Reprendre les photos')
+      await takePhotoOfFront()
+      expect(await screen.findByRole('img', { name: 'Ta photo' })).toBeInTheDocument()
+      expect(screen.queryByRole('img', { name: 'Ta photo du dos' })).not.toBeInTheDocument()
+    })
+
+    it('gives up without adding anything', async () => {
+      await reachBack()
+      await press('Fermer')
+      expect(onCancel).toHaveBeenCalledOnce()
+    })
+
+    it('leaves it out for a can that is not a beer', async () => {
+      vi.mocked(addExtra).mockResolvedValue(EXTRA_ANSWER)
+      await reachBack()
+      await press('Prendre la photo')
+      await press(ENERGY_DRINK)
+      expect(screen.queryByRole('img', { name: 'Ta photo du dos' })).not.toBeInTheDocument()
+      await type('Nom de la canette', 'Turbo Mouette')
+      await choose('25 cl')
+      await press(ADD_CAN)
+      await vi.waitFor(() => expect(addExtra).toHaveBeenCalled())
+      expect(vi.mocked(addExtra).mock.lastCall?.[0]).not.toHaveProperty('backPhoto')
     })
   })
 
@@ -221,7 +327,7 @@ describe('AddBeer', () => {
     const { router } = await fillFirstEntry()
     await press('Ajouter au catalogue')
     await act(() => router.navigate(-1))
-    await press('Prendre la photo')
+    await takePhotoOfFront()
     await screen.findByRole('heading', { name: 'Vérifie la fiche' })
     expect(warning()).not.toBeInTheDocument()
   })
@@ -364,7 +470,7 @@ describe('AddBeer', () => {
     async (shape) => {
       renderPage()
       await press(shape)
-      await press('Prendre la photo')
+      await takePhotoOfFront()
       expect(await screen.findByRole('radio', { name: shape })).toBeChecked()
     },
   )
@@ -459,7 +565,7 @@ describe('AddBeer', () => {
     expect(screen.getByRole('img', { name: 'Ta photo' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     await act(() => router.navigate(-1))
-    await press('Prendre la photo')
+    await takePhotoOfFront()
     expect(await screen.findByRole('heading', { name: 'Vérifie la fiche' })).toBeInTheDocument()
   })
 
@@ -470,7 +576,7 @@ describe('AddBeer', () => {
     await press('Prendre la photo')
     await screen.findByRole('heading', { name: 'On n’y voit rien !' })
     await press('Garder quand même')
-    expect(await screen.findByRole('heading', { name: 'Vérifie la fiche' })).toHaveFocus()
+    expect(await atBack()).toHaveFocus()
     expect(release).not.toHaveBeenCalled()
   })
 
@@ -621,7 +727,7 @@ describe('AddBeer', () => {
     await screen.findByRole('button', { name: SUGGESTED })
     scrolled.mockClear()
     await press('Reprendre la photo')
-    await press('Prendre la photo')
+    await takePhotoOfFront()
     await screen.findByRole('button', { name: SUGGESTED })
     expect(scrolled).not.toHaveBeenCalled()
   })
@@ -657,7 +763,7 @@ describe('AddBeer', () => {
     await reachEntry()
     await typeName('Canular Cerise')
     await press('Reprendre la photo')
-    await press('Prendre la photo')
+    await takePhotoOfFront()
     expect(await screen.findByLabelText('Nom de la bière')).toHaveValue('Canular Cerise')
   })
 
@@ -669,7 +775,7 @@ describe('AddBeer', () => {
     await choose('3 L')
     await act(() => router.navigate(-1))
     expect(await screen.findByRole('button', { name: 'Prendre la photo' })).toBeInTheDocument()
-    await press('Prendre la photo')
+    await takePhotoOfFront()
     expect(await screen.findByLabelText('Nom de la bière')).toHaveValue('Canular')
     expect(screen.getByRole('radio', { name: '3 L' })).toBeChecked()
     await act(() => router.navigate(-1))
@@ -707,7 +813,9 @@ describe('AddBeer', () => {
       'On ne peut pas utiliser cette photo',
     )
     await userEvent.upload(screen.getByLabelText('Prendre une photo'), file)
-    expect(await screen.findByRole('heading', { name: 'Vérifie la fiche' })).toBeInTheDocument()
+    expect(await atBack()).toHaveFocus()
+    await userEvent.upload(screen.getByLabelText('Prendre une photo'), file)
+    expect(await screen.findByRole('img', { name: 'Ta photo du dos' })).toBeInTheDocument()
   })
 
   it('gives up without adding anything', async () => {
@@ -964,7 +1072,7 @@ describe('AddBeer', () => {
       const { router } = await sendEntry('Canular')
       await screen.findByRole('dialog', { name: ONE })
       await act(() => router.navigate(-1))
-      await press('Prendre la photo')
+      await takePhotoOfFront()
       await screen.findByRole('heading', { name: 'Vérifie la fiche' })
       expect(question()).not.toBeInTheDocument()
     })

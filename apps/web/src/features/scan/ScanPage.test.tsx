@@ -257,6 +257,8 @@ async function takeItsPhoto() {
   vi.mocked(findLookAlikes).mockResolvedValue([])
   await screen.findByRole('heading', { name: 'Nouveau code' })
   await press('Prendre la photo')
+  await screen.findByRole('heading', { name: 'Et le dos ?' })
+  await press('Passer')
 }
 
 async function sendUnknownBeer() {

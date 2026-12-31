@@ -38,7 +38,7 @@ public sealed class EfAdditionStore(DecapsDbContext context, TimeProvider time) 
                 code?.Gtin,
                 context.Additions.Where(saved => saved.Id == addition.Id),
                 code is null ? null : context.ExtraCodes.Where(known => known.Gtin == code.Gtin),
-                addition.Photo,
+                [addition.Photo, addition.BackPhoto],
                 [.. new object?[] { newBeer, code, addition }.OfType<object>()]),
             limit,
             cancellationToken);
@@ -53,7 +53,7 @@ public sealed class EfAdditionStore(DecapsDbContext context, TimeProvider time) 
                 context.Additions.Where(saved => saved.Id == found.Id),
                 context.Beers.Where(beer => beer.Id == found.BeerId
                     && !context.BeersToFind().Any(toFind => toFind.Id == beer.Id)),
-                found.Photo,
+                [found.Photo, found.BackPhoto],
                 [found])
             {
                 Alongside = cancelled => ReplaceFormatAsync(found, cancelled),

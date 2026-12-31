@@ -419,7 +419,9 @@ export const fr = {
     incompleteBrewery:
       'Donne au moins un nom et un pays. L’année s’écrit avec quatre chiffres, comme 1897, et le lieu avec deux nombres, comme 50.15, 5.74. Pour l’histoire, remplis les deux langues ou laisse les deux vides.',
     enlargePhoto: 'Agrandir la photo',
+    enlargeBackPhoto: 'Agrandir la photo du dos',
     sentPhoto: 'Photo envoyée',
+    sentBackPhoto: 'Photo du dos',
     currentPhoto: 'Photo actuelle',
     seeProfile: 'Voir son profil',
     addPhoto: (format: string) => `Ajouter la photo : ${format}`,
@@ -1156,7 +1158,7 @@ export const fr = {
           },
           {
             name: 'Les bières et les canettes que tu ajoutes au catalogue',
-            text: 'Leur nom, ta photo et ce que tu as lu sur l’étiquette. La photo et la brasserie ou le pays servent à préparer la fiche, et les autres membres ne les voient pas. Tout reste, sans ton nom, après la suppression du compte.',
+            text: 'Leur nom, ta photo et ce que tu as lu sur l’étiquette. La photo et la brasserie ou le pays servent à préparer la fiche, et les autres membres ne les voient pas. La photo du dos, si tu en prends une, est effacée la nuit qui suit la vérification. Le reste est gardé, sans ton nom, après la suppression du compte.',
           },
           {
             name: 'Les erreurs que tu signales sur une bière',

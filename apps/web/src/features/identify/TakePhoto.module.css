@@ -64,7 +64,13 @@
   z-index: var(--layer-content);
   display: flex;
   align-items: center;
-  justify-content: space-evenly;
+}
+
+.side {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-width: 0;
 }
 
 .shutter {
