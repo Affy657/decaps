@@ -3169,6 +3169,7 @@ export interface operations {
                 search?: string;
                 alcoholFree?: boolean;
                 code?: string;
+                wholeBrand?: boolean;
             };
             header?: never;
             path?: never;

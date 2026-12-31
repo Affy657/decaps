@@ -25,7 +25,7 @@ public interface IBeerCatalog
 
     Task<IReadOnlySet<BeerId>> ReadHiddenFromAsync(MemberId reader, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<Beer>> SearchAsync(
+    Task<IReadOnlyList<MatchedBeer>> SearchAsync(
         string words,
         IReadOnlyCollection<BeerId> except,
         int limit,

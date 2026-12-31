@@ -53,6 +53,17 @@ describe('additionApi', () => {
     ])
   })
 
+  it('asks for the whole brand under a name, and only for the look-alikes before it adds a beer', async () => {
+    stubApi({ 'GET /beers': () => Response.json([]) })
+    await searchBeers('canu', null, CODE)
+    await findLookAlikes('canu', null, CODE)
+    const addresses = vi.mocked(fetch).mock.calls.map(([request]) => new Request(request).url)
+    expect(addresses.map((url) => new URL(url).searchParams.get('wholeBrand'))).toEqual([
+      'true',
+      null,
+    ])
+  })
+
   it('sends an addition without its question when the catalog cannot be searched', async () => {
     const beers = [{ id: 'canular', name: 'Canular Cerise', color: 'red' }]
     stubApi({ 'GET /beers': () => Response.json(beers) })

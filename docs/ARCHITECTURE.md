@@ -230,12 +230,12 @@ Reading a code gives `notOwned`, `otherFormatOwned`, `alreadyOwned`, `pack` or `
 **On the member's side**, three steps
 
 1. They take a photo of the whole beer, with a guide on screen.
-2. They type the name. The app suggests beers already in the catalog along the way, with their photo and their strength: if they tap one, the code is linked to it. When they send a name that looks like a beer of the catalog, the app asks whether it is that one.
+2. They type the name. The app suggests beers already in the catalog along the way, with their photo and their strength: the five that look the most like the name, then every beer of the brand once its whole name is typed. If they tap one, the code is linked to it. When they send a name that looks like a beer of the catalog, the app asks whether it is that one.
 3. They pick the format.
 
 They can also give the version, the strength and what the label says of the brewery or the country. Nothing forces them to. The version and the strength go straight on the new beer, and the version joins its name when the name does not hold it. The origin stays with the addition, as a clue for the admin.
 
-A beer looks like the typed name when it holds every typed word, or when its whole name is typed. Accents, case and punctuation do not count, so `86` finds `8.6 Blond`. The question never holds the member back: if the catalog does not answer within five seconds, the beer leaves without it.
+A beer looks like the typed name when it holds every typed word, or when its whole name is typed. Accents, case and punctuation do not count, so `86` finds `8.6 Blond`. The other beers of the brand are suggested under the name, never asked about. The question never holds the member back: if the catalog does not answer within five seconds, the beer leaves without it.
 
 **A beer that we wrote ahead goes the same way.** Until someone finds it, its code answers `unknownCode`. The photo, the typed name and the origin are then filed under the page that we had, as a photo to check. Their format replaces ours on the code, and a strength that differs from ours becomes a suggested change. `GET /beers` takes the scanned code, to leave out of the suggestions the beer that it is waiting for. See [0074](adr/0074-a-beer-written-ahead-is-found-by-its-first-scan.md). Until then, the API gives its name and its brewery with `isToFind`, and leaves out the facts that we wrote: `BeerFacts` decides it for the page, the public page, the series, the wishes and the suggestions.
 
