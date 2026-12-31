@@ -2,6 +2,16 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.55.3] - 2026-12-31
+
+### Fixed
+
+- **Leaderboard of the world, in the blue flask**: the simulated ranking now follows the chosen statistic and agrees with the rank it announces.
+
+### Removed
+
+- **The brown bottom bar of the blue flask**: Adrien tried it and keeps the white one.
+
 ## [0.55.2] - 2026-12-31
 
 ### Fixed
