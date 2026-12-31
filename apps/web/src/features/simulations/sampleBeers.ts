@@ -144,10 +144,10 @@ const BEERS: OwnedBeer[] = [
 export const EXPERIENCE_GAINS: CollectionAnswer['experienceGains'] = {
   newBeer: 10,
   newFormat: 5,
-  newColor: 10,
-  newStyle: 10,
+  newColor: 5,
+  newStyle: 5,
   newBrand: 5,
-  discoveredBeer: 20,
+  discoveredBeer: 5,
   newCode: 5,
   beerPhoto: 5,
   correction: 5,
@@ -156,16 +156,16 @@ export const EXPERIENCE_GAINS: CollectionAnswer['experienceGains'] = {
 export const TIERS: TierStep[] = [
   { tier: 'copper', level: 3, remainingExperience: 0 },
   { tier: 'silver', level: 6, remainingExperience: 20 },
-  { tier: 'gold', level: 10, remainingExperience: 315 },
-  { tier: 'ruby', level: 15, remainingExperience: 965 },
-  { tier: 'emerald', level: 20, remainingExperience: 1865 },
-  { tier: 'brewer', level: 30, remainingExperience: 4415 },
+  { tier: 'gold', level: 10, remainingExperience: 510 },
+  { tier: 'ruby', level: 15, remainingExperience: 1460 },
+  { tier: 'emerald', level: 20, remainingExperience: 2785 },
+  { tier: 'brewer', level: 30, remainingExperience: 6560 },
 ]
 
 export const PROGRESS: Progress = {
-  experience: 185,
+  experience: 265,
   level: 5,
-  levelProgress: 0.7,
+  levelProgress: 0.76,
   remainingExperience: 20,
   tier: 'copper',
 }

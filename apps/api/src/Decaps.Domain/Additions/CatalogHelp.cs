@@ -2,7 +2,7 @@ namespace Decaps.Domain.Additions;
 
 public sealed record CatalogHelp(int NewBeers, int NewCodes, int Photos, int Corrections)
 {
-    public const int NewBeerExperience = 20;
+    public const int NewBeerExperience = 5;
     public const int NewCodeExperience = 5;
     public const int PhotoExperience = 5;
     public const int CorrectionExperience = 5;

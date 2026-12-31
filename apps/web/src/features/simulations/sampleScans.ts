@@ -23,7 +23,7 @@ export const NEW_BEER: AnswerTo<'newBeer'> = {
   format: 'bottle33',
   isFormatPicked: false,
   beerCount: 20,
-  earnedExperience: 25,
+  earnedExperience: 20,
   newTraits: { color: null, style: 'lager', brand: 'La Factice' },
   experienceGains: EXPERIENCE_GAINS,
   gainedTier: null,
@@ -33,15 +33,15 @@ export const NEW_BEER: AnswerTo<'newBeer'> = {
 
 const BEFORE_BEER = {
   ...PROGRESS,
-  experience: 160,
-  levelProgress: 0.28,
-  remainingExperience: 45,
+  experience: 245,
+  levelProgress: 0.53,
+  remainingExperience: 40,
 }
 
 const BEFORE_FORMAT = {
   ...PROGRESS,
-  experience: 180,
-  levelProgress: 0.62,
+  experience: 260,
+  levelProgress: 0.71,
   remainingExperience: 25,
 }
 
@@ -122,10 +122,10 @@ export const MANY_FORMATS_OWNED: AnswerTo<'otherFormatOwned'> = {
 
 const LEVEL_UP = {
   ...PROGRESS,
-  experience: 206,
+  experience: 290,
   level: 6,
-  levelProgress: 0.02,
-  remainingExperience: 60,
+  levelProgress: 0.05,
+  remainingExperience: 95,
 }
 
 export const LEVEL_GAINED: AnswerTo<'newBeer'> = { ...NEW_BEER, progress: LEVEL_UP }
@@ -138,19 +138,19 @@ export const FIRST_BEER: AnswerTo<'newBeer'> = {
   ...NEW_BEER,
   beerCount: 1,
   newTraits: { color: 'blonde', style: 'lager', brand: 'La Factice' },
-  earnedExperience: 35,
+  earnedExperience: 25,
   progress: {
-    experience: 35,
-    level: 2,
-    levelProgress: 0.5,
-    remainingExperience: 25,
+    experience: 25,
+    level: 1,
+    levelProgress: 0.6,
+    remainingExperience: 10,
     tier: null,
   },
 }
 export const DISCOVERY: AnswerTo<'newBeer'> = {
   ...NEW_BEER,
   discovered: true,
-  earnedExperience: 45,
+  earnedExperience: 25,
 }
 export const SENT_BY_FRIEND: AnswerTo<'newBeer'> = { ...NEW_BEER, sentBy: [INES] }
 const suggestionOf = ({

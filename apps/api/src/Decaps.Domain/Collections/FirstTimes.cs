@@ -4,8 +4,8 @@ namespace Decaps.Domain.Collections;
 
 public sealed record FirstTimes(IReadOnlyList<BeerColor> Colors, IReadOnlyList<BeerStyle> Styles, int BrandCount)
 {
-    public const int NewColorExperience = 10;
-    public const int NewStyleExperience = 10;
+    public const int NewColorExperience = 5;
+    public const int NewStyleExperience = 5;
     public const int NewBrandExperience = 5;
 
     public static FirstTimes None { get; } = new([], [], 0);

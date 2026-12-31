@@ -7,24 +7,22 @@ import {
   gained,
   limitReached,
   LOOK_ALIKE,
+  nextLevel,
   notOwned,
   openLookAlike,
   otherFormatOwned,
-  progress,
   scan,
   addScanned,
   scanShampoo,
   unknownCode,
 } from './scan'
 
-const NEXT_LEVEL = { ...progress, level: progress.level + 1 }
-
 const SCREENS = [
   { heading: 'Nouvelle bière', answer: notOwned },
   { heading: 'Du jamais vu', answer: { ...notOwned, discovered: true } },
   {
     heading: 'Capsule Argent',
-    answer: { ...notOwned, gainedTier: 'silver', nextProgress: NEXT_LEVEL },
+    answer: { ...notOwned, gainedTier: 'silver', nextProgress: nextLevel },
   },
   { heading: 'Tu l’as déjà', answer: { ...gained, outcome: 'alreadyOwned' } },
   { heading: 'Nouveau format', answer: otherFormatOwned },

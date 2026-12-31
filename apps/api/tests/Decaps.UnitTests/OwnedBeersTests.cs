@@ -39,7 +39,7 @@ public sealed class OwnedBeersTests
     {
         var collection = CollectionOf(_blonde, _stout, _porter);
 
-        collection.Progress.Experience.Should().Be((10 + 10 + 5) + (10 + 10 + 10) + (10 + 5));
+        collection.Progress.Experience.Should().Be((10 + 5 + 5) + (10 + 5 + 5) + (10 + 5));
         collection.Beers.Sum(owned => 10 + FirstTimes.Of([collection.NewTraitsOf(owned)]).Experience)
             .Should().Be(collection.Progress.Experience);
     }

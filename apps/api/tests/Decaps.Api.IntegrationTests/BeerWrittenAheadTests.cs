@@ -92,7 +92,7 @@ public sealed class BeerWrittenAheadTests(PostgresApiFixture api) : IClassFixtur
 
         found.Beer.Id.Should().Be(_beer.Value);
         found.Beer.Name.Should().Be("Postiche Lune");
-        (found.Discovered, found.Format, found.EarnedExperience).Should().Be((true, BeerFormat.Bottle33, 45));
+        (found.Discovered, found.Format, found.EarnedExperience).Should().Be((true, BeerFormat.Bottle33, 25));
     }
 
     [Fact]

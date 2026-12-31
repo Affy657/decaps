@@ -7,7 +7,8 @@ public sealed record Progress
     public const int NewBeerExperience = 10;
     public const int NewFormatExperience = 5;
 
-    private const int LevelStep = 10;
+    private const int FirstLevelExperience = 10;
+    private const int LevelStep = 15;
 
     private Progress(int experience)
     {
@@ -24,7 +25,7 @@ public sealed record Progress
 
     public int RemainingExperience => ExperienceAt(Level + 1) - Experience;
 
-    public double LevelProgress => 1 - ((double)RemainingExperience / (LevelStep * (Level + 1)));
+    public double LevelProgress => 1 - ((double)RemainingExperience / CostOf(Level + 1));
 
     public Tier? Tier => TierStep.All.LastOrDefault(step => step.Level <= Level)?.Tier;
 
@@ -43,5 +44,7 @@ public sealed record Progress
     public static Progress From(int beers, int formats, FirstTimes firstTimes, CatalogHelp help) =>
         new((beers * NewBeerExperience) + ((formats - beers) * NewFormatExperience) + firstTimes.Experience + help.Experience);
 
-    private static int ExperienceAt(int level) => LevelStep * level * (level + 1) / 2;
+    private static int CostOf(int level) => FirstLevelExperience + (LevelStep * (level - 1));
+
+    private static int ExperienceAt(int level) => level * (FirstLevelExperience + CostOf(level)) / 2;
 }

@@ -52,7 +52,7 @@ public sealed class RemovalEndpointsTests(PostgresApiFixture api) : IClassFixtur
         var without = await ReadAsync();
         without.Beers.Should().ContainSingle().Which.Formats.Should().ContainSingle()
             .Which.Format.Should().Be(BeerFormat.Bottle33);
-        without.Progress.Experience.Should().Be(35);
+        without.Progress.Experience.Should().Be(25);
 
         await SendAsync(HttpMethod.Post, "/formats/can50/restore");
         (await ReadAsync()).Should().BeEquivalentTo(before);

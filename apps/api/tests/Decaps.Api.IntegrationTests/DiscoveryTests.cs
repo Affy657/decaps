@@ -39,11 +39,11 @@ public sealed class DiscoveryTests(PostgresApiFixture api) : IClassFixture<Postg
     [Fact]
     public async Task Gives_the_discovery_to_the_first_member_who_adds_a_beer_of_the_catalog()
     {
-        (await AddAsync(_adrien)).Should().Be((true, 45));
-        (await AddAsync(_lucas)).Should().Be((false, 25));
+        (await AddAsync(_adrien)).Should().Be((true, 25));
+        (await AddAsync(_lucas)).Should().Be((false, 20));
 
-        (await ReadExperienceAsync(_adrien)).Should().Be(45);
-        (await ReadExperienceAsync(_lucas)).Should().Be(25);
+        (await ReadExperienceAsync(_adrien)).Should().Be(25);
+        (await ReadExperienceAsync(_lucas)).Should().Be(20);
     }
 
     [Fact]
@@ -65,8 +65,8 @@ public sealed class DiscoveryTests(PostgresApiFixture api) : IClassFixture<Postg
         removed.EnsureSuccessStatusCode();
 
         (await ReadExperienceAsync(_adrien)).Should().Be(0);
-        (await AddAsync(_lucas)).Should().Be((true, 45));
-        (await AddAsync(_adrien)).Should().Be((false, 25));
+        (await AddAsync(_lucas)).Should().Be((true, 25));
+        (await AddAsync(_adrien)).Should().Be((false, 20));
     }
 
     [Fact]

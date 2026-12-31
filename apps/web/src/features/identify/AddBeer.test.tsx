@@ -241,7 +241,7 @@ describe('AddBeer', () => {
   })
 
   it.each<[number, ApiErrorCode | null, string]>([
-    [429, 'tooManyAdditions', 'Tu as fait 30 ajouts en un jour'],
+    [429, 'tooManyAdditions', 'Tu as fait tous tes ajouts du jour'],
     [400, 'invalidBeerName', 'Écris le nom de la bière'],
     [500, null, 'Ça n’a pas marché'],
   ])('keeps the entry when the server answers %i', async (status, code, text) => {

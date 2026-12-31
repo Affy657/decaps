@@ -16,7 +16,7 @@ public sealed class FirstTimesTests
         firstTimes.Colors.Should().Equal(BeerColor.Blonde, BeerColor.Black);
         firstTimes.Styles.Should().Equal(BeerStyle.Stout);
         firstTimes.BrandCount.Should().Be(2);
-        firstTimes.Experience.Should().Be(10 + 10 + 10 + 5 + 5);
+        firstTimes.Experience.Should().Be(5 + 5 + 5 + 5 + 5);
     }
 
     [Fact]
