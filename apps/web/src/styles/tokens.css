@@ -111,6 +111,8 @@
   --font-size-4xl: min(2.75rem, 14vw);
   --font-size-sticker-md: clamp(calc(1.625 * var(--phone-rem)), 8.2vw, 2.125rem);
   --font-size-sticker-xl: clamp(calc(3 * var(--phone-rem)), 18.5vw, 4.75rem);
+  --font-size-recap-count: calc(5 * var(--phone-rem));
+  --font-size-recap: min(4.5rem, 19vw);
   --font-size-level: min(27cqw, 24cqh);
   --font-size-sticker-lg: clamp(calc(2 * var(--phone-rem)), 10.5vw, 2.75rem);
   --font-weight-medium: 500;
@@ -219,6 +221,16 @@
   --reveal-level-cap: 700ms;
   --reveal-small-cap: 760ms;
   --reveal-small-cap-step: 60ms;
+  --recap-wobble: 1.5s;
+  --recap-wobble-at: 800ms;
+  --recap-squeeze: 420ms;
+  --recap-flight: 900ms;
+  --recap-gush: 750ms;
+  --recap-count-at: 480ms;
+  --recap-bump: 400ms;
+  --recap-level-at: calc(var(--recap-count-at) + var(--duration-count));
+  --recap-row-at: 640ms;
+  --recap-row-step: 90ms;
   --reveal-common: 420ms;
   --reveal-common-at: 480ms;
 
@@ -243,6 +255,7 @@
   --icon-size-lg: calc(2.125 * var(--phone-rem));
   --chip-dot-size: calc(1.125 * var(--phone-rem));
   --sheet-max-height: 85dvh;
+  --recap-max-height: 92dvh;
   --star-size: calc(2.375 * var(--phone-rem));
   --star-target: calc(3 * var(--phone-rem));
   --stage-min-height: calc(22 * var(--phone-rem));
@@ -264,6 +277,8 @@
   --empty-picture-height: calc(10 * var(--phone-rem));
   --barcode-height: calc(6.5 * var(--phone-rem));
   --cap-icon-size: calc(3.25 * var(--phone-rem));
+  --recap-cap-size: min(calc(15 * var(--phone-rem)), 62vw, 45dvh);
+  --recap-level-cap-size: calc(3.75 * var(--phone-rem));
   --level-stage-size: calc(6 * var(--phone-rem));
   --cap-size-min: calc(6.5 * var(--phone-rem));
   --cap-corner: calc(-2.25 * var(--phone-rem));

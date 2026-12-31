@@ -170,6 +170,15 @@ export const en: PageTexts = {
     emptyText:
       'When a friend follows you, raises a glass with you or sends you a beer, it shows here.',
   },
+  recap: {
+    title: 'Look what’s new!',
+    waiting: () => 'new',
+    open: 'Tap to pop it open',
+    others: (count: number) => `and ${count} more`,
+    friends: 'They’re talking about you!',
+    take: 'I’ll take it!',
+    great: 'Nice',
+  },
   breweries: {
     found: 'Found',
     toFind: 'Still to find',
@@ -1281,6 +1290,7 @@ export const en: PageTexts = {
       collection: 'Collection',
       activity: 'Activity',
       friends: 'Friends',
+      recap: 'What is new',
       receivedNotifications: 'Received notifications',
       profile: 'Profile',
       strikes: 'Strikes',
@@ -1483,6 +1493,13 @@ export const en: PageTexts = {
         nothingInCommon: 'Nothing in common',
         fewCommonRatings: 'Few ratings in common',
         commonBeersFailure: 'Beers in common failing',
+      },
+      recap: {
+        approvals: 'Three approvals',
+        levelGained: 'New level and cap',
+        longAbsence: 'Long absence',
+        friendsOnly: 'Friends only',
+        longestNames: 'Longest names and numbers',
       },
       receivedNotifications: {
         someNew: 'Three new ones on the bell',

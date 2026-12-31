@@ -25,7 +25,7 @@
 
 @keyframes fill {
   from {
-    transform: translateX(-100%);
+    transform: translateX(var(--starts-at));
   }
 
   to {

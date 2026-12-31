@@ -13,6 +13,7 @@ import { PATHS } from '@/shared/paths'
 import { isWelcomeTourDue } from '@/shared/welcomeTour'
 import { FirstOpening } from './FirstOpening'
 import { ProfileGate } from './ProfileGate'
+import { RecapWhenNew } from './RecapWhenNew'
 
 const PasskeyOfferSheet = lazy<ComponentType>(async () => {
   try {
@@ -67,6 +68,7 @@ function MemberPages() {
       <Outlet />
       <StrikeWarning />
       <PasskeyOfferOnce />
+      <RecapWhenNew />
     </>
   )
 }
