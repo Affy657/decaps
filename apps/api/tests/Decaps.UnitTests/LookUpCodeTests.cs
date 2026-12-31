@@ -112,7 +112,7 @@ public sealed class LookUpCodeTests
             SentBeer.Send(SampleMembers.Lucas.Id, Adrien.Id, SampleBeers.Blonde.Id, SentWord.Loved, Now.AddDays(-1)));
 
         (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.NotOwned>()
-            .Which.SentBy.Should().ContainSingle().Which.Username.Should().Be(SampleMembers.Lucas.Username);
+            .Which.SentBy.Should().ContainSingle().Which.Member.Username.Should().Be(SampleMembers.Lucas.Username);
 
         _sentBeers.Sent.Should().OnlyContain(sent => sent.TastedAt == null);
     }

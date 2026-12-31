@@ -254,7 +254,7 @@ public sealed class RecordScanTests
         var first = (ScanResult.Collected)await ScanAsync(CanCode, scan: scan);
         var again = (ScanResult.Collected)await ScanAsync(CanCode, scan: scan);
 
-        first.SentBy.Should().ContainSingle().Which.Username.Should().Be(Lucas.Username);
+        first.SentBy.Should().ContainSingle().Which.Member.Username.Should().Be(Lucas.Username);
         again.SentBy.Should().Equal(first.SentBy);
         _sentBeers.Sent.Should().OnlyContain(sent => sent.TastedAt == Now);
     }

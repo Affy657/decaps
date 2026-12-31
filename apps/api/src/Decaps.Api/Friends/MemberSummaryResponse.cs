@@ -15,10 +15,10 @@ public sealed record MemberSummaryResponse(
 {
     public static MemberSummaryResponse From(MemberSummary member) =>
         new(
-            member.Username.Value,
-            member.BadgeColor,
-            member.Tier,
-            ProfilePhotoEndpoints.AddressOf(member.Photo),
+            member.Member.Username.Value,
+            member.Member.BadgeColor,
+            member.Member.Tier,
+            ProfilePhotoEndpoints.AddressOf(member.Member.Photo),
             member.BeerCount,
             member.IsFollowed);
 

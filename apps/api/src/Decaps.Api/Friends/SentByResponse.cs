@@ -14,10 +14,10 @@ public sealed record SentByResponse(
     decimal? Rating)
 {
     public static SentByResponse From(SentBy sender) => new(
-        sender.Username.Value,
-        sender.BadgeColor,
-        sender.Tier,
-        ProfilePhotoEndpoints.AddressOf(sender.Photo),
+        sender.Member.Username.Value,
+        sender.Member.BadgeColor,
+        sender.Member.Tier,
+        ProfilePhotoEndpoints.AddressOf(sender.Member.Photo),
         sender.Word,
         sender.Rating?.Stars);
 

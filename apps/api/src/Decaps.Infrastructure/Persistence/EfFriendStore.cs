@@ -1,9 +1,9 @@
 using Decaps.Application.Beers;
 using Decaps.Application.Friends;
+using Decaps.Application.Members;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
-using Decaps.Domain.Photos;
 using Decaps.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
@@ -198,24 +198,23 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             .OrderByDescending(owned => owned.collected.AddedAt)
             .Select(owned => new
             {
-                owned.friend.Id,
-                Shown = new FriendWithBeer(
-                    owned.friend.Username,
-                    owned.friend.BadgeColor,
-                    null,
-                    owned.friend.Photo == null ? null : owned.friend.Photo.Name,
-                    owned.collected.Formats
-                        .Where(format => format.RemovedAt == null)
-                        .OrderBy(format => format.AddedAt)
-                        .Select(format => format.Format)
-                        .ToList(),
-                    owned.collected.Rating),
+                Member = owned.friend,
+                Formats = owned.collected.Formats
+                    .Where(format => format.RemovedAt == null)
+                    .OrderBy(format => format.AddedAt)
+                    .Select(format => format.Format)
+                    .ToList(),
+                owned.collected.Rating,
             })
+            .AsNoTracking()
             .ToListAsync(cancellationToken);
-        var statistics = await context.ReadStatisticsAsync(friends.ConvertAll(friend => friend.Id), cancellationToken);
+        var tiers = await context.ReadTiersAsync(friends.Select(friend => friend.Member.Id), cancellationToken);
         return new BeerAmongFriends(
             described,
-            friends.ConvertAll(friend => friend.Shown with { Tier = statistics[friend.Id].Progress.Tier }),
+            friends.ConvertAll(friend => new FriendWithBeer(
+                ShownMember.Of(friend.Member, tiers[friend.Member.Id]),
+                friend.Formats,
+                friend.Rating)),
             await ReadTotalsAsync(beer, cancellationToken),
             await context.CheckedBeers().AnyAsync(known => known.Id == beer, cancellationToken),
             await context.BeersToFind().AnyAsync(known => known.Id == beer, cancellationToken),
@@ -272,43 +271,46 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             .OrderByDescending(added => added.collected.AddedAt)
             .Select(added => new
             {
-                added.friend.Id,
-                Shown = new FriendBeer(
-                    added.friend.Username,
-                    added.friend.BadgeColor,
-                    null,
-                    added.friend.Photo == null ? null : added.friend.Photo.Name,
-                    SeenBeer.Of(added.beer, context.BeersHiddenFrom(member).Any(hidden => hidden.Id == added.beer.Id)),
-                    added.collected.Formats
-                        .Where(format => format.RemovedAt == null)
-                        .OrderBy(format => format.AddedAt)
-                        .Select(format => format.Format)
-                        .First(),
-                    added.collected.Rating,
-                    added.collected.AddedAt,
-                    added.collected.IsDiscovery || context.Additions.Any(addition =>
-                        addition.MemberId == added.friend.Id
-                        && addition.BeerId == added.beer.Id
-                        && addition.Name != null),
-                    new Cheers(
-                        context.Cheers.Any(cheer =>
+                Member = added.friend,
+                Beer = SeenBeer.Of(
+                    added.beer,
+                    context.BeersHiddenFrom(member).Any(hidden => hidden.Id == added.beer.Id)),
+                Format = added.collected.Formats
+                    .Where(format => format.RemovedAt == null)
+                    .OrderBy(format => format.AddedAt)
+                    .Select(format => format.Format)
+                    .First(),
+                added.collected.Rating,
+                added.collected.AddedAt,
+                IsDiscovery = added.collected.IsDiscovery || context.Additions.Any(addition =>
+                    addition.MemberId == added.friend.Id
+                    && addition.BeerId == added.beer.Id
+                    && addition.Name != null),
+                Cheers = new Cheers(
+                    context.Cheers.Any(cheer =>
+                        cheer.FriendId == added.friend.Id
+                        && cheer.ScanId == added.collected.ScanId
+                        && cheer.MemberId == member),
+                    context.Cheers
+                        .Where(cheer =>
                             cheer.FriendId == added.friend.Id
                             && cheer.ScanId == added.collected.ScanId
-                            && cheer.MemberId == member),
-                        context.Cheers
-                            .Where(cheer =>
-                                cheer.FriendId == added.friend.Id
-                                && cheer.ScanId == added.collected.ScanId
-                                && cheer.MemberId != member)
-                            .OrderBy(cheer => cheer.RaisedAt)
-                            .Join(context.ShownMembersFor(member), cheer => cheer.MemberId, other => other.Id, (_, other) => other.Username)
-                            .ToList())),
+                            && cheer.MemberId != member)
+                        .OrderBy(cheer => cheer.RaisedAt)
+                        .Join(context.ShownMembersFor(member), cheer => cheer.MemberId, other => other.Id, (_, other) => other.Username)
+                        .ToList()),
             })
+            .AsNoTracking()
             .ToListAsync(cancellationToken);
-        var friends = latest.Select(added => added.Id).Distinct().ToList();
-        var statistics = await context.ReadStatisticsAsync(friends, cancellationToken);
-        var tiers = statistics.ToDictionary(friend => friend.Key, friend => friend.Value.Progress.Tier);
-        return latest.ConvertAll(added => added.Shown with { Tier = tiers[added.Id] });
+        var tiers = await context.ReadTiersAsync(latest.Select(added => added.Member.Id), cancellationToken);
+        return latest.ConvertAll(added => new FriendBeer(
+            ShownMember.Of(added.Member, tiers[added.Member.Id]),
+            added.Beer,
+            added.Format,
+            added.Rating,
+            added.AddedAt,
+            added.IsDiscovery,
+            added.Cheers));
     }
 
     private async Task<IReadOnlyList<Username>> ReadOwnCheersAsync(
@@ -344,21 +346,16 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
         var shown = await members
             .Select(member => new
             {
-                member.Id,
-                member.Username,
-                member.BadgeColor,
-                Photo = member.Photo == null ? (PhotoName?)null : member.Photo.Name,
+                Member = member,
                 IsFollowed = context.Follows.Any(follow =>
                     follow.FollowerId == reader && follow.FollowedId == member.Id),
             })
+            .AsNoTracking()
             .ToListAsync(cancellationToken);
-        var statistics = await context.ReadStatisticsAsync(shown.ConvertAll(member => member.Id), cancellationToken);
-        return shown.ConvertAll(member => new MemberSummary(
-            member.Username,
-            member.BadgeColor,
-            statistics[member.Id].Progress.Tier,
-            member.Photo,
-            statistics[member.Id].BeerCount,
-            member.IsFollowed));
+        var statistics = await context.ReadStatisticsAsync(shown.ConvertAll(known => known.Member.Id), cancellationToken);
+        return shown.ConvertAll(known => new MemberSummary(
+            ShownMember.Of(known.Member, statistics[known.Member.Id].Progress.Tier),
+            statistics[known.Member.Id].BeerCount,
+            known.IsFollowed));
     }
 }
