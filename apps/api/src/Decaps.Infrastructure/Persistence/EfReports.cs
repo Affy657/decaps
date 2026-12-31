@@ -107,21 +107,17 @@ public sealed class EfReports(DecapsDbContext context, TimeProvider time) : IRep
     private Task<bool> DecideAsync(
         ReportId id,
         Func<Report, Member, DateTimeOffset, bool> decide,
-        CancellationToken cancellationToken)
-    {
-        var strategy = context.Database.CreateExecutionStrategy();
-        return Attempts.UntilAnsweredAsync(() => strategy.ExecuteAsync(
+        CancellationToken cancellationToken) =>
+        Attempts.UntilAnsweredAsync(() => context.InTransactionAsync(
             cancelled => TryDecideAsync(id, decide, cancelled),
+            isDecided => isDecided is true,
             cancellationToken));
-    }
 
     private async Task<bool?> TryDecideAsync(
         ReportId id,
         Func<Report, Member, DateTimeOffset, bool> decide,
         CancellationToken cancellationToken)
     {
-        context.ChangeTracker.Clear();
-        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         var decided = await context.Reports.SingleOrDefaultAsync(report => report.Id == id, cancellationToken);
         if (decided is null)
         {
@@ -146,12 +142,6 @@ public sealed class EfReports(DecapsDbContext context, TimeProvider time) : IRep
                 && report.Id != id)
             .ToListAsync(cancellationToken);
         others.ForEach(report => decide(report, reported, now));
-        if (!await context.TrySaveChangesAsync(cancellationToken))
-        {
-            return null;
-        }
-
-        await transaction.CommitAsync(cancellationToken);
-        return true;
+        return await context.TrySaveChangesAsync(cancellationToken) ? true : null;
     }
 }

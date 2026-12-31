@@ -9,44 +9,32 @@ namespace Decaps.Infrastructure.Members;
 
 public sealed class HmacPasskeySeal(KeyedHash hash) : IPasskeySeal
 {
-    private const char Separator = '.';
     private const int NonceBytes = 16;
+
+    private readonly SignedText _signed = new(hash, "passkey-challenge");
 
     public string Seal(string? memberHandle, DateTimeOffset issuedAt)
     {
         var time = issuedAt.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture);
-        var content = string.Join(Separator, memberHandle, time, RandomNumberGenerator.GetHexString(NonceBytes * 2));
-        return Base64Url.EncodeToString(Encoding.UTF8.GetBytes($"{content}{Separator}{Sign(content)}"));
+        var signed = _signed.Sign(memberHandle, time, RandomNumberGenerator.GetHexString(NonceBytes * 2));
+        return Base64Url.EncodeToString(Encoding.UTF8.GetBytes(signed));
     }
 
     public PasskeyChallenge? Open(string clientData)
     {
-        if (PasskeyClientData.ReadChallenge(clientData) is not { } challenge)
+        if (PasskeyClientData.ReadChallenge(clientData) is not { } challenge
+            || _signed.Read(Encoding.UTF8.GetString(Base64Url.DecodeFromChars(challenge)))
+                is not [var memberHandle, var time, _])
         {
             return null;
         }
 
-        var sealedContent = Encoding.UTF8.GetString(Base64Url.DecodeFromChars(challenge));
-        var end = sealedContent.LastIndexOf(Separator);
-        if (end < 0 || !IsSigned(sealedContent[..end], sealedContent[(end + 1)..]))
-        {
-            return null;
-        }
-
-        var parts = sealedContent.Split(Separator);
         return new PasskeyChallenge(
             challenge,
-            parts[0].Length == 0 ? null : parts[0],
-            DateTimeOffset.FromUnixTimeMilliseconds(long.Parse(parts[1], CultureInfo.InvariantCulture)));
+            memberHandle.Length == 0 ? null : memberHandle,
+            DateTimeOffset.FromUnixTimeMilliseconds(long.Parse(time, CultureInfo.InvariantCulture)));
     }
 
     public string HandleOf(MemberId member) =>
         Base64Url.EncodeToString(Convert.FromHexString(hash.Of($"passkey-handle:{member.Value}")));
-
-    private bool IsSigned(string content, string signature) =>
-        CryptographicOperations.FixedTimeEquals(
-            Encoding.UTF8.GetBytes(signature),
-            Encoding.UTF8.GetBytes(Sign(content)));
-
-    private string Sign(string content) => hash.Of($"passkey-challenge:{content}");
 }

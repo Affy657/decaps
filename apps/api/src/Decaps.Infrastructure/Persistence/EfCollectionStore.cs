@@ -54,9 +54,8 @@ public sealed class EfCollectionStore(DecapsDbContext context, TimeProvider time
 
     public async Task<OwnedBeers> ReadAsync(MemberId member, CancellationToken cancellationToken)
     {
-        var beers = await context.CollectedBeers
-            .AsNoTracking()
-            .Where(collected => collected.MemberId == member && collected.Formats.Any(format => format.RemovedAt == null))
+        var beers = await context.OwnedBeers()
+            .Where(collected => collected.MemberId == member)
             .OrderByDescending(collected => collected.AddedAt)
             .Join(context.Beers, collected => collected.BeerId, beer => beer.Id, (collected, beer) => new { collected, beer })
             .ToListAsync(cancellationToken);

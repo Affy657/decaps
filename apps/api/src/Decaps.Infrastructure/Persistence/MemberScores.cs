@@ -15,8 +15,7 @@ internal static class MemberScores
         CancellationToken cancellationToken)
     {
         var members = statistics.Keys.ToList();
-        var owned = context.CollectedBeers.AsNoTracking().Where(collected =>
-            members.Contains(collected.MemberId) && collected.Formats.Any(format => format.RemovedAt == null));
+        var owned = context.OwnedBeers().Where(collected => members.Contains(collected.MemberId));
         var origins = await context.CountOriginsAsync(owned, cancellationToken);
         var discoveries = await context.CountDiscoveriesAsync(owned, cancellationToken);
         var series = await context.CountCompleteSeriesAsync(owned, cancellationToken);

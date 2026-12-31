@@ -17,9 +17,6 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
     private static readonly string MembersStartingWith =
         $"SELECT * FROM members WHERE starts_with(username_key, {WithoutAccentsNorCase.Of("{0}")})";
 
-    private IQueryable<CollectedBeer> Collected =>
-        context.CollectedBeers.AsNoTracking().Where(collected => collected.Formats.Any(format => format.RemovedAt == null));
-
     public Task<MemberId?> FindAsync(MemberId reader, Username username, CancellationToken cancellationToken) =>
         context.MembersNamedFor(reader, username).Select(member => (MemberId?)member.Id).SingleOrDefaultAsync(cancellationToken);
 
@@ -63,7 +60,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
         CancellationToken cancellationToken)
     {
         var followed = FollowedBy(member)
-            .OrderByDescending(candidate => Collected.Count(collected => collected.MemberId == candidate.Id))
+            .OrderByDescending(candidate => context.OwnedBeers().Count(collected => collected.MemberId == candidate.Id))
             .ThenBy(candidate => EF.Property<string>(candidate, MemberConfiguration.UsernameKey));
         return await SummarizeAsync(followed, member, cancellationToken);
     }
@@ -103,7 +100,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
         var isFollowed = await context.Follows.AnyAsync(
             follow => follow.FollowerId == reader && follow.FollowedId == member.Id,
             cancellationToken);
-        var favorites = await Collected
+        var favorites = await context.OwnedBeers()
             .Where(collected => collected.MemberId == member.Id && collected.FavoritePosition != null)
             .Join(
                 context.Beers,
@@ -120,13 +117,13 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
                     .Select(format => format.Format)
                     .First()))
             .ToListAsync(cancellationToken);
-        var ratings = await Collected
+        var ratings = await context.OwnedBeers()
             .Where(collected => collected.MemberId == member.Id && collected.Rating != null)
             .Select(collected => collected.Rating)
             .ToListAsync(cancellationToken);
-        var commonBeerCount = await Collected.CountAsync(
+        var commonBeerCount = await context.OwnedBeers().CountAsync(
             collected => collected.MemberId == member.Id
-                && Collected.Any(own => own.MemberId == reader && own.BeerId == collected.BeerId),
+                && context.OwnedBeers().Any(own => own.MemberId == reader && own.BeerId == collected.BeerId),
             cancellationToken);
         return new MemberProfile(
             member,
@@ -194,7 +191,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
 
         var friends = await FollowedBy(member)
             .Join(
-                Collected.Where(collected => collected.BeerId == beer),
+                context.OwnedBeers().Where(collected => collected.BeerId == beer),
                 friend => friend.Id,
                 collected => collected.MemberId,
                 (friend, collected) => new { friend, collected })
@@ -238,7 +235,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             return null;
         }
 
-        var formats = await Collected
+        var formats = await context.OwnedBeers()
             .Where(collected => collected.BeerId == beer)
             .SelectMany(collected => collected.Formats)
             .Where(format => format.RemovedAt == null)
@@ -261,7 +258,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
     {
         var latest = await FollowedBy(member)
             .Join(
-                Collected,
+                context.OwnedBeers(),
                 friend => friend.Id,
                 collected => collected.MemberId,
                 (friend, collected) => new { friend, collected })
@@ -318,7 +315,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
         MemberId member,
         BeerId beer,
         CancellationToken cancellationToken) =>
-        await Collected
+        await context.OwnedBeers()
             .Where(collected => collected.MemberId == member && collected.BeerId == beer)
             .Join(
                 context.Cheers,
@@ -330,7 +327,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             .ToListAsync(cancellationToken);
 
     private async Task<BeerTotals> ReadTotalsAsync(BeerId beer, CancellationToken cancellationToken) =>
-        new(await Collected
+        new(await context.OwnedBeers()
             .Where(collected => collected.BeerId == beer)
             .Select(collected => new BeerOpinion(collected.Rating, collected.IsLiked))
             .ToListAsync(cancellationToken));

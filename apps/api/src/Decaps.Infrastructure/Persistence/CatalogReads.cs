@@ -1,6 +1,7 @@
 using Decaps.Application.Beers;
 using Decaps.Application.Breweries;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Domain.Reviews;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +10,10 @@ namespace Decaps.Infrastructure.Persistence;
 
 internal static class CatalogReads
 {
+    public static IQueryable<CollectedBeer> OwnedBeers(this DecapsDbContext context) =>
+        context.CollectedBeers.AsNoTracking()
+            .Where(collected => collected.Formats.Any(format => format.RemovedAt == null));
+
     public static IQueryable<Beer> CheckedBeers(this DecapsDbContext context) =>
         context.Beers.AsNoTracking().Where(known => !context.Additions.Any(addition =>
             addition.BeerId == known.Id && addition.Name != null && addition.Status != ReviewStatus.Approved));
@@ -25,8 +30,7 @@ internal static class CatalogReads
     public static IQueryable<Beer> BeersToFind(this DecapsDbContext context) =>
         context.Beers.AsNoTracking()
             .Where(known => known.IsWrittenAhead && !known.Photos.Any())
-            .Where(known => !context.CollectedBeers.Any(collected =>
-                collected.BeerId == known.Id && collected.Formats.Any(format => format.RemovedAt == null)))
+            .Where(known => !context.OwnedBeers().Any(collected => collected.BeerId == known.Id))
             .Where(known => !context.Additions.Any(addition =>
                 addition.BeerId == known.Id && addition.Status != ReviewStatus.Rejected));
 
@@ -44,10 +48,8 @@ internal static class CatalogReads
         BeerId beer,
         MemberId member,
         CancellationToken cancellationToken) =>
-        !await context.CollectedBeers.AnyAsync(
-            collected => collected.BeerId == beer
-                && collected.MemberId != member
-                && collected.Formats.Any(format => format.RemovedAt == null),
+        !await context.OwnedBeers().AnyAsync(
+            collected => collected.BeerId == beer && collected.MemberId != member,
             cancellationToken)
         && !await context.Additions.AnyAsync(
             addition => addition.BeerId == beer && addition.Name != null,
