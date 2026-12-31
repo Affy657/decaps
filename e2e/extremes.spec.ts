@@ -120,7 +120,9 @@ for (const width of [320, 360, 393]) {
     })
 
     for (const textSize of ['100%', '200%']) {
-      test(`no field of a new beer goes past its name with a text at ${textSize}`, async ({ page }) => {
+      test(`no field of a new beer goes past its name with a text at ${textSize}`, async ({
+        page,
+      }) => {
         await openEntry(page)
         await page.addStyleTag({ content: `html { font-size: ${textSize} }` })
         const fields = page.getByRole('textbox')
