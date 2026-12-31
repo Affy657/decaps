@@ -12,17 +12,13 @@ namespace Decaps.Infrastructure.Persistence;
 public sealed class EfExtraReview(DecapsDbContext context, TimeProvider time) : IExtraReview
 {
     public async Task<IReadOnlyList<ExtraToCheck>> ReadQueueAsync(int limit, CancellationToken cancellationToken) =>
-        await (
-            from addition in context.ExtraAdditions
-            where addition.Status == ReviewStatus.ToCheck
-            join extra in context.Extras on addition.ExtraId equals (ExtraId?)extra.Id
-            join member in context.Members on addition.MemberId equals (MemberId?)member.Id into members
-            from member in members.DefaultIfEmpty()
-            orderby addition.AddedAt, addition.Id
-            select new ExtraToCheck(addition, extra, member))
-            .AsNoTracking()
+        await FindToCheck(context.ExtraAdditions)
             .Take(limit)
             .ToListAsync(cancellationToken);
+
+    public Task<ExtraToCheck?> FindToCheckAsync(ExtraAdditionId addition, CancellationToken cancellationToken) =>
+        FindToCheck(context.ExtraAdditions.Where(candidate => candidate.Id == addition))
+            .SingleOrDefaultAsync(cancellationToken);
 
     public Task<PhotoName?> FindPhotoAsync(ExtraAdditionId addition, CancellationToken cancellationToken) =>
         context.ExtraAdditions
@@ -32,7 +28,7 @@ public sealed class EfExtraReview(DecapsDbContext context, TimeProvider time) : 
 
     public Task<CatalogChange> ApproveAsync(
         ExtraAdditionId addition,
-        ExtraLabel label,
+        ExtraFacts facts,
         CancellationToken cancellationToken) =>
         context.SaveAsync(
             async () =>
@@ -44,8 +40,7 @@ public sealed class EfExtraReview(DecapsDbContext context, TimeProvider time) : 
 
                 if (approved.Status == ReviewStatus.ToCheck)
                 {
-                    var described = extra with { Name = BeerText.Of(label.Name), Format = label.Format };
-                    context.Entry(extra).CurrentValues.SetValues(described);
+                    context.Entry(extra).CurrentValues.SetValues(facts.Correct(extra));
                 }
 
                 return CatalogChanges.AnswerOf(approved.Approve(time.GetUtcNow()));
@@ -60,9 +55,9 @@ public sealed class EfExtraReview(DecapsDbContext context, TimeProvider time) : 
                     .SingleOrDefaultAsync(candidate => candidate.Id == addition, cancellationToken);
                 var isRejected = rejected?.Reject(time.GetUtcNow());
                 if (isRejected == true
-                    && await FindAsync(addition, cancellationToken) is var (_, extra))
+                    && await FindAsync(addition, cancellationToken) is var (found, extra))
                 {
-                    TakeOut(rejected!, extra);
+                    TakeOut(found, extra);
                 }
 
                 return CatalogChanges.AnswerOf(isRejected);
@@ -80,6 +75,16 @@ public sealed class EfExtraReview(DecapsDbContext context, TimeProvider time) : 
                 cancellationToken) > 0
             ? CatalogChange.Done
             : CatalogChange.NotFound;
+
+    private IQueryable<ExtraToCheck> FindToCheck(IQueryable<ExtraAddition> additions) => (
+        from addition in additions
+        where addition.Status == ReviewStatus.ToCheck
+        join extra in context.Extras on addition.ExtraId equals (ExtraId?)extra.Id
+        join member in context.Members on addition.MemberId equals (MemberId?)member.Id into members
+        from member in members.DefaultIfEmpty()
+        orderby addition.AddedAt, addition.Id
+        select new ExtraToCheck(addition, extra, member))
+        .AsNoTracking();
 
     private void TakeOut(ExtraAddition rejected, Extra extra)
     {

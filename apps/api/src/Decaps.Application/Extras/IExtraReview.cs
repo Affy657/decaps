@@ -8,9 +8,11 @@ public interface IExtraReview
 {
     Task<IReadOnlyList<ExtraToCheck>> ReadQueueAsync(int limit, CancellationToken cancellationToken);
 
+    Task<ExtraToCheck?> FindToCheckAsync(ExtraAdditionId addition, CancellationToken cancellationToken);
+
     Task<PhotoName?> FindPhotoAsync(ExtraAdditionId addition, CancellationToken cancellationToken);
 
-    Task<CatalogChange> ApproveAsync(ExtraAdditionId addition, ExtraLabel label, CancellationToken cancellationToken);
+    Task<CatalogChange> ApproveAsync(ExtraAdditionId addition, ExtraFacts facts, CancellationToken cancellationToken);
 
     Task<CatalogChange> RejectAsync(ExtraAdditionId addition, CancellationToken cancellationToken);
 

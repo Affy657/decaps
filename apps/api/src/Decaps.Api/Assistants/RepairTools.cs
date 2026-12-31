@@ -53,6 +53,9 @@ public sealed class RepairTools(RepairCatalog repair)
             corrections is null ? new CanFacts() : corrections.ToFacts(),
             cancellationToken));
 
+    internal static McpException LimitReached() => new(
+        $"{CatalogRepair.DailyLimit} changes were made in the last 24 hours, the most that these tools can do. The admin can go on by hand.");
+
     private static Gtin ReadCode(string code) =>
         Gtin.TryCreate(code, out var read)
             ? read
@@ -80,8 +83,7 @@ public sealed class RepairTools(RepairCatalog repair)
             "A photo is prepared by hand before it is shown: leave it to the admin."),
         RepairAnswer.BeerAlreadyChecked => throw new McpException(
             "This beer was already checked, so only the format of the code can be corrected."),
-        RepairAnswer.LimitReached => throw new McpException(
-            $"{CatalogRepair.DailyLimit} changes were made in the last 24 hours, the most that these tools can do. The admin can go on by hand."),
+        RepairAnswer.LimitReached => throw LimitReached(),
         _ => throw new McpException("Nothing in the catalog has this id. The change may already be done."),
     };
 }

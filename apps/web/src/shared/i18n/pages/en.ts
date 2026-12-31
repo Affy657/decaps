@@ -280,6 +280,8 @@ export const en: PageTexts = {
     codeMoved: (code, from) => `Code ${code}, moved from ${from}`,
     additionApproved: (code) => `Approved with the code ${code}`,
     additionRenamed: (code, typed) => `Approved with the code ${code}. Before: ${typed}`,
+    extraRenamed: (before) => `Can corrected. Before: ${before}`,
+    extraResized: 'Can corrected: the format',
     beersMerged: (duplicate, codes) =>
       [`Merged with ${duplicate}`, ...Array.from(codes, (code) => `code ${code}`)].join(', '),
     written: 'What Claude wrote',

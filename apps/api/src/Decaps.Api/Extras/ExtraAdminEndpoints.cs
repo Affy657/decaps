@@ -47,9 +47,9 @@ public static class ExtraAdminEndpoints
         ExtraLabelBody body,
         IExtraReview review,
         CancellationToken cancellationToken) =>
-        body.ToLabel() is { } label
+        body.ToFacts() is { } facts
             ? ApiAnswers.AnswerOf(
-                await review.ApproveAsync(new ExtraAdditionId(extraAddition), label, cancellationToken))
+                await review.ApproveAsync(new ExtraAdditionId(extraAddition), facts, cancellationToken))
             : ApiAnswers.BadRequest();
 
     private static async Task<Results<NoContent, ProblemHttpResult>> RejectAsync(
