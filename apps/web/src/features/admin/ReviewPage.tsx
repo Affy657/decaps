@@ -1,6 +1,8 @@
+import { useId } from 'react'
 import { useParams } from 'react-router'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { factsOf } from '@/features/beers/beerFacts'
+import { BeerFrame } from '@/features/beers/BeerFrame'
 import type { AdditionToCheck } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { CorrectionForm } from './CorrectionForm'
@@ -20,6 +22,17 @@ const TITLES = {
   photo: 'checkPhoto',
 } as const satisfies Record<AdditionToCheck['kind'], string>
 
+function CurrentPhoto({ beer }: { readonly beer: AdditionToCheck['beer'] }) {
+  const admin = useAdminTexts()
+  const captionId = useId()
+  return (
+    <figure className={styles.current} aria-labelledby={captionId}>
+      <BeerFrame beer={beer} format={beer.format} />
+      <figcaption id={captionId}>{admin.currentPhoto}</figcaption>
+    </figure>
+  )
+}
+
 function Clues({ addition }: { readonly addition: AdditionToCheck }) {
   const texts = useTexts()
   const admin = useAdminTexts()
@@ -28,6 +41,7 @@ function Clues({ addition }: { readonly addition: AdditionToCheck }) {
   return (
     <>
       {facts !== '' && <p>{facts}</p>}
+      {kind === 'photo' && beer.catalogPhoto !== null && <CurrentPhoto beer={beer} />}
       {similarCode !== null && (
         <div className={styles.clue}>
           <StatusTag tone="waiting">{admin.doubtfulCode}</StatusTag>

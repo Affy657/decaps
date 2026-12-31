@@ -152,6 +152,20 @@ describe('ReviewPage', () => {
     expect(changes()).toEqual([APPROVAL])
   })
 
+  it('shows the photo that a better one would replace', async () => {
+    const beer = { ...COMPLETE, catalogPhoto: PHOTO }
+    const { container } = review(additionWith({ kind: 'photo', beer }))
+    const current = await screen.findByRole('figure', { name: 'Photo actuelle' })
+    expect(current.querySelector('image')).toHaveAttribute('href', PHOTO.small)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('has no current photo to show when the beer has none', async () => {
+    review(additionWith({ kind: 'photo', beer: COMPLETE }))
+    await screen.findByRole('heading', { name: 'Vérifier la photo' })
+    expect(screen.queryByRole('figure')).not.toBeInTheDocument()
+  })
+
   it('refuses a photo, with a strike when it shows something else', async () => {
     const { changes, address } = review(additionWith({ kind: 'photo' }))
     await clickButton('Refuser la photo')

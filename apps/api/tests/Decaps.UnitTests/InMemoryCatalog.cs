@@ -158,16 +158,16 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
         return AdditionOutcome.Added;
     }
 
-    public Task<bool> HasPhotoToKeepAsync(
+    public Task<PhotoName?> FindPhotoToKeepAsync(
         MemberId member,
         BeerId beer,
         BeerFormat format,
         CancellationToken cancellationToken) =>
-        Task.FromResult(_additions.Exists(addition =>
+        Task.FromResult(_additions.FindLast(addition =>
             addition.MemberId == member
             && addition.BeerId == beer
             && addition.Format == format
-            && !addition.IsPhotoToRetake));
+            && !addition.IsPhotoToRetake)?.Photo);
 
     public Task<PhotoName?> FindPhotoAsync(
         MemberId member,

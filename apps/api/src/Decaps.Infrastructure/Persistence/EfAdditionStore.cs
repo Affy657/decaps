@@ -73,13 +73,17 @@ public sealed class EfAdditionStore(DecapsDbContext context, TimeProvider time) 
                     .SetProperty(known => known.FormatPickedBy, found.MemberId),
                 cancellationToken);
 
-    public Task<bool> HasPhotoToKeepAsync(MemberId member, BeerId beer, BeerFormat format, CancellationToken cancellationToken) =>
-        SentBy(member, beer, format).AnyAsync(sent => !sent.Addition.IsPhotoToRetake, cancellationToken);
+    public Task<PhotoName?> FindPhotoToKeepAsync(MemberId member, BeerId beer, BeerFormat format, CancellationToken cancellationToken) =>
+        FindLastAsync(SentBy(member, beer, format).Where(sent => !sent.Addition.IsPhotoToRetake), cancellationToken);
 
     public Task<PhotoName?> FindPhotoAsync(MemberId member, BeerId beer, BeerFormat format, CancellationToken cancellationToken) =>
-        SentBy(member, beer, format)
-            .OrderByDescending(sent => sent.Addition.AddedAt)
-            .Select(sent => sent.Addition.Photo)
+        FindLastAsync(SentBy(member, beer, format), cancellationToken);
+
+    private static Task<PhotoName?> FindLastAsync(
+        IQueryable<SentPhotoQuery.SentAddition> sent,
+        CancellationToken cancellationToken) =>
+        sent.OrderByDescending(photo => photo.Addition.AddedAt)
+            .Select(photo => photo.Addition.Photo)
             .FirstOrDefaultAsync(cancellationToken);
 
     private IQueryable<SentPhotoQuery.SentAddition> SentBy(MemberId member, BeerId beer, BeerFormat format) =>

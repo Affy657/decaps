@@ -2,6 +2,12 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.60.0] - 2026-12-31
+
+### Added
+
+- **The photos of the members no longer wait for a computer**: Claude cuts them out, publishes the good ones and asks for another when none is, from a chat.
+
 ## [0.59.0] - 2026-12-31
 
 ### Added

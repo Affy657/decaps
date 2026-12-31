@@ -1,4 +1,4 @@
-import { BeerGate } from './BeerGate'
+import { BeerGate } from '@/features/collection/BeerGate'
 import { SuggestChange } from './SuggestChange'
 
 export function SuggestChangePage() {

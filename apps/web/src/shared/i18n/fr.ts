@@ -898,7 +898,7 @@ export const fr = {
     discoveredBeer: 'Et si personne ne l’avait',
     newFormat: 'Nouveau format',
     newCode: 'Code-barres inconnu',
-    beerPhoto: 'Photo manquante',
+    beerPhoto: 'Photo manquante ou meilleure',
     correction: 'Info ou correction validée',
     rules:
       'Quand tu ajoutes ou corriges quelque chose au catalogue, tu gagnes tes XP une fois qu’on l’a vérifié. La même info ne rapporte qu’une fois. Pour une première couleur, un premier style ou une nouvelle marque, il faut que ce soit écrit sur la fiche. Si tu supprimes une bière ou un format, tu perds ses XP.',
@@ -1221,9 +1221,17 @@ export const fr = {
   suggestChange: {
     title: 'Proposer un changement',
     text: 'Tu peux proposer plusieurs changements à la fois. On les vérifie avant de changer la fiche.',
-    wrong: 'Qu’est-ce qui est faux ?',
-    nothingChosen: 'Choisis ce qui est faux.',
-    fields: { name: 'Nom', color: 'Couleur', style: 'Style', alcoholByVolume: 'Degré' },
+    what: 'Qu’est-ce qu’on change ?',
+    nothingChosen: 'Choisis ce qu’on change.',
+    fields: {
+      photo: 'Photo',
+      name: 'Nom',
+      color: 'Couleur',
+      style: 'Style',
+      alcoholByVolume: 'Degré',
+    },
+    newPhoto: 'La nouvelle photo',
+    retakePhoto: 'Reprendre',
     right: {
       name: 'Le bon nom',
       color: 'La bonne couleur',

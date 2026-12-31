@@ -26,7 +26,7 @@ public abstract record Notification
     public sealed record AdditionApproved(BeerId Beer, string Name)
         : Notification(NotificationKind.AdditionApproved, from: null, Beer);
 
-    public sealed record PhotoApproved(BeerId Beer, string Name, bool IsInCatalog)
+    public sealed record PhotoApproved(BeerId Beer, string Name, bool IsInCatalog, bool IsRewarded = true)
         : Notification(NotificationKind.PhotoApproved, from: null, Beer);
 
     public sealed record ChangeApproved(BeerId Beer, string Name, int EarnedFacts)

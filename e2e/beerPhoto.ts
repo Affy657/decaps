@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { answerMember } from './account'
+import { answerMember, openAsMember } from './account'
 import { showToCamera } from './camera'
 import { SAMPLE_COLLECTION } from './sampleCollection'
 import { attachCode, CODE, progress } from './scan'
@@ -7,6 +7,7 @@ import { attachCode, CODE, progress } from './scan'
 const BEER = '/app/collection/never-photographed'
 const PHOTO = `${BEER}/formats/can50/photo`
 export const CAN_PICTURE = '/src/features/beers/sample-photos/houblon-fictif-rouge-can50.webp'
+const CHANGE = '/app/collection/sornette/change'
 const PARTY_LIGHT = 'rgb(60, 30, 170)'
 
 const [SAMPLE, ...OTHERS] = SAMPLE_COLLECTION.beers
@@ -49,6 +50,17 @@ export async function shootBeer(page: Page) {
 export async function takePhoto(page: Page) {
   await shootBeer(page)
   await page.getByRole('heading', { name: 'Vérifie ta photo' }).waitFor()
+}
+
+export async function takeBetterPhoto(page: Page) {
+  await page.getByRole('button', { name: 'Photo', exact: true }).click()
+  await shootBeer(page)
+  await page.getByRole('img', { name: 'Ta photo' }).waitFor()
+}
+
+async function openChange(page: Page, address: string, background = 'white') {
+  await showToCamera(page, CODE, { background })
+  await openAsMember(page, address)
 }
 
 export async function takePoorPhoto(page: Page) {
@@ -134,6 +146,33 @@ export const BEER_PHOTO_SCREENS = [
       await openBeer(page, address)
       await takePhoto(page)
       await sendPhoto(page)
+    },
+  },
+  {
+    address: CHANGE,
+    name: 'taking a better photo',
+    open: async (page: Page, address: string) => {
+      await openChange(page, address)
+      await page.getByRole('button', { name: 'Photo', exact: true }).click()
+      await page.getByRole('heading', { name: 'La nouvelle photo' }).waitFor()
+    },
+  },
+  {
+    address: CHANGE,
+    name: 'a better photo among other changes',
+    open: async (page: Page, address: string) => {
+      await openChange(page, address)
+      await page.getByRole('button', { name: 'Degré', exact: true }).click()
+      await takeBetterPhoto(page)
+    },
+  },
+  {
+    address: CHANGE,
+    name: 'a better photo that is poor',
+    open: async (page: Page, address: string) => {
+      await openChange(page, address, PARTY_LIGHT)
+      await page.getByRole('button', { name: 'Photo', exact: true }).click()
+      await takePoorPhoto(page)
     },
   },
 ]

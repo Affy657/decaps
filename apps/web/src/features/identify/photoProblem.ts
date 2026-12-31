@@ -1,8 +1,12 @@
-import type { ContainerKind } from '@/shared/domain/format'
+import { containerOf, type BeerFormat, type ContainerKind } from '@/shared/domain/format'
 import type { LightProblem } from '@/shared/domain/photoProblem'
 import type { Box } from './framing'
 
 export type AimedContainer = Exclude<ContainerKind, 'keg'>
+
+export const aimedContainerOf = (format: BeerFormat): AimedContainer =>
+  containerOf(format) === 'bottle' ? 'bottle' : 'can'
+
 export type Sharpness = { readonly detail: number; readonly drawing: number }
 export type Pixels = Pick<ImageData, 'data' | 'width' | 'height'>
 

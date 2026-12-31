@@ -303,6 +303,9 @@ export const collectionCases = {
   factsMissing: missingFacts({}),
   factNotSent: missingFacts({ 'POST /beers/{beer}/change-requests': [BROKEN, DONE] }),
   suggestChange: caseAt(beerChangePath(FACTICE.id)),
+  betterPhotoRefused: caseAt(beerChangePath(FACTICE.id), {
+    'PUT /me/collection/{beer}/formats/{format}/photo': refusing(TOO_MANY, 'tooManyAdditions'),
+  }),
   tooManyCorrections: caseAt(beerChangePath(FACTICE.id), {
     'POST /beers/{beer}/change-requests': refusing(TOO_MANY, 'tooManyCorrections'),
   }),

@@ -900,7 +900,7 @@ export const en: Texts = {
     discoveredBeer: 'And if nobody had it',
     newFormat: 'New format',
     newCode: 'Unknown barcode',
-    beerPhoto: 'Missing photo',
+    beerPhoto: 'Missing or better photo',
     correction: 'Approved info or correction',
     rules:
       'When you add or correct something in the catalog, you earn your XP once we have checked it. The same info only counts once. A first color, a first style or a new brand has to be written on the beer page. If you delete a beer or a format, you lose its XP.',
@@ -1222,9 +1222,17 @@ export const en: Texts = {
   suggestChange: {
     title: 'Suggest a change',
     text: 'You can suggest several changes at once. We check them before changing the page.',
-    wrong: 'What is wrong?',
-    nothingChosen: 'Choose what is wrong.',
-    fields: { name: 'Name', color: 'Color', style: 'Style', alcoholByVolume: 'Strength' },
+    what: 'What should we change?',
+    nothingChosen: 'Choose what to change.',
+    fields: {
+      photo: 'Photo',
+      name: 'Name',
+      color: 'Color',
+      style: 'Style',
+      alcoholByVolume: 'Strength',
+    },
+    newPhoto: 'The new photo',
+    retakePhoto: 'Retake',
     right: {
       name: 'The right name',
       color: 'The right color',

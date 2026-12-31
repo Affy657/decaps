@@ -51,13 +51,13 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0043](0043-versions-without-asking-until-the-beta.md) | Until the beta opens, versions go online without asking | Replaced by 0091 |
 | [0044](0044-email-about-a-new-device.md) | An email about a new device, within a limit | Accepted |
 | [0045](0045-discover-a-beer-of-the-catalog.md) | The first member who adds a beer of the catalog discovers it | Accepted, its XP changed by 0086 |
-| [0046](0046-ask-members-for-missing-photos.md) | Members send the photo that a beer of the catalog misses | Accepted, completed by 0087 |
+| [0046](0046-ask-members-for-missing-photos.md) | Members send the photo that a beer of the catalog misses | Accepted, completed by 0087 and 0096 |
 | [0047](0047-member-data-in-a-spreadsheet.md) | Members download their data in a spreadsheet made on the phone | Accepted |
 | [0048](0048-second-check-for-the-admin.md) | The admin asks for a second check | Accepted |
 | [0049](0049-claude-fills-the-catalog-from-a-chat.md) | Claude fills the catalog from a chat, with a source and an undo | Accepted, completed by 0057 and 0065 |
 | [0050](0050-a-copy-of-the-collection-on-the-phone.md) | A copy of the collection on the phone, to read it without a network | Accepted |
 | [0051](0051-count-what-gets-used-without-names.md) | Count what gets used, by week and without names | Accepted |
-| [0052](0052-one-good-photo-checked-on-the-phone.md) | One good photo, guided and checked on the phone | Accepted, completed by 0096 |
+| [0052](0052-one-good-photo-checked-on-the-phone.md) | One good photo, guided and checked on the phone | Accepted, completed by 0097 |
 | [0053](0053-a-wish-list-that-empties-itself.md) | A wish list that empties itself | Accepted |
 | [0054](0054-one-press-adds-the-beer-and-its-opinion.md) | One press adds the beer and its opinion | Accepted, completed by 0082 |
 | [0055](0055-one-photo-per-format.md) | One photo for each format of a beer | Accepted |
@@ -70,7 +70,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0062](0062-thank-who-completes-a-page.md) | A right fact earns XP once, and the page thanks its author | Accepted |
 | [0063](0063-series-of-chosen-beers.md) | Series of chosen beers | Accepted |
 | [0064](0064-members-add-the-cans.md) | Members add the cans that are not beers, and the admin checks them | Accepted |
-| [0065](0065-claude-repairs-the-catalog-alone.md) | Claude repairs the catalog alone, with a proof | Accepted, completed by 0096 |
+| [0065](0065-claude-repairs-the-catalog-alone.md) | Claude repairs the catalog alone, with a proof | Accepted, completed by 0097 |
 | [0066](0066-map-of-the-breweries.md) | Map of the breweries | Accepted, completed by 0077 |
 | [0067](0067-formats-still-to-find.md) | Formats still to find, from the known barcodes | Accepted |
 | [0068](0068-pages-by-section.md) | Pages by section, five questions in the bottom bar | Accepted, completed by 0077 |
@@ -101,7 +101,8 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0093](0093-uncap-what-is-new.md) | Uncap what is new when the app opens | Accepted |
 | [0094](0094-claude-checks-the-cans-that-are-not-beers.md) | Claude checks the cans that are not beers | Accepted |
 | [0095](0095-cut-out-the-photos-from-anywhere.md) | The photos are cut out from anywhere | Accepted |
-| [0096](0096-an-optional-photo-of-the-back.md) | An optional photo of the back of an unknown beer | Accepted |
+| [0096](0096-members-suggest-a-better-photo.md) | Members suggest a better photo of a beer | Accepted |
+| [0097](0097-an-optional-photo-of-the-back.md) | An optional photo of the back of an unknown beer | Accepted |
 
 ## Format
 

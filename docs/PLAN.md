@@ -101,7 +101,7 @@ Approved on 2026-12-23, made slower on 2026-12-31 before the first members, see 
 Approved on 2026-12-23.
 
 **Adding an unknown beer**
-1. The code is unknown: the app asks for a photo of the whole beer, with a can or a bottle to fill on the screen. It warns when the photo is too dark, under a blue or violet light, or blurry, see [decision 0052](adr/0052-one-good-photo-checked-on-the-phone.md). Then it asks for the back, which nothing makes them take, see [0096](adr/0096-an-optional-photo-of-the-back.md).
+1. The code is unknown: the app asks for a photo of the whole beer, with a can or a bottle to fill on the screen. It warns when the photo is too dark, under a blue or violet light, or blurry, see [decision 0052](adr/0052-one-good-photo-checked-on-the-phone.md). Then it asks for the back, which nothing makes them take, see [0097](adr/0097-an-optional-photo-of-the-back.md).
 2. The member types the name, with known beers suggested along the way, then picks the format. We fill in the rest.
 3. The beer enters their collection with 10 XP. The 5 discovery XP arrive after the check, and so do the first times, since we fill in the color, the style and the brand.
 
@@ -120,7 +120,7 @@ Approved on 2026-12-23.
 - Before a suggested change leaves, before the first missing fact that a member sends, and before their first addition, the app says that sending nonsense can earn a strike, what the first three do, and that an honest mistake risks nothing.
 - A suspended account is hidden, and deleted after 30 days if the admin does not take the strike back. Its address cannot sign up again for a year.
 
-**Sending a missing photo**: a format of the collection that has no photo offers to take one. The member sees it at once, and we cut it out before the others do. When it cannot be cut out, the app asks for another one, see [decision 0087](adr/0087-ask-for-another-photo.md) and [decision 0046](adr/0046-ask-members-for-missing-photos.md). A rejected photo leaves the beer in the collection.
+**Sending a missing photo**: a format of the collection that has no photo offers to take one. The member sees it at once, and we cut it out before the others do. When it cannot be cut out, the app asks for another one, see [decision 0087](adr/0087-ask-for-another-photo.md) and [decision 0046](adr/0046-ask-members-for-missing-photos.md). A rejected photo leaves the beer in the collection. When the format already has a photo, "Suggest a change" takes a better one, see [decision 0096](adr/0096-members-suggest-a-better-photo.md).
 
 **Sending a missing fact**: the page of a beer of the collection lists what it misses among its strength, its color, its style and its photo, and each one opens the right field. Right after an addition, the same screen asks for one of them at most, and the member can leave it. See [decision 0058](adr/0058-ask-for-one-missing-fact.md).
 

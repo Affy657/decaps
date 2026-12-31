@@ -4,3 +4,12 @@
   gap: var(--space-1);
   padding-block: var(--space-1);
 }
+
+.current {
+  --frame-width: var(--facts-picture-width, var(--member-badge-size));
+
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  padding-block: var(--space-2);
+}
