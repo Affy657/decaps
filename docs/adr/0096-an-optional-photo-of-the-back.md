@@ -1,4 +1,4 @@
-# 0095 An optional photo of the back of an unknown beer
+# 0096 An optional photo of the back of an unknown beer
 
 - Status: Accepted, completes [0052](0052-one-good-photo-checked-on-the-phone.md) and changes one proof of [0065](0065-claude-repairs-the-catalog-alone.md)
 - Date: 2026-12-31

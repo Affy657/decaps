@@ -101,7 +101,7 @@ Approved on 2026-12-23, made slower on 2026-12-31 before the first members, see 
 Approved on 2026-12-23.
 
 **Adding an unknown beer**
-1. The code is unknown: the app asks for a photo of the whole beer, with a can or a bottle to fill on the screen. It warns when the photo is too dark, under a blue or violet light, or blurry, see [decision 0052](adr/0052-one-good-photo-checked-on-the-phone.md). Then it asks for the back, which nothing makes them take, see [0095](adr/0095-an-optional-photo-of-the-back.md).
+1. The code is unknown: the app asks for a photo of the whole beer, with a can or a bottle to fill on the screen. It warns when the photo is too dark, under a blue or violet light, or blurry, see [decision 0052](adr/0052-one-good-photo-checked-on-the-phone.md). Then it asks for the back, which nothing makes them take, see [0096](adr/0096-an-optional-photo-of-the-back.md).
 2. The member types the name, with known beers suggested along the way, then picks the format. We fill in the rest.
 3. The beer enters their collection with 10 XP. The 5 discovery XP arrive after the check, and so do the first times, since we fill in the color, the style and the brand.
 

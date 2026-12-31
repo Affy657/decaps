@@ -1,6 +1,6 @@
 # 0052 One good photo, guided and checked on the phone
 
-- Status: Accepted, completed by [0095](0095-an-optional-photo-of-the-back.md) for the back of an unknown beer
+- Status: Accepted, completed by [0096](0096-an-optional-photo-of-the-back.md) for the back of an unknown beer
 - Date: 2026-12-29
 
 ## Context

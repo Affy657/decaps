@@ -1,6 +1,6 @@
 # 0065 Claude repairs the catalog alone, with a proof
 
-- Status: Accepted, takes the place of the yes in the chat of [0057](0057-claude-repairs-the-catalog-after-a-yes.md), completed by [0095](0095-an-optional-photo-of-the-back.md) for the proof of a barcode
+- Status: Accepted, takes the place of the yes in the chat of [0057](0057-claude-repairs-the-catalog-after-a-yes.md), completed by [0096](0096-an-optional-photo-of-the-back.md) for the proof of a barcode
 - Date: 2026-12-29
 
 ## Context
