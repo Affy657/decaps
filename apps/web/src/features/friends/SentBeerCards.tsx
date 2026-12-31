@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { withShownName } from '@/features/beers/shownName'
@@ -8,6 +9,7 @@ import { Cap } from '@/shared/components/Cap/Cap'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { beerPath } from '@/shared/paths'
 import { useFoldedList } from '@/shared/useFoldedList'
+import surfaceStyles from '@/styles/surface.module.css'
 import { arrivalRank } from './arrivalRank'
 import { EventBeer } from './EventBeer'
 import { EventHeader } from './EventHeader'
@@ -28,7 +30,11 @@ function SentBeerCard({ member, happened, beer: sent, rank, note, children }: Se
   const beer = withShownName(sent, useTexts())
   return (
     <li className={styles.place} style={{ '--arrival-rank': arrivalRank(rank) }}>
-      <Link className={styles.card} to={beerPath(beer.id)} data-surface="light">
+      <Link
+        className={clsx(surfaceStyles.raised, styles.card)}
+        to={beerPath(beer.id)}
+        data-surface="light"
+      >
         <EventHeader member={member}>
           <strong className={styles.username}>{member.username}</strong> {happened}
         </EventHeader>{' '}

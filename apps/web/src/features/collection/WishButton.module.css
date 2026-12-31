@@ -4,12 +4,6 @@
   margin-top: var(--space-5);
 }
 
-.icon {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
-}
-
 .problem {
   color: var(--color-danger);
   font-weight: var(--font-weight-bold);

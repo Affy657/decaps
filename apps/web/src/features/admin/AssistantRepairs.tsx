@@ -53,7 +53,7 @@ export function AssistantRepairs({
             key={repair.id}
             picture={
               <Cap>
-                <Beer className={pages.icon} />
+                <Beer />
               </Cap>
             }
             title={repair.beerName}

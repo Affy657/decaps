@@ -9,13 +9,6 @@
   box-shadow: var(--shadow-focus);
 }
 
-.icon,
-.chevron {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
-}
-
 .panel > :first-child {
   flex: none;
 }
@@ -27,9 +20,5 @@
 }
 
 .title {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--name-lines);
   font: var(--font-label);
 }

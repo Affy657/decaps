@@ -18,14 +18,14 @@ export function ShareBeer({ beer }: ShareBeerProps) {
     <>
       {canShare() && (
         <Button variant="secondary" fullWidth onClick={() => sharing.mutate()}>
-          <Share className={styles.icon} aria-hidden="true" />
+          <Share aria-hidden="true" />
           {profileLink.send}
         </Button>
       )}
       {(!canShare() || sharing.isError) && (
         <div>
           <Button variant="secondary" fullWidth onClick={() => copying.mutate()}>
-            <Copy className={styles.icon} aria-hidden="true" />
+            <Copy aria-hidden="true" />
             {profileLink.copy}
           </Button>
           <output className={styles.answer}>

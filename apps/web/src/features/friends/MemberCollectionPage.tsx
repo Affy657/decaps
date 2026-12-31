@@ -11,6 +11,7 @@ import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { memberPath } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
+import layoutStyles from '@/styles/layout.module.css'
 import { EmptyPanel } from './EmptyPanel'
 import { Loaded } from './Loaded'
 import { MemberGate } from './MemberGate'
@@ -42,7 +43,7 @@ function MemberBeers({ username, beers }: MemberBeersProps) {
   return (
     <>
       <Header title={title} onBack={goBack} />
-      <div className={styles.content}>
+      <div className={layoutStyles.fillingColumn}>
         <Loaded query={beers} loading={<LoadingBeers text={texts.memberCollection.loading} />}>
           {() => (
             <EmptyPanel

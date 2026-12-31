@@ -14,7 +14,7 @@ type IconRowProps = {
 export function IconRow({ icon: Icon, name, action, children }: IconRowProps) {
   return (
     <li className={styles.row}>
-      <Icon className={styles.icon} aria-hidden="true" />
+      <Icon aria-hidden="true" />
       <div className={styles.words}>
         <span className={styles.name}>{name}</span>
         {children}

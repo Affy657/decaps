@@ -4,15 +4,8 @@
   gap: var(--space-3);
   padding: var(--space-2-5) var(--space-4);
   border-radius: var(--radius-lg);
-  background: var(--color-surface-raised);
-  box-shadow: var(--shadow-hard);
-  color: var(--color-text);
   font-weight: var(--font-weight-bold);
   text-decoration: none;
-}
-
-.sent:focus-visible {
-  box-shadow: var(--shadow-focus);
 }
 
 .words {
@@ -23,10 +16,4 @@
 
 .title {
   font: var(--font-section);
-}
-
-.chevron {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
 }

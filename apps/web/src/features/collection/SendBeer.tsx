@@ -139,7 +139,7 @@ function SendingFooter({ sending }: { readonly sending: Sending }) {
       </output>
       {canSend && (
         <Button fullWidth loading={isSending} onClick={sending.send}>
-          <Send className={styles.icon} aria-hidden="true" />
+          <Send aria-hidden="true" />
           {texts.sending.send(chosen.length)}
         </Button>
       )}

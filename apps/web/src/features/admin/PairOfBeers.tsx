@@ -36,7 +36,7 @@ export function PairFrames({ left, right, direction: Direction }: PairFramesProp
       <TaggedFrame {...left} />
       <span className={styles.direction}>
         <Cap>
-          <Direction className={styles.icon} aria-hidden="true" />
+          <Direction aria-hidden="true" />
         </Cap>
       </span>
       <TaggedFrame {...right} />

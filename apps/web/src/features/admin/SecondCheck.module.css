@@ -7,7 +7,7 @@
 
 .page {
   gap: var(--space-6);
-  padding: var(--space-4) var(--page-gutter) calc(var(--space-6) + var(--safe-bottom));
+  padding: var(--space-4) var(--page-gutter) var(--page-end);
 }
 
 .steps {
@@ -72,12 +72,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-}
-
-.icon {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
 }
 
 .count {

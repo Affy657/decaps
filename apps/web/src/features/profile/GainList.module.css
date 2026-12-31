@@ -19,12 +19,6 @@
   border-top: 2px dashed var(--color-line);
 }
 
-.icon {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
-}
-
 .words {
   flex: 1;
   min-width: 0;

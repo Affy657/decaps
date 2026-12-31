@@ -10,9 +10,3 @@
   flex: none;
   width: var(--brewery-coaster-width);
 }
-
-.icon {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
-}

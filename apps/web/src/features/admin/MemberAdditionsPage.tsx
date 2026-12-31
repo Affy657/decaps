@@ -96,7 +96,7 @@ function BlockAdditions({ member: { username, blockedAt } }: MemberProps) {
           }}
           change={block}
           variant="danger"
-          icon={<Ban className={pages.icon} aria-hidden="true" />}
+          icon={<Ban aria-hidden="true" />}
           onConfirm={() => block.mutate(true)}
         />
       </div>
@@ -121,7 +121,7 @@ function SuspendedBanner({ deletionAt }: { readonly deletionAt: string }) {
   const admin = useAdminTexts()
   return (
     <output className={styles.banner}>
-      <UserX className={pages.icon} aria-hidden="true" />
+      <UserX aria-hidden="true" />
       {admin.suspended(new Date(deletionAt))}
     </output>
   )
@@ -132,7 +132,7 @@ function BlockedBanner({ member: { blockedAt, blockedUntil } }: MemberProps) {
   if (blockedAt === null && blockedUntil === null) return null
   return (
     <output className={styles.banner}>
-      <Ban className={pages.icon} aria-hidden="true" />
+      <Ban aria-hidden="true" />
       {blockedUntil === null
         ? blockedAt !== null && admin.blocked(new Date(blockedAt))
         : admin.blockedUntil(new Date(blockedUntil))}

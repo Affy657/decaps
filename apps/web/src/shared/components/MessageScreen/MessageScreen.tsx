@@ -1,4 +1,5 @@
 import { clsx } from 'clsx'
+import layoutStyles from '@/styles/layout.module.css'
 import type { ReactNode, Ref } from 'react'
 import { FoamEdge } from '../Foam/FoamEdge'
 import { Rays } from '../Rays/Rays'
@@ -26,7 +27,11 @@ export function MessageScreen({
       <Rays />
       <div className={styles.picture}>{picture}</div>
       <div
-        className={clsx(styles.foam, description === undefined && styles.short)}
+        className={clsx(
+          layoutStyles.foamToBottom,
+          styles.foam,
+          description === undefined && styles.short,
+        )}
         data-surface="light"
       >
         <FoamEdge />

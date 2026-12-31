@@ -28,7 +28,7 @@ export function EstimateCard({ log, estimate, now }: EstimateCardProps) {
       detail={estimate === null ? missing() : rising}
     >
       <p className={styles.warning}>
-        <Car className={styles.icon} aria-hidden="true" />
+        <Car aria-hidden="true" />
         {bloodAlcohol.warning}
       </p>
     </ResultCard>

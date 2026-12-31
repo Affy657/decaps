@@ -7,7 +7,7 @@ export function GoogleFailure({ problem }: { readonly problem: GoogleProblem }) 
   const { home } = useTexts()
   return (
     <p role="alert" className={styles.failure}>
-      <CircleAlert className={styles.icon} aria-hidden="true" />
+      <CircleAlert aria-hidden="true" />
       <span>{home.problems[problem]}</span>
     </p>
   )

@@ -6,6 +6,7 @@ import type { Explanation } from '@/shared/components/WithInfo/explanation'
 import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { useTexts } from '@/shared/i18n/useTexts'
+import layoutStyles from '@/styles/layout.module.css'
 import styles from './Screen.module.css'
 
 type ScreenProps = {
@@ -48,7 +49,7 @@ export function Screen({
       >
         {aside !== undefined && <div className={styles.buttons}>{aside}</div>}
       </PageHeader>
-      <div className={styles.content}>{children}</div>
+      <div className={layoutStyles.fillingColumn}>{children}</div>
     </main>
   )
 }

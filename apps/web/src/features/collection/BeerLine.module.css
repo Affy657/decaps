@@ -19,13 +19,9 @@
 }
 
 .name {
-  display: -webkit-box;
-  overflow: hidden;
   font: var(--font-label);
   hyphens: auto;
   overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--name-lines);
 }
 
 @media (max-width: 22rem) {

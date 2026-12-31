@@ -6,6 +6,7 @@ import { useCollection } from '@/features/collection/useCollection'
 import { OutageScreen } from '@/features/outage/OutageScreen'
 import type { Profile, Tier } from '@/shared/api/client'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
+import layoutStyles from '@/styles/layout.module.css'
 import { countColors, rankColors } from './collectionStatistics'
 import { ColorPiles } from './ColorPiles'
 import { EmptyProfile } from './EmptyProfile'
@@ -67,7 +68,7 @@ function ProfileScreen({
         {people}
         {level}
       </ProfileHeader>
-      <div className={styles.content}>
+      <div className={layoutStyles.fillingColumn}>
         {figures}
         <ToolTiles />
         {children}

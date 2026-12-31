@@ -13,8 +13,3 @@
   background: var(--color-alert);
   color: var(--color-on-alert);
 }
-
-.icon {
-  width: var(--icon-size);
-  height: var(--icon-size);
-}

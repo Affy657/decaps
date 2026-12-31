@@ -35,9 +35,3 @@
   padding-block: var(--space-2);
   list-style: none;
 }
-
-.icon {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
-}

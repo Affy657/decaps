@@ -7,6 +7,7 @@ import type { Explanation } from '@/shared/components/WithInfo/explanation'
 import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { foamAtTop } from '@/shared/topOfScreen'
+import layoutStyles from '@/styles/layout.module.css'
 import styles from './BeerForm.module.css'
 
 type BeerFormProps = {
@@ -39,7 +40,7 @@ export function BeerForm({
   children,
 }: BeerFormProps) {
   return (
-    <div className={styles.page}>
+    <div className={layoutStyles.pageOnFoam}>
       <PageHeader
         title={title}
         titleRef={focusOnMount}
@@ -57,7 +58,7 @@ export function BeerForm({
         {picture}
         <div>{intro}</div>
       </div>
-      <div ref={foamAtTop} className={styles.foam} data-surface="light">
+      <div ref={foamAtTop} className={layoutStyles.foamToBottom} data-surface="light">
         <FoamEdge />
         <form
           className={styles.form}

@@ -36,7 +36,7 @@ export function TasteBars({ profile, isExplained }: TasteBarsProps) {
         const Icon = FLAVOR_ICONS[flavor]
         return (
           <li key={flavor} className={styles.bar}>
-            <Icon className={styles.icon} aria-hidden="true" />
+            <Icon aria-hidden="true" />
             <span className={styles.name}>
               {isExplained ? <ExplainedFlavor flavor={flavor} /> : taste.flavors[flavor]}
             </span>
@@ -48,7 +48,7 @@ export function TasteBars({ profile, isExplained }: TasteBarsProps) {
             <span className={styles.average} aria-hidden="true">
               {taste.averageNumber(average)}
             </span>
-            {isExplained && <ChevronRight className={styles.icon} aria-hidden="true" />}
+            {isExplained && <ChevronRight aria-hidden="true" />}
           </li>
         )
       })}

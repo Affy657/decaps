@@ -5,6 +5,7 @@ import { GhostLine } from '@/shared/components/Ghosts/GhostLine'
 import { Ghosts } from '@/shared/components/Ghosts/Ghosts'
 import { BEER_COLORS } from '@/shared/domain/beer'
 import { useTexts } from '@/shared/i18n/useTexts'
+import surfaceStyles from '@/styles/surface.module.css'
 import { GhostFigures } from './GhostFigures'
 import { GhostShelf } from './GhostShelf'
 import styles from './LoadingProfile.module.css'
@@ -14,7 +15,7 @@ export function LoadingLevel() {
   const { profile } = useTexts()
   return (
     <Ghosts text={profile.loading}>
-      <div className={clsx(level.level, styles.level)} data-surface="light">
+      <div className={clsx(surfaceStyles.raised, level.level, styles.level)} data-surface="light">
         <span className={level.number}>
           <GhostLine length="short" />
         </span>

@@ -17,7 +17,6 @@ import { useGoBack } from '@/shared/useGoBack'
 import { toWorkbook, WORKBOOK_TYPE } from '@/shared/workbook'
 import { IconRow, IconRows } from './IconRows'
 import { memberSheets } from './memberSheets'
-import styles from './MyDataPage.module.css'
 import { useMyData, type MemberData } from './useMyData'
 
 const twoDigits = (number: number) => String(number).padStart(2, '0')
@@ -50,7 +49,7 @@ function MyData({ data }: { readonly data: MemberData }) {
       ariaLabel={myData.contents}
       button={
         <Button fullWidth loading={saving.isPending} onClick={() => saving.mutate()}>
-          <Download className={styles.icon} aria-hidden="true" />
+          <Download aria-hidden="true" />
           {myData.download}
         </Button>
       }

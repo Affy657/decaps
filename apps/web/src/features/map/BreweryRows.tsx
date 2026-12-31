@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { ChevronRight, MapPin } from 'lucide-react'
 import { memo } from 'react'
 import { Link } from 'react-router'
@@ -11,6 +12,7 @@ import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { breweryPath } from '@/shared/paths'
 import { useFoldedList } from '@/shared/useFoldedList'
+import textStyles from '@/styles/text.module.css'
 import styles from './BreweryRows.module.css'
 
 const SHOWN_BEERS = 2
@@ -39,14 +41,14 @@ function BreweryRow({ brewery }: { readonly brewery: FoundBrewery }) {
           )}
         </span>
         <span className={styles.words}>
-          <strong className={styles.name}>{name}</strong>
+          <strong className={clsx(textStyles.clamped, styles.name)}>{name}</strong>
           {city !== null && (
             <span className={styles.city}>
               <IconLabel icon={MapPin}>{city}</IconLabel>
             </span>
           )}
         </span>
-        <ChevronRight className={styles.chevron} aria-hidden="true" />
+        <ChevronRight aria-hidden="true" />
       </Link>
     </Card>
   )

@@ -14,6 +14,7 @@ The intent is in `docs/ART-DIRECTION.md`. Each component, its variants and its c
 - Every shared component appears on `/design`, in all its states, in light and dark, with a long text, and in `docs/design-system.md`.
 - An intended change of look updates the reference screenshots in the same pull request: `pnpm run test:design --update-snapshots`, then look at each changed picture.
 - A screen assembles components. It does not restyle them.
+- **Look in `apps/web/src/styles` before repeating a block of CSS.** A name that stops after a few lines, a text only read aloud, a raised surface or the column of a page already have their class, listed under "Shared styles" in `docs/design-system.md`. Add it with `clsx`, never with `composes`, which writes the whole file again in every sheet. A `lucide-react` icon already has its size.
 - A component holds a text 40% longer than the French one.
 
 ## Limits
@@ -21,7 +22,7 @@ The intent is in `docs/ART-DIRECTION.md`. Each component, its variants and its c
 Everything that grows has a limit, chosen for its place when the screen is written: the longest text, the largest number, the longest list. Later, the fault is found by a member.
 
 - **A text that a member types** has a `maxLength`, the same as the limit of the API.
-- **A name in a list** stops after `--name-lines`. The page of its own shows it whole, smaller when it is long, with `fittingWords`.
+- **A name in a list** stops after `--name-lines`, with `textStyles.clamped`. The page of its own shows it whole, smaller when it is long, with `fittingWords`.
 - **A number** shrinks to its place: `fittingWords` in a column, `fittingInCap` in a cap. Five figures fit.
 - **A list inside a page** shows its first items, then "Voir les N autres", with `useFoldedList`. A row that scrolls sideways shows a few items, then "Tout voir" opens a sheet.
 - **A list that is the page** gets a search beyond twelve items, with `SearchedList`, which keeps it in the address. People who can still be chosen come first. When it can hold hundreds of items, each one is a `NearbyItem`: its text is always there, so the search of the browser and the screen reader find it, but its badge and its caps are drawn only near the screen. A list that nobody comes back to in the middle can be drawn in steps instead, with `useListInSteps`, as the wish list and the catalog of the admin.

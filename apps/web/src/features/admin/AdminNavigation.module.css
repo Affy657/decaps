@@ -42,12 +42,6 @@
   color: var(--color-on-accent);
 }
 
-.icon {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
-}
-
 .name {
   flex: 1;
   min-width: 0;

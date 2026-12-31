@@ -1,11 +1,3 @@
-.page {
-  display: grid;
-  grid-template-rows: auto auto 1fr;
-  max-width: var(--page-max-width);
-  min-height: 100dvh;
-  margin-inline: auto;
-}
-
 .badge {
   --cap-size: var(--badge-size-lg);
   --cap-font-size: var(--badge-initial-size);
@@ -24,16 +16,11 @@
   transform: rotate(-6deg);
 }
 
-.foam {
-  display: grid;
-  grid-template-rows: auto 1fr;
-}
-
 .form {
   display: grid;
   align-content: start;
   gap: var(--space-4);
-  padding: 0 var(--page-gutter) calc(var(--space-6) + var(--safe-bottom));
+  padding: 0 var(--page-gutter) var(--page-end);
   background: var(--color-foam);
   color: var(--color-text);
 }

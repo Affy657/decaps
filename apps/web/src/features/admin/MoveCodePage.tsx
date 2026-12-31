@@ -89,7 +89,7 @@ function ChooseReceiver({ gtin, beer }: MovedCode) {
       <ChooseEntry except={beer.id} pathOf={(entry) => movedCodePath(gtin, beer, entry)} />
       <div className={styles.actions}>
         <ButtonLink to={splitPath(gtin, beer)} variant="secondary">
-          <Plus className={styles.icon} aria-hidden="true" />
+          <Plus aria-hidden="true" />
           {admin.createOther}
         </ButtonLink>
       </div>

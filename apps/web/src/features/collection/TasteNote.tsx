@@ -28,7 +28,7 @@ export function TasteNote({ taste, onDescribe }: TasteNoteProps) {
   return (
     <>
       <button type="button" className={styles.open} onClick={open}>
-        <Hop className={styles.icon} aria-hidden="true" />
+        <Hop aria-hidden="true" />
         {isUnknownTaste(taste) ? texts.taste.note : texts.taste.noted}
         <ChevronRight className={styles.chevron} aria-hidden="true" />
       </button>

@@ -15,6 +15,8 @@ import { vibrate } from '@/shared/feedback/vibrations'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { arriveAtTop } from '@/shared/arriveAtTop'
 import { foamAtTop } from '@/shared/topOfScreen'
+import layoutStyles from '@/styles/layout.module.css'
+import surfaceStyles from '@/styles/surface.module.css'
 import { Bars } from './Bars'
 import styles from './TypeCode.module.css'
 
@@ -52,7 +54,7 @@ export function TypeCode({ sending = false, onCode, onBack }: TypeCodeProps) {
   }
 
   return (
-    <div className={styles.page}>
+    <div className={layoutStyles.pageOnFoam}>
       <PageHeader
         title={typeCode.title}
         titleRef={arriveAtTop}
@@ -67,7 +69,7 @@ export function TypeCode({ sending = false, onCode, onBack }: TypeCodeProps) {
         }
       />
       <div className={styles.code}>
-        <div className={styles.card}>
+        <div className={clsx(surfaceStyles.raised, styles.card)}>
           <Bars />
           <div className={styles.digits}>
             <input
@@ -105,7 +107,7 @@ export function TypeCode({ sending = false, onCode, onBack }: TypeCodeProps) {
           </p>
         </div>
       </div>
-      <div ref={foamAtTop} className={styles.foam} data-surface="light">
+      <div ref={foamAtTop} className={layoutStyles.foamToBottom} data-surface="light">
         <FoamEdge />
         <div className={styles.keys}>
           {KEYS.map((key) => (

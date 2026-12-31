@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
@@ -5,6 +6,7 @@ import { RisingNumber } from '@/shared/components/CountingNumber/RisingNumber'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { fittingOnOneLine } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
+import surfaceStyles from '@/styles/surface.module.css'
 import { LevelDetails, type LevelDetailsProps } from './LevelDetails'
 import styles from './MyLevel.module.css'
 import { nextTierOf } from './tiers'
@@ -27,7 +29,7 @@ export function MyLevel(props: LevelDetailsProps) {
     <>
       <button
         type="button"
-        className={styles.level}
+        className={clsx(surfaceStyles.raised, styles.level)}
         data-surface="light"
         aria-label={label}
         onClick={() => setOpen(true)}

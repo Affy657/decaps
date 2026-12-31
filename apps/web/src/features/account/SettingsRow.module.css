@@ -45,12 +45,6 @@
   overflow-wrap: anywhere;
 }
 
-.icon {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
-}
-
 .toggle {
   --ghost-chip-width: var(--toggle-width);
   --ghost-chip-height: var(--space-6);

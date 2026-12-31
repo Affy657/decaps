@@ -22,7 +22,7 @@ export function FromMemory({ problem, readAt, onRetry }: FromMemoryProps) {
   }
   return (
     <output className={clsx(styles.notice, styles.memory)}>
-      <WifiOff className={styles.icon} aria-hidden="true" />
+      <WifiOff aria-hidden="true" />
       <span className={styles.text}>
         {problemTitle(problem, texts)}
         <span className={styles.detail}>{texts.collection.fromMemory(new Date(readAt), now)}</span>
@@ -33,7 +33,7 @@ export function FromMemory({ problem, readAt, onRetry }: FromMemoryProps) {
         aria-label={texts.common.retry}
         onClick={retry}
       >
-        <RotateCw className={styles.icon} aria-hidden="true" />
+        <RotateCw aria-hidden="true" />
       </button>
     </output>
   )

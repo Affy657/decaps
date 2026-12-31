@@ -30,12 +30,8 @@
 }
 
 .name {
-  display: -webkit-box;
-  overflow: hidden;
   hyphens: auto;
   overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--name-lines);
 }
 
 .place:first-child .beer {

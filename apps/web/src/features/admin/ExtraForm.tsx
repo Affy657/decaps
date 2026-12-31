@@ -71,7 +71,7 @@ export function ExtraForm({ addition, onHandled }: ExtraFormProps) {
       />
       <Problem error={approval.error} />
       <Button type="submit" fullWidth loading={approval.isPending}>
-        <Check className={styles.icon} aria-hidden="true" />
+        <Check aria-hidden="true" />
         {admin.approveExtra}
       </Button>
       <Rejection

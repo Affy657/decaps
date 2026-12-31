@@ -44,7 +44,7 @@ function missingOf(
 type AskProps = { readonly onAsk: (field: AwaitedField) => void }
 
 function MissingChoice({ missing, onAsk }: AskProps & { readonly missing: Missing }) {
-  const icon = <Plus className={styles.icon} aria-hidden="true" />
+  const icon = <Plus aria-hidden="true" />
   return 'field' in missing ? (
     <Button variant="ghost" onClick={() => onAsk(missing.field)}>
       {icon}
@@ -61,7 +61,7 @@ function MissingChoice({ missing, onAsk }: AskProps & { readonly missing: Missin
 function OnlyMissing({ missing, onAsk }: AskProps & { readonly missing: Missing }) {
   const content = (
     <>
-      <Plus className={styles.icon} aria-hidden="true" />
+      <Plus aria-hidden="true" />
       {missing.alone}
     </>
   )
@@ -96,7 +96,7 @@ function MissingList({ list, onAsk }: MissingListProps) {
             aria-expanded={isOpen}
             onClick={() => setIsOpen(!isOpen)}
           >
-            <Plus className={styles.icon} aria-hidden="true" />
+            <Plus aria-hidden="true" />
             {missingInfo.several(list.map(({ name }) => name))}
           </button>
         )}

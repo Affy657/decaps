@@ -31,7 +31,7 @@ A new dependency between features is declared in `FEATURE_EDGES`, in `scripts/ar
 
 ## Test cases
 
-The admin sees a blue flask on every screen. It opens the cases of the page it is on, each one a screen that is hard to reach by hand. See [0034](../../docs/adr/0034-simulated-cases.md).
+In the app started on a computer, the admin sees a blue flask on every screen. It opens the cases of the page it is on, each one a screen that is hard to reach by hand. See [0034](../../docs/adr/0034-simulated-cases.md). A production build leaves the flask out, so the site online never has it, see [0085](../../docs/adr/0085-the-test-cases-stay-off-the-site.md).
 
 - A new state adds its case in `features/simulations`, in the file of its area, with its name in `i18n/pages`. The case gives the path and the answers of the API, typed by the contract. A new kind of answer to a scan does not compile without its case.
 - The path of a case says which page shows it, in `choices.ts`. A new page joins `PAGES` there: a test refuses a case whose page is not listed.

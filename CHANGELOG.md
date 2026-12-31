@@ -2,6 +2,12 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.55.4] - 2026-12-31
+
+### Removed
+
+- **The blue flask**: the test cases of the admin leave the site online. They stay in the app started on a computer.
+
 ## [0.55.3] - 2026-12-31
 
 ### Fixed

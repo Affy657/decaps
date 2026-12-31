@@ -33,8 +33,6 @@
 }
 
 .check {
-  width: var(--icon-size);
-  height: var(--icon-size);
   stroke-width: 4;
   scale: 0;
   transition: scale var(--duration-fast) var(--ease-standard);

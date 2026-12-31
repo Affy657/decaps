@@ -27,27 +27,27 @@ function CatalogActions() {
   return (
     <div className={clsx(styles.actions, styles.boardActions)}>
       <ButtonLink to={PATHS.catalog} variant="ghost">
-        <Beer className={styles.icon} aria-hidden="true" />
+        <Beer aria-hidden="true" />
         {admin.beers}
       </ButtonLink>
       <ButtonLink to={PATHS.knownBreweries} variant="ghost">
-        <Factory className={styles.icon} aria-hidden="true" />
+        <Factory aria-hidden="true" />
         {admin.breweries}
       </ButtonLink>
       <ButtonLink to={PATHS.merge} variant="ghost">
-        <Merge className={styles.icon} aria-hidden="true" />
+        <Merge aria-hidden="true" />
         {admin.mergeTwo}
       </ButtonLink>
       <ButtonLink to={PATHS.assistant} variant="ghost">
-        <Bot className={styles.icon} aria-hidden="true" />
+        <Bot aria-hidden="true" />
         {admin.assistant}
       </ButtonLink>
       <ButtonLink to={PATHS.usage} variant="ghost">
-        <ChartColumn className={styles.icon} aria-hidden="true" />
+        <ChartColumn aria-hidden="true" />
         {admin.usage}
       </ButtonLink>
       <ButtonLink to={PATHS.secondCheck} variant="ghost">
-        <ShieldCheck className={styles.icon} aria-hidden="true" />
+        <ShieldCheck aria-hidden="true" />
         {admin.secondCheck}
       </ButtonLink>
     </div>

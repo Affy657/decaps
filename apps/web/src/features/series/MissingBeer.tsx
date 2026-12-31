@@ -8,6 +8,7 @@ import cardStyles from '@/features/collection/BeerCard.module.css'
 import type { ShownBeer } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { beerPath } from '@/shared/paths'
+import textStyles from '@/styles/text.module.css'
 import styles from './MissingBeer.module.css'
 
 type MissingBeerProps = {
@@ -34,7 +35,7 @@ export function MissingBeer({ beer, isWished }: MissingBeerProps) {
             )}
           </span>
         </OpenedBeer>
-        <span className={clsx(tileStyles.name, styles.name)}>{beer.name}</span>
+        <span className={clsx(textStyles.clamped, tileStyles.name, styles.name)}>{beer.name}</span>
       </span>
     </Link>
   )

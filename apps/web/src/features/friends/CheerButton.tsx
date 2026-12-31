@@ -5,6 +5,7 @@ import { shownName } from '@/features/beers/shownName'
 import type { FriendBeer } from '@/shared/api/client'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { useTexts } from '@/shared/i18n/useTexts'
+import textStyles from '@/styles/text.module.css'
 import styles from './CheerButton.module.css'
 
 type CheerButtonProps = {
@@ -37,7 +38,7 @@ export function CheerButton({ beer, onToggle }: CheerButtonProps) {
         {count > 0 && <span className={styles.count}>{count}</span>}
       </button>
       {names !== null && (
-        <p id={id} className={styles.names}>
+        <p id={id} className={textStyles.unseen}>
           {names}
         </p>
       )}

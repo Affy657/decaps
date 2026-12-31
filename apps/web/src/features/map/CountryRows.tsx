@@ -35,7 +35,7 @@ export function CountryRows({ countries, onChoose }: CountryRowsProps) {
                   onClick={() => onChoose(country)}
                 >
                   <span className={styles.name}>{name}</span>
-                  <span className={styles.bar} aria-hidden="true">
+                  <span aria-hidden="true">
                     <ProgressBar ratio={found / breweries.length} ariaLabel={name} />
                   </span>
                   <span className={styles.count}>{count}</span>

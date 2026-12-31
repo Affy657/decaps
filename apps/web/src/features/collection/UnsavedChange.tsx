@@ -25,7 +25,7 @@ export function UnsavedChange() {
   const { change, isSaving, saveAgain } = unsaved
   return (
     <div role="alert" className={clsx(styles.notice, styles.alert)}>
-      <WifiOff className={styles.icon} aria-hidden="true" />
+      <WifiOff aria-hidden="true" />
       <p className={styles.text}>{sentenceOf(change, texts)}</p>
       <button
         type="button"

@@ -24,8 +24,6 @@
 }
 
 .check {
-  width: var(--icon-size);
-  height: var(--icon-size);
   stroke-width: 3;
 }
 

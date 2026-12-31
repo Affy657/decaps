@@ -176,7 +176,7 @@ This is the heart of the app. Adding an unknown beer is part of it, because the 
 3. Full pass: accessibility, speed, security, permissions.
 4. Restoring a backup, for real.
 5. **Trial 8, on a real iPhone**, from installation to scanning. Rehearsal of a rollback.
-6. Before version 1.0.0, remove the blue test flask, which only the admin sees: `features/simulations`, `shared/simulation` and what uses them, see [0034](adr/0034-simulated-cases.md).
+6. The blue test flask leaves the site online, and stays in the app started on a computer, see [0085](adr/0085-the-test-cases-stay-off-the-site.md).
 7. Opening to 3 to 5 close friends, fixes, then to everyone around you.
 
 **Finished when**: they use it without you explaining.

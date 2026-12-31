@@ -62,7 +62,7 @@ export function BeerPicker({ choices, onPick }: BeerPickerProps) {
       )}
       <ResultCount count={search === '' ? null : found.length} nothing={collection.noMatchTitle} />
       <Button variant="ghost" fullWidth onClick={() => onPick(EMPTY_DRAFT)}>
-        <Pencil className={styles.icon} aria-hidden="true" />
+        <Pencil aria-hidden="true" />
         {calculators.otherBeer}
       </Button>
       {recent.length > 0 && <RecentBeers beers={recent} onPick={pick} onErase={eraseRecent} />}

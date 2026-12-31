@@ -1,4 +1,6 @@
+import { clsx } from 'clsx'
 import { ChevronRight } from 'lucide-react'
+import textStyles from '@/styles/text.module.css'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import styles from './AdminRow.module.css'
@@ -20,8 +22,8 @@ export function AdminRow(props: AdminRowProps) {
         {picture}
       </span>
       <div className={styles.words}>
-        <span className={styles.title}>{title}</span>
-        <span className={styles.detail}>{detail}</span>
+        <span className={clsx(textStyles.clamped, styles.title)}>{title}</span>
+        <span className={clsx(textStyles.clamped, styles.detail)}>{detail}</span>
         {children}
       </div>
     </>
@@ -33,7 +35,7 @@ export function AdminRow(props: AdminRowProps) {
       ) : (
         <Link className={styles.facts} to={to}>
           {facts}
-          <ChevronRight className={styles.chevron} aria-hidden="true" />
+          <ChevronRight aria-hidden="true" />
         </Link>
       )}
       {actions !== undefined && <div className={styles.actions}>{actions}</div>}

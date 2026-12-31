@@ -26,7 +26,7 @@ export function ChosenBeer({ choice, focused, onOpen }: ChosenBeerProps) {
       <BeerWords choice={choice} name={choice?.beer.name ?? calculators.choose}>
         {choice && factsOf(choice)}
       </BeerWords>
-      <ChevronRight className={styles.icon} aria-hidden="true" />
+      <ChevronRight aria-hidden="true" />
     </button>
   )
 }

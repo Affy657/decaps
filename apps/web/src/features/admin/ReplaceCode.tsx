@@ -1,7 +1,6 @@
 import { Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { readTypedCode } from '@/shared/domain/typedCode'
-import styles from './AdminPages.module.css'
 import { CodeField, type CodeProblem } from './CodeField'
 import { ConfirmedAction } from './ConfirmedAction'
 import { useReplaceCode } from './useAdmin'
@@ -31,7 +30,7 @@ export function ReplaceCode({ misread }: { readonly misread: string }) {
       texts={admin.replaceCode}
       change={{ error, isPending, reset: () => type('') }}
       variant="ghost"
-      icon={<Pencil className={styles.icon} aria-hidden="true" />}
+      icon={<Pencil aria-hidden="true" />}
       onConfirm={replace}
     >
       <CodeField label={admin.rightCode} digits={digits} problem={problem} onChange={type} />

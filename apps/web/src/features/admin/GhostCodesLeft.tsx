@@ -11,7 +11,7 @@ export function GhostCodesLeft() {
       <div className={styles.ghostPage}>
         <Card>
           <div className={styles.left}>
-            <KeyRound className={styles.icon} />
+            <KeyRound />
             <span className={styles.count}>
               <GhostLine length="long" />
             </span>

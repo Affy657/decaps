@@ -3,6 +3,7 @@ import { NavLink } from 'react-router'
 import { fittingOnOneLine } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
+import surfaceStyles from '@/styles/surface.module.css'
 import styles from './PeopleCounts.module.css'
 import { useFollowers, useFollowing } from './useFriends'
 
@@ -20,7 +21,7 @@ function PeopleCount({ to, count, noun, replace }: PeopleCountProps) {
   const { common } = useTexts()
   const value = count === undefined ? UNKNOWN : common.number(count)
   return (
-    <NavLink className={() => styles.count} to={to} replace={replace}>
+    <NavLink className={() => clsx(surfaceStyles.raised, styles.count)} to={to} replace={replace}>
       <span className={styles.words} style={fittingOnOneLine(value, noun)}>
         <strong className={styles.number}>{value}</strong>{' '}
         <span className={styles.noun}>{noun}</span>

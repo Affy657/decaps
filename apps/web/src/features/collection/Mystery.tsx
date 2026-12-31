@@ -23,7 +23,7 @@ export function Mystery() {
         <ul className={styles.facts}>
           {unknown.map(({ name, Icon }) => (
             <li key={name} className={styles.fact}>
-              <Icon className={styles.icon} aria-hidden="true" />
+              <Icon aria-hidden="true" />
               {name}
               <span className={styles.mark}>{beer.unknown}</span>
             </li>

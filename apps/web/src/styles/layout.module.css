@@ -1,0 +1,36 @@
+.fillingColumn {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+}
+
+.pageOnFoam {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  max-width: var(--page-max-width);
+  min-height: 100dvh;
+  margin-inline: auto;
+}
+
+.foamToBottom {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.stackOfCards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  padding: var(--space-3) var(--space-3-5) var(--page-end);
+}
+
+.beerTiles {
+  display: grid;
+  grid-template-columns: var(--beer-columns);
+  gap: var(--space-5) var(--space-3);
+  list-style: none;
+}

@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { StatusTag } from '@/features/admin/StatusTag'
@@ -16,6 +17,7 @@ import { beerPath, PATHS } from '@/shared/paths'
 import { placesOf } from '@/shared/placesOf'
 import { useCurrentTime } from '@/shared/useCurrentTime'
 import { useGoBack } from '@/shared/useGoBack'
+import textStyles from '@/styles/text.module.css'
 import styles from './SentBeersPage.module.css'
 
 const TONES = {
@@ -37,7 +39,9 @@ function SentBeer({ addition, day, isOwned }: SentBeerProps) {
   const { beerId, beerName, kind, status } = addition
   const facts = (
     <span className={styles.words}>
-      <span className={lineStyles.name}>{beerName ?? sentBeers.deleted}</span>
+      <span className={clsx(textStyles.clamped, lineStyles.name)}>
+        {beerName ?? sentBeers.deleted}
+      </span>
       <span className={styles.state}>
         <StatusTag tone={TONES[status]}>{sentBeers.statuses[status]}</StatusTag>
         <span>{sentBeers.sent[kind](day)}</span>
@@ -49,7 +53,7 @@ function SentBeer({ addition, day, isOwned }: SentBeerProps) {
       {isOwned && beerId !== null ? (
         <Link className={styles.facts} to={beerPath(beerId)}>
           {facts}
-          <ChevronRight className={styles.chevron} aria-hidden="true" />
+          <ChevronRight aria-hidden="true" />
         </Link>
       ) : (
         <div className={styles.facts}>{facts}</div>
@@ -66,7 +70,7 @@ function GhostSentBeers() {
           <div key={place} className={styles.row}>
             <div className={styles.facts}>
               <span className={styles.words}>
-                <span className={lineStyles.name}>
+                <span className={clsx(textStyles.clamped, lineStyles.name)}>
                   <GhostLine length="long" />
                 </span>
                 <span className={styles.state}>

@@ -1,13 +1,9 @@
 .name {
-  display: -webkit-box;
   padding-top: var(--space-2-5);
   font-size: var(--font-size-chip);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
-  overflow: hidden;
   hyphens: auto;
   overflow-wrap: anywhere;
   text-align: center;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--name-lines);
 }
