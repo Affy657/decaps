@@ -8,6 +8,7 @@ import {
   CODE,
   describeBeer,
   gained,
+  nextLevel,
   notOwned,
   openFirstLookAlike,
   openLookAlike,
@@ -15,14 +16,6 @@ import {
   scan,
   sendFirstBeer,
 } from './scan'
-
-const nextLevel = {
-  experience: 256,
-  level: 6,
-  levelProgress: 0.02,
-  remainingExperience: 59,
-  tier: 'silver',
-}
 
 test.use({ contextOptions: { reducedMotion: 'reduce' }, serviceWorkers: 'block' })
 

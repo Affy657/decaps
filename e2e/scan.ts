@@ -18,6 +18,13 @@ export const gained = {
   sentBy: [SENT_BY],
 }
 export const progress = SAMPLE_COLLECTION.progress
+export const nextLevel = {
+  experience: progress.experience + gained.earnedExperience,
+  level: progress.level + 1,
+  levelProgress: 0.05,
+  remainingExperience: 95,
+  tier: 'silver',
+}
 
 export const notOwned = {
   outcome: 'notOwned',
