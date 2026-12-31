@@ -1,6 +1,8 @@
+using Decaps.Application.CutOuts;
 using Decaps.Application.Photos;
 using Decaps.Infrastructure.Photos;
 using Google.Apis.Auth.OAuth2;
+using Google.Cloud.Storage.V1;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -21,12 +23,12 @@ public static class PhotoServices
         services.AddSingleton(new Lazy<ITokenAccess>(
             () => GoogleCredential.GetApplicationDefault().CreateScoped(StorageAccess),
             LazyThreadSafetyMode.PublicationOnly));
+        services.AddSingleton(new Lazy<UrlSigner>(
+            () => UrlSigner.FromCredential(GoogleCredential.GetApplicationDefault()),
+            LazyThreadSafetyMode.PublicationOnly));
         services.AddTransient<CloudAccessHandler>();
-        services.AddHttpClient<IPhotoStore, CloudPhotoStore>((provider, http) =>
-        {
-            http.BaseAddress = provider.GetRequiredService<IOptions<PhotoOptions>>().Value.EmulatorUrl ?? CloudPhotoStore.Address;
-            http.Timeout = StorageTimeout;
-        }).AddHttpMessageHandler<CloudAccessHandler>();
+        services.AddHttpClient<IPhotoStore, CloudPhotoStore>(ReachStorage).AddHttpMessageHandler<CloudAccessHandler>();
+        services.AddHttpClient<ICutOutLinks, CloudCutOutLinks>(ReachStorage).AddHttpMessageHandler<CloudAccessHandler>();
         return services;
     }
 
@@ -36,5 +38,11 @@ public static class PhotoServices
             .Validate(options => options.Bucket.Length > 0, $"{Section}:{nameof(PhotoOptions.Bucket)} is missing.")
             .ValidateOnStart();
         return services;
+    }
+
+    private static void ReachStorage(IServiceProvider provider, HttpClient http)
+    {
+        http.BaseAddress = provider.GetRequiredService<IOptions<PhotoOptions>>().Value.EmulatorUrl ?? CloudPhotoStore.Address;
+        http.Timeout = StorageTimeout;
     }
 }

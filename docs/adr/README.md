@@ -100,6 +100,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0092](0092-one-notification-for-approvals-that-follow-each-other.md) | One notification for approvals that follow each other | Accepted |
 | [0093](0093-uncap-what-is-new.md) | Uncap what is new when the app opens | Accepted |
 | [0094](0094-claude-checks-the-cans-that-are-not-beers.md) | Claude checks the cans that are not beers | Accepted |
+| [0095](0095-cut-out-the-photos-from-anywhere.md) | The photos are cut out from anywhere | Accepted |
 | [0096](0096-an-optional-photo-of-the-back.md) | An optional photo of the back of an unknown beer | Accepted |
 
 ## Format

@@ -5,7 +5,26 @@ description: Prepare a batch of beer photos and entries for the Décaps' catalog
 
 # Prepare a batch of photos
 
-**This runs on Adrien's computer**, where the photos and the cutout model are. An online session does not see the `data/` folder, which Git ignores.
+**The photos of members are prepared from anywhere**, with the Décaps' connector, see [Online](#online). The rest of this page runs on Adrien's computer, where his own photos and the secrets of production are. An online session does not see its `data/` folder, which Git ignores.
+
+## Online
+
+It needs `uv`, 7 GB of free memory and the Décaps' connector, and no secret. See `docs/adr/0095-*`.
+
+1. Settle the additions first, with `list_additions_to_check` and `list_extras_to_check`: the photo of a new beer only appears once the beer is approved.
+2. `open_photos_to_cut_out` gives the photos that wait, 20 at most, and a link that lasts an hour. **Never write this link anywhere else**: it opens the photos of the members.
+3. Give the link to the tool, with a new folder outside the repository. It downloads the model the first time, then counts about 20 seconds per photo:
+
+```
+uv run --locked --directory tools/cut-out python -m cut_out /tmp/<batch> --link '<link>'
+```
+
+4. Look at `sheet.jpg`, then at each good photo at full size, as in [Check the cutout](#3-check-the-cutout).
+5. Send the sheet to Adrien, with the doubts. **Nothing is published before he has approved it.**
+6. `publish_cut_out` for each approved photo, with its `id` and its name.
+7. `ask_for_another_photo` for each beer whose photos were all refused, by the tool or by you. A can that is not a beer has no such mark.
+
+Open the photos again when the link has closed: what was not published comes back.
 
 A batch lives in one folder under `data/`. It starts from the queue of the members, from a folder of Adrien's photos, or from both.
 
@@ -24,7 +43,7 @@ It downloads the queue, reads each photo, cuts the good ones out, and leaves in 
 | `sheet.jpg` | The contact sheet: the photo kept for each format of a beer, the other good ones, then the refused ones with the reason |
 | `photos.json` | `photos`: the lines to copy in `publication.json`. `others`: the lines to take instead of them. `replacements`: the same for a format whose photo is already online, which stays unless Adrien prefers the new one. `refused`: what to take again |
 
-It needs `uv`, the BiRefNet lite model in `data/modele/birefnet-lite.onnx`, and Google, asked first with the command to sign in: `gcloud auth application-default login`. It reads the settings of production by itself, on this computer only and never in an online session. Count about 20 seconds per photo.
+It needs `uv` and Google, asked first with the command to sign in: `gcloud auth application-default login`. It reads the settings of production by itself, on this computer only and never in an online session. Count about 20 seconds per photo. The BiRefNet lite model is downloaded once, in `data/modele/birefnet-lite.onnx`.
 
 Adrien's own photos go in the same folder: each one that the queue does not name counts as a beer, and its line waits for the `id` and the `format`. An iPhone photo in HEIC is refused, export it in JPEG first. For a folder without a queue, only the cutout runs:
 

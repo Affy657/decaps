@@ -99,7 +99,7 @@ module "photos" {
 
   project_id = var.project_id
   location   = local.region
-  api        = google_service_account.api.member
+  api        = google_service_account.api
 
   depends_on = [google_project_service.this]
 }

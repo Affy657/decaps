@@ -4,6 +4,7 @@ using Decaps.Application.Beers;
 using Decaps.Application.Breweries;
 using Decaps.Application.CatalogGaps;
 using Decaps.Application.Collections;
+using Decaps.Application.CutOuts;
 using Decaps.Application.Extras;
 using Decaps.Application.Friends;
 using Decaps.Application.Maintenance;
@@ -79,6 +80,10 @@ internal static class UseCases
             .AddScoped<RepairCatalog>()
             .AddScoped<ApproveExtraAddition>()
             .AddScoped<CorrectExtra>()
+            .AddScoped<OpenCutOuts>()
+            .AddScoped<PublishCutOut>()
+            .AddScoped<ShowCutOut>()
+            .AddScoped<AskForAnotherPhoto>()
             .AddScoped<ReplaceCatalogPhoto>()
             .AddScoped<ReplaceExtraPhoto>()
             .AddScoped<SearchBeers>()
