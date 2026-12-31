@@ -1,4 +1,5 @@
 import { clsx } from 'clsx'
+import { X } from 'lucide-react'
 import {
   useEffect,
   useId,
@@ -14,6 +15,7 @@ import { Cap } from '@/shared/components/Cap/Cap'
 import { CapBurst } from '@/shared/components/CapBurst/CapBurst'
 import { CountingNumber } from '@/shared/components/CountingNumber/CountingNumber'
 import { FoamEdge } from '@/shared/components/Foam/FoamEdge'
+import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { fittingInCap, fittingWords } from '@/shared/fittingWords'
 import { useMoments } from '@/shared/feedback/useMoments'
 import { vibrate } from '@/shared/feedback/vibrations'
@@ -35,10 +37,20 @@ type ClosedCapProps = RecapProps & {
   readonly titleId: string
   readonly isPressed: boolean
   readonly onPress: () => void
+  readonly onPutOff: () => void
   readonly onAnimationEnd: (event: AnimationEvent) => void
 }
 
-function ClosedCap({ recap, texts, titleId, isPressed, onPress, onAnimationEnd }: ClosedCapProps) {
+function ClosedCap({
+  recap,
+  texts,
+  titleId,
+  isPressed,
+  onPress,
+  onPutOff,
+  onAnimationEnd,
+}: ClosedCapProps) {
+  const { common } = useTexts()
   const count = recap.notifications.length
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => title.current?.focus(), [])
@@ -65,6 +77,9 @@ function ClosedCap({ recap, texts, titleId, isPressed, onPress, onAnimationEnd }
         </span>{' '}
         <span className={styles.hint}>{texts.recap.open}</span>
       </button>
+      <div className={styles.putOff}>
+        <IconButton icon={X} ariaLabel={common.close} variant="raised" onClick={onPutOff} />
+      </div>
     </div>
   )
 }
@@ -73,10 +88,10 @@ function LeavingCap() {
   const leave = useMoments(CAP_LEAVING)
   return (
     <span className={styles.leavingCap} aria-hidden="true">
-      <span className={styles.flying} onAnimationStart={leave}>
+      <span className={styles.flying}>
         <Cap />
       </span>
-      <CapBurst />
+      <CapBurst onAnimationStart={leave} />
     </span>
   )
 }
@@ -158,10 +173,13 @@ export function RecapWindow({ recap, texts, onUncap, onClose }: RecapWindowProps
     onUncap()
     setStage('pressed')
   }
+  const putOff = () => {
+    if (stage === 'closed') onClose()
+  }
   const leave = (event: SyntheticEvent) => {
     event.preventDefault()
     if (stage === 'open') setStage('leaving')
-    if (stage === 'closed') onClose()
+    putOff()
   }
   const reportBrowserClose = () => {
     if (dialog.current?.open === false) onClose()
@@ -195,6 +213,7 @@ export function RecapWindow({ recap, texts, onUncap, onClose }: RecapWindowProps
           titleId={titleId}
           isPressed={stage === 'pressed'}
           onPress={press}
+          onPutOff={putOff}
           onAnimationEnd={whenOver(() => stage === 'pressed' && setStage('open'))}
         />
       )}

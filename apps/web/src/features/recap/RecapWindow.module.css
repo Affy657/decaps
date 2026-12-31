@@ -93,6 +93,12 @@
   font-weight: var(--font-weight-bold);
 }
 
+.putOff {
+  position: absolute;
+  top: calc(var(--space-3) + var(--safe-top));
+  right: var(--space-3);
+}
+
 .leavingCap {
   --cap-size: var(--recap-cap-size);
 

@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { readAgain } from '@/features/collection/collectionCache'
 import { RECAP_KEY, useSeeUntil } from '@/features/notifications/useReceivedNotifications'
 import { dataOf } from '@/shared/api/answers'
@@ -14,21 +14,35 @@ async function readRecap(): Promise<WrittenRecap> {
   return { recap: dataOf(answer), texts }
 }
 
+function useOpenedAgain(act: () => void): void {
+  const actNow = useEffectEvent(act)
+  useEffect(() => {
+    const follow = () => {
+      if (!document.hidden) actNow()
+    }
+    document.addEventListener('visibilitychange', follow)
+    return () => document.removeEventListener('visibilitychange', follow)
+  }, [])
+}
+
 export function useRecap(isDue: boolean) {
   const queryClient = useQueryClient()
   const see = useSeeUntil()
   const [shown, setShown] = useState<WrittenRecap | null>(null)
   const [closed, setClosed] = useState<string | null>(null)
-  const { data } = useQuery({
+  const [isOver, setIsOver] = useState(false)
+  const isAwaited = isDue && !isOver && shown === null
+  const { data, isSuccess, fetchStatus } = useQuery({
     queryKey: RECAP_KEY,
     queryFn: readRecap,
-    enabled: isDue,
+    enabled: isAwaited,
     staleTime: 0,
     refetchOnWindowFocus: 'always',
   })
-  const latest = data === undefined ? null : latestOf(data.recap)
-  if (isDue && shown === null && data !== undefined && latest !== null && latest !== closed) {
-    setShown(data)
+  useOpenedAgain(() => setIsOver(false))
+  if (isAwaited && isSuccess && fetchStatus === 'idle') {
+    const latest = latestOf(data.recap)
+    if (latest !== null && latest !== closed) setShown(data)
   }
 
   const uncap = () => {
@@ -40,6 +54,7 @@ export function useRecap(isDue: boolean) {
   const close = () => {
     if (shown !== null) setClosed(latestOf(shown.recap))
     setShown(null)
+    setIsOver(true)
   }
   return { shown, uncap, close }
 }

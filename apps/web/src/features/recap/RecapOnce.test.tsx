@@ -1,14 +1,17 @@
+import { QueryClient } from '@tanstack/react-query'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { received } from '@/features/notifications/testNotifications'
+import { RECAP_KEY } from '@/features/notifications/useReceivedNotifications'
 import type { Recap } from '@/shared/api/client'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { keepLanguageChoice } from '@/shared/i18n/languages'
+import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import { endAnimation } from '@/shared/test/animation'
 import { stubApi } from '@/shared/test/answers'
-import { withApp } from '@/shared/test/withApp'
+import { withApp, withClient } from '@/shared/test/withApp'
 import { RecapOnce } from './RecapOnce'
 import { approval, progressAt, recapWith } from './testRecap'
 
@@ -26,6 +29,8 @@ function open(facts: Partial<Recap> = {}, answers = {}) {
   const seen = () => requests.filter(({ route }) => route === SEEN).map(({ body }) => body)
   return { ...page, seen }
 }
+
+const longEnough = () => act(() => new Promise((resolve) => setTimeout(resolve, 300)))
 
 const theCap = () => screen.findByRole('button', { name: /Touche pour décapsuler/ })
 
@@ -145,9 +150,51 @@ describe('RecapOnce', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { hidden: true })).toBeNull())
   })
 
+  it('can be put off at a touch', async () => {
+    const { seen } = open()
+    await theCap()
+    await userEvent.click(screen.getByRole('button', { name: 'Fermer' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(seen()).toEqual([])
+  })
+
+  it('opens once, then again for something newer when the member comes back', async () => {
+    const older = approval('a')
+    const newer = { ...approval('b'), receivedAt: '2026-12-25T12:00:00Z' }
+    let notifications = [older]
+    open({}, { 'GET /me/recap': () => Response.json(recapWith({ notifications })) })
+    await theCap()
+    notifications = [newer, older]
+    await userEvent.click(screen.getByRole('button', { name: 'Fermer' }))
+    await longEnough()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    expect(await theCap()).toHaveAccessibleName('2 nouvelles Touche pour décapsuler')
+  })
+
+  it('never shows what was read before the member went elsewhere', async () => {
+    let notifications = [approval('a')]
+    stubApi({ 'GET /me/recap': () => Response.json(recapWith({ notifications })) })
+    const queryClient = new QueryClient()
+    queryClient.setQueryData(RECAP_KEY, {
+      recap: recapWith({ notifications }),
+      texts: await loadPageTexts(),
+    })
+    const { rerender } = render(<RecapOnce isDue={false} />, { wrapper: withClient(queryClient) })
+    notifications = [
+      { ...approval('b'), receivedAt: '2026-12-25T12:00:00Z' },
+      received('newFollower'),
+    ]
+    rerender(<RecapOnce isDue />)
+    expect(await theCap()).toHaveAccessibleName('2 nouvelles Touche pour décapsuler')
+  })
+
   it('stays away when nothing is new after all', async () => {
     open({ notifications: [], earnedExperience: 0 })
-    await waitFor(() => expect(fetch).toHaveBeenCalled())
+    await longEnough()
+    expect(fetch).toHaveBeenCalled()
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 })

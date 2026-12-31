@@ -43,10 +43,13 @@ function open({ path = '/app/collection', count = 1, strikes = [] as unknown[] }
   return { router, asked }
 }
 
+const longEnough = () => act(() => new Promise((resolve) => setTimeout(resolve, 300)))
+
 const settled = async (asked: () => readonly string[]) => {
   await screen.findByRole('heading', { name: 'Page' })
   await waitFor(() => expect(asked()).toContain('GET /me/notifications/new'))
   await waitFor(() => expect(asked()).toContain('GET /me/strikes'))
+  await longEnough()
 }
 
 describe('the recap of what is new', () => {
@@ -92,7 +95,7 @@ describe('the recap of what is new', () => {
     const dialog = await screen.findByRole('dialog', { name: recap.title })
     dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    await act(() => new Promise((resolve) => setTimeout(resolve, 300)))
+    await longEnough()
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
