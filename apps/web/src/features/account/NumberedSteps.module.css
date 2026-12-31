@@ -1,0 +1,21 @@
+.steps {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0 0 var(--space-2);
+  list-style: none;
+}
+
+.step {
+  --cap-size: var(--option-cap-size);
+  --cap-shadow-opacity: 0;
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-weight: var(--font-weight-bold);
+}
+
+.action {
+  flex: 1;
+  text-wrap: balance;
+}

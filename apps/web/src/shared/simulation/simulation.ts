@@ -17,6 +17,7 @@ export type Simulation = {
   readonly scannedCode?: Gtin | null
   readonly isCrashing?: boolean
   readonly isOverflowing?: boolean
+  readonly userAgent?: string
 }
 
 export type RunningSimulation = {

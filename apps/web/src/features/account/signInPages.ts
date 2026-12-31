@@ -1,4 +1,5 @@
 export { CodePage } from './CodePage'
 export { EmailPage } from './EmailPage'
+export { ExitPage } from './ExitPage'
 export { NewProfilePage } from './NewProfilePage'
 export { PasskeyOfferSheet } from './PasskeyOfferSheet'

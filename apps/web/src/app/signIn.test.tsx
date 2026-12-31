@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
+import { chooseEmbeddedBrowser } from '@/features/account/embeddedBrowser'
 import { keepKnownPasskey, knownPasskey } from '@/features/account/knownPasskey'
 import { keepPendingCode, readPendingCode } from '@/features/account/pendingCode'
 import { hashScreenKey } from '@/features/account/screenKey'
@@ -205,6 +206,7 @@ describe('Google', () => {
     ],
   ])('stays away inside %s, where Google refuses to open', async (_, userAgent) => {
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent)
+    chooseEmbeddedBrowser()
     stubApi({ 'GET /me': visitor })
     openAt('/')
     expect(await screen.findByRole('link', { name: 'Recevoir un code par email' })).toBeVisible()
