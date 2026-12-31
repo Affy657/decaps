@@ -1,6 +1,23 @@
 {
   "versions": [
     {
+      "version": "0.58.0",
+      "date": "2026-12-31",
+      "added": [
+        {
+          "fr": "Tes ajouts ont été validés pendant ton absence ? Une capsule t’attend à l’ouverture : touche-la pour voir tes XP grimper.",
+          "en": "Were your additions approved while you were away? A cap is waiting when you open the app: tap it to watch your XP climb."
+        }
+      ],
+      "changed": [
+        {
+          "fr": "Quand tu ajoutes une bière, les champs que tu peux laisser vides sont marqués « Facultatif ».",
+          "en": "When you add a beer, the fields that you can leave blank say \"Optional\"."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.57.1",
       "date": "2026-12-31",
       "added": [],

@@ -1,8 +1,0 @@
-{
-  "kind": "added",
-  "changelog": "**Uncap what is new**: when the app opens after an approval, a cap to tap shows the XP earned, the level that rises and what your friends did.",
-  "news": {
-    "fr": "Tes ajouts ont été validés pendant ton absence ? Une capsule t’attend à l’ouverture : touche-la pour voir tes XP grimper.",
-    "en": "Were your additions approved while you were away? A cap is waiting when you open the app: tap it to watch your XP climb."
-  }
-}
