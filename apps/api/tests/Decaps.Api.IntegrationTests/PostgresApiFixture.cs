@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using Decaps.Api.Members;
 using Decaps.Application.Assistants;
 using Decaps.Application.Beers;
+using Decaps.Application.CutOuts;
 using Decaps.Application.Friends;
 using Decaps.Application.Members;
 using Decaps.Application.Notifications;
@@ -66,6 +67,8 @@ public sealed class PostgresApiFixture(PostgresServer server) : IAsyncLifetime
     public WrittenLogs Logs { get; } = new();
 
     internal InMemoryPhotoStore Photos { get; } = new();
+
+    internal RecordedCutOuts CutOuts { get; } = new();
 
     public string ConnectionString
     {
@@ -546,6 +549,7 @@ public sealed class PostgresApiFixture(PostgresServer server) : IAsyncLifetime
                     services.AddSingleton<ILoginCodeSender>(Codes);
                     services.AddSingleton<ISignInAlertSender>(Alerts);
                     services.AddSingleton<IPhotoStore>(Photos);
+                    services.AddSingleton<ICutOutLinks>(CutOuts);
                     services.AddSingleton<IWebPage, SampleWebPage>();
                     services.AddSingleton(new ApprovalsToTell(ApprovalTime));
                     services.AddHttpClient<IGoogleAccounts, GoogleAccounts>()
