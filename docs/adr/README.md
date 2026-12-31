@@ -94,6 +94,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0086](0086-slower-levels.md) | Slower levels, and less for the first to arrive | Accepted |
 | [0087](0087-ask-for-another-photo.md) | A photo that cannot be cut out is taken again | Accepted |
 | [0088](0088-a-page-leads-out-of-the-browsers-of-other-apps.md) | A page leads out of the browsers of other apps | Accepted |
+| [0089](0089-a-can-written-ahead-is-found-by-its-first-scan.md) | A can written ahead is found by its first scan | Accepted |
 
 ## Format
 

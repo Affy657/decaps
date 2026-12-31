@@ -708,6 +708,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(120)")
                         .HasColumnName("format");
 
+                    b.Property<bool>("IsWrittenAhead")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_written_ahead");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(160)

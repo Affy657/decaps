@@ -23,6 +23,7 @@ export function ExtraReviewPage() {
               picture={<EnlargeablePhoto photo={addition.photo} name={addition.extra.name} />}
               name={addition.extra.name}
             >
+              {addition.typedName !== null && <p>{admin.typedCanName(addition.typedName)}</p>}
               <Source
                 member={addition.member}
                 sentAt={addition.addedAt}

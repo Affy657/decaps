@@ -2236,6 +2236,7 @@ export interface components {
             id: string;
             gtin: string;
             extra: components["schemas"]["ExtraResponse"];
+            typedName: null | string;
             member: null | string;
             /** Format: date-time */
             addedAt: string;

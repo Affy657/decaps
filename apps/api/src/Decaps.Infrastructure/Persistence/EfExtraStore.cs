@@ -20,7 +20,8 @@ public sealed class EfExtraStore(DecapsDbContext context) : IExtraStore
                 context.ExtraPhotosOf(member)
                     .Where(addition => addition.ExtraId == extra.Id)
                     .Select(addition => addition.Photo)
-                    .FirstOrDefault()))
+                    .FirstOrDefault(),
+                context.ExtrasToFind().Any(toFind => toFind.Id == extra.Id)))
             .SingleOrDefaultAsync(cancellationToken);
 
     public Task<bool> HasAsync(ExtraId extra, CancellationToken cancellationToken) =>

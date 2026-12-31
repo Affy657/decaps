@@ -15,7 +15,7 @@ public sealed class ExtraAddition : Contribution
 
     public Gtin Gtin { get; private init; }
 
-    public ExtraId? ExtraId { get; private init; }
+    public ExtraId? ExtraId { get; private set; }
 
     public BeerName Name { get; private init; }
 
@@ -33,4 +33,6 @@ public sealed class ExtraAddition : Contribution
         Photo = submission.Photo,
         AddedAt = submission.At,
     };
+
+    public void LeaveCatalogEntry() => ExtraId = null;
 }
