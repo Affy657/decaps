@@ -59,6 +59,7 @@ describe('the simulated cases', () => {
     [
       '/app/collection/postiche/change',
       'suggestChange',
+      'betterPhotoRefused',
       'tooManyCorrections',
       'correctionsBlocked',
     ],

@@ -1,0 +1,21 @@
+.photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.title {
+  padding-bottom: var(--space-2);
+  font-weight: var(--font-weight-heavy);
+}
+
+.picture {
+  --frame-width: var(--entry-photo-size);
+
+  flex: none;
+}
+
+.retake {
+  flex: 1 1 auto;
+}

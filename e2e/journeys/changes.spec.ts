@@ -1,9 +1,12 @@
 import { expect } from '@playwright/test'
+import { takeBetterPhoto } from '../beerPhoto'
+import { showToCamera } from '../camera'
 import { test } from './journey'
 import {
   ADMIN_STATE,
   MEMBER_STATE,
   addBeer,
+  newBarcode,
   newName,
   openChange,
   press,
@@ -51,4 +54,23 @@ test('the changes of a member reach the admin as one, who accepts a part of them
   await page.getByRole('link', { name: new RegExp(`^${right}`) }).click()
   await expect(page.getByText('6,5 %', { exact: true })).toBeVisible()
   await expect(page.getByText('Ambrée', { exact: true })).toBeHidden()
+})
+
+test('a better photo of a member reaches the admin', async ({ page, browser }) => {
+  const beer = newName('Pipeau ')
+  await showToCamera(page, newBarcode())
+  await addBeer(page.request, beer)
+  await openChange(page, beer)
+  await takeBetterPhoto(page)
+  await sendChange(page)
+
+  const office = await browser.newContext({ storageState: ADMIN_STATE })
+  const admin = await office.newPage()
+  await admin.goto('/app/admin/queues/photos')
+  await admin
+    .getByRole('list', { name: 'Photos envoyées' })
+    .getByRole('link', { name: new RegExp(`^${beer}`) })
+    .click()
+  await expect(admin.getByRole('heading', { name: 'Vérifier la photo' })).toBeVisible()
+  await office.close()
 })

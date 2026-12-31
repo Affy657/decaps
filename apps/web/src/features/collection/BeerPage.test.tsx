@@ -505,7 +505,7 @@ describe('BeerPage', () => {
     await openMenu()
     expect(screen.getByRole('link', { name: 'Proposer un changement' })).toHaveAttribute(
       'href',
-      '/app/collection/pipeau/change',
+      '/app/collection/pipeau/change?format=bottle33',
     )
   })
 

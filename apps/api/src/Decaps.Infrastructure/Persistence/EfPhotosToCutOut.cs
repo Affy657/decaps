@@ -37,12 +37,19 @@ public sealed class EfPhotosToCutOut(DecapsDbContext context) : IPhotosToCutOut
                 context.Beers,
                 photo => photo.Addition.BeerId,
                 beer => (BeerId?)beer.Id,
-                (photo, beer) => new { photo.Addition, photo.Format, Beer = beer })
-            .Where(photo => photo.Beer.Photos.All(shown => shown.Format != photo.Format))
+                (photo, beer) => new
+                {
+                    photo.Addition,
+                    photo.Format,
+                    Beer = beer,
+                    ReplacesPhoto = beer.Photos.Any(shown => shown.Format == photo.Format),
+                })
+            .Where(photo => !photo.ReplacesPhoto
+                || (photo.Addition.IsPhoto && photo.Addition.Status == ReviewStatus.ToCheck))
             .Where(photo => !context.NewBeersToCheck().Any(waiting => waiting.BeerId == photo.Beer.Id))
             .OrderBy(photo => photo.Addition.AddedAt)
             .Take(limit)
-            .Select(photo => new { photo.Addition, photo.Format, photo.Beer.Id, photo.Beer.Name })
+            .Select(photo => new { photo.Addition, photo.Format, photo.Beer.Id, photo.Beer.Name, photo.ReplacesPhoto })
             .AsNoTracking()
             .ToListAsync(cancellationToken))
         .Select(photo => new PhotoToCutOut(
@@ -54,7 +61,8 @@ public sealed class EfPhotosToCutOut(DecapsDbContext context) : IPhotosToCutOut
             photo.Addition.Gtin,
             photo.Addition.AddedAt,
             photo.Addition.Status == ReviewStatus.ToCheck,
-            photo.Addition.BringsCode));
+            photo.Addition.BringsCode,
+            photo.ReplacesPhoto));
 
     private async Task<IEnumerable<PhotoToCutOut>> ReadExtrasAsync(
         IQueryable<ExtraAddition> sent,

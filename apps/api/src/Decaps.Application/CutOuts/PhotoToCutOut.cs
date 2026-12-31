@@ -12,7 +12,8 @@ public sealed record PhotoToCutOut(
     Gtin Code,
     DateTimeOffset AddedAt,
     bool IsToCheck = false,
-    bool BringsCode = false)
+    bool BringsCode = false,
+    bool ReplacesPhoto = false)
 {
     public bool HasCodeToProve => IsToCheck && BringsCode;
 

@@ -1,14 +1,21 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
+import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
 import { heldAnswer, refusal, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
+import { shootBeer } from './beerShot'
 import { SuggestChangePage } from './SuggestChangePage'
-import { collectionOf, ownedBeer } from './testBeers'
+import { mockPhoto, PHOTO as TAKEN } from './testPhoto'
+
+vi.mock('./beerShot')
+vi.mock('./shrinkPhoto')
+vi.mock('./useBeerCamera')
 
 const CHANGES = 'POST /beers/postiche/change-requests'
+const PHOTO = 'PUT /me/collection/postiche/formats/bottle33/photo'
 const COLLECTION = 'GET /me/collection'
 const noContent = () => new Response(null, { status: 204 })
 
@@ -19,17 +26,17 @@ function answerWith(answer: () => Response | Promise<Response>) {
   })
 }
 
-async function open() {
+async function open(search = '') {
   const router = createMemoryRouter(
     [
       { path: '/app/collection/:beerId', element: 'The beer page' },
       { path: '/app/collection/:beerId/change', Component: SuggestChangePage },
     ],
-    { initialEntries: ['/app/collection/postiche/change'] },
+    { initialEntries: [`/app/collection/postiche/change${search}`] },
   )
   const page = render(withApp(<RouterProvider router={router} />))
   await screen.findByRole('heading', { name: 'Proposer un changement' })
-  return page
+  return { router, ...page }
 }
 
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
@@ -42,8 +49,23 @@ async function send() {
 const sentChanges = (requests: ReturnType<typeof stubApi>) =>
   requests.filter(({ route }) => route === CHANGES).map(({ body }) => body)
 
+const take = async () => {
+  await press('Photo')
+  await press('Prendre la photo')
+  return screen.findByRole('img', { name: 'Ta photo' })
+}
+const routes = (requests: ReturnType<typeof stubApi>) =>
+  requests.filter(({ route }) => route !== COLLECTION).map(({ route }) => route)
+const answerPhotoWith = (photo: () => Response, changes = noContent) =>
+  stubApi({
+    [COLLECTION]: () => Response.json(collectionOf(ownedBeer())),
+    [PHOTO]: photo,
+    [CHANGES]: changes,
+  })
+
 describe('SuggestChangePage', () => {
   beforeEach(() => {
+    mockPhoto()
     answerWith(noContent)
   })
 
@@ -52,12 +74,131 @@ describe('SuggestChangePage', () => {
     vi.restoreAllMocks()
   })
 
-  it('asks what is wrong about this beer', async () => {
+  describe('with a better photo', () => {
+    it('opens the camera, then sends the photo alone', async () => {
+      const requests = answerPhotoWith(noContent)
+      const { container } = await open()
+      await press('Photo')
+      expect(screen.getByRole('heading', { name: 'La nouvelle photo' })).toHaveFocus()
+      expect(screen.getByText('Postiche en bouteille 33 cl')).toBeInTheDocument()
+      await press('Prendre la photo')
+      expect(await screen.findByRole('img', { name: 'Ta photo' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Photo' })).toBePressed()
+      expect(await axe(container)).toHaveNoViolations()
+      await send()
+      expect(await screen.findByRole('heading', { name: 'Merci' })).toHaveFocus()
+      expect(routes(requests)).toEqual([PHOTO])
+    })
+
+    it('sends the photo with the other changes', async () => {
+      const requests = answerPhotoWith(noContent)
+      await open()
+      await press('Couleur')
+      await press('Ambrée')
+      await take()
+      expect(screen.getByRole('button', { name: 'Ambrée' })).toBePressed()
+      await send()
+      await screen.findByRole('heading', { name: 'Merci' })
+      expect(routes(requests)).toEqual([PHOTO, CHANGES])
+    })
+
+    it('photographs the format that the beer page showed', async () => {
+      const beer = ownedBeer({
+        formats: [
+          {
+            format: 'bottle33',
+            addedAt: '2026-12-22T12:00:00Z',
+            correctableCode: null,
+            volumeCentiliters: 33,
+          },
+          {
+            format: 'can50',
+            addedAt: '2026-12-22T12:00:00Z',
+            correctableCode: null,
+            volumeCentiliters: 50,
+          },
+        ],
+      })
+      stubApi({ [COLLECTION]: () => Response.json(collectionOf(beer)) })
+      await open('?format=can50')
+      await press('Photo')
+      expect(screen.getByText('Postiche en canette 50 cl')).toBeInTheDocument()
+    })
+
+    it('closes the camera without a photo, by its button or the one of the phone', async () => {
+      const { router } = await open()
+      await press('Photo')
+      await press('Fermer')
+      expect(screen.getByRole('button', { name: 'Photo' })).not.toBePressed()
+      await press('Photo')
+      await act(() => router.navigate(-1))
+      expect(await screen.findByRole('button', { name: 'Photo' })).not.toBePressed()
+    })
+
+    it('takes the photo back', async () => {
+      await open()
+      await take()
+      await press('Photo')
+      expect(screen.queryByRole('img', { name: 'Ta photo' })).not.toBeInTheDocument()
+      await press('Envoyer')
+      expect(screen.getByRole('alert')).toHaveTextContent('Choisis ce qu’on change')
+    })
+
+    it('keeps the first photo when the member closes the camera instead of taking another', async () => {
+      await open()
+      await take()
+      await press('Reprendre')
+      await press('Fermer')
+      expect(screen.getByRole('img', { name: 'Ta photo' })).toBeInTheDocument()
+    })
+
+    it('says that a photo is poor before keeping it', async () => {
+      vi.mocked(shootBeer).mockResolvedValue({ photo: TAKEN, problem: 'blurry' })
+      await open()
+      await press('Photo')
+      await press('Prendre la photo')
+      expect(await screen.findByRole('heading', { name: 'Ça a bougé !' })).toHaveFocus()
+      await press('Reprendre la photo')
+      await press('Prendre la photo')
+      await screen.findByRole('heading', { name: 'Ça a bougé !' })
+      await press('Garder quand même')
+      expect(screen.getByRole('img', { name: 'Ta photo' })).toBeInTheDocument()
+    })
+
+    it('forgets a poor photo when the member closes the camera', async () => {
+      vi.mocked(shootBeer).mockResolvedValue({ photo: TAKEN, problem: 'blurry' })
+      await open()
+      await press('Photo')
+      await press('Prendre la photo')
+      await screen.findByRole('heading', { name: 'Ça a bougé !' })
+      await press('Reprendre la photo')
+      await press('Fermer')
+      expect(screen.getByRole('button', { name: 'Photo' })).not.toBePressed()
+    })
+
+    it('keeps everything when the server refuses the photo', async () => {
+      const requests = answerPhotoWith(refusal(429, 'tooManyAdditions'))
+      await open()
+      await press('Couleur')
+      await press('Ambrée')
+      await take()
+      await send()
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Tu as fait tous tes ajouts du jour',
+      )
+      expect(screen.getByRole('img', { name: 'Ta photo' })).toBeInTheDocument()
+      expect(routes(requests)).toEqual([PHOTO])
+      await press('Photo')
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+  })
+
+  it('asks what to change about this beer', async () => {
     const { container } = await open()
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
     expect(screen.getByText('Postiche')).toBeInTheDocument()
     await press('Envoyer')
-    expect(screen.getByRole('alert')).toHaveTextContent('Choisis ce qui est faux')
+    expect(screen.getByRole('alert')).toHaveTextContent('Choisis ce qu’on change')
     expect(await axe(container)).toHaveNoViolations()
   })
 

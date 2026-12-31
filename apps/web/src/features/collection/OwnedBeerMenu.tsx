@@ -16,11 +16,12 @@ import { useRemoval, useRemovalOnLeave } from './useRemoval'
 
 type OwnedBeerMenuProps = {
   readonly beer: CollectedBeer
+  readonly format: BeerFormat | undefined
   readonly isShareable: boolean
   readonly onRemoveRating: (() => void) | undefined
 }
 
-export function OwnedBeerMenu({ beer, isShareable, onRemoveRating }: OwnedBeerMenuProps) {
+export function OwnedBeerMenu({ beer, format, isShareable, onRemoveRating }: OwnedBeerMenuProps) {
   const { beerPage, removal, suggestChange } = useTexts()
   const navigate = useNavigate()
   const remove = useRemoval()
@@ -34,9 +35,9 @@ export function OwnedBeerMenu({ beer, isShareable, onRemoveRating }: OwnedBeerMe
     setIsRemoving(false)
     setIsOpen(true)
   }
-  const removeFormat = (format: BeerFormat) => {
+  const removeFormat = (removed: BeerFormat) => {
     close()
-    remove(beer, format)
+    remove(beer, removed)
   }
   const removeRating = () => {
     close()
@@ -66,7 +67,7 @@ export function OwnedBeerMenu({ beer, isShareable, onRemoveRating }: OwnedBeerMe
     <ActionsMenu open={isOpen} title={beer.name} onOpen={open} onClose={close}>
       <div className={styles.actions}>
         {isShareable && <ShareBeer beer={beer} />}
-        <ButtonLink variant="secondary" to={beerChangePath(beer.id)}>
+        <ButtonLink variant="secondary" to={beerChangePath(beer.id, format)}>
           <Pencil aria-hidden="true" />
           {suggestChange.title}
         </ButtonLink>

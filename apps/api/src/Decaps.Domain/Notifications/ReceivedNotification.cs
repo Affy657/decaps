@@ -31,7 +31,7 @@ public sealed class ReceivedNotification
     public int EarnedExperience => Kind switch
     {
         NotificationKind.AdditionApproved => CatalogHelp.NewBeerExperience,
-        NotificationKind.PhotoApproved => CatalogHelp.PhotoExperience,
+        NotificationKind.PhotoApproved => (EarnedFacts ?? FactsOfAnEarlierVersion) * CatalogHelp.PhotoExperience,
         NotificationKind.ChangeApproved =>
             (EarnedFacts ?? FactsOfAnEarlierVersion) * CatalogHelp.CorrectionExperience,
         _ => 0,
@@ -45,6 +45,13 @@ public sealed class ReceivedNotification
         SenderId = notification.From?.Id,
         BeerId = notification.About,
         ReceivedAt = at,
-        EarnedFacts = (notification as Notification.ChangeApproved)?.EarnedFacts,
+        EarnedFacts = FactsEarnedBy(notification),
+    };
+
+    private static int? FactsEarnedBy(Notification notification) => notification switch
+    {
+        Notification.ChangeApproved change => change.EarnedFacts,
+        Notification.PhotoApproved { IsRewarded: false } => 0,
+        _ => null,
     };
 }
