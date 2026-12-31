@@ -13,6 +13,7 @@ import { AlcoholFreeField } from './AlcoholFreeField'
 import { BeerNameField } from './BeerNameField'
 import styles from './CheckEntry.module.css'
 import {
+  asKind,
   hasNoAlcohol,
   readAlcoholFree,
   renamed,
@@ -23,10 +24,12 @@ import {
 import { ExtraNameField } from './ExtraNameField'
 import { KindField } from './KindField'
 import { LabelFields } from './LabelFields'
+import type { AimedContainer } from './photoProblem'
 
 type CheckEntryProps = {
   readonly gtin: Gtin
   readonly photoAddress: string
+  readonly container: AimedContainer
   readonly draft: Draft
   readonly variantRef: Ref<HTMLInputElement>
   readonly isVariantWanted: boolean
@@ -73,6 +76,7 @@ function problemOfEntry(error: Error | null, words: Words, texts: Texts) {
 export function CheckEntry({
   gtin,
   photoAddress,
+  container,
   draft,
   variantRef,
   isVariantWanted,
@@ -123,9 +127,7 @@ export function CheckEntry({
       <KindField
         kind={draft.kind}
         readOnly={sending}
-        onChange={(kind) =>
-          onChange({ ...renamed(draft, { name: draft.name, knownBeer: null }), kind })
-        }
+        onChange={(kind) => onChange(asKind(draft, kind))}
       />
       {isBeer ? (
         <>
@@ -164,7 +166,7 @@ export function CheckEntry({
       )}
       <FormatField
         key={draft.kind}
-        startsWith={isBeer ? 'bottle' : 'can'}
+        startsWith={container}
         label={identify.format}
         fieldsetRef={formatRef}
         format={draft.format}
