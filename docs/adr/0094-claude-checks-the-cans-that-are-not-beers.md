@@ -9,12 +9,14 @@ Since [0065](0065-claude-repairs-the-catalog-alone.md), Claude checks alone the 
 
 ## Decision
 
-- **The cans have tools of their own**: `list_extras_to_check`, `show_extra_photo` and `approve_extra`. A can has no brand, no strength and no brewery, so the tools of the beers would ask for what it does not have.
+- **The cans have tools of their own**: `list_extras_to_check`, `show_extra_photo` and `approve_extra` for what waits, `list_extras` and `correct_extra` for the whole shelf. A can has no brand, no strength and no brewery, so the tools of the beers would ask for what it does not have.
 - **The rules of 0065 hold**: the can and its barcode are each proven, the member who sent it is never named, the photo is no longer given once the can is checked, and the can is named by the id of its addition and by its name.
 - **The approval corrects the name and the format** in the same call. What is left out stays as it is.
 - **The approvals of cans count in the 40 changes of a day**, and leave the same line in the admin as the one of a beer, `AdditionApproved`, without a page to open.
 - **A refusal stays with the admin**, because it can cost the member a strike.
-- **Correcting a can already approved comes in two versions.** Its line in the admin is of a new kind, `ExtraCorrected`. This version only reads it, and the next one writes it, so that going back one version breaks nothing.
+- **A can already checked is corrected too**, its name and its format, those that we wrote ahead included. A can that waits is corrected by its approval only, so that nobody approves by accident.
+- **The line of a correction is of a new kind, `ExtraCorrected`, and came in two versions.** The first one only reads it, and the next one writes it, so that going back one version breaks nothing.
+- **`list_extras` gives the barcodes of every can.** The known ones of a brand start the same, which helps to prove a new one.
 
 ## Alternatives ruled out
 

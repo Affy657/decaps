@@ -175,6 +175,103 @@ public sealed class AssistantExtraTests(PostgresApiFixture api) : IClassFixture<
             "40 changes were made in the last 24 hours, the most that these tools can do. The admin can go on by hand.");
     }
 
+    [Fact]
+    public async Task Lists_every_can_with_its_barcodes()
+    {
+        var addition = IdOf(await SendAsync());
+
+        var waiting = await FindInListAsync();
+        await CallAsync(_claude, "approve_extra", Approving(addition, Typed));
+        var approved = await FindInListAsync();
+
+        waiting.GetProperty("name").GetString().Should().Be(Typed);
+        waiting.GetProperty("format").GetString().Should().Be("slimCan25");
+        waiting.GetProperty("toCheck").GetBoolean().Should().BeTrue();
+        approved.GetProperty("toCheck").GetBoolean().Should().BeFalse();
+        approved.GetRawText().Should().NotContain("member").And.NotContain("photo");
+    }
+
+    [Fact]
+    public async Task Corrects_a_can_already_approved()
+    {
+        var extra = await ApproveAsync();
+
+        await CallAsync(_claude, "correct_extra", Correcting(extra, Typed, new { name = Right }));
+
+        (await FindExtraAsync()).Should().Match<Extra>(known =>
+            known.Name.Value == Right && known.Format == BeerFormat.SlimCan25);
+        using var admin = await api.CreateAdminClientAsync();
+        var repair = (await admin.ReadAsync<AssistantResponse>("/admin/assistant")).Repairs[0];
+        repair.Kind.Should().Be(RepairKind.ExtraCorrected);
+        repair.BeerId.Should().BeNull();
+        repair.BeerName.Should().Be(Right);
+        repair.Before.Should().Be(Typed);
+        repair.Codes.Should().Equal(_code.Value);
+    }
+
+    [Fact]
+    public async Task Corrects_a_can_written_ahead_that_nobody_scanned()
+    {
+        await WriteAheadAsync();
+        var extra = IdOf(await FindInListAsync());
+
+        await CallAsync(_claude, "correct_extra", Correcting(extra, Right, new { format = "slimCan25" }));
+
+        (await FindExtraAsync()).Should().Match<Extra>(known =>
+            known.Name.Value == Right && known.Format == BeerFormat.SlimCan25 && known.IsWrittenAhead);
+    }
+
+    [Fact]
+    public async Task Leaves_a_can_that_waits_to_its_approval()
+    {
+        await SendAsync();
+        var extra = IdOf(await FindInListAsync());
+
+        await RefuseAsync(
+            _claude,
+            "correct_extra",
+            Correcting(extra, Typed, new { name = Right }),
+            "This can waits for a check: approve_extra corrects it in the same call.");
+
+        (await FindExtraAsync()).Name.Value.Should().Be(Typed);
+    }
+
+    [Fact]
+    public async Task Refuses_a_correction_that_changes_nothing()
+    {
+        var extra = await ApproveAsync();
+
+        await RefuseAsync(
+            _claude,
+            "correct_extra",
+            Correcting(extra, Typed, new { name = Typed, format = "slimCan25" }),
+            "The catalog already says this.");
+
+        (await CountRepairsAsync()).Should().Be(1);
+    }
+
+    [Fact]
+    public async Task Refuses_to_correct_another_can_than_the_one_it_names()
+    {
+        var extra = await ApproveAsync();
+
+        await RefuseAsync(
+            _claude,
+            "correct_extra",
+            Correcting(extra, Right, new { format = "can50" }),
+            "This id is not the one of the can you named. Read the list again.");
+        await RefuseAsync(
+            _claude,
+            "correct_extra",
+            Correcting(Guid.CreateVersion7(), Typed, new { format = "can50" }),
+            "No can of the catalog has this id.");
+
+        (await FindExtraAsync()).Format.Should().Be(BeerFormat.SlimCan25);
+    }
+
+    private static Dictionary<string, object?> Correcting(Guid extra, string name, object corrections) =>
+        new() { ["extraId"] = extra, ["name"] = name, ["corrections"] = corrections };
+
     private static Dictionary<string, object?> Showing(Guid addition) => new() { ["additionId"] = addition };
 
     private static Dictionary<string, object?> Approving(Guid addition, string name, object? corrections = null) =>
@@ -190,6 +287,16 @@ public sealed class AssistantExtraTests(PostgresApiFixture api) : IClassFixture<
         return Read<JsonElement>(await CallAsync(_claude, "list_extras_to_check")).EnumerateArray()
             .Single(waiting => waiting.GetProperty("code").GetString() == _code.Value);
     }
+
+    private async Task<Guid> ApproveAsync()
+    {
+        await CallAsync(_claude, "approve_extra", Approving(IdOf(await SendAsync()), Typed));
+        return IdOf(await FindInListAsync());
+    }
+
+    private async Task<JsonElement> FindInListAsync() =>
+        Read<JsonElement>(await CallAsync(_claude, "list_extras")).EnumerateArray()
+            .Single(known => known.GetProperty("codes").EnumerateArray().Any(code => code.GetString() == _code.Value));
 
     private Task<int> WriteAheadAsync() => api.InDatabaseAsync(context =>
     {

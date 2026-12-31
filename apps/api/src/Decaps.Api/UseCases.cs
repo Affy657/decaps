@@ -78,6 +78,7 @@ internal static class UseCases
             .AddScoped<RemoveCollected>()
             .AddScoped<RepairCatalog>()
             .AddScoped<ApproveExtraAddition>()
+            .AddScoped<CorrectExtra>()
             .AddScoped<ReplaceCatalogPhoto>()
             .AddScoped<ReplaceExtraPhoto>()
             .AddScoped<SearchBeers>()

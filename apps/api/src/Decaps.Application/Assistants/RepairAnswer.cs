@@ -14,5 +14,7 @@ public enum RepairAnswer
     NotWaiting,
     PhotoToPrepare,
     BeerAlreadyChecked,
+    ExtraToCheck,
+    NothingToCorrect,
     LimitReached,
 }
