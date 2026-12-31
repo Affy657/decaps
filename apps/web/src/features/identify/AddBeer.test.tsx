@@ -580,6 +580,16 @@ describe('AddBeer', () => {
     expect(screen.queryByRole('button', { name: SUGGESTED })).not.toBeInTheDocument()
   })
 
+  it('says which fields can stay blank, and only those', async () => {
+    await reachEntry()
+    const optional = screen.getAllByText('Facultatif').map((tag) => tag.parentElement?.textContent)
+    expect(optional).toEqual([
+      'VersionFacultatif',
+      'DegréFacultatif',
+      'Brasserie ou paysFacultatif',
+    ])
+  })
+
   it('brings the name to the top of the screen once, when the first beers are suggested', async () => {
     vi.mocked(searchBeers).mockResolvedValue([SUGGESTION])
     const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView')
