@@ -2,6 +2,19 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.57.0] - 2026-12-31
+
+### Added
+
+- **A can of energy drink that we entered ourselves waits for its first scan**, like a beer that nobody found yet: the first member who scans it takes its photo.
+- **A page that leads out of Instagram, Messenger and the like**: one touch opens the invitation in the browser of the phone, where Google sign-in and the installation work.
+- **A window offers to install the app** on the phone, once the tour is over. Closed, it comes back a single time, a week later.
+
+### Fixed
+
+- **The format follows the photo**: a beer photographed as a can starts on the cans, and a Red Bull starts on its slim can of 25 cl.
+- **An invitation opened in Instagram or Messenger is no longer lost** when the page is then opened in the browser of the phone.
+
 ## [0.56.0] - 2026-12-31
 
 ### Added
