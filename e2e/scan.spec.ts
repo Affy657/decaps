@@ -15,6 +15,7 @@ import {
   progress,
   scan,
   sendFirstBeer,
+  suggestBeers,
 } from './scan'
 
 test.use({ contextOptions: { reducedMotion: 'reduce' }, serviceWorkers: 'block' })
@@ -188,4 +189,19 @@ test('the answer to a typed code is shown from its top', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Chiffres du code' }).fill(CODE)
   await page.getByRole('button', { name: 'Valider le code' }).click()
   await expect(page.getByRole('heading', { name: 'Tu l’as déjà' })).toBeInViewport()
+})
+
+test('the beers already in the catalog show above the keyboard while their name is typed', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await suggestBeers(page)
+  const lastBeer = page.getByRole('button', { name: 'Canular Mystère' })
+  await expect
+    .poll(async () => {
+      const box = await lastBeer.boundingBox()
+      return box === null ? Infinity : box.y + box.height
+    })
+    .toBeLessThan(740 / 2)
+  await expect(page.getByLabel('Nom de la bière')).toBeInViewport({ ratio: 1 })
 })
