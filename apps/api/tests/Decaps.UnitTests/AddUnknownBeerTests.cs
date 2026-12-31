@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using Decaps.Application.Additions;
 using Decaps.Application.Collections;
+using Decaps.Application.Extras;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
@@ -21,6 +22,7 @@ public sealed class AddUnknownBeerTests
 
     private readonly InMemoryCatalog _catalog = new();
     private readonly InMemoryClaims _corrections = new();
+    private readonly InMemoryExtras _extras = new();
     private readonly InMemoryPhotoStore _photos = new();
     private readonly InMemoryCollections _collections;
 
@@ -338,6 +340,56 @@ public sealed class AddUnknownBeerTests
         (await CollectAsync(RequestOf(Named("Canular Cerise")))).Outcome.Should().Be(ScanOutcome.NewBeer);
     }
 
+    [Fact]
+    public async Task Files_a_can_written_ahead_even_when_the_member_says_that_it_is_a_beer()
+    {
+        _extras.IsGullToFind = true;
+
+        var added = (await AddAsync(RequestOf(Named("Turbo Mouette"), InMemoryExtras.GullCode)))
+            .Should().BeOfType<AdditionResult.Scanned>().Which.Scan.Should().BeOfType<ScanResult.NotABeer>().Subject.Extra;
+
+        added.Extra.Should().Be(InMemoryExtras.Gull);
+        _extras.Found.Should().ContainSingle().Which.Name.Should().Be(NameOf("Turbo Mouette"));
+        _extras.Collected.Should().ContainSingle();
+        _catalog.Additions.Should().BeEmpty();
+        (await _collections.ReadAsync(Adrien, TestContext.Current.CancellationToken)).Beers.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Names_a_can_written_ahead_after_the_beer_that_the_member_picked()
+    {
+        _extras.IsGullToFind = true;
+
+        await AddAsync(RequestOf(new BeerChoice.Known(SampleBeers.Blonde.Id), InMemoryExtras.GullCode));
+
+        _extras.Found.Should().ContainSingle().Which.Name.Value.Should().Be(SampleBeers.Blonde.Name);
+    }
+
+    [Fact]
+    public async Task Refuses_a_can_written_ahead_under_a_beer_that_does_not_exist()
+    {
+        _extras.IsGullToFind = true;
+        var gone = new BeerChoice.Known(new BeerId(Guid.CreateVersion7()));
+
+        (await AddAsync(RequestOf(gone, InMemoryExtras.GullCode))).Should().Be(new AdditionResult.UnknownBeer());
+
+        _extras.Found.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData(true, typeof(AdditionResult.Blocked))]
+    [InlineData(false, typeof(AdditionResult.TooManyAdditions))]
+    public async Task Holds_a_can_written_ahead_to_the_rules_of_the_additions(bool isBlocked, Type expected)
+    {
+        _extras.IsGullToFind = true;
+        _catalog.Blocked = isBlocked ? Adrien : null;
+        FillTheDay(Adrien, Now);
+
+        (await AddAsync(RequestOf(Named("Turbo Mouette"), InMemoryExtras.GullCode))).Should().BeOfType(expected);
+
+        _extras.Found.Should().BeEmpty();
+    }
+
     private static BeerName NameOf(string typed) =>
         BeerName.TryCreate(typed, out var name) ? name : throw new ArgumentException(typed, nameof(typed));
 
@@ -391,9 +443,10 @@ public sealed class AddUnknownBeerTests
         var announceTasting = new InMemorySentBeers(SampleBeers.Blonde).AnnounceTasting(new(), new(), time);
         var accounts = new InMemoryAccounts { Members = { Member } };
         var limit = new NewBeerLimit(_collections, accounts, new KnownAdmins(), time);
-        var readCode = new ReadCode(_catalog, _corrections, _catalog, new InMemoryExtras(), limit);
+        var readCode = new ReadCode(_catalog, _corrections, _catalog, _extras, limit);
         var recordScan = new RecordScan(_catalog, _collections, readCode, limit, announceTasting, time);
-        return new AddUnknownBeer(recordScan, _catalog, _catalog, _corrections, _photos, time)
+        var addUnknownExtra = new AddUnknownExtra(_extras, _extras, _catalog, _photos, time);
+        return new AddUnknownBeer(recordScan, addUnknownExtra, _catalog, _catalog, _corrections, _photos, time)
             .ExecuteAsync(request, cancellationToken ?? TestContext.Current.CancellationToken);
     }
 }

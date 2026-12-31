@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
+import { chooseEmbeddedBrowser } from '@/features/account/embeddedBrowser'
 import { keepSignUp } from '@/features/account/signUp'
 import { refusal, SAMPLE_PROFILE, stubApi, visitor } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
@@ -16,12 +17,16 @@ function openAt(path: string) {
   return { container, address: () => router.state.location.pathname + router.state.location.search }
 }
 
+const INSTAGRAM =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) Mobile/15E148 Instagram 390.0'
+
 const stubLink = (lucas: () => Response) =>
   stubApi({ 'GET /me': visitor, 'GET /profiles/lucas': lucas, 'GET /profiles/Lucas': lucas })
 
 describe('the link of a profile', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
+    vi.restoreAllMocks()
     localStorage.clear()
   })
 
@@ -64,6 +69,23 @@ describe('the link of a profile', () => {
     expect(address()).toBe('/Lucas')
     expect(localStorage.getItem('invitation')).toBe('secret')
   })
+
+  it.each([
+    ['that the link brings', '/Lucas?invitation=secret', null],
+    ['that the phone kept', '/Lucas', 'secret'],
+  ])(
+    'leaves the invitation %s in the address inside Instagram, for the browser that opens it next',
+    async (_, path, kept) => {
+      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(INSTAGRAM)
+      chooseEmbeddedBrowser()
+      if (kept !== null) localStorage.setItem('invitation', kept)
+      stubLink(() => Response.json(LUCAS))
+      const { address } = openAt(path)
+      await screen.findByRole('heading', { name: 'Lucas t’invite' })
+      expect(address()).toBe('/Lucas?invitation=secret')
+      expect(localStorage.getItem('invitation')).toBe('secret')
+    },
+  )
 
   it('says when nobody has this name', async () => {
     stubLink(refusal(404, 'unknownMember'))

@@ -11,7 +11,7 @@ public abstract record ScanResult
     {
     }
 
-    public sealed record UnknownCode(bool IsFirstAddition, Beer? WrittenAhead = null) : ScanResult;
+    public sealed record UnknownCode(bool IsFirstAddition, Beer? WrittenAhead = null, bool IsExtra = false) : ScanResult;
 
     public sealed record Pack : ScanResult;
 

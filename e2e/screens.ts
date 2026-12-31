@@ -24,6 +24,8 @@ import {
   turnWelcomeTourTo,
 } from './account'
 import { BEER_PHOTO_SCREENS } from './beerPhoto'
+import { EMBEDDED_SCREENS } from './embeddedBrowser'
+import { INSTALLATION_SCREENS } from './installation'
 import { MISSING_INFO_SCREENS } from './missingInfo'
 import {
   advanceSeries,
@@ -223,6 +225,8 @@ export const SCREENS = [
     name: 'the warning before a change leaves',
     open: openAbuseWarning,
   },
+  ...EMBEDDED_SCREENS,
+  ...INSTALLATION_SCREENS,
   ...BEER_PHOTO_SCREENS,
   ...MISSING_INFO_SCREENS,
   ...SECOND_CHECK_SCREENS,

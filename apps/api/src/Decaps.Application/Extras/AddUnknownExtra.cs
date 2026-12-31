@@ -15,8 +15,9 @@ public sealed class AddUnknownExtra(
 {
     public async Task<ExtraAdditionResult> ExecuteAsync(UnknownExtra sent, CancellationToken cancellationToken)
     {
-        if (await extras.FindByCodeAsync(sent.Member, sent.Code, cancellationToken) is null
-            && await RefuseOrAddAsync(sent, cancellationToken) is { } refusal)
+        var known = await extras.FindByCodeAsync(sent.Member, sent.Code, cancellationToken);
+        if (known is null or { IsToFind: true }
+            && await RefuseOrAddAsync(sent, known?.Extra, cancellationToken) is { } refusal)
         {
             return refusal;
         }
@@ -26,7 +27,10 @@ public sealed class AddUnknownExtra(
             : new ExtraAdditionResult.CodeOfABeer();
     }
 
-    private async Task<ExtraAdditionResult?> RefuseOrAddAsync(UnknownExtra sent, CancellationToken cancellationToken)
+    private async Task<ExtraAdditionResult?> RefuseOrAddAsync(
+        UnknownExtra sent,
+        Extra? writtenAhead,
+        CancellationToken cancellationToken)
     {
         if (await additions.IsBlockedAsync(sent.Member, cancellationToken))
         {
@@ -35,31 +39,38 @@ public sealed class AddUnknownExtra(
 
         var limit = AdditionLimit.Of(sent.Member, time.GetUtcNow());
         return await additions.CountSinceAsync(limit.Member, limit.Since, cancellationToken) >= limit.Count
-            || await SaveToTheEndAsync(sent, limit) == AdditionOutcome.TooMany
+            || await SaveToTheEndAsync(sent, writtenAhead, limit) == AdditionOutcome.TooMany
                 ? new ExtraAdditionResult.TooManyAdditions()
                 : null;
     }
 
-    private async Task<AdditionOutcome> SaveToTheEndAsync(UnknownExtra sent, AdditionLimit limit)
+    private async Task<AdditionOutcome> SaveToTheEndAsync(UnknownExtra sent, Extra? writtenAhead, AdditionLimit limit)
     {
         var now = time.GetUtcNow();
         var photo = PhotoName.Generate();
         await additions.AnnouncePhotoAsync(photo, now, CancellationToken.None);
         await photos.SaveAsync(photo, sent.Photo, CancellationToken.None);
         var (name, format) = sent.Label;
-        var extra = Extra.Describe(new ExtraId(Guid.CreateVersion7(now)), name, format);
         var submission = new Submission(sent.Member, sent.Code, format, photo, now);
-        var outcome = await extraAdditions.AddUnlessTooManyAsync(
-            ExtraAddition.Of(submission, extra.Id, name),
-            extra,
-            limit,
-            CancellationToken.None);
+        var outcome = writtenAhead is null
+            ? await AddAsync(Extra.Describe(new ExtraId(Guid.CreateVersion7(now)), name, format))
+            : await extraAdditions.AddFoundAsync(
+                ExtraAddition.Of(submission, writtenAhead.Id, name),
+                format,
+                limit,
+                CancellationToken.None);
         if (outcome != AdditionOutcome.Added)
         {
             await photos.EraseAsync(photo, CancellationToken.None);
         }
 
         return outcome;
+
+        Task<AdditionOutcome> AddAsync(Extra extra) => extraAdditions.AddUnlessTooManyAsync(
+            ExtraAddition.Of(submission, extra.Id, name),
+            extra,
+            limit,
+            CancellationToken.None);
     }
 
     private async Task<ScannedExtra?> KeepAsync(UnknownExtra sent, CancellationToken cancellationToken)

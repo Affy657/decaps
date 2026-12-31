@@ -1,4 +1,5 @@
 import type { Profile } from '@/shared/api/client'
+import { NO_INSTALLATION_OFFER } from '@/features/account/installationOffer'
 import { NO_COPY } from '@/shared/api/copies'
 import { NO_NUMBER } from '@/shared/shownNumbers'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
@@ -20,7 +21,14 @@ export const caseAt =
   ): SimulatedCase =>
   (profile) => ({
     ...facts,
-    kept: { ...NO_COPY, ...NO_PASSKEY, ...NO_NUMBER, ...NO_WELCOME_TOUR, ...facts.kept },
+    kept: {
+      ...NO_COPY,
+      ...NO_PASSKEY,
+      ...NO_INSTALLATION_OFFER,
+      ...NO_NUMBER,
+      ...NO_WELCOME_TOUR,
+      ...facts.kept,
+    },
     path,
     answers: {
       ...memberAnswers(profile),

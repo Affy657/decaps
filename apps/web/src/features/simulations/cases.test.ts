@@ -45,6 +45,8 @@ describe('the simulated cases', () => {
       'fromMemory',
       'overflowing',
       'welcomeTour',
+      'installationOnIphone',
+      'installationOnAndroid',
       'passkeyOffer',
       'passkeyOfferFailed',
     ],

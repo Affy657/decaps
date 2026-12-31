@@ -120,6 +120,20 @@ public sealed class ExtraSeederTests(PostgresApiFixture database) : IClassFixtur
         (await NamesAsync()).Should().Equal("Turbo Mouette");
     }
 
+    [Theory]
+    [InlineData(CatalogTarget.Development, false)]
+    [InlineData(CatalogTarget.Production, true)]
+    public async Task Marks_as_written_ahead_only_what_goes_to_production(CatalogTarget target, bool isWrittenAhead)
+    {
+        await WriteAsync("extras.json", [Line("Turbo Mouette", OrdinaryCode)]);
+
+        await SyncAsync(_folder.FullName, target);
+
+        (await database.InDatabaseAsync(context =>
+            context.Extras.AsNoTracking().SingleAsync(TestContext.Current.CancellationToken)))
+            .IsWrittenAhead.Should().Be(isWrittenAhead);
+    }
+
     private static object Line(string name, string code) =>
         new { id = "gull", name, family = "energyDrink", format = "slimCan25", codes = new[] { code } };
 

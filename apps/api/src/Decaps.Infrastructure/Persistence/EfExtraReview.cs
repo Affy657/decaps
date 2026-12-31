@@ -62,7 +62,7 @@ public sealed class EfExtraReview(DecapsDbContext context, TimeProvider time) : 
                 if (isRejected == true
                     && await FindAsync(addition, cancellationToken) is var (_, extra))
                 {
-                    context.Remove(extra);
+                    TakeOut(rejected!, extra);
                 }
 
                 return CatalogChanges.AnswerOf(isRejected);
@@ -80,6 +80,18 @@ public sealed class EfExtraReview(DecapsDbContext context, TimeProvider time) : 
                 cancellationToken) > 0
             ? CatalogChange.Done
             : CatalogChange.NotFound;
+
+    private void TakeOut(ExtraAddition rejected, Extra extra)
+    {
+        if (extra.IsWrittenAhead)
+        {
+            rejected.LeaveCatalogEntry();
+        }
+        else
+        {
+            context.Remove(extra);
+        }
+    }
 
     private async Task<(ExtraAddition Addition, Extra Extra)?> FindAsync(
         ExtraAdditionId id,

@@ -570,6 +570,7 @@ export const en: PageTexts = {
         .filter(Boolean)
         .join(', '),
     typedName: (name: string) => `Name read on the beer: ${name}`,
+    typedCanName: (name: string) => `Name read on the can: ${name}`,
     origin: (origin: string) => `Brewery or country: ${origin}`,
     lookAlikes: 'Already in the catalog?',
     mergeWithBeer: (beer: string) => `Merge with ${beer}`,
@@ -918,6 +919,21 @@ export const en: PageTexts = {
         ],
       },
     },
+  },
+  exit: {
+    title: 'This way out!',
+    reason: (app, isInvited) =>
+      `Inside ${app ?? 'this app'}, there’s no Google sign-in and no app to install.${isInvited ? ' Your invitation comes with you.' : ''}`,
+    open: (isApple) => (isApple ? 'Open in Safari' : 'Open in the browser'),
+    copy: 'Copy the link',
+    copied: (isApple) => `Link copied. Paste it in ${isApple ? 'Safari' : 'your browser'}.`,
+    notCopied: 'The link wasn’t copied. Try again.',
+    stay: 'Stay here',
+    retained: (app) => `${app ?? 'This app'} won’t let you go`,
+    steps: (app, isApple) => [
+      `Tap the three dots, at the top${app === 'Instagram' ? '' : ' or the bottom'} of the screen`,
+      isApple ? 'Choose “Open in browser”' : 'Choose “Open in Chrome”',
+    ],
   },
   passkeys: {
     title: 'Passkeys',
@@ -1311,6 +1327,8 @@ export const en: PageTexts = {
       },
       account: {
         welcomeTour: 'Tour of the app',
+        installationOnIphone: 'Installation offered, on iPhone',
+        installationOnAndroid: 'Installation offered, on Android',
         passkeyOffer: 'Offered passkey',
         passkeyOfferFailed: 'Offered passkey, creation down',
         noPasskey: 'No passkey',
@@ -1532,6 +1550,8 @@ export const en: PageTexts = {
         googleAddressExcluded: 'Google: excluded address',
         googleUnmanagedAddress: 'Google: unmanaged address',
         profileLink: 'Link to a profile',
+        insideInstagram: 'Invitation opened inside Instagram, on iPhone',
+        insideMessenger: 'Home opened inside Messenger, on Android',
         beerLink: 'Link to a beer',
         beerLinkToFind: 'Link of a beer that nobody found yet',
       },

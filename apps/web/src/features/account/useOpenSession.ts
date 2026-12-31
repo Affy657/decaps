@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { openSession, type CodeEntry } from './accountApi'
+import { expectInstallationOffer } from './installationOffer'
 import { expectPasskeyOffer } from './passkeyOffer'
 import { forgetPendingCode } from './pendingCode'
 import { forgetSignUp, keepSignUp } from './signUp'
@@ -18,6 +19,7 @@ export function useOpenSession() {
       }
       forgetSignUp()
       expectPasskeyOffer()
+      expectInstallationOffer()
       await welcomeMember()
       return false
     },
