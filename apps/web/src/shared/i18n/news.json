@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "0.62.0",
+      "date": "2026-12-31",
+      "added": [
+        {
+          "fr": "Nouvelle bière ? Prends aussi le dos en photo, on la vérifie plus vite. Et si t’as la flemme, passe.",
+          "en": "New beer? Take a photo of the back too, and we check it faster. Can’t be bothered? Skip it."
+        }
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
       "version": "0.61.0",
       "date": "2026-12-31",
       "added": [

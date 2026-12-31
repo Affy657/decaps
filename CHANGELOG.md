@@ -2,6 +2,12 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.62.0] - 2026-12-31
+
+### Added
+
+- **A photo of the back of a new beer**, right after the front and never required: the barcode, the strength and the brewery are printed there, so the beer is checked faster.
+
 ## [0.61.0] - 2026-12-31
 
 ### Added
