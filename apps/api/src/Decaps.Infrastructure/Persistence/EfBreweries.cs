@@ -82,9 +82,8 @@ public sealed class EfBreweries(DecapsDbContext context) : IBreweries
 
     private IQueryable<BeerInfo> InfosShownTo(MemberId reader) =>
         context.BeerInfos.Where(info => context.CheckedBeers().Any(beer => beer.Id == info.BeerId)
-            || context.CollectedBeers.Any(collected => collected.MemberId == reader
-                && collected.BeerId == info.BeerId
-                && collected.Formats.Any(format => format.RemovedAt == null)));
+            || context.OwnedBeers().Any(collected =>
+                collected.MemberId == reader && collected.BeerId == info.BeerId));
 
     private async Task<bool> IsKnownOrAbsentAsync(BreweryId? brewery, CancellationToken cancellationToken) =>
         brewery is null || await context.Breweries.AnyAsync(known => known.Id == brewery, cancellationToken);

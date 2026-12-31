@@ -22,11 +22,9 @@ internal static class LimitedAdditions
         SentAddition sent,
         AdditionLimit limit,
         CancellationToken cancellationToken) =>
-        context.Database.CreateExecutionStrategy().ExecuteAsync(
+        context.InTransactionAsync(
             async cancelled =>
             {
-                context.ChangeTracker.Clear();
-                await using var transaction = await context.Database.BeginTransactionAsync(cancelled);
                 await context.LockAsync(limit.Member, cancelled);
                 if (await sent.Saved.AnyAsync(cancelled))
                 {
@@ -56,8 +54,8 @@ internal static class LimitedAdditions
 
                 await sent.Alongside(cancelled);
                 await context.ProfilePhotos.Where(announced => announced.Name == sent.Photo).ExecuteDeleteAsync(cancelled);
-                await transaction.CommitAsync(cancelled);
                 return AdditionOutcome.Added;
             },
+            outcome => outcome is AdditionOutcome.Added,
             cancellationToken);
 }

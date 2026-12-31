@@ -1,5 +1,6 @@
 using Decaps.Application.Friends;
 using Decaps.Domain.Members;
+using Decaps.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
 namespace Decaps.Infrastructure.Persistence;
@@ -29,6 +30,17 @@ public sealed class EfBlockStore(DecapsDbContext context, TimeProvider time) : I
             .Where(block => block.BlockerId == blocker && block.BlockedId == member)
             .ExecuteDeleteAsync(cancellationToken);
         return true;
+    }
+
+    public async Task<IReadOnlyList<MemberSummary>> ReadBlockedAsync(
+        MemberId member,
+        CancellationToken cancellationToken)
+    {
+        var blocked = context.ShownMembers()
+            .Where(candidate => context.Blocks.Any(block =>
+                block.BlockerId == member && block.BlockedId == candidate.Id))
+            .OrderBy(candidate => EF.Property<string>(candidate, MemberConfiguration.UsernameKey));
+        return await context.SummarizeAsync(blocked, member, cancellationToken);
     }
 
     private async Task<BlockResult> AddAsync(Block block, CancellationToken cancellationToken)

@@ -21,21 +21,21 @@ public static class PublicProfileEndpoints
 
     private static async Task<Results<Ok<PublicProfileResponse>, ProblemHttpResult>> ReadAsync(
         string username,
-        IFriendStore friends,
+        IMemberPages pages,
         CancellationToken cancellationToken) =>
-        await FindAsync(username, friends, cancellationToken) is { } profile
+        await FindAsync(username, pages, cancellationToken) is { } profile
             ? TypedResults.Ok(PublicProfileResponse.From(profile))
             : ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.UnknownMember);
 
     private static async Task<ContentHttpResult> OpenPageAsync(
         string username,
         string? invitation,
-        IFriendStore friends,
+        IMemberPages pages,
         IWebPage webPage,
         HttpContext context,
         CancellationToken cancellationToken)
     {
-        var profile = await FindAsync(username, friends, cancellationToken);
+        var profile = await FindAsync(username, pages, cancellationToken);
         return await LinkPage.OpenAsync(
             webPage,
             context,
@@ -50,9 +50,9 @@ public static class PublicProfileEndpoints
 
     private static async Task<PublicProfile?> FindAsync(
         string username,
-        IFriendStore friends,
+        IMemberPages pages,
         CancellationToken cancellationToken) =>
         Username.TryCreate(username, out var known) && !known.IsAddressOfTheApp
-            ? await friends.ReadPublicProfileAsync(known, cancellationToken)
+            ? await pages.ReadPublicProfileAsync(known, cancellationToken)
             : null;
 }

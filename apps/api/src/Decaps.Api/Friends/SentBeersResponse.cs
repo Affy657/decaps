@@ -44,10 +44,10 @@ public sealed record TastedBeerResponse(
     decimal? OwnRating)
 {
     public static TastedBeerResponse From(TastedBeer tasted) => new(
-        tasted.Username.Value,
-        tasted.BadgeColor,
-        tasted.Tier,
-        ProfilePhotoEndpoints.AddressOf(tasted.Photo),
+        tasted.Member.Username.Value,
+        tasted.Member.BadgeColor,
+        tasted.Member.Tier,
+        ProfilePhotoEndpoints.AddressOf(tasted.Member.Photo),
         SentBeerResponse.From(tasted.Beer, tasted.Format),
         tasted.Rating?.Stars,
         tasted.OwnRating?.Stars);

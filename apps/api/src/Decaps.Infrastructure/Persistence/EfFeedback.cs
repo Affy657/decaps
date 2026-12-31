@@ -10,11 +10,9 @@ public sealed class EfFeedback(DecapsDbContext context, TimeProvider time) : IFe
         Feedback feedback,
         FeedbackLimit limit,
         CancellationToken cancellationToken) =>
-        context.Database.CreateExecutionStrategy().ExecuteAsync(
+        context.InTransactionAsync(
             async cancelled =>
             {
-                context.ChangeTracker.Clear();
-                await using var transaction = await context.Database.BeginTransactionAsync(cancelled);
                 await context.LockAsync(feedback.MemberId, cancelled);
                 var sent = context.Feedback.Where(other => other.MemberId == feedback.MemberId);
                 if (await sent.AnyAsync(
@@ -31,7 +29,6 @@ public sealed class EfFeedback(DecapsDbContext context, TimeProvider time) : IFe
 
                 context.Add(feedback);
                 await context.SaveChangesAsync(cancelled);
-                await transaction.CommitAsync(cancelled);
                 return true;
             },
             cancellationToken);

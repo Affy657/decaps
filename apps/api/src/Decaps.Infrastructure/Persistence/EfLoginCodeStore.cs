@@ -7,20 +7,17 @@ namespace Decaps.Infrastructure.Persistence;
 public sealed class EfLoginCodeStore(DecapsDbContext context) : ILoginCodeStore
 {
     public Task<LoginCodeAnswer> AddUnlessTooManyAsync(LoginCode code, CancellationToken cancellationToken) =>
-        context.Database.CreateExecutionStrategy().ExecuteAsync(
+        context.InTransactionAsync(
             async cancelled =>
             {
-                await using var transaction = await context.Database.BeginTransactionAsync(cancelled);
                 await context.Database.ExecuteSqlAsync(
                     $"LOCK TABLE login_codes IN SHARE ROW EXCLUSIVE MODE",
                     cancelled);
                 var answer = LoginCodeLimits.AnswerTo(code, await ReadHistoryAsync(code, cancelled));
                 if (answer is LoginCodeAnswer.Allowed)
                 {
-                    context.ChangeTracker.Clear();
                     context.LoginCodes.Add(code);
                     await context.SaveChangesAsync(cancelled);
-                    await transaction.CommitAsync(cancelled);
                 }
 
                 return answer;

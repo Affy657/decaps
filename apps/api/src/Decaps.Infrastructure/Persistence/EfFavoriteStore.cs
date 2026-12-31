@@ -11,18 +11,14 @@ public sealed class EfFavoriteStore(DecapsDbContext context) : IFavoriteStore
     public Task<bool> ReplaceIfOwnedAsync(
         MemberId member,
         Favorites favorites,
-        CancellationToken cancellationToken)
-    {
-        var strategy = context.Database.CreateExecutionStrategy();
-        return Attempts.UntilAnsweredAsync(() => strategy.ExecuteAsync(
+        CancellationToken cancellationToken) =>
+        Attempts.UntilAnsweredAsync(() => context.InTransactionAsync(
             cancelled => TryReplaceAsync(member, favorites, cancelled),
+            isReplaced => isReplaced is true,
             cancellationToken));
-    }
 
     private async Task<bool?> TryReplaceAsync(MemberId member, Favorites favorites, CancellationToken cancellationToken)
     {
-        context.ChangeTracker.Clear();
-        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
         await context.LockAsync(member, cancellationToken);
         var collected = await context.CollectedBeers
             .Where(beer => beer.MemberId == member)
@@ -43,13 +39,7 @@ public sealed class EfFavoriteStore(DecapsDbContext context) : IFavoriteStore
             }
         }
 
-        if (!await context.TrySaveChangesAsync(cancellationToken))
-        {
-            return null;
-        }
-
-        await transaction.CommitAsync(cancellationToken);
-        return true;
+        return await context.TrySaveChangesAsync(cancellationToken) ? true : null;
     }
 
     private static bool CanTakePlace(CollectedBeer beer, Favorites favorites) =>

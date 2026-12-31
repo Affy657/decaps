@@ -1,4 +1,5 @@
 using Decaps.Application.Friends;
+using Decaps.Application.Members;
 using Decaps.Application.Notifications;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
@@ -65,7 +66,7 @@ internal sealed class InMemorySentBeers(Beer sentBeer, params Member[] followers
             .. Sent.Where(sent => sent.RecipientId == recipient && sent.BeerId == beer).Select(sent =>
             {
                 var sender = followers.Single(follower => follower.Id == sent.SenderId);
-                return new SentBy(sender.Username, sender.BadgeColor, Tier: null, Photo: null, sent.Word, Rating: null);
+                return new SentBy(ShownMember.Of(sender, tier: null), sent.Word, Rating: null);
             }),
         ]);
 
@@ -74,10 +75,7 @@ internal sealed class InMemorySentBeers(Beer sentBeer, params Member[] followers
 
     private Recipient RecipientOf(MemberId sender, Member follower) => new(
         follower.Id,
-        follower.Username,
-        follower.BadgeColor,
-        Tier: null,
-        Photo: null,
+        ShownMember.Of(follower, tier: null),
         follower == AlreadyHasIt,
         Sent.Exists(sent => sent.SenderId == sender && sent.RecipientId == follower.Id));
 }

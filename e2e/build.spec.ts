@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page, type Response } from '@playwright/test'
-import { keepOnPhone, openAsMember, openAsVisitor } from './account'
+import { openAsMember, openAsVisitor } from './account'
+import { showToCamera } from './camera'
 import { collectConsoleErrors } from './console'
 
 type ManifestIcon = { src: string; sizes: string; purpose?: string }
@@ -277,13 +278,13 @@ test('the bar of the phone below the app continues the bottom bar', async ({ pag
   expect(color).toBe('rgb(255, 255, 255)')
 })
 
-test('the brown bottom bar is brown once built, not only in development', async ({ page }) => {
-  await keepOnPhone(page, 'bottom-bar', 'brown')
-  await openAsMember(page, '/app/profile')
-  await expect(page.getByRole('navigation', { name: 'Navigation' })).toHaveCSS(
-    'background-color',
-    'rgb(58, 26, 12)',
-  )
+test('the camera keeps its dark colors once built, not only in development', async ({ page }) => {
+  await showToCamera(page, 'not a beer', { format: 'QRCode' })
+  await openAsMember(page, '/app/scan')
+  await page.getByRole('button', { name: 'Lancer la caméra' }).click()
+  await expect(
+    page.locator('[data-own-scheme]').getByRole('button', { name: 'Taper le code' }),
+  ).toHaveCSS('background-color', 'rgb(255, 233, 194)')
 })
 
 test('the app opens on an iPhone that stayed on iOS 16.4', async ({ page }) => {

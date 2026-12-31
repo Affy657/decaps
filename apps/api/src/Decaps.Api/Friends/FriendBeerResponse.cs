@@ -23,10 +23,10 @@ public sealed record FriendBeerResponse(
     CheersResponse Cheers)
 {
     public static FriendBeerResponse From(FriendBeer added) => new(
-        added.Username.Value,
-        added.BadgeColor,
-        added.Tier,
-        ProfilePhotoEndpoints.AddressOf(added.MemberPhoto),
+        added.Member.Username.Value,
+        added.Member.BadgeColor,
+        added.Member.Tier,
+        ProfilePhotoEndpoints.AddressOf(added.Member.Photo),
         added.Beer.Id.Value,
         added.Beer.Described?.Name,
         added.Beer.Color,

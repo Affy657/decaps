@@ -42,7 +42,7 @@ export function BottomBar() {
   const { navigation, notifications } = useTexts()
   const count = useNewNotifications()
   return (
-    <nav className={styles.bar} data-own-scheme aria-label={navigation.label}>
+    <nav className={styles.bar} aria-label={navigation.label}>
       <div className={styles.tabs}>
         <div className={styles.side}>
           <Tab pages={[PATHS.collection]} icon={LayoutGrid}>

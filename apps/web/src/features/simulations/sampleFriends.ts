@@ -11,8 +11,6 @@ import type {
   SentBeers,
   SentBy,
   Tier,
-  WorldPlace,
-  WorldRanks,
 } from '@/shared/api/client'
 import { daysFromNow } from './daysFromNow'
 import { BEER_TO_FIND, CATALOG_BEER, COLLECTION, INES, LONG_USERNAME } from './sampleBeers'
@@ -30,15 +28,15 @@ const lookOf = (place: number) => ({
 const scoresOf = (beers: number, place: number): Scores => ({
   beers,
   formats: beers + ((place * 7) % 23),
-  level: Math.ceil(beers / 6),
+  level: Math.ceil((beers + ((place * 11) % 40)) / 6),
   series: place % 4,
-  breweries: Math.ceil(beers / 2),
-  countries: Math.ceil(beers / 9),
-  styles: Math.ceil(beers / 5),
+  breweries: Math.ceil((beers + ((place * 17) % 50)) / 2),
+  countries: Math.ceil((beers + ((place * 13) % 60)) / 9),
+  styles: Math.ceil((beers + ((place * 19) % 30)) / 5),
   discoveries: (place * 5) % 9,
 })
 
-const pileOf = (username: string, place: number, beerCount: number): Pile => ({
+export const pileOf = (username: string, place: number, beerCount: number): Pile => ({
   username,
   ...lookOf(place),
   isYou: false,
@@ -58,65 +56,6 @@ export const CROWD_OF_FRIENDS: Pile[] = Array.from({ length: CROWD }, (_, place)
     400 - place * 15,
   ),
 )
-
-const FIRST_OF_THE_WORLD = 100
-const MOST_BEERS = 412
-
-const sameInEveryStatistic = (score: number): Scores => ({
-  beers: score,
-  formats: score,
-  level: score,
-  series: score,
-  breweries: score,
-  countries: score,
-  styles: score,
-  discoveries: score,
-})
-
-export const MY_WORLD_RANKS: WorldRanks = {
-  beers: 128,
-  formats: 117,
-  level: 121,
-  series: null,
-  breweries: 96,
-  countries: 12_345,
-  styles: 101,
-  discoveries: 1,
-}
-
-const worldPlaceOf = (place: number): WorldPlace => {
-  const beerCount = Math.max(1, MOST_BEERS - place * 3)
-  return {
-    ...pileOf(
-      place % 9 === 0 ? `${LONG_USERNAME.slice(0, 16)}${place}` : `Membre${place}`,
-      place,
-      beerCount,
-    ),
-    colors: [
-      { color: 'blonde', beerCount: Math.ceil(beerCount / 2) },
-      { color: 'amber', beerCount: Math.floor(beerCount / 2) },
-    ],
-    scores: sameInEveryStatistic(beerCount),
-    place,
-    rank: place,
-  }
-}
-
-export const WORLD: WorldPlace[] = Array.from({ length: FIRST_OF_THE_WORLD }, (_, place) =>
-  worldPlaceOf(place + 1),
-)
-
-export const worldAround = (username: string, mine: number): WorldPlace[] => [
-  ...WORLD.filter(({ place }) => place < mine - 1),
-  ...[mine - 1, mine, mine + 1]
-    .filter((place) => place > 0)
-    .map((place) =>
-      place === mine
-        ? Object.assign(worldPlaceOf(place), { username, isYou: true })
-        : worldPlaceOf(place),
-    ),
-  ...WORLD.filter(({ place }) => place > mine + 1),
-]
 
 const summaryOf = ({
   isYou: _isYou,

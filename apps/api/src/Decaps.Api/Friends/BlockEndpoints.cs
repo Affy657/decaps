@@ -31,10 +31,10 @@ public static class BlockEndpoints
 
     private static async Task<Ok<IReadOnlyList<MemberSummaryResponse>>> ReadBlockedAsync(
         ClaimsPrincipal user,
-        IFriendStore friends,
+        IBlockStore blocks,
         CancellationToken cancellationToken) =>
         TypedResults.Ok(MemberSummaryResponse.From(
-            await friends.ReadBlockedAsync(user.GetMemberId(), cancellationToken)));
+            await blocks.ReadBlockedAsync(user.GetMemberId(), cancellationToken)));
 
     private static async Task<Results<NoContent, ProblemHttpResult>> BlockAsync(
         string username,

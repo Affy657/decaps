@@ -28,10 +28,8 @@ internal static class MemberHelp
                 member.Id,
                 Help = new CatalogHelp(
                     additions.Count(addition => addition.MemberId == member.Id && addition.Name != null)
-                    + context.CollectedBeers.Count(collected =>
-                        collected.MemberId == member.Id
-                        && collected.IsDiscovery
-                        && collected.Formats.Any(format => format.RemovedAt == null)),
+                    + context.OwnedBeers().Count(collected =>
+                        collected.MemberId == member.Id && collected.IsDiscovery),
                     additions.Count(addition =>
                         addition.MemberId == member.Id && addition.Name == null && !addition.IsPhoto),
                     additions.Count(addition => addition.MemberId == member.Id && addition.IsPhoto),

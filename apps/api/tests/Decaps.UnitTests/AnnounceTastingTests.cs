@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using Decaps.Application.Friends;
+using Decaps.Application.Members;
 using Decaps.Application.Notifications;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
@@ -47,7 +48,8 @@ public sealed class AnnounceTastingTests
 
         var first = await AnnounceAsync(Lucas);
 
-        first.Should().ContainSingle().Which.Should().BeEquivalentTo(new { Adrien.Username, Word = SentWord.YourKind });
+        first.Should().ContainSingle().Which.Should().Be(
+            new SentBy(ShownMember.Of(Adrien, tier: null), SentWord.YourKind, Rating: null));
         (await AnnounceAsync(Lucas)).Should().Equal(first);
     }
 

@@ -16,10 +16,10 @@ public sealed record PileResponse(
     ScoresResponse Scores)
 {
     public static PileResponse From(Pile pile) => new(
-        pile.Username.Value,
-        pile.BadgeColor,
-        pile.Tier,
-        ProfilePhotoEndpoints.AddressOf(pile.Photo),
+        pile.Member.Username.Value,
+        pile.Member.BadgeColor,
+        pile.Member.Tier,
+        ProfilePhotoEndpoints.AddressOf(pile.Member.Photo),
         pile.IsYou,
         pile.Scores.Beers,
         [.. pile.Colors.Select(ColorCountResponse.From)],

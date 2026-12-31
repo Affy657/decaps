@@ -9,9 +9,6 @@ namespace Decaps.Infrastructure.Persistence;
 
 public sealed class EfWishStore(DecapsDbContext context) : IWishStore
 {
-    private IQueryable<CollectedBeer> Collected =>
-        context.CollectedBeers.AsNoTracking().Where(collected => collected.Formats.Any(format => format.RemovedAt == null));
-
     public async Task<bool> KeepAsync(Wish wish, CancellationToken cancellationToken)
     {
         context.Wishes.Add(wish);
@@ -27,7 +24,7 @@ public sealed class EfWishStore(DecapsDbContext context) : IWishStore
     public async Task<IReadOnlyList<WishedBeer>> ReadAsync(MemberId member, CancellationToken cancellationToken) =>
         await context.Wishes
             .Where(wish => wish.MemberId == member
-                && !Collected.Any(collected => collected.MemberId == member && collected.BeerId == wish.BeerId))
+                && !context.OwnedBeers().Any(collected => collected.MemberId == member && collected.BeerId == wish.BeerId))
             .OrderByDescending(wish => wish.MadeAt)
             .Join(
                 context.Beers,
@@ -35,7 +32,7 @@ public sealed class EfWishStore(DecapsDbContext context) : IWishStore
                 beer => beer.Id,
                 (wish, beer) => new WishedBeer(
                     SeenBeer.Of(beer, context.BeersHiddenFrom(member).Any(hidden => hidden.Id == beer.Id)),
-                    Collected
+                    context.OwnedBeers()
                         .Where(collected => collected.BeerId == beer.Id)
                         .SelectMany(collected => collected.Formats)
                         .Where(format => format.RemovedAt == null)
