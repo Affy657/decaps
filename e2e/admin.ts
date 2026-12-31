@@ -190,6 +190,13 @@ const EVERY_GAP = [
   'brewery',
   'story',
 ]
+const beerToFind = (id: string) => ({
+  ...TO_COMPLETE,
+  id,
+  name: 'Bobard Ambrée',
+  color: 'amber',
+  memberCount: 0,
+})
 const GAPS = {
   beerCount: 1240,
   beers: [
@@ -208,13 +215,7 @@ const GAPS = {
     { ...TO_COMPLETE, id: 'four' },
   ],
   toFindCount: 563,
-  toFind: ['five', 'six', 'seven', 'eight', 'nine', 'ten'].map((id) => ({
-    ...TO_COMPLETE,
-    id,
-    name: 'Bobard Ambrée',
-    color: 'amber',
-    memberCount: 0,
-  })),
+  toFind: ['five', 'six', 'seven', 'eight', 'nine', 'ten'].map((id) => beerToFind(id)),
   breweryCount: 2,
   breweries: BREWERIES.map(({ id, name, country, city }, index) => ({
     id,
