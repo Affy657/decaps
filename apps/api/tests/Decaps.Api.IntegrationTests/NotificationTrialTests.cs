@@ -52,6 +52,19 @@ public sealed class NotificationTrialTests(PostgresApiFixture api) : IClassFixtu
     }
 
     [Fact]
+    public async Task Rings_for_several_approvals()
+    {
+        using var admin = await api.CreateAdminClientAsync();
+        await _phone.RegisterAsync(admin);
+
+        using var answer = await admin.PostAsJsonAsync(Trial, new { kind = "additionApproved", isSeveral = true }, Cancelled);
+
+        answer.EnsureSuccessStatusCode();
+        _phone.ShownBy(api.Push).Should().ContainSingle()
+            .Which.GetProperty("title").GetString().Should().Be("8 de tes ajouts sont validés, merci");
+    }
+
+    [Fact]
     public async Task Refuses_a_kind_that_does_not_exist()
     {
         using var admin = await api.CreateAdminClientAsync();

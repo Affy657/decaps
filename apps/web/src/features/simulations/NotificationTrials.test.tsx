@@ -48,7 +48,16 @@ describe('the real notifications of the test button', () => {
     const requests = await open(answered(1, 1))
     await choose(name)
     expect(await screen.findByText('Partie vers 1 appareil.')).toBeInTheDocument()
-    expect(requests).toEqual([{ route: TRIAL, body: { kind } }])
+    expect(requests).toEqual([{ route: TRIAL, body: { kind, isSeveral: false } }])
+  })
+
+  it('sends the one of several approvals', async () => {
+    const requests = await open(answered(1, 1))
+    await choose('Plusieurs ajouts validés')
+    expect(await screen.findByText('Partie vers 1 appareil.')).toBeInTheDocument()
+    expect(requests).toEqual([
+      { route: TRIAL, body: { kind: 'additionApproved', isSeveral: true } },
+    ])
   })
 
   it('leaves time to lock the phone, one notification at a time', async () => {

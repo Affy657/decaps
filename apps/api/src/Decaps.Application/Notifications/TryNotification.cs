@@ -16,9 +16,11 @@ public sealed class TryNotification(
     NotifyMember notifyMember,
     TimeProvider time)
 {
+    private const int SeveralTried = 8;
+
     private static readonly TimeSpan TimeToLockThePhone = TimeSpan.FromSeconds(5);
 
-    public async Task<NotificationTrial> ExecuteAsync(MemberId member, NotificationKind kind)
+    public async Task<NotificationTrial> ExecuteAsync(MemberId member, NotificationKind kind, bool isSeveral)
     {
         var known = await devices.ReadAsync(member, time.GetUtcNow(), CancellationToken.None);
         if (known.Count == 0)
@@ -32,7 +34,9 @@ public sealed class TryNotification(
         }
 
         var friend = NotificationSender.Of(await members.ReadAsync(member, CancellationToken.None));
-        var notification = Write(kind, friend, await ChooseBeerAsync(member));
+        var notification = isSeveral
+            ? new Notification.SeveralApproved(kind, SeveralTried)
+            : Write(kind, friend, await ChooseBeerAsync(member));
         await Task.Delay(TimeToLockThePhone, time, CancellationToken.None);
         var reached = await notifyMember.ExecuteAsync(member, notification, CancellationToken.None);
         return new NotificationTrial(known.Count, reached, IsMuted: false);

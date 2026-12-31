@@ -392,6 +392,7 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
 
         await CallAsync(_claude, "merge_beers", Merging(kept, duplicate));
 
+        await api.WaitForCalmAsync();
         phone.ShownBy(api.Push).Should().ContainSingle()
             .Which.GetProperty("title").GetString().Should().StartWith(kept.Name);
     }

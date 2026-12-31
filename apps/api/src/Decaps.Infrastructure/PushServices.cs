@@ -14,6 +14,7 @@ public static class PushServices
         services.AddHttpClient<IPushSender, WebPushSender>(http => http.Timeout = AnswerTimeout)
             .RemoveAllLoggers();
         return services
+            .AddSingleton<ApprovalsToTell>()
             .AddSingleton<DerivedPushKey>()
             .AddSingleton<IPushKey>(provider => provider.GetRequiredService<DerivedPushKey>())
             .AddScoped<IApprovals, EfApprovals>()

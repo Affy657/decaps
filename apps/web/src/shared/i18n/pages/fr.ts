@@ -1335,6 +1335,7 @@ export const fr = {
         return reached === devices ? `${sent}.` : `${sent} sur ${devices}.`
       },
       prove: 'Donner un code',
+      severalApproved: 'Plusieurs ajouts validés',
     },
     cases: {
       strikes: {
