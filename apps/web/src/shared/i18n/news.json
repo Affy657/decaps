@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "0.55.2",
+      "date": "2026-12-31",
+      "added": [],
+      "changed": [],
+      "fixed": [
+        {
+          "fr": "Les doubles touchers ne ferment plus les feuilles, et la caméra se réveille quand tu reviens sur l’appli.",
+          "en": "Double taps no longer close the sheets, and the camera wakes up when you come back to the app."
+        }
+      ]
+    },
+    {
       "version": "0.55.1",
       "date": "2026-12-31",
       "added": [],

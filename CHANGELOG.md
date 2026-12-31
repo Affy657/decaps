@@ -2,6 +2,12 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.55.2] - 2026-12-31
+
+### Fixed
+
+- **Fewer surprises**: a double tap no longer closes a sheet or removes a whole beer, a search finds "saint-omer" with its hyphen, nobody is first with nothing, photos come back with the network, and the camera wakes up after the phone was locked.
+
 ## [0.55.1] - 2026-12-31
 
 ### Changed
