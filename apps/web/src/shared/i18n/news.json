@@ -1,6 +1,22 @@
 {
   "versions": [
     {
+      "version": "0.55.6",
+      "date": "2026-12-31",
+      "added": [],
+      "changed": [
+        {
+          "fr": "Jusqu’au 7 janvier, tu peux ajouter deux fois plus de nouvelles bières à ta collection : 10 en 10 minutes, 16 en une heure, 30 en 4 heures et 60 en 24 heures.",
+          "en": "Through January 7, you can add twice as many new beers to your collection: 10 in 10 minutes, 16 in an hour, 30 in 4 hours and 60 in 24 hours."
+        },
+        {
+          "fr": "Les niveaux montent moins vite, et arriver le premier compte moins. Le tien a pu baisser, tes bières n’ont pas bougé.",
+          "en": "Levels rise more slowly, and being first counts for less. Yours may have dropped, your beers have not moved."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.55.5",
       "date": "2026-12-31",
       "added": [],

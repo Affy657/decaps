@@ -2,6 +2,13 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.55.6] - 2026-12-31
+
+### Changed
+
+- **Twice as many new beers until January 7**: 10 in 10 minutes, 16 in an hour, 30 in 4 hours and 60 in 24 hours, so that the first members can fill their collection.
+- **Levels are earned more slowly**: a beer that nobody had gives 5 XP more instead of 20, a first color or a first style 5 instead of 10, and each level costs 15 XP more than the previous one.
+
 ## [0.55.5] - 2026-12-31
 
 ### Changed
