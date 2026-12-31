@@ -1,5 +1,6 @@
 import { Share } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { withInvitation } from '@/features/account/invitation'
 import { useMyInvitation } from '@/features/account/useMyInvitation'
 import { Button } from '@/shared/components/Button/Button'
 import { Chip } from '@/shared/components/Chip/Chip'
@@ -27,11 +28,6 @@ function SendButton({ address }: { readonly address: string }) {
 const sendButtonFor = (address: string | undefined) =>
   canShare() && address !== undefined ? <SendButton address={address} /> : undefined
 
-const withInvitation = (profileAddress: string, invitation: string | undefined) =>
-  invitation === undefined
-    ? undefined
-    : `${profileAddress}?${new URLSearchParams({ invitation }).toString()}`
-
 type SharingSheetProps = {
   readonly username: string
   readonly backLabel: string
@@ -54,7 +50,10 @@ function SharingSheet(props: SharingSheetProps) {
           title: profileLink.invitationTitle,
           text: profileLink.inviteText,
         },
-        address: withInvitation(profileAddress, invitation.data),
+        address:
+          invitation.data === undefined
+            ? undefined
+            : withInvitation(profileAddress, invitation.data),
       }
     : { title: profileLink.sheetTitle, address: profileAddress }
 

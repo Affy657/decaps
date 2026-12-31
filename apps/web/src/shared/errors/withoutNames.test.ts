@@ -18,6 +18,15 @@ describe('withoutName', () => {
   })
 
   it.each([
+    ['/?invitation=a-code', '/?invitation=hidden'],
+    ['/?theme=dark&invitation=a-code#top', '/?theme=dark&invitation=hidden#top'],
+    ['https://decaps.example/?invitation=a-code', 'https://decaps.example/?invitation=hidden'],
+    ['/app/beers/pipeau?invitation=a-code', '/app/beers/pipeau?invitation=hidden'],
+  ])('hides the invitation in %s', (address, hidden) => {
+    expect(withoutName(address)).toBe(hidden)
+  })
+
+  it.each([
     '/',
     '/app',
     '/app?from=home',
