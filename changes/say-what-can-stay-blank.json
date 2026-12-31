@@ -1,8 +1,0 @@
-{
-  "kind": "changed",
-  "changelog": "**The form of a new beer says which fields are optional**: the variant, the strength, and the brewery or the country.",
-  "news": {
-    "fr": "Quand tu ajoutes une bière, les champs que tu peux laisser vides sont marqués « Facultatif ».",
-    "en": "When you add a beer, the fields that you can leave blank say \"Optional\"."
-  }
-}

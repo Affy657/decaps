@@ -2,6 +2,18 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.58.0] - 2026-12-31
+
+### Added
+
+- **Claude checks the energy drinks too**: from a chat, it lists the cans that members send, looks at their photo, corrects their name and their format, then approves them.
+- **Uncap what is new**: when the app opens after an approval, a cap to tap shows the XP earned, the level that rises and what your friends did.
+
+### Changed
+
+- **The form of a new beer says which fields are optional**: the variant, the strength, and the brewery or the country.
+- **In the admin, the beers that we entered ourselves and that nobody scanned yet have their own list**, "Bières à trouver", so that they no longer hide what the members added in "Bières à compléter".
+
 ## [0.57.1] - 2026-12-31
 
 ### Changed
