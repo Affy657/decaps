@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
+import { chooseEmbeddedBrowser } from '@/features/account/embeddedBrowser'
 import { keepSignUp } from '@/features/account/signUp'
 import { refusal, SAMPLE_PROFILE, stubApi, visitor } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
@@ -76,6 +77,7 @@ describe('the link of a profile', () => {
     'leaves the invitation %s in the address inside Instagram, for the browser that opens it next',
     async (_, path, kept) => {
       vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(INSTAGRAM)
+      chooseEmbeddedBrowser()
       if (kept !== null) localStorage.setItem('invitation', kept)
       stubLink(() => Response.json(LUCAS))
       const { address } = openAt(path)

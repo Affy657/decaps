@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useParams } from 'react-router'
 import { photoOf } from '@/features/beers/beerPhotos'
@@ -18,11 +17,11 @@ import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
 import { initialOf } from '@/shared/domain/member'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
-import { readPublicProfile } from './accountApi'
 import { readInvitation } from './invitation'
 import { keepInviter } from './inviter'
 import styles from './ProfileLinkPage.module.css'
 import { SignInPanel } from './SignInPanel'
+import { usePublicProfile } from './usePublicProfile'
 
 const BEERS = [
   { color: 'white', photo: photoOf({ name: 'La Factice Blanche', format: 'bottle33' }) },
@@ -97,10 +96,7 @@ function InviterBeers({ profile }: Pick<InviterProps, 'profile'>) {
 export function ProfileLinkPage() {
   const { common, home, profileLink } = useTexts()
   const { username: linked = '' } = useParams()
-  const { data: profile, error } = useQuery({
-    queryKey: ['public-profile', linked],
-    queryFn: () => readPublicProfile(linked),
-  })
+  const { data: profile, error } = usePublicProfile(linked)
   if (isUnknown(error)) return <UnknownMember />
   const username = profile?.username ?? linked
   const isNamed = profile !== undefined || error === null

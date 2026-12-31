@@ -10,6 +10,7 @@ type ButtonLinkProps = {
   readonly reloadDocument?: boolean
   readonly inNewTab?: boolean
   readonly ariaLabel?: string
+  readonly onClick?: () => void
   readonly children: ReactNode
 }
 
@@ -20,6 +21,7 @@ export function ButtonLink({
   reloadDocument = false,
   inNewTab = false,
   ariaLabel,
+  onClick,
   children,
 }: ButtonLinkProps) {
   return (
@@ -30,6 +32,7 @@ export function ButtonLink({
       target={inNewTab ? '_blank' : undefined}
       rel={inNewTab ? 'noreferrer' : undefined}
       aria-label={ariaLabel}
+      onClick={onClick}
       className={clsx(styles.button, styles[variant], variant !== 'ghost' && styles.fullWidth)}
     >
       {children}
