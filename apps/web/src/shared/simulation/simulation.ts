@@ -36,6 +36,9 @@ export const answering = <Body>(body: Body) => ({ kind: 'body', body }) as const
 
 export const answeringLast = <Body>(body: Body) => ({ kind: 'lastBody', body }) as const
 
+export const answeringAsked = <Body>(bodyFor: (asked: URLSearchParams) => Body) =>
+  ({ kind: 'bodyAsked', bodyFor }) as const
+
 export const refusing = (status: number, code: ApiErrorCode) =>
   ({ kind: 'refusal', status, code }) as const
 

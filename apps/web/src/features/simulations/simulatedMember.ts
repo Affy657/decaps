@@ -11,12 +11,10 @@ import {
   FOLLOWERS,
   LUCAS,
   LUCAS_BEERS,
-  MY_WORLD_RANKS,
   myPile,
   NOTHING_SENT,
   PODIUM_FRIENDS,
   RECIPIENTS,
-  worldAround,
 } from './sampleFriends'
 import { NOTHING_TO_COMPLETE } from './sampleGaps'
 import { EVERY_NOTIFICATION } from './sampleNotifications'
@@ -32,6 +30,7 @@ import {
 import { NEW_BEER } from './sampleScans'
 import { SECOND_CHECK_PASSED } from './sampleSecondCheck'
 import { TWO_SESSIONS } from './sampleSessions'
+import { worldOf, worldWithMe } from './sampleWorld'
 
 export const memberAnswers = (profile: Profile): SimulatedAnswers => ({
   'PATCH /me': answering(profile),
@@ -45,8 +44,7 @@ export const memberAnswers = (profile: Profile): SimulatedAnswers => ({
   'GET /me/passkeys': answering(TWO_PASSKEYS),
   'GET /me/additions': answering([]),
   'GET /me/leaderboard': answering([...PODIUM_FRIENDS, myPile(profile.username)]),
-  'GET /me/leaderboard/world': answering(worldAround(profile.username, 128)),
-  'GET /me/leaderboard/world/ranks': answering(MY_WORLD_RANKS),
+  ...worldOf(worldWithMe(profile.username, 128)),
   'GET /me/feed': answering(FEED),
   'GET /me/sent-beers': answering(NOTHING_SENT),
   'GET /me/notifications': answering(EVERY_NOTIFICATION),

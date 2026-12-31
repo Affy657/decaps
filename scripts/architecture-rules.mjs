@@ -25,6 +25,7 @@ const FEATURE_EDGES = {
     'breweries',
     'collection',
     'extras',
+    'friends',
     'game',
     'notifications',
     'series',
