@@ -32,6 +32,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "wholeBrand",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {

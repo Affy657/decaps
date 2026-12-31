@@ -6,13 +6,14 @@ namespace Decaps.Application.Beers;
 public sealed class SearchBeers(IBeerCatalog catalog)
 {
     private const int SuggestionLimit = 5;
-    private const int SortedLimit = 50;
+    private const int MatchLimit = 50;
 
     public async Task<IReadOnlyList<SuggestedBeer>> ExecuteAsync(
         MemberId reader,
         string? typed,
         bool? alcoholFree,
         Gtin? code,
+        bool wholeBrand,
         CancellationToken cancellationToken)
     {
         if (!BeerName.TryCreate(typed, out var words))
@@ -21,7 +22,7 @@ public sealed class SearchBeers(IBeerCatalog catalog)
         }
 
         var leftOut = await ReadLeftOutAsync(reader, code, cancellationToken);
-        var found = await FindAsync(words, alcoholFree, leftOut, cancellationToken);
+        var found = await FindAsync(words, alcoholFree, leftOut, wholeBrand, cancellationToken);
         var toFind = await catalog.ReadToFindAsync([.. found.Select(beer => beer.Id)], cancellationToken);
         return [.. found.Select(beer => new SuggestedBeer(beer, toFind.Contains(beer.Id)))];
     }
@@ -30,19 +31,23 @@ public sealed class SearchBeers(IBeerCatalog catalog)
         BeerName words,
         bool? alcoholFree,
         IReadOnlyCollection<BeerId> leftOut,
+        bool wholeBrand,
         CancellationToken cancellationToken)
     {
-        if ((alcoholFree ?? (AlcoholFree.IsSaidBy(words.Value) ? true : null)) is not { } isAlcoholFree)
-        {
-            return await catalog.SearchAsync(words.Value, leftOut, SuggestionLimit, cancellationToken);
-        }
-
-        var found = await catalog.SearchAsync(
-            AlcoholFree.Unsaid(words.Value),
+        var isAlcoholFree = alcoholFree ?? (AlcoholFree.IsSaidBy(words.Value) ? true : null);
+        var matches = await catalog.SearchAsync(
+            isAlcoholFree is null ? words.Value : AlcoholFree.Unsaid(words.Value),
             leftOut,
-            SortedLimit,
+            MatchLimit,
             cancellationToken);
-        return [.. found.Where(beer => beer.IsAlcoholFree == isAlcoholFree).Take(SuggestionLimit)];
+        return
+        [
+            .. matches
+                .Where(match => isAlcoholFree is null || match.Beer.IsAlcoholFree == isAlcoholFree)
+                .Where(match => wholeBrand || match.IsLookAlike)
+                .Where((match, rank) => (wholeBrand && match.IsOfNamedBrand) || rank < SuggestionLimit)
+                .Select(match => match.Beer),
+        ];
     }
 
     private async Task<IReadOnlyCollection<BeerId>> ReadLeftOutAsync(
