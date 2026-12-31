@@ -1,4 +1,8 @@
+import { userAgent } from './userAgent'
+
 export function isApplePhone(): boolean {
-  const { userAgent, maxTouchPoints } = navigator
-  return /iPhone|iPad/.test(userAgent) || (userAgent.includes('Macintosh') && maxTouchPoints > 1)
+  const browser = userAgent()
+  return (
+    /iPhone|iPad/.test(browser) || (browser.includes('Macintosh') && navigator.maxTouchPoints > 1)
+  )
 }

@@ -12,6 +12,10 @@ import { caseAt, type SimulatedCase } from './simulatedCase'
 
 type Kept = Readonly<Record<string, string | null>>
 
+const INSTAGRAM_ON_IPHONE =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) Mobile/15E148 Instagram 390.0'
+const MESSENGER_ON_ANDROID =
+  'Mozilla/5.0 (Linux; Android 15; Pixel 7; wv) Mobile [FB_IAB/Orca-Android;FBAV/500.0]'
 const EMAIL = 'prenom@exemple.fr'
 const BAD_REQUEST = 400
 const FORBIDDEN = 403
@@ -25,6 +29,7 @@ const nobody: Kept = {
   inviter: null,
   'pending-code': null,
   'sign-up': null,
+  'embedded-browser': null,
 }
 const invited: Kept = { ...nobody, invitation: 'simulation' }
 
@@ -45,6 +50,10 @@ const newMemberAnswers = (profile: Profile): SimulatedAnswers => ({
 
 const arrivingAt = (path: string, answers: SimulatedAnswers = {}, kept = invited) =>
   caseAt(path, (profile) => ({ ...newMemberAnswers(profile), ...answers }), { kept })
+
+const arrivingInside =
+  (userAgent: string, path: string, kept: Kept): SimulatedCase =>
+  (profile) => ({ ...arrivingAt(path, {}, kept)(profile), userAgent })
 
 const pendingCode = (membersOnly: boolean) =>
   JSON.stringify({ email: EMAIL, sentAt: Date.now(), membersOnly })
@@ -107,6 +116,8 @@ export const arrivalCases = {
   googleAddressExcluded: googleCases.addressExcluded,
   googleUnmanagedAddress: googleCases.unmanagedAddress,
   profileLink: arrivingAt(profileLinkPath(LUCAS.username), {}, nobody),
+  insideInstagram: arrivingInside(INSTAGRAM_ON_IPHONE, profileLinkPath(LUCAS.username), invited),
+  insideMessenger: arrivingInside(MESSENGER_ON_ANDROID, PATHS.home, nobody),
   beerLink: arrivingAt(beerLinkPath(CATALOG_BEER.id), {}, nobody),
   beerLinkToFind: arrivingAt(
     beerLinkPath(BEER_TO_FIND.id),

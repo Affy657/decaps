@@ -920,6 +920,21 @@ export const en: PageTexts = {
       },
     },
   },
+  exit: {
+    title: 'This way out!',
+    reason: (app, isInvited) =>
+      `Inside ${app ?? 'this app'}, there’s no Google sign-in and no app to install.${isInvited ? ' Your invitation comes with you.' : ''}`,
+    open: (isApple) => (isApple ? 'Open in Safari' : 'Open in the browser'),
+    copy: 'Copy the link',
+    copied: (isApple) => `Link copied. Paste it in ${isApple ? 'Safari' : 'your browser'}.`,
+    notCopied: 'The link wasn’t copied. Try again.',
+    stay: 'Stay here',
+    retained: (app) => `${app ?? 'This app'} won’t let you go`,
+    steps: (app, isApple) => [
+      `Tap the three dots, at the top${app === 'Instagram' ? '' : ' or the bottom'} of the screen`,
+      isApple ? 'Choose “Open in browser”' : 'Choose “Open in Chrome”',
+    ],
+  },
   passkeys: {
     title: 'Passkeys',
     info: 'A passkey signs you in with your fingerprint, your face or the code of your phone. You no longer have to wait for a code by email.',
@@ -1533,6 +1548,8 @@ export const en: PageTexts = {
         googleAddressExcluded: 'Google: excluded address',
         googleUnmanagedAddress: 'Google: unmanaged address',
         profileLink: 'Link to a profile',
+        insideInstagram: 'Invitation opened inside Instagram, on iPhone',
+        insideMessenger: 'Home opened inside Messenger, on Android',
         beerLink: 'Link to a beer',
         beerLinkToFind: 'Link of a beer that nobody found yet',
       },

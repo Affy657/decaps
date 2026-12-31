@@ -933,6 +933,23 @@ export const fr = {
       },
     },
   },
+  exit: {
+    title: 'Par ici la sortie !',
+    reason: (app: string | null, isInvited: boolean) =>
+      `Dans ${app ?? 'cette appli'}, pas de connexion Google ni d’appli à installer.${isInvited ? ' Ton invitation te suit.' : ''}`,
+    open: (isApple: boolean): string =>
+      isApple ? 'Ouvrir dans Safari' : 'Ouvrir dans le navigateur',
+    copy: 'Copier le lien',
+    copied: (isApple: boolean) =>
+      `Lien copié. Colle-le dans ${isApple ? 'Safari' : 'ton navigateur'}.`,
+    notCopied: 'Le lien n’a pas été copié. Réessaie.',
+    stay: 'Rester ici',
+    retained: (app: string | null) => `${app ?? 'Cette appli'} te retient`,
+    steps: (app: string | null, isApple: boolean) => [
+      `Touche les trois points, en haut${app === 'Instagram' ? '' : ' ou en bas'} de l’écran`,
+      isApple ? 'Choisis « Ouvrir dans le navigateur »' : 'Choisis « Ouvrir dans Chrome »',
+    ],
+  },
   passkeys: {
     title: 'Passkeys',
     info: 'Une passkey te connecte avec ton empreinte, ton visage ou le code de ton téléphone. Tu n’as plus besoin d’attendre un code par email.',
@@ -1548,6 +1565,8 @@ export const fr = {
         googleAddressExcluded: 'Google : adresse exclue',
         googleUnmanagedAddress: 'Google : adresse non gérée',
         profileLink: 'Lien d’un profil',
+        insideInstagram: 'Invitation ouverte dans Instagram, sur iPhone',
+        insideMessenger: 'Accueil ouvert dans Messenger, sur Android',
         beerLink: 'Lien d’une bière',
         beerLinkToFind: 'Lien d’une bière pas encore trouvée',
       },

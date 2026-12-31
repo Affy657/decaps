@@ -1,6 +1,6 @@
 # 0064 Members add the cans that are not beers
 
-- Status: Accepted, completed by [0088](0088-a-can-written-ahead-is-found-by-its-first-scan.md)
+- Status: Accepted, completed by [0089](0089-a-can-written-ahead-is-found-by-its-first-scan.md)
 - Date: 2026-12-29
 
 ## Context

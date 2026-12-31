@@ -1,4 +1,4 @@
-# 0088 A can written ahead is found by its first scan
+# 0089 A can written ahead is found by its first scan
 
 - Status: Accepted, completes [0064](0064-members-add-the-cans.md) and extends [0074](0074-a-beer-written-ahead-is-found-by-its-first-scan.md) to the cans that are not beers
 - Date: 2026-12-31
