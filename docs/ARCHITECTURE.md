@@ -73,7 +73,7 @@ flowchart LR
 - **A barcode** designates a beer and a format, or a pack.
 - **The known formats of a beer** are those of its barcodes that do not wait for the admin, with those of the member who looks, see [0067](adr/0067-formats-still-to-find.md).
 - **A collection** counts different beers. A new format does not add a beer.
-- **The level** comes from XP, with the [scale of the plan](PLAN.md#xp-and-levels). Going from level N to the next costs 10 × (N + 1) XP. The scale lives in a single place in the code. Changing it recomputes everyone's level, so we avoid lowering a value after opening.
+- **The level** comes from XP, with the [scale of the plan](PLAN.md#xp-and-levels). Level 1 costs 10 XP, and each level 15 more than the previous one. The scale lives in a single place in the code. Changing it recomputes everyone's level, so we avoid lowering a value after opening.
 - **A pack** counts for nothing.
 - **Scanning again** a beer that is already there earns nothing.
 

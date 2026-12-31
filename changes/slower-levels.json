@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**Levels are earned more slowly**: a beer that nobody had gives 5 XP more instead of 20, a first color or a first style 5 instead of 10, and each level costs 15 XP more than the previous one.",
+  "news": {
+    "fr": "Les niveaux montent moins vite, et arriver le premier compte moins. Le tien a pu baisser, tes bières n’ont pas bougé.",
+    "en": "Levels rise more slowly, and being first counts for less. Yours may have dropped, your beers have not moved."
+  }
+}

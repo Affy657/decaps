@@ -1,6 +1,6 @@
 # 0025 First times give XP
 
-- Status: Accepted
+- Status: Accepted, its values changed by [0086](0086-slower-levels.md)
 - Date: 2026-12-25
 
 ## Context

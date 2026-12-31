@@ -73,17 +73,17 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 
 ### XP and levels
 
-Approved on 2026-12-23. The values will be adjusted with usage.
+Approved on 2026-12-23, made slower on 2026-12-31 before the first members, see [decision 0086](adr/0086-slower-levels.md).
 
 | Action | XP |
 |---|---|
 | New beer in your collection | 10 |
 | New format of a beer already in your collection | 5 |
-| First beer of a color, among 6 | 10 more |
-| First beer of a style, among 11 | 10 more |
+| First beer of a color, among 6 | 5 more |
+| First beer of a style, among 11 | 5 more |
 | First beer of a brand | 5 more |
-| Beer still missing from the catalog, once checked | 20 more |
-| Beer of the catalog that no other member has | 20 more |
+| Beer still missing from the catalog, once checked | 5 more |
+| Beer of the catalog that no other member has | 5 more |
 | New barcode for a known beer, once checked | 5 |
 | Photo of a beer of the catalog that has none, once checked | 5 |
 | Each fact of a beer page that we checked and accepted, paid once | 5 |
@@ -91,7 +91,7 @@ Approved on 2026-12-23. The values will be adjusted with usage.
 - **The goal is to record beers**, and that is what gets rewarded. Rating, noting a taste, liking, following, scanning again or coming back every day earns nothing.
 - **A first time rewards variety, never the quantity**, see [decision 0025](adr/0025-first-times-give-xp.md). It goes to the beer that arrived first, and counts as soon as the entry gives the color, the style or the brand.
 - **The first member who adds a beer discovers it**, even when we had already written its page, see [decision 0045](adr/0045-discover-a-beer-of-the-catalog.md). The XP waits for no check. That first scan asks for the photo, the name and the format, as for a beer that nobody knows, and files them under the page that we had, see [decision 0074](adr/0074-a-beer-written-ahead-is-found-by-its-first-scan.md).
-- **Each level costs 10 XP more than the previous one.** Level 1 takes 10 XP, level 10 takes 550, level 20 takes 2,100.
+- **Level 1 costs 10 XP, and each level 15 more than the previous one.** Level 10 takes 775 XP in all, level 20 takes 3,050.
 - **A badge wears a ring from some levels on**, and friends see it everywhere: copper at 3, silver at 6, gold at 10, ruby at 15, emerald at 20, brewer at 30.
 - **Deleting** a beer or a format removes its XP. A first time then goes to the next beer that has it. The XP earned by helping the catalog stays.
 - **Both leaderboards**, friends and world, open on the different beers. None of their statistics counts drinks: scanning the same format again changes nothing.
@@ -103,7 +103,7 @@ Approved on 2026-12-23.
 **Adding an unknown beer**
 1. The code is unknown: the app asks for a photo of the whole beer, with a can or a bottle to fill on the screen. It warns when the photo is too dark, under a blue or violet light, or blurry, see [decision 0052](adr/0052-one-good-photo-checked-on-the-phone.md).
 2. The member types the name, with known beers suggested along the way, then picks the format. We fill in the rest.
-3. The beer enters their collection with 10 XP. The 20 discovery XP arrive after the check, and so do the first times, since we fill in the color, the style and the brand.
+3. The beer enters their collection with 10 XP. The 5 discovery XP arrive after the check, and so do the first times, since we fill in the color, the style and the brand.
 
 **The back office**: every new entry lands in a queue. It is processed in batches, in a session with Claude, who prepares the entry and the photo. The admin approves, corrects, merges or rejects. The same page lists the beers and the breweries that miss something, those without any data first, so that we look it up and fill them. It also gives the whole catalog, beers and breweries, by name and with a search.
 

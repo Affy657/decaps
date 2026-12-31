@@ -190,7 +190,7 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
         (await DecideAsync(addition, "approval")).Should().Be(HttpStatusCode.NoContent);
         (await DecideAsync(addition, "approval")).Should().Be(HttpStatusCode.NoContent);
 
-        (await ExperienceAsync(_lucas)).Should().Be(30);
+        (await ExperienceAsync(_lucas)).Should().Be(15);
         (await ReadQueueAsync()).Should().NotContain(candidate => candidate.Id == addition.Id);
         (await DecideAsync(addition, "rejection")).Should().Be(HttpStatusCode.NotFound);
     }
@@ -248,21 +248,23 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
     {
         var addition = await AddAsync(name: "Canular Cerise");
         await DecideAsync(addition, "approval");
+        await DecideAsync(await AddAsync(name: "Pipeau Pils"), "approval");
+        await DecideAsync(await AddAsync(name: "Toc Toc"), "approval");
 
         using var profile = await _admin.GetAsync(
             new Uri($"/members/{addition.Member}", UriKind.Relative),
             TestContext.Current.CancellationToken);
 
         (await profile.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
-            .GetProperty("level").GetInt32().Should().Be(2);
+            .GetProperty("level").GetInt32().Should().Be(2, "three beers alone earn 30 points, 5 short of level 2");
     }
 
     [Fact]
-    public async Task Gives_less_experience_for_a_new_code()
+    public async Task Gives_experience_for_a_new_code()
     {
         await DecideAsync(await AddAsync(beer: PostgresApiFixture.Blonde), "approval");
 
-        (await ExperienceAsync(_lucas)).Should().Be(40);
+        (await ExperienceAsync(_lucas)).Should().Be(30);
     }
 
     [Fact]
@@ -275,7 +277,7 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
             new Uri($"/me/collection/{addition.Beer.Id}", UriKind.Relative),
             TestContext.Current.CancellationToken);
 
-        (await ExperienceAsync(_lucas)).Should().Be(20);
+        (await ExperienceAsync(_lucas)).Should().Be(5);
     }
 
     [Fact]
@@ -354,7 +356,7 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
         var addition = await AddAsync(name: "La Factice Blond");
 
         (await MergeAsync(PostgresApiFixture.Blonde.Value, addition.Beer.Id)).Should().Be(HttpStatusCode.NoContent);
-        (await ExperienceAsync(_lucas)).Should().Be(40);
+        (await ExperienceAsync(_lucas)).Should().Be(30);
         (await ReadQueueAsync()).Should().NotContain(candidate => candidate.Id == addition.Id);
         (await ReadCollectionAsync(_lucas)).Beers.Should().ContainSingle()
             .Which.OwnPhotos.Should().ContainSingle()
