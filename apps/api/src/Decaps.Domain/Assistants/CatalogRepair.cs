@@ -45,6 +45,9 @@ public sealed class CatalogRepair
     public static CatalogRepair Approve(Beer typed, Beer right, Gtin code, DateTimeOffset at) =>
         Of(RepairKind.AdditionApproved, new NamedBeer(right.Id, right.Name), [code], typed.Name, at);
 
+    public static CatalogRepair ApprovePhoto(NamedBeer beer, Gtin code, DateTimeOffset at) =>
+        Of(RepairKind.AdditionApproved, beer, [code], beer.Name, at);
+
     public static CatalogRepair ApproveExtra(Extra typed, Extra right, Gtin code, DateTimeOffset at) =>
         Of(RepairKind.AdditionApproved, null, right.Name.Value, [code], typed.Name.Value, at);
 

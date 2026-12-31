@@ -4,6 +4,7 @@ using Decaps.Application.Beers;
 using Decaps.Application.Breweries;
 using Decaps.Application.CatalogGaps;
 using Decaps.Application.Collections;
+using Decaps.Application.CutOuts;
 using Decaps.Application.Extras;
 using Decaps.Application.Friends;
 using Decaps.Application.Maintenance;
@@ -54,6 +55,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<IExtraAdditions, EfExtraAdditions>()
             .AddScoped<IExtraReview, EfExtraReview>()
             .AddScoped<IExtraEditor, EfExtraEditor>()
+            .AddScoped<IPhotosToCutOut, EfPhotosToCutOut>()
             .AddScoped<IProfilePhotoStore, EfProfilePhotoStore>()
             .AddScoped<IFavoriteStore, EfFavoriteStore>()
             .AddScoped<IAdditionStore, EfAdditionStore>()

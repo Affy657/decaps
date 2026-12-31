@@ -41,7 +41,7 @@ var google = builder.Configuration.GetSection("Auth:Google");
 
 var photos = builder.AddContainer("photos", "fsouza/fake-gcs-server", "1.55.0");
 photos
-    .WithArgs("-scheme", "http")
+    .WithArgs("-scheme", "http", "-public-host", $"localhost:{PhotosPort}")
     .WithContainerFiles("/data", [new ContainerDirectory { Name = PhotoBucket }])
     .WithVolume(VolumeNameGenerator.Generate(photos, "photos"), "/storage")
     .WithHttpEndpoint(PhotosPort, targetPort: 4443)

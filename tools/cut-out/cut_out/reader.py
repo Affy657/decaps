@@ -12,9 +12,16 @@ AVERAGE = np.array([0.485, 0.456, 0.406], np.float32)
 SPREAD = np.array([0.229, 0.224, 0.225], np.float32)
 
 
+def thrifty() -> onnxruntime.SessionOptions:
+    options = onnxruntime.SessionOptions()
+    options.enable_cpu_mem_arena = False
+    options.enable_mem_pattern = False
+    return options
+
+
 class Reader:
     def __init__(self, model: Path):
-        self.session = onnxruntime.InferenceSession(str(model), providers=["CPUExecutionProvider"])
+        self.session = onnxruntime.InferenceSession(str(model), thrifty(), providers=["CPUExecutionProvider"])
         self.entry = self.session.get_inputs()[0].name
 
     def mask_of(self, photo: np.ndarray) -> np.ndarray:
