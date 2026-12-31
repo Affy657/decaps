@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 import { showToCamera } from '../camera'
-import { test } from './journey'
+import { test, uncapWhatIsNew } from './journey'
 import {
   ADMIN_STATE,
   MEMBER_STATE,
@@ -100,6 +100,7 @@ test('the admin merges a new beer with the one that the queue points out', async
   await expect(admin.getByRole('heading', { name: `Canular ${name}` })).toBeVisible()
   const home = await browser.newContext({ storageState: MEMBER_STATE })
   const member = await home.newPage()
+  await uncapWhatIsNew(member)
   await addBeer(member.request, name)
 
   await admin.goto('/app/admin/queues/newBeers')
