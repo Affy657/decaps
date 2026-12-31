@@ -5,6 +5,7 @@ import { pickEngine, type Detector } from './detector'
 import { createFrameJudge } from './frameJudge'
 import { readFrames, type Frame } from './frames'
 import { loadDetector } from './loadDetector'
+import { onBackOnScreen } from './onBackOnScreen'
 import type { ScannedCode } from './scannedCode'
 import { toScannerError, type ScannerError } from './scannerError'
 import { useScanCamera } from './useScanCamera'
@@ -125,6 +126,13 @@ export function useBarcodeScanner(onRead: (code: ScannedCode) => void) {
       if (isAllowed && isStillWanted()) resume()
     })
   }, [resume])
+
+  useEffect(() => {
+    if (status !== 'scanning') return undefined
+    return onBackOnScreen(() => {
+      if (!isOpen() || videoRef.current?.paused === true) resume()
+    })
+  }, [isOpen, resume, status, videoRef])
 
   useEffect(() => leaveCamera, [leaveCamera])
 

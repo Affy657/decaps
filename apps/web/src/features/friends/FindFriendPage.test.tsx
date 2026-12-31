@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
+import { heldAnswer, refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { removeVibrator, stubVibrator } from '@/shared/test/vibrator'
 import { openFriends } from './openFriends'
 import { memberWith } from './testFriends'
@@ -68,6 +68,30 @@ describe('FindFriendPage', () => {
     await userEvent.type(field(), 'l')
     expect(screen.getByText('Tape au moins 2 lettres de son pseudo.')).toBeInTheDocument()
     expect(requests).toHaveLength(0)
+  })
+
+  it('does not say that nobody was found while it looks for another username', async () => {
+    const second = heldAnswer()
+    let isFirst = true
+    stubApi({
+      'GET /members': () => {
+        if (!isFirst) return second.promise
+        isFirst = false
+        return Response.json([])
+      },
+    })
+    openFriends('/app/friends/search?username=lx')
+    expect(await screen.findByRole('heading', { name: 'Inconnu au comptoir' })).toBeInTheDocument()
+    await userEvent.clear(field())
+    await userEvent.type(field(), 'luc')
+    await waitFor(() => expect(isFirst).toBe(false))
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('heading', { name: 'Inconnu au comptoir' }),
+      ).not.toBeInTheDocument(),
+    )
+    second.release(Response.json([LUCAS]))
+    expect(await screen.findByRole('link', { name: 'Lucas, 41 bières' })).toBeInTheDocument()
   })
 
   it('says when nobody has that username', async () => {

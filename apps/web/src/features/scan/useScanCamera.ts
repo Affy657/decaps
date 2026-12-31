@@ -1,5 +1,5 @@
 import { useCallback, useRef } from 'react'
-import { onCameraLost, openBackCamera, stopCamera } from '@/shared/camera'
+import { isCameraAsleep, onCameraLost, openBackCamera, stopCamera } from '@/shared/camera'
 import { useLight } from '@/shared/useLight'
 import { rememberAccess } from './cameraAccess'
 import type { Engine } from './detector'
@@ -20,7 +20,10 @@ export function useScanCamera(isScanning: boolean) {
   const streamRef = useRef<MediaStream | null>(null)
   const { light, connect: connectLight, toggle: toggleLight } = useLight(isScanning)
 
-  const isOpen = useCallback(() => streamRef.current !== null, [])
+  const isOpen = useCallback(
+    () => streamRef.current !== null && !isCameraAsleep(streamRef.current),
+    [],
+  )
 
   const release = useCallback(() => {
     stopCamera(streamRef.current)

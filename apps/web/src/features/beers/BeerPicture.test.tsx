@@ -24,6 +24,13 @@ describe('the photo of a beer', () => {
     expect(screen.getByText('P')).toBeInTheDocument()
   })
 
+  it('asks for the photo again once the network is back', () => {
+    render(withTexts(<BeerPicture beer={PIPEAU} format="can50" />))
+    fireEvent.error(screen.getByRole('img', { name: /Pipeau/ }))
+    fireEvent(window, new Event('online'))
+    expect(screen.getByRole('img', { name: /Pipeau/ })).toHaveAttribute('src', ADDRESS)
+  })
+
   it('gives way to the cap of the app when the format is not known', () => {
     const { container } = render(
       withTexts(

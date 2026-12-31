@@ -33,11 +33,14 @@ function MissingMember() {
   )
 }
 
+const isSameMember = (username: string | undefined, other: string | undefined) =>
+  username !== undefined && username.toLowerCase() === other?.toLowerCase()
+
 export function MemberGate({ children }: MemberGateProps) {
   const { username = '' } = useParams()
   const member = useMember(username)
   const { data: me } = useProfile()
-  if (me?.username.toLowerCase() === username.toLowerCase()) {
+  if (isSameMember(me?.username, username) || isSameMember(me?.username, member.data?.username)) {
     return <Navigate to={PATHS.profile} replace />
   }
   if (member.error instanceof ApiError && member.error.code === 'unknownMember') {

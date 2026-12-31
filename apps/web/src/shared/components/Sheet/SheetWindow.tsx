@@ -40,6 +40,9 @@ function onceStill(element: Element | null, act: () => void): () => void {
   }
 }
 
+const isMoving = (element: Element | null): boolean =>
+  element?.getAnimations().some(({ playState }) => playState === 'running') === true
+
 function useHeld<Value>(value: Value, isHeld: boolean): Value {
   const [held, setHeld] = useState(value)
   if (isHeld || held === value) return held
@@ -93,6 +96,10 @@ export function SheetWindow({
     onClose()
   }
 
+  const closeOnceOpen = () => {
+    if (!isMoving(panelRef.current)) onClose()
+  }
+
   const reportBrowserClose = () => {
     if (dialogRef.current?.open === true) return
     if (!open) {
@@ -120,7 +127,7 @@ export function SheetWindow({
             className={styles.scrim}
             tabIndex={-1}
             aria-hidden="true"
-            onClick={onClose}
+            onClick={closeOnceOpen}
           />
           <div ref={panelRef} className={styles.panel} data-surface="light">
             <FoamEdge />

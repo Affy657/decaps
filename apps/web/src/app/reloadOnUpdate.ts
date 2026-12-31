@@ -1,3 +1,5 @@
+const LAST_WORK_MS = 1000
+
 type Versions = EventTarget & Pick<ServiceWorkerContainer, 'controller'>
 
 type OpenApp = {
@@ -39,6 +41,13 @@ export function reloadOnUpdate(
     reloadUnlessInUse()
   })
   onPageChange((isBroken) => {
-    if (isOutdated && (isBroken || !isBusy())) reload()
+    if (!isOutdated) return
+    if (isBroken) {
+      reload()
+      return
+    }
+    setTimeout(() => {
+      if (!isBusy()) reload()
+    }, LAST_WORK_MS)
   })
 }

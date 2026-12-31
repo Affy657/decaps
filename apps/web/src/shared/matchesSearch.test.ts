@@ -6,6 +6,12 @@ describe('matchesSearch', () => {
     ['facti blon', 'La Factice Blonde', true],
     ['ambree', 'Bobard Ambrée', true],
     ['factice brune', 'La Factice Blonde', false],
+    ['saint-factice', 'Saint Factice Blonde', true],
+    ['factice, blonde', 'La Factice Blonde', true],
+    ['blonde. ', 'La Factice Blonde', true],
+    ['', 'La Factice Blonde', true],
+    ['?', 'La Factice Blonde', false],
+    ['&', 'Bobard & fils', true],
   ])('looks for "%s" in "%s"', (search, name, isFound) => {
     expect(matchesSearch(search)(name)).toBe(isFound)
   })

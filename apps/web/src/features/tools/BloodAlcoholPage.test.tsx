@@ -162,6 +162,13 @@ describe('BloodAlcoholPage', () => {
     expect(estimate()).not.toHaveTextContent('peut encore monter')
   })
 
+  it('does not place a beer drunk just after midnight on the next day', async () => {
+    vi.setSystemTime(new Date('2026-12-31T23:59:40'))
+    keepDrinkLog({ weight: 70, drinks: [beer(0, { drunkAt: Date.now() + 40_000 })] })
+    await openPage()
+    expect(await screen.findByText(/0:00, 50 cl/)).not.toHaveTextContent('Demain')
+  })
+
   it('takes a beer back', async () => {
     keepDrinkLog({ weight: 70, drinks: [beer(0), beer(1, { name: 'Canular' })] })
     await openPage()

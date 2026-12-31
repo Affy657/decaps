@@ -23,9 +23,10 @@ const SEARCH_KEY = 'username'
 type SearchResultsProps = {
   readonly username: string
   readonly search: ReturnType<typeof useMemberSearch>
+  readonly isLookingAgain: boolean
 }
 
-function SearchResults({ username, search }: SearchResultsProps) {
+function SearchResults({ username, search, isLookingAgain }: SearchResultsProps) {
   const texts = useTexts()
   if (username === '') {
     return (
@@ -40,6 +41,7 @@ function SearchResults({ username, search }: SearchResultsProps) {
   if (!isSearchable(username)) {
     return <p className={styles.hint}>{texts.friends.tooShort}</p>
   }
+  if (isLookingAgain) return <GhostMembers />
   return (
     <Loaded query={search} loading={<GhostMembers />}>
       {(members) =>
@@ -73,6 +75,7 @@ export function FindFriendPage() {
 
   const typed = username.trim()
   const search = useMemberSearch(useSettled(typed))
+  const isLookingAgain = search.isPlaceholderData && !search.isPaused && search.data?.length === 0
 
   const searchFor = (text: string) => {
     setUsername(text)
@@ -90,10 +93,10 @@ export function FindFriendPage() {
         />
       </div>
       <ResultCount
-        count={isSearchable(typed) ? (search.data?.length ?? null) : null}
+        count={isSearchable(typed) && !isLookingAgain ? (search.data?.length ?? null) : null}
         nothing={`${texts.friends.nobodyTitle}. ${texts.friends.nobodyText}`}
       />
-      <SearchResults username={typed} search={search} />
+      <SearchResults username={typed} search={search} isLookingAgain={isLookingAgain} />
     </Screen>
   )
 }

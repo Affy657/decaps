@@ -120,6 +120,20 @@ describe('StrikeWarning', () => {
     expect(acknowledged()).toEqual([])
   })
 
+  it('leaves when the admin took the strike back in the meantime', async () => {
+    let strikes = [strikeWith()]
+    open([], {
+      'GET /me/strikes': () => Response.json(strikes),
+      [ACKNOWLEDGE]: () => {
+        strikes = []
+        return refusal(404, 'unexpected')()
+      },
+    })
+    await warning()
+    await press('J’ai compris')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
   it('stays when the answer does not go through', async () => {
     open([strikeWith()], { [ACKNOWLEDGE]: refusal(500, 'unexpected') })
     await warning()
