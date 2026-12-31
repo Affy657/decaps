@@ -1,6 +1,23 @@
 {
   "versions": [
     {
+      "version": "0.61.0",
+      "date": "2026-12-31",
+      "added": [
+        {
+          "fr": "Propose une meilleure photo d’une bière, depuis « Proposer un changement ».",
+          "en": "Suggest a better photo of a beer, from “Suggest a change”."
+        }
+      ],
+      "changed": [
+        {
+          "fr": "Ton ami n’arrive pas à s’inscrire ? Il peut maintenant coller ton lien d’invitation dans l’appli.",
+          "en": "Your friend can’t sign up? They can now paste your invitation link in the app."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.58.0",
       "date": "2026-12-31",
       "added": [
