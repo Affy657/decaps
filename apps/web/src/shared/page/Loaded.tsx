@@ -1,7 +1,5 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import { createContext, useContext, type ReactElement, type ReactNode } from 'react'
-import { Problem } from './Problem'
-import { MemoryNotice } from './MemoryNotice'
 import { isMissing } from '@/shared/api/errors'
 import { findNetwork } from '@/shared/api/findNetwork'
 import { problemOf } from '@/shared/api/problem'
@@ -9,6 +7,8 @@ import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './Loaded.module.css'
+import { MemoryNotice } from './MemoryNotice'
+import { Problem } from './Problem'
 
 const NO_NETWORK = new Error('Offline')
 const IsMemoryAnnounced = createContext(false)

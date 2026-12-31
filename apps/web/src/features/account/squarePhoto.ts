@@ -1,8 +1,15 @@
+import { WordedError } from '@/shared/api/problem'
+import type { Texts } from '@/shared/i18n/texts'
+
 const SIDE = 512
 const QUALITY = 0.85
 const JPEG = 'image/jpeg'
 
-export class UnreadablePhoto extends Error {}
+export class UnreadablePhoto extends WordedError {
+  textIn(texts: Texts): string {
+    return texts.errors.invalidPhoto
+  }
+}
 
 async function open(picture: Blob): Promise<ImageBitmap> {
   try {

@@ -2,15 +2,15 @@ import { posix } from 'node:path'
 
 const FEATURE_EDGES = {
   account: ['beers'],
-  admin: ['account', 'beers', 'breweries', 'extras', 'friends', 'identify'],
+  admin: ['account', 'beers', 'breweries', 'extras', 'identify'],
   beers: [],
-  breweries: ['beers', 'collection', 'friends'],
+  breweries: ['beers', 'collection'],
   collection: ['beers', 'outage'],
   extras: ['beers', 'collection', 'outage'],
-  feedback: ['account', 'friends', 'profile'],
+  feedback: ['profile'],
   game: ['collection'],
   friends: ['account', 'beers', 'collection', 'extras', 'notifications', 'profile'],
-  map: ['beers', 'breweries', 'collection', 'friends'],
+  map: ['beers', 'breweries', 'collection'],
   notifications: ['beers'],
   outage: ['beers'],
   profile: ['account', 'beers', 'collection', 'extras', 'notifications', 'outage'],
@@ -30,7 +30,7 @@ const FEATURE_EDGES = {
     'notifications',
     'series',
   ],
-  tools: ['account', 'beers', 'collection', 'friends'],
+  tools: ['beers', 'collection'],
   welcome: ['beers', 'collection', 'scan', 'series'],
 }
 
