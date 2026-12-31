@@ -112,6 +112,16 @@ const REPAIRS: readonly CatalogRepair[] = [
     before: 'Bobar ambré',
     repairedAt: daysFromNow(-1),
   },
+  {
+    ...REPAIR,
+    id: 'extra',
+    kind: 'extraCorrected',
+    beerId: null,
+    beerName: 'Turbo Mouette Citron',
+    codes: ['02000000000060'],
+    before: 'Turbo Mouete Citron',
+    repairedAt: daysFromNow(-1),
+  },
 ]
 
 export const NEW_ASSISTANT: Assistant = {

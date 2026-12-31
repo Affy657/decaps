@@ -2772,7 +2772,7 @@ export interface components {
             strike: null | components["schemas"]["StrikeReason"];
         };
         /** @enum {unknown} */
-        RepairKind: "codeReplaced" | "codeMoved" | "beersMerged" | "additionApproved";
+        RepairKind: "codeReplaced" | "codeMoved" | "beersMerged" | "additionApproved" | "extraCorrected";
         ReplacementBody: {
             gtin: string;
         };

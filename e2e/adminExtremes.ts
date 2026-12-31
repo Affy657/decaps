@@ -185,10 +185,10 @@ const ANSWERS = {
     repairCount: 1234,
     repairs: many(FULL_QUEUE, (place) => ({
       id: `repair-${place}`,
-      kind: ['beersMerged', 'additionApproved', 'codeMoved'][place % 3],
+      kind: ['beersMerged', 'additionApproved', 'codeMoved', 'extraCorrected'][place % 4],
       beerId: `beer-${place}`,
       beerName: nameAt(place),
-      codes: place % 3 === 0 ? many(MOST_LOOK_ALIKES, () => '02000000000015') : ['02000000000015'],
+      codes: place % 4 === 0 ? many(MOST_LOOK_ALIKES, () => '02000000000015') : ['02000000000015'],
       before: nameAt(place + 1),
       repairedAt: DAY,
     })),

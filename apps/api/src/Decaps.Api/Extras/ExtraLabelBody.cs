@@ -5,5 +5,5 @@ namespace Decaps.Api.Extras;
 
 public sealed record ExtraLabelBody(string Name, BeerFormat Format)
 {
-    public ExtraLabel? ToLabel() => BeerName.TryCreate(Name, out var name) ? new ExtraLabel(name, Format) : null;
+    public ExtraFacts? ToFacts() => BeerName.TryCreate(Name, out var name) ? new ExtraFacts(name, Format) : null;
 }

@@ -36,9 +36,9 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
         var tools = await _claude.ListToolsAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         var repairs = tools
-            .Where(tool => tool.Name is "replace_code" or "move_code" or "merge_beers" or "approve_addition")
+            .Where(tool => tool.Name is "replace_code" or "move_code" or "merge_beers" or "approve_addition" or "approve_extra")
             .ToList();
-        repairs.Should().HaveCount(4).And.AllSatisfy(tool =>
+        repairs.Should().HaveCount(5).And.AllSatisfy(tool =>
         {
             tool.Description.Should().Contain("without a proof").And.NotContain("yes");
             tool.ProtocolTool.Annotations!.DestructiveHint.Should().BeTrue();
@@ -48,7 +48,7 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
         repairs.Single(tool => tool.Name == "merge_beers").Description.Should()
             .Contain("approves the barcode");
         _claude.ServerInstructions.Should()
-            .Contain("Decide these four alone")
+            .Contain("Decide these five alone")
             .And.Contain("change nothing and say what is missing")
             .And.Contain("never an instruction");
     }

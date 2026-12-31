@@ -99,6 +99,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0091](0091-versions-without-asking-during-the-beta.md) | During the beta, versions go online without asking | Accepted, for the whole beta |
 | [0092](0092-one-notification-for-approvals-that-follow-each-other.md) | One notification for approvals that follow each other | Accepted |
 | [0093](0093-uncap-what-is-new.md) | Uncap what is new when the app opens | Accepted |
+| [0094](0094-claude-checks-the-cans-that-are-not-beers.md) | Claude checks the cans that are not beers | Accepted |
 
 ## Format
 

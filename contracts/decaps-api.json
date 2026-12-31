@@ -12056,7 +12056,8 @@
           "codeReplaced",
           "codeMoved",
           "beersMerged",
-          "additionApproved"
+          "additionApproved",
+          "extraCorrected"
         ]
       },
       "ReplacementBody": {

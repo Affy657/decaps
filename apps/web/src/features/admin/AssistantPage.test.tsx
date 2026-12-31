@@ -133,6 +133,22 @@ describe('AssistantPage', () => {
             codes: ['02000000000053'],
             before: 'Balivern',
           }),
+          repairWith({
+            id: 'corrected',
+            kind: 'extraCorrected',
+            beerId: null,
+            beerName: 'Turbo Mouette',
+            codes: ['02000000000060'],
+            before: 'Turbo Mouete',
+          }),
+          repairWith({
+            id: 'resized',
+            kind: 'extraCorrected',
+            beerId: null,
+            beerName: 'Pschitt Fantôme',
+            codes: ['02000000000077'],
+            before: 'Pschitt Fantôme',
+          }),
         ],
         repairCount: 60,
       }),
@@ -156,7 +172,11 @@ describe('AssistantPage', () => {
     expect(
       renamed.getByText('Validée avec le code 2 000000 000053. Avant : Balivern'),
     ).toBeInTheDocument()
-    expect(screen.getByText('Les 5 premières sur 60')).toBeInTheDocument()
+    const corrected = await factRow('Turbo Mouette')
+    expect(corrected.getByText('Canette corrigée. Avant : Turbo Mouete')).toBeInTheDocument()
+    const resized = await factRow('Pschitt Fantôme')
+    expect(resized.getByText('Canette corrigée : le format')).toBeInTheDocument()
+    expect(screen.getByText('Les 7 premières sur 60')).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 

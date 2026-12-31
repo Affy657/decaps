@@ -288,7 +288,7 @@ const REPAIR = {
 const ASSISTANT = {
   address: 'https://decaps.example/api/mcp',
   access: { approvedAt: NOW, expiresAt: '2027-01-23T12:00:00Z', lastUsedAt: NOW },
-  repairCount: 5,
+  repairCount: 6,
   repairs: [
     REPAIR,
     {
@@ -307,6 +307,7 @@ const ASSISTANT = {
       before: BEER.name,
     },
     { ...REPAIR, id: 'renamed', kind: 'additionApproved', codes: ['02000000000060'] },
+    { ...REPAIR, id: 'corrected', kind: 'extraCorrected', beerId: null, codes: ['02000000000077'] },
   ],
   factCount: 3,
   facts: [

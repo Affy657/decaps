@@ -286,6 +286,8 @@ export const fr = {
     additionApproved: (code: string) => `Validée avec le code ${code}`,
     additionRenamed: (code: string, typed: string) =>
       `Validée avec le code ${code}. Avant : ${typed}`,
+    extraRenamed: (before: string) => `Canette corrigée. Avant : ${before}`,
+    extraResized: 'Canette corrigée : le format',
     beersMerged: (duplicate: string, codes: readonly string[]) =>
       [`Fusionnée avec ${duplicate}`, ...Array.from(codes, (code) => `code ${code}`)].join(', '),
     written: 'Ce que Claude a écrit',
