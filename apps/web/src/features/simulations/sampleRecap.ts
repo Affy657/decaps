@@ -41,7 +41,7 @@ const recapOf = (
   progressBefore: Progress,
   reached: Progress,
 ): Recap => ({
-  notifications: notifications.map(placed),
+  notifications: notifications.map((notification, place) => placed(notification, place)),
   earnedExperience: notifications.reduce((total, gain) => total + gain.earnedExperience, 0),
   progressBefore,
   progress: reached,
@@ -70,7 +70,7 @@ export const LONG_ABSENCE_RECAP = recapOf(
 export const FRIENDS_RECAP = recapOf(several(FROM_FRIENDS, 2), progress, progress)
 
 export const LONGEST_RECAP = recapOf(
-  [...APPROVALS, ...APPROVALS, ...FROM_FRIENDS].map(muchImproved),
+  [...APPROVALS, ...APPROVALS, ...FROM_FRIENDS].map((kind, place) => muchImproved(kind, place)),
   progressAt(98, { levelProgress: 0.1 }),
   progressAt(100, { levelProgress: 0.9, remainingExperience: 12_345, tier: 'brewer' }),
 )

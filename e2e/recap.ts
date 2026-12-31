@@ -35,7 +35,7 @@ const follower = {
 }
 
 const RECAP = {
-  notifications: [...APPROVALS.map(approvalOf), follower],
+  notifications: [...APPROVALS.map((kind, place) => approvalOf(kind, place)), follower],
   earnedExperience: 15,
   progressBefore: { ...progress, level: progress.level - 1, levelProgress: 0.9, tier: null },
   progress,
