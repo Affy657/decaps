@@ -98,5 +98,17 @@ public sealed class ProgressTests
         ProgressOf(beers).TierGainedWith(earned).Should().Be(expected);
     }
 
+    [Fact]
+    public void Goes_back_to_what_it_was_before_an_experience()
+    {
+        ProgressOf(9).Before(20).Should().Be(ProgressOf(7));
+    }
+
+    [Fact]
+    public void Never_goes_back_below_nothing()
+    {
+        ProgressOf(1).Before(25).Should().Be(ProgressOf(0));
+    }
+
     private static Progress ProgressOf(int beers) => Progress.From(beers, beers, FirstTimes.None, CatalogHelp.None);
 }

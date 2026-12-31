@@ -35,7 +35,7 @@ public sealed record NotificationText(string Title, string Language, string Tag,
             $"Your photo of {name} is in the catalog, thank you",
             $"beer-{beer.Value}",
             new Uri(app, $"/app/collection/{beer.Value}")),
-        Notification.ChangeApproved(var beer, var name) => Write(
+        Notification.ChangeApproved(var beer, var name, _) => Write(
             language,
             $"Ton info sur {name} est validée, merci",
             $"Your info on {name} is approved, thank you",

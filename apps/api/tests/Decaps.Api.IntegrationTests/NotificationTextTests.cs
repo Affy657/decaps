@@ -22,7 +22,7 @@ public sealed class NotificationTextTests
         { new Notification.BeerTasted(Friend, Beer, BeerName), PageOfBeer },
         { new Notification.AdditionApproved(Beer, BeerName), PageOfBeer },
         { new Notification.PhotoApproved(Beer, BeerName, IsInCatalog: false), PageOfBeer },
-        { new Notification.ChangeApproved(Beer, BeerName), PageOfBeer },
+        { new Notification.ChangeApproved(Beer, BeerName, EarnedFacts: 1), PageOfBeer },
     };
 
     private static string PageOfBeer => $"/app/collection/{Beer.Value}";

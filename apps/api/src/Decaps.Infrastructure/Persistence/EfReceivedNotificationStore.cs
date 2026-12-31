@@ -36,9 +36,7 @@ public sealed class EfReceivedNotificationStore(DecapsDbContext context) : IRece
             orderby received.ReceivedAt descending, received.Id descending
             select new
             {
-                received.Id,
-                received.Kind,
-                received.ReceivedAt,
+                Received = received,
                 IsNew = EF.Property<DateTimeOffset?>(received, ReceivedNotificationConfiguration.SeenAt) == null,
                 Sender = sender,
                 Beer = beer,
@@ -62,16 +60,17 @@ public sealed class EfReceivedNotificationStore(DecapsDbContext context) : IRece
             shown.Select(received => received.Sender).OfType<Member>().Select(sender => sender.Id),
             cancellationToken);
         return shown.ConvertAll(received => new ShownNotification(
-            received.Id,
-            received.Kind,
+            received.Received.Id,
+            received.Received.Kind,
             received.Sender is { } sender
                 ? ShownMember.Of(sender, tiers[sender.Id])
                 : null,
             received.Beer is { } beer
                 ? new NotifiedBeer(SeenBeer.Of(beer, received.IsHidden), received.IsToFind, received.Format)
                 : null,
-            received.ReceivedAt,
-            received.IsNew));
+            received.Received.ReceivedAt,
+            received.IsNew,
+            received.Received.EarnedExperience));
     }
 
     public Task<int> CountNewAsync(MemberId recipient, CancellationToken cancellationToken) =>

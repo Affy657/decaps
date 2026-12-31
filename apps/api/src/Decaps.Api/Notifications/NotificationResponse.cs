@@ -15,7 +15,8 @@ public sealed record NotificationResponse(
     NotificationSenderResponse? Sender,
     NotificationBeerResponse? Beer,
     DateTimeOffset ReceivedAt,
-    bool IsNew)
+    bool IsNew,
+    int EarnedExperience)
 {
     public static NotificationResponse From(ShownNotification shown) => new(
         shown.Id.Value,
@@ -23,7 +24,8 @@ public sealed record NotificationResponse(
         shown.Sender is { } sender ? NotificationSenderResponse.From(sender) : null,
         shown.Beer is { } beer ? NotificationBeerResponse.From(beer) : null,
         shown.ReceivedAt,
-        shown.IsNew);
+        shown.IsNew,
+        shown.EarnedExperience);
 }
 
 public sealed record NotificationSenderResponse(string Username, BadgeColor BadgeColor, Tier? Tier, string? Photo)

@@ -420,6 +420,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/recap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadRecap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/notifications/seen": {
         parameters: {
             query?: never;
@@ -2505,6 +2521,8 @@ export interface components {
             /** Format: date-time */
             receivedAt: string;
             isNew: boolean;
+            /** Format: int32 */
+            earnedExperience: number;
         };
         NotificationSenderResponse: {
             username: string;
@@ -2721,6 +2739,13 @@ export interface components {
         RatingBody: {
             /** Format: double */
             rating: number;
+        };
+        RecapResponse: {
+            notifications: components["schemas"]["NotificationResponse"][];
+            /** Format: int32 */
+            earnedExperience: number;
+            progressBefore: components["schemas"]["ProgressResponse"];
+            progress: components["schemas"]["ProgressResponse"];
         };
         ReceivedBeerResponse: {
             sentBy: components["schemas"]["SentByResponse"];
@@ -4299,6 +4324,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NewNotificationsResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadRecap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecapResponse"];
                 };
             };
             /** @description Unauthorized */

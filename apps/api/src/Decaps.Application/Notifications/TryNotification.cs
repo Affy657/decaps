@@ -46,7 +46,7 @@ public sealed class TryNotification(
         NotificationKind.BeerTasted => new Notification.BeerTasted(friend, beer.Id, beer.Name),
         NotificationKind.AdditionApproved => new Notification.AdditionApproved(beer.Id, beer.Name),
         NotificationKind.PhotoApproved => new Notification.PhotoApproved(beer.Id, beer.Name, IsInCatalog: true),
-        NotificationKind.ChangeApproved => new Notification.ChangeApproved(beer.Id, beer.Name),
+        NotificationKind.ChangeApproved => new Notification.ChangeApproved(beer.Id, beer.Name, EarnedFacts: 1),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "It has no notification."),
     };
 

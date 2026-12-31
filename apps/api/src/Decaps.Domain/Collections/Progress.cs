@@ -32,7 +32,9 @@ public sealed record Progress
     public int RemainingExperienceBefore(TierStep step) => Math.Max(0, ExperienceAt(step.Level) - Experience);
 
     public Tier? TierGainedWith(int experience) =>
-        new Progress(Experience - experience).Tier == Tier ? null : Tier;
+        Before(experience).Tier == Tier ? null : Tier;
+
+    public Progress Before(int experience) => new(Math.Max(0, Experience - experience));
 
     public Progress After(int experience) => new(Experience + experience);
 
