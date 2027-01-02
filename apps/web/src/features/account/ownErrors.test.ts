@@ -8,7 +8,7 @@ import { UnreadablePhoto } from './squarePhoto'
 const texts = await loadTexts('fr')
 
 describe('the errors of the account', () => {
-  it.each([
+  it.each<[Error, string]>([
     [new UnreadablePhoto(), texts.errors.invalidPhoto],
     [new NotificationsBlocked(), texts.notifications.blocked],
     [new PasskeyFailure('alreadyHere'), texts.passkeys.problems.alreadyHere],

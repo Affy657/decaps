@@ -6,7 +6,7 @@ const GIGABYTES_METRIC = 'custom.googleapis.com/database/sent_gigabytes'
 function readNumber(answer, field) {
   const value = answer.project?.[field]
   if (!Number.isFinite(value))
-    throw new Error(`Neon answered without ${field}, so what the database used is unknown.`)
+    throw new TypeError(`Neon answered without ${field}, so what the database used is unknown.`)
   return value
 }
 

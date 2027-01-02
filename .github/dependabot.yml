@@ -9,9 +9,17 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    ignore:
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'jsdom'
+        versions: ['31.x']
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
     groups:
       web:
         patterns: ['*']
+        exclude-patterns: ['@playwright/test']
   - package-ecosystem: nuget
     directory: /apps/api
     schedule:
@@ -82,9 +90,13 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    ignore:
+      - dependency-name: 'postgres'
+        versions: ['>=19']
     groups:
       containers:
         patterns: ['*']
+        exclude-patterns: ['playwright']
   - package-ecosystem: terraform
     directory: /infra/terraform
     schedule:

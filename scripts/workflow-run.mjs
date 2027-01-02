@@ -37,7 +37,8 @@ export function createWorkflows({
     const { status, conclusion, name, html_url: page } = await readRun(run)
     if (status !== 'completed') {
       await pause(PAUSE)
-      return waitFor(run)
+      await waitFor(run)
+      return
     }
     if (conclusion !== 'success') throw new Error(`${name} ended with ${conclusion}: ${page}`)
   }
