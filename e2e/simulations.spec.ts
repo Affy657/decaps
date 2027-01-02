@@ -172,7 +172,10 @@ async function waitForPageOf(page: Page, beer: string) {
 async function checkAddition(page: Page, simulated: Case) {
   const { name, width } = simulated
   const add = page.getByRole('button', { name: ADD })
-  if (!isAmong(ADDED, simulated)) return expect(add, name).toHaveCount(0)
+  if (!isAmong(ADDED, simulated)) {
+    await expect(add, name).toHaveCount(0)
+    return
+  }
   if (name === FORMAT_TO_CHOOSE) {
     await page.getByRole('radio', { name: 'Canette' }).check()
     await page.getByRole('radio', { name: '50 cl' }).check()
@@ -188,7 +191,10 @@ async function checkAddition(page: Page, simulated: Case) {
 async function checkPageOfBeer(page: Page, simulated: Case) {
   const { name, width } = simulated
   const see = page.getByRole('link', { name: 'Voir la bière' })
-  if (!isAmong(LEADING_TO_BEER, simulated)) return expect(see, name).toHaveCount(0)
+  if (!isAmong(LEADING_TO_BEER, simulated)) {
+    await expect(see, name).toHaveCount(0)
+    return
+  }
   const beer = await nameOfBeer(page)
   await see.click()
   await waitForPageOf(page, beer)
@@ -199,7 +205,10 @@ async function checkPageOfBeer(page: Page, simulated: Case) {
 async function checkPhoto(page: Page, simulated: Case) {
   const { name, width } = simulated
   const take = page.getByRole('link', { name: /^(Il manque sa|Sa) photo/ })
-  if (!isAmong(WITHOUT_PHOTO, simulated)) return expect(take, name).toHaveCount(0)
+  if (!isAmong(WITHOUT_PHOTO, simulated)) {
+    await expect(take, name).toHaveCount(0)
+    return
+  }
   if (NEARLY_EMPTY.test(name)) await page.getByRole('button', { name: /^Il manque .* et / }).click()
   await take.click()
   await takePhoto(page)

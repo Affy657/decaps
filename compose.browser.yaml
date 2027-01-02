@@ -2,7 +2,7 @@ name: decaps-browser
 
 services:
   browser:
-    image: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:9beb546099e11f52d62e505537914870e01a67e0e6b00ae41da4775324e73dbe
+    image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     command: node /playwright-core/cli.js run-server --port 3100 --host 0.0.0.0
     init: true
     stop_grace_period: 2s
@@ -10,4 +10,4 @@ services:
     ports:
       - 127.0.0.1:3100:3100
     volumes:
-      - ./node_modules/.pnpm/playwright-core@1.65.0/node_modules/playwright-core:/playwright-core:ro
+      - ./node_modules/.pnpm/playwright-core@1.66.1/node_modules/playwright-core:/playwright-core:ro
